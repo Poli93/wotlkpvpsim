@@ -424,6 +424,15 @@ func (spell *Spell) TargetDamageMultiplier(attackTable *AttackTable, isPeriodic 
 		multiplier *= attackTable.Defender.PseudoStats.PeriodicPhysicalDamageTakenMultiplier
 	}
 
+	// Idan
+	if len(attackTable.Defender.stats) > int(stats.Resilience) {
+		resilienceRating := attackTable.Defender.stats[stats.Resilience]
+		if resilienceRating > 0 && spell.Unit.Type != EnemyUnit {
+			damageReduction := resilienceRating / ResilienceRatingPerDamageReductionPercent / 100
+			multiplier *= (1 - damageReduction)
+		}
+	}
+
 	return multiplier
 }
 

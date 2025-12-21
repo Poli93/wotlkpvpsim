@@ -346,6 +346,7 @@ type PseudoStats struct {
 	Stunned  bool // prevents blocks, dodges, and parries
 
 	ParryHaste bool
+	PvpMode    bool
 
 	// Avoidance % not affected by Diminishing Returns
 	BaseDodge float64

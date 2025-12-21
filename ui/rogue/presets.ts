@@ -52,6 +52,8 @@ import P3HemoSubGear from './gear_sets/p3_hemosub.gear.json';
 export const P3_PRESET_HEMO_SUB = PresetUtils.makePresetGear('P3 Hemo Sub', P3HemoSubGear, { talentTree: 2 });
 import P3DanceSubGear from './gear_sets/p3_dancesub.gear.json';
 export const P3_PRESET_DANCE_SUB = PresetUtils.makePresetGear('P3 Dance Sub', P3DanceSubGear, { talentTree: 2 });
+import P5PvPSubGear from './gear_sets/p5_subpvp.json';
+export const P5_PRESET_SUB_PVP = PresetUtils.makePresetGear('P5 PvP Sub', P5PvPSubGear, { talentTree: 2 });
 
 import MutilateApl from './apls/mutilate.apl.json'
 export const ROTATION_PRESET_MUTILATE = PresetUtils.makePresetAPLRotation('Mutilate', MutilateApl, { talentTree: 0 });
@@ -71,6 +73,9 @@ import CombatCleaveSndExposeApl from './apls/combat_cleave_snd_expose.apl.json'
 export const ROTATION_PRESET_COMBAT_CLEAVE_SND_EXPOSE = PresetUtils.makePresetAPLRotation('Combat Cleave SND w/ Expose', CombatCleaveSndExposeApl, { talentTree: 1 });
 import FanAoeApl from './apls/fan_aoe.apl.json'
 export const ROTATION_PRESET_AOE = PresetUtils.makePresetAPLRotation('Fan AOE', FanAoeApl);
+import SubPvPApl from './apls/subpvp.apl.json'
+export const ROTATION_PRESET_SUB_PVP = PresetUtils.makePresetAPLRotation('Sub PvP', SubPvPApl, { talentTree: 2 });
+
 
 // Default talents. Uses the wowhead calculator format, make the talents on
 // https://wowhead.com/wotlk/talent-calc and copy the numbers in the url.
@@ -142,6 +147,20 @@ export const SubtletyTalents = {
 			major1: RogueMajorGlyph.GlyphOfEviscerate,
 			major2: RogueMajorGlyph.GlyphOfRupture,
 			major3: RogueMajorGlyph.GlyphOfTricksOfTheTrade,
+		})
+	}),
+}
+
+
+
+export const SubPvPTalents = {
+	name: 'Sub PvP',
+	data: SavedTalents.create({
+		talentsString: '3023031-3-5320212030322121130135231251',
+		glyphs: Glyphs.create({
+			major1: RogueMajorGlyph.GlyphOfPreparation,
+			major2: RogueMajorGlyph.GlyphOfSprint,
+			major3: RogueMajorGlyph.GlyphOfShadowDance,
 		})
 	}),
 }

@@ -169,14 +169,15 @@ export class Encounter {
 	static defaultTargetProto(): TargetProto {
 		return TargetProto.create({
 			level: Mechanics.BOSS_LEVEL,
-			mobType: MobType.MobTypeGiant,
+			mobType: MobType.MobTypeHumanoid,
 			tankIndex: 0,
 			swingSpeed: 1.5,
 			minBaseDamage: 65000,
 			dualWield: false,
 			dualWieldPenalty: false,
 			suppressDodge: false,
-			parryHaste: true,
+			parryHaste: false, // changed default to false (Idan)
+			pvpMode: false,
 			spellSchool: SpellSchool.SpellSchoolPhysical,
 			stats: Stats.fromMap({
 				[Stat.StatArmor]: 10643,

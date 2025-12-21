@@ -656,6 +656,7 @@ message Target {
 	bool dual_wield = 9;
 	bool dual_wield_penalty = 10;
 	bool parry_haste = 12;
+	
 	bool suppress_dodge = 16; // Sunwell Radiance
 	SpellSchool spell_school = 13; // Allows elemental attacks.
 
@@ -665,6 +666,8 @@ message Target {
 
 	// Custom Target AI parameters
 	repeated TargetInput target_inputs = 18;
+	
+	bool pvp_mode = 20;
 }
 
 message Encounter {

@@ -35,6 +35,8 @@ type Druid struct {
 	Enrage               *DruidSpell
 	FaerieFire           *DruidSpell
 	FerociousBite        *DruidSpell
+	Maim                 *DruidSpell
+	Pounce               *DruidSpell
 	ForceOfNature        *DruidSpell
 	FrenziedRegeneration *DruidSpell
 	Hurricane            *DruidSpell
@@ -233,6 +235,8 @@ func (druid *Druid) RegisterFeralCatSpells() {
 	druid.registerSwipeBearSpell()
 	druid.registerSwipeCatSpell()
 	druid.registerTigersFurySpell()
+	druid.registerMaimSpell()
+	druid.registerPounceSpell()
 }
 
 func (druid *Druid) RegisterFeralTankSpells() {

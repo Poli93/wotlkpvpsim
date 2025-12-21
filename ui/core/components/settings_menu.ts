@@ -84,8 +84,8 @@ export class SettingsMenu extends BaseModal {
 
 		const showThreatMetrics = this.rootElem.getElementsByClassName('show-threat-metrics-picker')[0] as HTMLElement;
 		new BooleanPicker(showThreatMetrics, this.simUI.sim, {
-			label: 'Show Threat/Tank Options',
-			labelTooltip: 'Shows all options and metrics relevant to tanks, like TPS/DTPS.',
+			label: 'Show Threat/Tank/PvP Options',
+			labelTooltip: 'Shows all options and metrics relevant to pvp (resilience) & tanks (like TPS/DTPS).',
 			inline: true,
 			changedEvent: (sim: Sim) => sim.showThreatMetricsChangeEmitter,
 			getValue: (sim: Sim) => sim.getShowThreatMetrics(),

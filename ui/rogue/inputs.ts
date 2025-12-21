@@ -19,6 +19,9 @@ export const MainHandImbue = InputHelpers.makeSpecOptionsEnumIconInput<Spec.Spec
 		{ actionId: ActionId.fromItemId(43233), value: Poison.DeadlyPoison },
 		{ actionId: ActionId.fromItemId(43231), value: Poison.InstantPoison },
 		{ actionId: ActionId.fromItemId(43235), value: Poison.WoundPoison },
+		{ actionId: ActionId.fromItemId(43237), value: Poison.AnestheticPoison },
+		{ actionId: ActionId.fromItemId(5237), value: Poison.MindNumbingPoison },
+		{ actionId: ActionId.fromItemId(3775), value: Poison.CripplingPoison },
 	],
 });
 
@@ -30,6 +33,10 @@ export const OffHandImbue = InputHelpers.makeSpecOptionsEnumIconInput<Spec.SpecR
 		{ actionId: ActionId.fromItemId(43233), value: Poison.DeadlyPoison },
 		{ actionId: ActionId.fromItemId(43231), value: Poison.InstantPoison },
 		{ actionId: ActionId.fromItemId(43235), value: Poison.WoundPoison },
+		{ actionId: ActionId.fromItemId(43237), value: Poison.AnestheticPoison },
+		{ actionId: ActionId.fromItemId(5237), value: Poison.MindNumbingPoison },
+		{ actionId: ActionId.fromItemId(3775), value: Poison.CripplingPoison },
+		
 	],
 });
 

@@ -46,30 +46,35 @@ type Rogue struct {
 	sliceAndDiceDurations [6]time.Duration
 	exposeArmorDurations  [6]time.Duration
 
-	Backstab         *core.Spell
-	BladeFlurry      *core.Spell
-	DeadlyPoison     *core.Spell
-	FanOfKnives      *core.Spell
-	Feint            *core.Spell
-	Garrote          *core.Spell
-	Ambush           *core.Spell
-	Hemorrhage       *core.Spell
-	GhostlyStrike    *core.Spell
-	HungerForBlood   *core.Spell
-	InstantPoison    [3]*core.Spell
-	WoundPoison      [3]*core.Spell
-	Mutilate         *core.Spell
-	MutilateMH       *core.Spell
-	MutilateOH       *core.Spell
-	Shiv             *core.Spell
-	SinisterStrike   *core.Spell
-	TricksOfTheTrade *core.Spell
-	Shadowstep       *core.Spell
-	Preparation      *core.Spell
-	Premeditation    *core.Spell
-	ShadowDance      *core.Spell
-	ColdBlood        *core.Spell
-	Vanish           *core.Spell
+	Backstab          *core.Spell
+	BladeFlurry       *core.Spell
+	DeadlyPoison      *core.Spell
+	FanOfKnives       *core.Spell
+	Feint             *core.Spell
+	CheapShot         *core.Spell
+	KidneyShot        *core.Spell
+	Garrote           *core.Spell
+	Ambush            *core.Spell
+	Hemorrhage        *core.Spell
+	GhostlyStrike     *core.Spell
+	HungerForBlood    *core.Spell
+	InstantPoison     [3]*core.Spell
+	WoundPoison       [3]*core.Spell
+	AnestheticPoison  [3]*core.Spell
+	CripplingPoison   [3]*core.Spell
+	MindNumbingPoison [3]*core.Spell
+	Mutilate          *core.Spell
+	MutilateMH        *core.Spell
+	MutilateOH        *core.Spell
+	Shiv              *core.Spell
+	SinisterStrike    *core.Spell
+	TricksOfTheTrade  *core.Spell
+	Shadowstep        *core.Spell
+	Preparation       *core.Spell
+	Premeditation     *core.Spell
+	ShadowDance       *core.Spell
+	ColdBlood         *core.Spell
+	Vanish            *core.Spell
 
 	Envenom      *core.Spell
 	Eviscerate   *core.Spell
@@ -77,7 +82,8 @@ type Rogue struct {
 	Rupture      *core.Spell
 	SliceAndDice *core.Spell
 
-	lastDeadlyPoisonProcMask core.ProcMask
+	lastDeadlyPoisonProcMask     core.ProcMask
+	lastAnestheticPoisonProcMask core.ProcMask
 
 	deadlyPoisonProcChanceBonus float64
 	instantPoisonPPMM           core.PPMManager
@@ -101,6 +107,8 @@ type Rogue struct {
 	masterPoisonerDebuffAuras core.AuraArray
 	savageCombatDebuffAuras   core.AuraArray
 	woundPoisonDebuffAuras    core.AuraArray
+	cheapShotDebuffAuras      core.AuraArray
+	kidneyShotDebuffAuras     core.AuraArray
 
 	QuickRecoveryMetrics *core.ResourceMetrics
 
@@ -161,10 +169,13 @@ func (rogue *Rogue) Initialize() {
 	rogue.registerExposeArmorSpell()
 	rogue.registerFanOfKnives()
 	rogue.registerFeintSpell()
+	rogue.registerCheapShotSpell()
+	rogue.registerKidneyShotSpell()
 	rogue.registerGarrote()
 	rogue.registerHemorrhageSpell()
 	rogue.registerInstantPoisonSpell()
 	rogue.registerWoundPoisonSpell()
+	rogue.registerAnestheticPoisonSpell()
 	rogue.registerMutilateSpell()
 	rogue.registerRupture()
 	rogue.registerShivSpell()

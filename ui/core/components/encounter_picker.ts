@@ -228,6 +228,7 @@ class TargetPicker extends Input<Encounter, TargetProto> {
 	private readonly dualWieldPicker: Input<null, boolean>;
 	private readonly dwMissPenaltyPicker: Input<null, boolean>;
 	private readonly parryHastePicker: Input<null, boolean>;
+	private readonly pvpModePicker: Input<null, boolean>;
 	private readonly spellSchoolPicker: Input<null, number>;
 	private readonly suppressDodgePicker: Input<null, boolean>;
 	private readonly damageSpreadPicker: Input<null, number>;
@@ -433,6 +434,18 @@ class TargetPicker extends Input<Encounter, TargetProto> {
 			getValue: () => this.getTarget().parryHaste,
 			setValue: (eventID: EventID, _: null, newValue: boolean) => {
 				this.getTarget().parryHaste = newValue;
+				encounter.targetsChangeEmitter.emit(eventID);
+			},
+		});
+		this.pvpModePicker = new BooleanPicker(section3, null, {
+			label: 'PvP',
+			labelTooltip: 'Whether this enemy will be able to dodge from behind.',
+			inline: true,
+			reverse: true,
+			changedEvent: () => encounter.targetsChangeEmitter,
+			getValue: () => this.getTarget().pvpMode,
+			setValue: (eventID: EventID, _: null, newValue: boolean) => {
+				this.getTarget().pvpMode = newValue;
 				encounter.targetsChangeEmitter.emit(eventID);
 			},
 		});
@@ -714,6 +727,7 @@ const ALL_TARGET_STATS: Array<{ stat: Stat; tooltip: string; extraCssClasses: Ar
 	{ stat: Stat.StatShadowResistance, tooltip: '', extraCssClasses: [] },
 	{ stat: Stat.StatAttackPower, tooltip: '', extraCssClasses: ['threat-metrics'] },
 	{ stat: Stat.StatBlockValue, tooltip: '', extraCssClasses: ['threat-metrics'] },
+	{ stat: Stat.StatResilience, tooltip: 'Reduces chance to be crit and all damage taken from players.', extraCssClasses: [] },
 ];
 
 const mobTypeEnumValues = [

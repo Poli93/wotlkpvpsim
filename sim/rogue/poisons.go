@@ -1,3 +1,8 @@
+// add more poisons to these parts
+// https://github.com/wowsims/wotlk/blob/02a97c1f348d2e1ab0b4a30dd65014fe67fdfa93/ui/core/components/detailed_results/timeline.tsx#L1210
+// https://github.com/wowsims/wotlk/blob/02a97c1f348d2e1ab0b4a30dd65014fe67fdfa93/sim/rogue/poisons.go#L169
+// https://github.com/wowsims/wotlk/blob/02a97c1f348d2e1ab0b4a30dd65014fe67fdfa93/ui/core/proto_utils/action_id.ts#L302
+// https://github.com/wowsims/wotlk/blob/02a97c1f348d2e1ab0b4a30dd65014fe67fdfa93/sim/rogue/poisons.go#L196
 package rogue
 
 import (
@@ -12,6 +17,7 @@ func (rogue *Rogue) applyPoisons() {
 	rogue.applyDeadlyPoison()
 	rogue.applyInstantPoison()
 	rogue.applyWoundPoison()
+	rogue.applyAnestheticPoison()
 }
 
 func (rogue *Rogue) registerPoisonAuras() {
@@ -132,6 +138,11 @@ func (rogue *Rogue) procDeadlyPoison(sim *core.Simulation, spell *core.Spell, re
 	rogue.DeadlyPoison.Cast(sim, result.Target)
 }
 
+func (rogue *Rogue) procAnestheticPoison(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
+	rogue.lastAnestheticPoisonProcMask = spell.ProcMask
+	rogue.AnestheticPoison[NormalProc].Cast(sim, result.Target)
+}
+
 func (rogue *Rogue) getPoisonProcMask(imbue proto.Rogue_Options_PoisonImbue) core.ProcMask {
 	var mask core.ProcMask
 	if rogue.Options.MhImbue == imbue {
@@ -161,6 +172,29 @@ func (rogue *Rogue) applyDeadlyPoison() {
 			}
 			if sim.RandomFloat("Deadly Poison") < rogue.GetDeadlyPoisonProcChance() {
 				rogue.procDeadlyPoison(sim, spell, result)
+			}
+		},
+	})
+}
+
+func (rogue *Rogue) applyAnestheticPoison() {
+	procMask := rogue.getPoisonProcMask(proto.Rogue_Options_AnestheticPoison)
+	if procMask == core.ProcMaskUnknown {
+		return
+	}
+
+	rogue.RegisterAura(core.Aura{
+		Label:    "Anesthetic Poison",
+		Duration: core.NeverExpires,
+		OnReset: func(aura *core.Aura, sim *core.Simulation) {
+			aura.Activate(sim)
+		},
+		OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
+			if !result.Landed() || !spell.ProcMask.Matches(procMask) {
+				return
+			}
+			if sim.RandomFloat("Anesthetic Poison") < 0.5 {
+				rogue.procAnestheticPoison(sim, spell, result)
 			}
 		},
 	})
@@ -215,6 +249,29 @@ func (rogue *Rogue) makeInstantPoison(procSource PoisonProcSource) *core.Spell {
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			baseDamage := sim.Roll(300, 400) + 0.09*spell.MeleeAttackPower()
+			if isShivProc {
+				spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMagicHit)
+			} else {
+				spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMagicHitAndCrit)
+			}
+		},
+	})
+}
+
+func (rogue *Rogue) makeAnestheticPoison(procSource PoisonProcSource) *core.Spell {
+	isShivProc := procSource == ShivProc
+
+	return rogue.RegisterSpell(core.SpellConfig{
+		ActionID:    core.ActionID{SpellID: 57981, Tag: int32(procSource)},
+		SpellSchool: core.SpellSchoolNature,
+		ProcMask:    core.ProcMaskWeaponProc,
+
+		DamageMultiplier: []float64{1, 1.07, 1.14, 1.20}[rogue.Talents.VilePoisons],
+		CritMultiplier:   rogue.SpellCritMultiplier(),
+		ThreatMultiplier: 1,
+
+		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+			baseDamage := sim.Roll(218, 280)
 			if isShivProc {
 				spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMagicHit)
 			} else {
@@ -293,6 +350,14 @@ func (rogue *Rogue) registerInstantPoisonSpell() {
 		rogue.makeInstantPoison(NormalProc),
 		rogue.makeInstantPoison(DeadlyProc),
 		rogue.makeInstantPoison(ShivProc),
+	}
+}
+
+func (rogue *Rogue) registerAnestheticPoisonSpell() {
+	rogue.AnestheticPoison = [3]*core.Spell{
+		rogue.makeAnestheticPoison(NormalProc),
+		rogue.makeAnestheticPoison(DeadlyProc),
+		rogue.makeAnestheticPoison(ShivProc),
 	}
 }
 

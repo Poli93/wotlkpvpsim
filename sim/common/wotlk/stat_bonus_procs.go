@@ -402,7 +402,7 @@ func init() {
 		Name:       "Mjolnir Runestone",
 		ID:         45931,
 		AuraID:     65019,
-		Bonus:      stats.Stats{stats.ArmorPenetration: 751},
+		Bonus:      stats.Stats{stats.ArmorPenetration: 665},
 		Duration:   time.Second * 10,
 		Callback:   core.CallbackOnSpellHitDealt,
 		ProcMask:   core.ProcMaskMeleeOrRanged,

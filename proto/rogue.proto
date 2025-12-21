@@ -149,6 +149,10 @@ message Rogue {
 			InstantPoison = 1;
 			DeadlyPoison = 2;
 			WoundPoison = 3;
+			AnestheticPoison = 4;
+			MindNumbingPoison = 5;
+			CripplingPoison = 6;
+
 		}
 		PoisonImbue mh_imbue = 2;
 		PoisonImbue oh_imbue = 3;

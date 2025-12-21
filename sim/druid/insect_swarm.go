@@ -1,3 +1,4 @@
+// 04/12/2025 added Glyph of Hurricane 0.30% damage increase to Insect Swarm (additive)
 package druid
 
 import (
@@ -54,7 +55,8 @@ func (druid *Druid) registerInsectSwarmSpell() {
 		DamageMultiplier: 1 +
 			0.01*float64(druid.Talents.Genesis) +
 			core.TernaryFloat64(druid.HasSetBonus(ItemSetDreamwalkerGarb, 2), 0.1, 0) +
-			core.TernaryFloat64(druid.HasMajorGlyph(proto.DruidMajorGlyph_GlyphOfInsectSwarm), 0.3, 0),
+			core.TernaryFloat64(druid.HasMajorGlyph(proto.DruidMajorGlyph_GlyphOfInsectSwarm), 0.3, 0) +
+			core.TernaryFloat64(druid.HasMajorGlyph(proto.DruidMajorGlyph_GlyphOfHurricane), 0.3, 0),
 		ThreatMultiplier: 1,
 
 		Dot: core.DotConfig{

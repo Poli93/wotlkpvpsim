@@ -286,6 +286,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecRogue, {
 			Presets.CombatCQCTalents,
 			Presets.SubtletyTalents,
 			Presets.HemoSubtletyTalents,
+			Presets.SubPvPTalents,
 		],
 		// Preset rotations that the user can quickly select.
 		rotations: [
@@ -298,6 +299,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecRogue, {
 			Presets.ROTATION_PRESET_COMBAT_CLEAVE_SND,
 			Presets.ROTATION_PRESET_COMBAT_CLEAVE_SND_EXPOSE,
 			Presets.ROTATION_PRESET_AOE,
+			Presets.ROTATION_PRESET_SUB_PVP,
 		],
 		// Preset gear configurations that the user can quickly select.
 		gear: [
@@ -317,6 +319,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecRogue, {
 			Presets.P2_PRESET_HEMO_SUB,
 			Presets.P3_PRESET_HEMO_SUB,
 			Presets.P3_PRESET_DANCE_SUB,
+			Presets.P5_PRESET_SUB_PVP,
 		],
 	},
 
