@@ -1,11 +1,13 @@
 {
     "type": "TypeAPL",
     "prepullActions": [
-        {"action":{"activateAura":{"auraId":{"spellId":1787}}},"doAtValue":{"const":{"val":"-3s"}}},
-        {"action":{"castSpell":{"spellId":{"spellId":14183}}},"doAtValue":{"const":{"val":"-2s"}}},
-        {"action":{"castSpell":{"spellId":{"spellId":36554}}},"doAtValue":{"const":{"val":"-1s"}}}
+        {"action":{"activateAura":{"auraId":{"spellId":1787}}},"doAtValue":{"const":{"val":"-2s"}}},
+        {"action":{"castSpell":{"spellId":{"spellId":14183}}},"doAtValue":{"const":{"val":"-1s"}}}
     ],
     "priorityList": [
-        {"action":{"sequence":{"name":"Opener","actions":[{"castSpell":{"spellId":{"spellId":1833}}},{"castSpell":{"spellId":{"spellId":48668}}},{"castSpell":{"spellId":{"spellId":51713}}},{"castSpell":{"spellId":{"spellId":54757}}},{"castSpell":{"spellId":{"spellId":48691}}},{"castSpell":{"spellId":{"spellId":8643}}},{"castSpell":{"spellId":{"spellId":48691}}},{"castSpell":{"spellId":{"spellId":48668}}},{"castSpell":{"spellId":{"spellId":48691}}},{"castSpell":{"spellId":{"spellId":48668}}},{"castSpell":{"spellId":{"spellId":48691}}}]}}}
+        {"action":{"sequence":{"name":"Opener","actions":[{"castSpell":{"spellId":{"spellId":1833}}},{"castSpell":{"spellId":{"spellId":48668}}},{"castSpell":{"spellId":{"spellId":51713}}},{"castSpell":{"spellId":{"spellId":54757}}},{"castSpell":{"spellId":{"spellId":36554}}},{"castSpell":{"spellId":{"spellId":48691}}},{"wait":{"duration":{"const":{"val":"1950ms"}}}},{"castSpell":{"spellId":{"spellId":8643}}}]}}},
+        {"action":{"condition":{"cmp":{"op":"OpGe","lhs":{"currentComboPoints":{}},"rhs":{"const":{"val":"4"}}}},"castSpell":{"spellId":{"spellId":48668}}}},
+        {"action":{"condition":{"and":{"vals":[{"cmp":{"op":"OpLe","lhs":{"currentComboPoints":{}},"rhs":{"const":{"val":"3"}}}},{"auraIsActive":{"auraId":{"spellId":51713}}}]}},"castSpell":{"spellId":{"spellId":48691}}}},
+        {"action":{"condition":{"cmp":{"op":"OpLe","lhs":{"currentComboPoints":{}},"rhs":{"const":{"val":"3"}}}},"castSpell":{"spellId":{"spellId":48657}}}}
     ]
 }

@@ -8,7 +8,7 @@ export class SocialLinks extends Component {
 	static buildDiscordLink(): Element {
 		const anchor = (
 			<a
-				href="https://discord.gg/p3DgvmnDCS"
+				href="https://discord.gg/cygFcrHD2p"
 				target="_blank"
 				className="discord-link link-alt"
 				dataset={{ bsToggle: 'tooltip', bsTitle: 'Join us on Discord' }}>
@@ -22,10 +22,10 @@ export class SocialLinks extends Component {
 	static buildGitHubLink(): Element {
 		const anchor = (
 			<a
-				href="https://github.com/wowsims/wotlk"
+				href="https://github.com/Poli93"
 				target="_blank"
 				className="github-link link-alt"
-				dataset={{ bsToggle: 'tooltip', bsTitle: 'Contribute on GitHub' }}>
+				dataset={{ bsToggle: 'tooltip', bsTitle: 'GitHub' }}>
 				<i className="fab fa-github fa-lg" />
 			</a>
 		);
@@ -36,11 +36,11 @@ export class SocialLinks extends Component {
 	static buildPatreonLink(): Element {
 		const anchor = (
 			<a
-				href="https://patreon.com/wowsims"
+				href="https://discord.com/users/243787909780471818"
 				target="_blank"
 				className="patreon-link link-alt"
-				dataset={{ bsToggle: 'tooltip', bsTitle: 'Support us on Patreon' }}>
-				<i className="fab fa-patreon fa-lg" /> Patreon
+				dataset={{ bsToggle: 'tooltip', bsTitle: 'Message Me' }}>
+				<i className="fab fa-envelope fa-lg" /> Contact
 			</a>
 		);
 		Tooltip.getOrCreateInstance(anchor);
