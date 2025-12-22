@@ -322,6 +322,7 @@ message SavedSettings {
 	double nibelung_average_casts = 15;
 	// hack to set a proper default value
 	bool nibelung_average_casts_set = 16;
+	bool pvp_mode = 19;
 }
 
 message SavedTalents {

@@ -41,6 +41,7 @@ func (rogue *Rogue) registerKidneyShotSpell() {
 		},
 
 		DamageMultiplier: 1,
+		CritMultiplier:   1,
 		ThreatMultiplier: 1,
 
 		Dot: core.DotConfig{
@@ -51,7 +52,7 @@ func (rogue *Rogue) registerKidneyShotSpell() {
 			TickLength:    time.Second * 6,
 
 			OnSnapshot: func(sim *core.Simulation, target *core.Unit, dot *core.Dot, _ bool) {
-				dot.SnapshotBaseDamage = 350 + 0.03*dot.Spell.MeleeAttackPower()
+				dot.SnapshotBaseDamage = 0
 				attackTable := dot.Spell.Unit.AttackTables[target.UnitIndex]
 				dot.SnapshotAttackerMultiplier = dot.Spell.AttackerDamageMultiplier(attackTable)
 				target.PseudoStats.Stunned = true

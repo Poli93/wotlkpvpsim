@@ -605,7 +605,7 @@ export class Sim {
 			phase: OtherConstants.CURRENT_PHASE,
 			faction: Faction.Alliance,
 			showDamageMetrics: !isHealingSim,
-			//showThreatMetrics: isTankSim, 
+			//showThreatMetrics: isTankSim,  
 			showThreatMetrics: true, // changed to always (Idan)
 			showHealingMetrics: isHealingSim,
 			language: this.getLanguage(), // Don't change language.

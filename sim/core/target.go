@@ -149,8 +149,7 @@ func NewTarget(options *proto.Target, targetIndex int32) *Target {
 	target.PseudoStats.CanBlock = true
 	target.PseudoStats.CanParry = true
 	target.PseudoStats.ParryHaste = options.ParryHaste
-	// target.PseudoStats.PvpMode = options.PvpMode
-	target.PseudoStats.PvpMode = true // Force PvP Mode enabled for debugging
+	target.PseudoStats.PvpMode = options.PvpMode
 	target.PseudoStats.InFrontOfTarget = true
 	target.PseudoStats.DamageSpread = options.DamageSpread
 
@@ -163,7 +162,9 @@ func NewTarget(options *proto.Target, targetIndex int32) *Target {
 }
 
 func (target *Target) Reset(sim *Simulation) {
+	pvpMode := target.PseudoStats.PvpMode // Gemini is a fucking moron (Idan) (Is this necessary?)
 	target.Unit.reset(sim, nil)
+	target.PseudoStats.PvpMode = pvpMode // Gemini is a fucking moron (Idan) (Is this necessary?)
 	target.SetGCDTimer(sim, 0)
 	if target.AI != nil {
 		target.AI.Reset(sim)
@@ -223,31 +224,17 @@ func NewAttackTable(attacker *Unit, defender *Unit) *AttackTable {
 	}
 
 	if defender.Type == EnemyUnit {
-		if defender.PseudoStats.PvpMode { // idan
-			table.BaseSpellMissChance = UnitLevelFloat64(defender.Level, 0.04, 0.05, 0.06, 0.17)
-			table.BaseMissChance = 0.80
-			table.BaseBlockChance = 0.05 // defender.stats[stats.Block] / BlockRatingPerBlockChance / 100
-			table.BaseGlanceChance = UnitLevelFloat64(defender.Level, 0.06, 0.12, 0.18, 0.24)
-			table.GlanceMultiplier = UnitLevelFloat64(defender.Level, 0.95, 0.95, 0.85, 0.75)
-			table.BaseDodgeChance = defender.stats[stats.Dodge]/DodgeRatingPerDodgeChance/100 + defender.PseudoStats.BaseDodge // HACKFIX
-			table.BaseParryChance = defender.stats[stats.Parry]/ParryRatingPerParryChance/100 + defender.PseudoStats.BaseParry
-			//table.BaseGlanceChance = 0 // RESEARCH
-			//table.GlanceMultiplier = 1.0
-			table.MeleeCritSuppression = defender.stats[stats.Resilience] / ResilienceRatingPerCritReductionChance / 100
-			table.SpellCritSuppression = defender.stats[stats.Resilience] / ResilienceRatingPerCritReductionChance / 100
-		} else {
-			// Assumes attacker (the Player) is level 80.
-			table.BaseSpellMissChance = UnitLevelFloat64(defender.Level, 0.04, 0.05, 0.06, 0.17)
-			table.BaseMissChance = UnitLevelFloat64(defender.Level, 0.05, 0.055, 0.06, 0.08)
-			table.BaseBlockChance = 0.05
-			table.BaseDodgeChance = UnitLevelFloat64(defender.Level, 0.05, 0.055, 0.06, 0.065)
-			table.BaseParryChance = UnitLevelFloat64(defender.Level, 0.05, 0.055, 0.06, 0.14)
-			table.BaseGlanceChance = UnitLevelFloat64(defender.Level, 0.06, 0.12, 0.18, 0.24)
+		// Assumes attacker (the Player) is level 80.
+		table.BaseSpellMissChance = UnitLevelFloat64(defender.Level, 0.04, 0.05, 0.06, 0.17)
+		table.BaseMissChance = UnitLevelFloat64(defender.Level, 0.05, 0.055, 0.06, 0.08)
+		table.BaseBlockChance = 0.05
+		table.BaseDodgeChance = UnitLevelFloat64(defender.Level, 0.05, 0.055, 0.06, 0.065)
+		table.BaseParryChance = UnitLevelFloat64(defender.Level, 0.05, 0.055, 0.06, 0.14)
+		table.BaseGlanceChance = UnitLevelFloat64(defender.Level, 0.06, 0.12, 0.18, 0.24)
 
-			table.GlanceMultiplier = UnitLevelFloat64(defender.Level, 0.95, 0.95, 0.85, 0.75)
-			table.MeleeCritSuppression = UnitLevelFloat64(defender.Level, 0, 0.01, 0.02, 0.048) + defender.stats[stats.Resilience]/ResilienceRatingPerCritReductionChance/100
-			table.SpellCritSuppression = UnitLevelFloat64(defender.Level, 0, 0, 0.003, 0.021) + defender.stats[stats.Resilience]/ResilienceRatingPerCritReductionChance/100
-		}
+		table.GlanceMultiplier = UnitLevelFloat64(defender.Level, 0.95, 0.95, 0.85, 0.75)
+		table.MeleeCritSuppression = UnitLevelFloat64(defender.Level, 0, 0.01, 0.02, 0.048)
+		table.SpellCritSuppression = UnitLevelFloat64(defender.Level, 0, 0, 0.003, 0.021)
 	} else {
 		// Assumes defender (the Player) is level 80.
 		table.BaseSpellMissChance = 0.05
@@ -255,9 +242,6 @@ func NewAttackTable(attacker *Unit, defender *Unit) *AttackTable {
 		table.BaseBlockChance = UnitLevelFloat64(attacker.Level, 0.05, 0.048, 0.046, 0.044)
 		table.BaseDodgeChance = UnitLevelFloat64(attacker.Level, 0, -0.002, -0.004, -0.006)
 		table.BaseParryChance = UnitLevelFloat64(attacker.Level, 0, -0.002, -0.004, -0.006)
-
-		//table.MeleeCritSuppression = defender.stats[stats.Resilience] / ResilienceRatingPerCritReductionChance / 100 // idan
-		//table.SpellCritSuppression = defender.stats[stats.Resilience] / ResilienceRatingPerCritReductionChance / 100 // idan
 	}
 
 	return table

@@ -432,6 +432,14 @@ func (result *SpellResult) applyAttackTableDodge(spell *Spell, attackTable *Atta
 		return false
 	}
 
+	if result.Target.PseudoStats.PvpMode && result.Target.PseudoStats.Stunned {
+		return false
+	}
+
+	if result.Target.PseudoStats.PvpMode && !spell.Unit.PseudoStats.InFrontOfTarget {
+		return false
+	}
+
 	*chance += max(0, attackTable.BaseDodgeChance-spell.ExpertisePercentage()-spell.Unit.PseudoStats.DodgeReduction)
 
 	if roll < *chance {
@@ -456,6 +464,10 @@ func (result *SpellResult) applyAttackTableParry(spell *Spell, attackTable *Atta
 }
 
 func (result *SpellResult) applyAttackTableGlance(spell *Spell, attackTable *AttackTable, roll float64, chance *float64) bool {
+	if result.Target.PseudoStats.PvpMode {
+		return false
+	}
+
 	*chance += attackTable.BaseGlanceChance
 
 	if roll < *chance {

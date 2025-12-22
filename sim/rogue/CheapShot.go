@@ -55,9 +55,11 @@ func (rogue *Rogue) registerCheapShotSpell() {
 				dot.SnapshotBaseDamage = 0 // hackfix
 				//attackTable := dot.Spell.Unit.AttackTables[target.UnitIndex]
 				dot.SnapshotAttackerMultiplier = 1 // hackfix
+				target.PseudoStats.Stunned = true
 			},
 			OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
 				dot.CalcAndDealPeriodicSnapshotDamage(sim, target, dot.Spell.OutcomeAlwaysHit)
+				target.PseudoStats.Stunned = false
 			},
 		},
 

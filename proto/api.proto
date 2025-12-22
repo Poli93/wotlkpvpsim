@@ -81,6 +81,7 @@ message Player {
 	double nibelung_average_casts = 43;
 	// hack to set a proper default value
 	bool nibelung_average_casts_set = 44;
+	bool pvp_mode = 47;
 }
 
 message Party {

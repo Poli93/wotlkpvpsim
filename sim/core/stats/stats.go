@@ -405,6 +405,7 @@ func NewPseudoStats() PseudoStats {
 		// Target effects.
 		DamageTakenMultiplier:       1,
 		SchoolDamageTakenMultiplier: NewSchoolFloatArray(),
+		PvpMode:                     false,
 
 		DiseaseDamageTakenMultiplier:          1,
 		PeriodicPhysicalDamageTakenMultiplier: 1,
