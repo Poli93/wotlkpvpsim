@@ -18,10 +18,11 @@ func (warlock *Warlock) registerChaosBoltSpell() {
 	// TODO If there's bosses with elevated fire resistances, we'd need another spell flag,
 	//  or add an unlimited amount of "bonusSpellPenetration".
 	warlock.ChaosBolt = warlock.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: 59172},
-		SpellSchool: core.SpellSchoolFire,
-		ProcMask:    core.ProcMaskSpellDamage,
-		Flags:       core.SpellFlagAPL,
+		ActionID:     core.ActionID{SpellID: 59172},
+		SpellSchool:  core.SpellSchoolFire,
+		ProcMask:     core.ProcMaskSpellDamage,
+		Flags:        core.SpellFlagAPL,
+		MissileSpeed: 20,
 
 		ManaCost: core.ManaCostOptions{
 			BaseCost:   0.07,
@@ -48,7 +49,9 @@ func (warlock *Warlock) registerChaosBoltSpell() {
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			baseDamage := sim.Roll(1429, 1813) + spellCoeff*spell.SpellPower()
-			spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMagicCrit)
+			spell.WaitTravelTime(sim, func(sim *core.Simulation) {
+				spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMagicCrit)
+			})
 		},
 	})
 }

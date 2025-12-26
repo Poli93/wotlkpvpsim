@@ -19,7 +19,7 @@ func (shaman *Shaman) newLightningBoltSpellConfig(isLightningOverload bool) core
 		time.Millisecond*2500,
 		isLightningOverload)
 
-	spellConfig.MissileSpeed = 24
+	spellConfig.MissileSpeed = 20
 
 	if shaman.HasMajorGlyph(proto.ShamanMajorGlyph_GlyphOfLightningBolt) {
 		spellConfig.DamageMultiplier += 0.04

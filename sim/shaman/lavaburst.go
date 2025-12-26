@@ -75,13 +75,15 @@ func (shaman *Shaman) registerLavaBurstSpell() {
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			baseDamage := dmgBonus + sim.Roll(1192, 1518) + spellCoeff*spell.SpellPower()
 			result := spell.CalcDamage(sim, target, baseDamage, spell.OutcomeMagicHitAndCrit)
-			if lvbDotSpell != nil && result.Landed() {
-				dot := lvbDotSpell.Dot(target)
-				dot.SnapshotBaseDamage = result.Damage * 0.1 / float64(dot.NumberOfTicks)
-				dot.SnapshotAttackerMultiplier = 1
-				dot.Spell.Cast(sim, target)
-			}
-			spell.DealDamage(sim, result)
+			spell.WaitTravelTime(sim, func(sim *core.Simulation) {
+				if lvbDotSpell != nil && result.Landed() {
+					dot := lvbDotSpell.Dot(target)
+					dot.SnapshotBaseDamage = result.Damage * 0.1 / float64(dot.NumberOfTicks)
+					dot.SnapshotAttackerMultiplier = 1
+					dot.Spell.Cast(sim, target)
+				}
+				spell.DealDamage(sim, result)
+			})
 		},
 	})
 }
