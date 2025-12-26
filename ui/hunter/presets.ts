@@ -151,7 +151,7 @@ export const DefaultConsumes = Consumes.create({
 });
 
 export const OtherDefaults = {
-	distanceFromTarget: 20,
+	distanceFromTarget: 0,
 	//profession1: Profession.Engineering,
 	//profession2: Profession.Jewelcrafting,
 };
