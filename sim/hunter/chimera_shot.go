@@ -67,10 +67,11 @@ func (hunter *Hunter) registerChimeraShotSpell() {
 
 func (hunter *Hunter) chimeraShotSerpentStingSpell() *core.Spell {
 	return hunter.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: 53353},
-		SpellSchool: core.SpellSchoolNature,
-		ProcMask:    core.ProcMaskRangedSpecial,
-		Flags:       core.SpellFlagMeleeMetrics,
+		ActionID:     core.ActionID{SpellID: 53353},
+		SpellSchool:  core.SpellSchoolNature,
+		ProcMask:     core.ProcMaskRangedSpecial,
+		Flags:        core.SpellFlagMeleeMetrics,
+		MissileSpeed: 40,
 
 		DamageMultiplierAdditive: 1 +
 			0.1*float64(hunter.Talents.ImprovedStings) +
@@ -83,7 +84,9 @@ func (hunter *Hunter) chimeraShotSerpentStingSpell() *core.Spell {
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			baseDamage := 242 + 0.04*spell.RangedAttackPower(target)
-			spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeRangedCritOnly)
+			spell.WaitTravelTime(sim, func(sim *core.Simulation) {
+				spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeRangedCritOnly)
+			})
 		},
 	})
 }
