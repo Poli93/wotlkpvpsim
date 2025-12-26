@@ -12,10 +12,11 @@ func (hunter *Hunter) registerSilencingShotSpell() {
 	}
 
 	hunter.SilencingShot = hunter.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: 34490},
-		SpellSchool: core.SpellSchoolPhysical,
-		ProcMask:    core.ProcMaskRangedSpecial,
-		Flags:       core.SpellFlagMeleeMetrics | core.SpellFlagIncludeTargetBonusDamage | core.SpellFlagAPL,
+		ActionID:     core.ActionID{SpellID: 34490},
+		SpellSchool:  core.SpellSchoolPhysical,
+		ProcMask:     core.ProcMaskRangedSpecial,
+		Flags:        core.SpellFlagMeleeMetrics | core.SpellFlagIncludeTargetBonusDamage | core.SpellFlagAPL,
+		MissileSpeed: 60,
 
 		ManaCost: core.ManaCostOptions{
 			BaseCost:   0.06,
@@ -38,7 +39,9 @@ func (hunter *Hunter) registerSilencingShotSpell() {
 				hunter.AmmoDamageBonus +
 				spell.BonusWeaponDamage()
 
-			spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeRangedHitAndCrit)
+			spell.WaitTravelTime(sim, func(sim *core.Simulation) {
+				spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeRangedHitAndCrit)
+			})
 
 			// Add a check for later so we use ASAP when it comes off CD.
 			core.StartDelayedAction(sim, core.DelayedActionOptions{
