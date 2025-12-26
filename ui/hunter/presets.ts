@@ -149,3 +149,9 @@ export const DefaultConsumes = Consumes.create({
 	food: Food.FoodFishFeast,
 	petFood: PetFood.PetFoodSpicedMammothTreats,
 });
+
+export const OtherDefaults = {
+	distanceFromTarget: 20,
+	//profession1: Profession.Engineering,
+	//profession2: Profession.Jewelcrafting,
+};

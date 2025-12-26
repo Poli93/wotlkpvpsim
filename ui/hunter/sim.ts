@@ -176,6 +176,8 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecHunter, {
 		talents: Presets.SurvivalTalents.data,
 		// Default spec-specific settings.
 		specOptions: Presets.DefaultOptions,
+		// Default: Other Settings
+		other: Presets.OtherDefaults,
 		// Default raid/party buffs settings.
 		raidBuffs: RaidBuffs.create({
 			arcaneBrilliance: true,
@@ -233,6 +235,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecHunter, {
 			HunterInputs.TimeToTrapWeaveMs,
 			HunterInputs.SniperTrainingUptime,
 			OtherInputs.TankAssignment,
+			OtherInputs.DistanceFromTarget,
 			OtherInputs.InFrontOfTarget,
 		],
 	},

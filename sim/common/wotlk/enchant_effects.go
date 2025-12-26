@@ -273,10 +273,11 @@ func init() {
 		actionID := core.ActionID{SpellID: 54757}
 
 		spell := character.GetOrRegisterSpell(core.SpellConfig{
-			ActionID:    actionID,
-			SpellSchool: core.SpellSchoolFire,
-			ProcMask:    core.ProcMaskEmpty,
-			Flags:       core.SpellFlagNoOnCastComplete,
+			ActionID:     actionID,
+			SpellSchool:  core.SpellSchoolFire,
+			ProcMask:     core.ProcMaskEmpty,
+			Flags:        core.SpellFlagNoOnCastComplete,
+			MissileSpeed: 31,
 
 			Cast: core.CastConfig{
 				CD: core.Cooldown{
@@ -294,7 +295,9 @@ func init() {
 			ThreatMultiplier: 1,
 
 			ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-				spell.CalcAndDealDamage(sim, target, sim.Roll(1654, 2020), spell.OutcomeMagicCrit)
+				spell.WaitTravelTime(sim, func(sim *core.Simulation) {
+					spell.CalcAndDealDamage(sim, target, sim.Roll(1654, 2020), spell.OutcomeMagicCrit)
+				})
 			},
 		})
 

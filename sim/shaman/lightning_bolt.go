@@ -19,6 +19,8 @@ func (shaman *Shaman) newLightningBoltSpellConfig(isLightningOverload bool) core
 		time.Millisecond*2500,
 		isLightningOverload)
 
+	spellConfig.MissileSpeed = 24
+
 	if shaman.HasMajorGlyph(proto.ShamanMajorGlyph_GlyphOfLightningBolt) {
 		spellConfig.DamageMultiplier += 0.04
 	}
@@ -30,10 +32,11 @@ func (shaman *Shaman) newLightningBoltSpellConfig(isLightningOverload bool) core
 	var lbDotSpell *core.Spell
 	if !isLightningOverload && shaman.HasSetBonus(ItemSetWorldbreakerGarb, 4) {
 		lbDotSpell = shaman.RegisterSpell(core.SpellConfig{
-			ActionID:         core.ActionID{SpellID: 64930},
-			SpellSchool:      core.SpellSchoolNature,
-			ProcMask:         core.ProcMaskEmpty,
-			Flags:            core.SpellFlagNoOnCastComplete | core.SpellFlagIgnoreModifiers,
+			ActionID:    core.ActionID{SpellID: 64930},
+			SpellSchool: core.SpellSchoolNature,
+			ProcMask:    core.ProcMaskEmpty,
+			Flags:       core.SpellFlagNoOnCastComplete | core.SpellFlagIgnoreModifiers,
+
 			DamageMultiplier: 1,
 			ThreatMultiplier: 1,
 
@@ -65,22 +68,23 @@ func (shaman *Shaman) newLightningBoltSpellConfig(isLightningOverload bool) core
 		baseDamage := dmgBonus + sim.Roll(719, 819) + spellCoeff*spell.SpellPower()
 		result := spell.CalcDamage(sim, target, baseDamage, spell.OutcomeMagicHitAndCrit)
 
-		if !isLightningOverload && lbDotSpell != nil && result.DidCrit() {
-			lbDot := lbDotSpell.Dot(target)
+		spell.WaitTravelTime(sim, func(sim *core.Simulation) {
+			if !isLightningOverload && lbDotSpell != nil && result.DidCrit() {
+				lbDot := lbDotSpell.Dot(target)
 
-			newDamage := result.Damage * 0.08
-			outstandingDamage := core.TernaryFloat64(lbDot.IsActive(), lbDot.SnapshotBaseDamage*float64(lbDot.NumberOfTicks-lbDot.TickCount), 0)
+				newDamage := result.Damage * 0.08
+				outstandingDamage := core.TernaryFloat64(lbDot.IsActive(), lbDot.SnapshotBaseDamage*float64(lbDot.NumberOfTicks-lbDot.TickCount), 0)
 
-			lbDot.SnapshotBaseDamage = (outstandingDamage + newDamage) / float64(lbDot.NumberOfTicks)
-			lbDot.SnapshotAttackerMultiplier = 1
-			lbDotSpell.Cast(sim, target)
-		}
+				lbDot.SnapshotBaseDamage = (outstandingDamage + newDamage) / float64(lbDot.NumberOfTicks)
+				lbDot.SnapshotAttackerMultiplier = 1
+				lbDotSpell.Cast(sim, target)
+			}
 
-		if canLO && result.Landed() && sim.RandomFloat("LB Lightning Overload") < lightningOverloadChance {
-			shaman.LightningBoltLO.Cast(sim, target)
-		}
-
-		spell.DealDamage(sim, result)
+			if canLO && result.Landed() && sim.RandomFloat("LB Lightning Overload") < lightningOverloadChance {
+				shaman.LightningBoltLO.Cast(sim, target)
+			}
+			spell.DealDamage(sim, result)
+		})
 	}
 
 	return spellConfig
