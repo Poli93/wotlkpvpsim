@@ -51,11 +51,14 @@ type Warrior struct {
 	BerserkerRage        *core.Spell
 	Bloodthirst          *core.Spell
 	DemoralizingShout    *core.Spell
+	Hamstring            *core.Spell
 	Devastate            *core.Spell
 	Execute              *core.Spell
 	MortalStrike         *core.Spell
 	Overpower            *core.Spell
 	Rend                 *core.Spell
+	Intercept            *core.Spell
+	Charge               *core.Spell
 	Revenge              *core.Spell
 	ShieldBlock          *core.Spell
 	ShieldSlam           *core.Spell
@@ -87,6 +90,9 @@ type Warrior struct {
 	ShieldBlockAura *core.Aura
 
 	DemoralizingShoutAuras core.AuraArray
+	ChargeAuras            core.AuraArray
+	HamstringAuras         core.AuraArray
+	InterceptAuras         core.AuraArray
 	SunderArmorAuras       core.AuraArray
 	ThunderClapAuras       core.AuraArray
 }
@@ -133,6 +139,9 @@ func (warrior *Warrior) Initialize() {
 	warrior.registerConcussionBlowSpell()
 	warrior.RegisterHeroicThrow()
 	warrior.RegisterRendSpell()
+	warrior.registerHamstringSpell()
+	warrior.registerInterceptSpell()
+	warrior.registerChargeSpell()
 
 	warrior.SunderArmor = warrior.newSunderArmorSpell(false)
 	warrior.SunderArmorDevastate = warrior.newSunderArmorSpell(true)

@@ -559,6 +559,17 @@ func init() {
 		}))
 	})
 
+	core.NewItemEffect(51426, func(agent core.Agent) {
+		druid := agent.(DruidAgent).GetDruid()
+
+		druid.RegisterAura(core.Aura{
+			Label: "Maim Energy Reduction",
+			OnInit: func(aura *core.Aura, sim *core.Simulation) {
+				druid.Maim.DefaultCast.Cost -= 15
+			},
+		})
+	})
+
 	makeGladiatorIdolEffect := func(itemId int32, spellId int32, atkPwr float64, numSeconds int, label string) {
 		core.NewItemEffect(itemId, func(agent core.Agent) {
 			druid := agent.(DruidAgent).GetDruid()

@@ -7,6 +7,15 @@ import (
 	"github.com/wowsims/wotlk/sim/core/stats"
 )
 
+const (
+	WrathfulPvPGloves   = 51542
+	RelentlessPvPGloves = 40810
+	FuriousPvPGloves    = 40807
+	DeadlyPvPGloves     = 40804
+	HatefulPvPGloves    = 40801
+	SavagePvPGloves     = 40797
+)
+
 /////////////////////////////////////////////////////////////////
 // TBC Item set
 /////////////////////////////////////////////////////////////////
@@ -20,6 +29,19 @@ var ItemSetOnslaughtArmor = core.NewItemSet(core.ItemSet{
 		4: func(agent core.Agent) {
 			// Increases the damage of your Shield Slam ability by 10%.
 			// Handled in shield_slam.go.
+		},
+	},
+})
+
+var ItemSetPvpGloves = core.NewItemSet(core.ItemSet{
+	Name: "Onslaught Battlegear",
+	Bonuses: map[int32]core.ApplyEffect{
+		2: func(agent core.Agent) {
+			// Reduces the rage cost of your Execute ability by 3.
+		},
+		4: func(agent core.Agent) {
+			// Increases the damage of your Mortal Strike and Bloodthirst abilities by 5%.
+			// Handled in bloodthirst.go and mortal_strike.go.
 		},
 	},
 })
@@ -277,4 +299,15 @@ var ItemSetYmirjarLordsBattlegear = core.NewItemSet(core.ItemSet{
 })
 
 func init() {
+
+	core.NewItemEffect(51542, func(agent core.Agent) {
+		warrior := agent.(WarriorAgent).GetWarrior()
+
+		warrior.RegisterAura(core.Aura{
+			Label: "Hamstring Rage Reduction",
+			OnInit: func(aura *core.Aura, sim *core.Simulation) {
+				warrior.Hamstring.DefaultCast.Cost -= 3
+			},
+		})
+	})
 }
