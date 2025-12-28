@@ -43,6 +43,7 @@ type Paladin struct {
 	AvengingWrath         *core.Spell
 	DivineProtection      *core.Spell
 	SovDotSpell           *core.Spell
+	HammerOfJustice       *core.Spell
 	// SealOfWisdom        *core.Spell
 	// SealOfLight         *core.Spell
 
@@ -63,6 +64,8 @@ type Paladin struct {
 	// SealOfLightAura         *core.Aura
 
 	ArtOfWarInstantCast *core.Aura
+
+	HoJAuras core.AuraArray
 
 	SpiritualAttunementMetrics *core.ResourceMetrics
 
@@ -150,6 +153,7 @@ func (paladin *Paladin) Initialize() {
 	paladin.registerDivinePleaSpell()
 	paladin.registerDivineProtectionSpell()
 	paladin.registerForbearanceDebuff()
+	paladin.registerHammerOfJusticeSpell()
 
 	for i := int32(0); i < paladin.Env.GetNumTargets(); i++ {
 		unit := paladin.Env.GetTargetUnit(i)

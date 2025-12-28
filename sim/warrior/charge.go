@@ -37,6 +37,10 @@ func (warrior *Warrior) registerChargeSpell() {
 				GCD: core.GCDDefault,
 			},
 			IgnoreHaste: true,
+			CD: core.Cooldown{
+				Timer:    warrior.NewTimer(),
+				Duration: 15,
+			},
 		},
 
 		ThreatMultiplier: 1,

@@ -37,8 +37,15 @@ func (warrior *Warrior) registerInterceptSpell() {
 				GCD: core.GCDDefault,
 			},
 			IgnoreHaste: true,
+			CD: core.Cooldown{
+				Timer:    warrior.NewTimer(),
+				Duration: 30,
+				//Duration: warrior.intensifyRageCooldown(time.Minute * 5),
+			},
 		},
 
+		DamageMultiplier: 1,
+		CritMultiplier:   warrior.critMultiplier(mh),
 		ThreatMultiplier: 1,
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
