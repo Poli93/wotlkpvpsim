@@ -62,6 +62,7 @@ type Hunter struct {
 	ScorpidSting    *core.Spell
 	SerpentSting    *core.Spell
 	SilencingShot   *core.Spell
+	ScatterShot     *core.Spell
 	SteadyShot      *core.Spell
 	Volley          *core.Spell
 
@@ -128,6 +129,7 @@ func (hunter *Hunter) Initialize() {
 	hunter.registerScorpidStingSpell()
 	hunter.registerSerpentStingSpell()
 	hunter.registerSilencingShotSpell()
+	hunter.registerScatterShotSpell()
 	hunter.registerSteadyShotSpell()
 	hunter.registerVolleySpell()
 
