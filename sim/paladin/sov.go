@@ -197,7 +197,11 @@ func (paladin *Paladin) registerSealOfVengeanceSpellAndAura() {
 				paladin.HammerOfTheRighteous,
 				paladin.CrusaderStrike,
 				paladin.DivineStorm,
-				paladin.HammerOfWrath,
+				// after blizz hotfixed HoW using ranged AP instead of melee AP it has started procing SoV, Aggrend commented as NAB
+				// https://github.com/ClassicWoWCommunity/mop-classic-bugs/issues/519
+				// https://github.com/ClassicWoWCommunity/mop-classic-bugs/issues/538
+				// https://github.com/ClassicWoWCommunity/mop-classic-bugs/issues/625
+				//paladin.HammerOfWrath, // Hammer of Wrath can't proc SoV/SoC in 3.3.5 but could in 3.4.5
 				paladin.ShieldOfRighteousness,
 			}
 			isApplicableSpell := false
