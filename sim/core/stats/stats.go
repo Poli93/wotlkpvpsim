@@ -344,6 +344,7 @@ type PseudoStats struct {
 	CanBlock bool
 	CanParry bool
 	Stunned  bool // prevents blocks, dodges, and parries
+	Feared   bool
 
 	ParryHaste bool
 	PvpMode    bool
