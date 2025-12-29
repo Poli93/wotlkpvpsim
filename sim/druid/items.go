@@ -588,7 +588,7 @@ func init() {
 	makeGladiatorIdolEffect(42574, 60693, 94, 6, "Savage Gladiator's Idol of Resolve")
 	makeGladiatorIdolEffect(42587, 60695, 106, 6, "Hateful Gladiator's Idol of Resolve")
 	makeGladiatorIdolEffect(42588, 60696, 120, 10, "Deadly Gladiator's Idol of Resolve")
-	makeGladiatorIdolEffect(42589, 60698, 152, 10, "Furious Gladiator's Idol of Resolve")
+	makeGladiatorIdolEffect(42589, 60698, 144, 10, "Furious Gladiator's Idol of Resolve")
 	makeGladiatorIdolEffect(42591, 60700, 172, 10, "Relentless Gladiator's Idol of Resolve")
 	makeGladiatorIdolEffect(51429, 60701, 204, 10, "Wrathful Gladiator's Idol of Resolve")
 }
