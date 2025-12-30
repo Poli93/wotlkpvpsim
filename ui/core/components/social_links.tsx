@@ -8,7 +8,7 @@ export class SocialLinks extends Component {
 	static buildDiscordLink(): Element {
 		const anchor = (
 			<a
-				href="https://discord.gg/cygFcrHD2p"
+				href="https://discord.gg/p3DgvmnDCS"
 				target="_blank"
 				className="discord-link link-alt"
 				dataset={{ bsToggle: 'tooltip', bsTitle: 'Join us on Discord' }}>
