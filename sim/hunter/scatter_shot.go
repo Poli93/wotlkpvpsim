@@ -23,6 +23,10 @@ func (hunter *Hunter) registerScatterShotSpell() {
 			Multiplier: 1 - 0.03*float64(hunter.Talents.Efficiency),
 		},
 		Cast: core.CastConfig{
+			DefaultCast: core.Cast{
+				GCD: core.GCDDefault,
+			},
+			IgnoreHaste: true, // Hunter GCD is locked at 1.5s
 			CD: core.Cooldown{
 				Timer:    hunter.NewTimer(),
 				Duration: time.Second * 30,
