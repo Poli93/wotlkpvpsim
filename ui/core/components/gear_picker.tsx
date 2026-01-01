@@ -163,10 +163,7 @@ export class ItemRenderer extends Component {
 		} else {
 			this.nameElem.querySelector('.heroic-label')?.remove();
 		}
-		let ilvl = newItem.item.ilvl;
-		if (ilvl == 239) ilvl = 226;
-		else if (ilvl == 252) ilvl = 239;
-		this.ilvlElem.textContent = ilvl.toString();
+		this.ilvlElem.textContent = newItem.item.ilvl.toString();
 
 		setItemQualityCssClass(this.nameElem, newItem.item.quality);
 
@@ -1121,12 +1118,8 @@ export class ItemList<T> {
 			listItemElem.appendChild(
 				<div className="selector-modal-list-item-source-container">{this.getSourceInfo(itemData.item as unknown as Item, this.player.sim)}</div>,
 			);
-			let ilvl = (itemData.item as unknown as Item).ilvl;
-			if (ilvl == 239) ilvl = 226;
-			else if (ilvl == 252) ilvl = 239;
-
 			listItemElem.appendChild(
-				<div className="selector-modal-list-item-ilvl-container">{ilvl}</div>,
+				<div className="selector-modal-list-item-ilvl-container">{(itemData.item as unknown as Item).ilvl}</div>,
 			);
 		}
 
