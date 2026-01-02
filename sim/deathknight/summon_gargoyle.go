@@ -103,18 +103,24 @@ func (dk *Deathknight) NewGargoyle() *GargoylePet {
 
 	gargoyle.OnPetEnable = func(sim *core.Simulation) {
 		gargoyle.PseudoStats.CastSpeedMultiplier = 1 // guardians are not affected by raid buffs
+		//gargoyle.PseudoStats.MeleeHasteRatingPerHastePercent = dk.PseudoStats.MeleeHasteRatingPerHastePercent // fix for gary?
 		gargoyle.MultiplyCastSpeed(dk.PseudoStats.MeleeSpeedMultiplier)
 
 		// "Nerfed Gargoyle" dynamically updates with owner's haste and melee speed
-		gargoyle.EnableDynamicMeleeSpeed(func(amount float64) {
-			gargoyle.MultiplyCastSpeed(amount)
-		})
+		// revert gargoyle dynamic haste for 3.3.5
+		/*
+			gargoyle.EnableDynamicMeleeSpeed(func(amount float64) {
+				gargoyle.MultiplyCastSpeed(amount)
+			})
 
-		gargoyle.EnableDynamicStats(func(ownerStats stats.Stats) stats.Stats {
-			return stats.Stats{
-				stats.SpellHaste: ownerStats[stats.MeleeHaste] * PetSpellHasteScale,
-			}
-		})
+
+			// revert gargoyle dynamic haste for 3.3.5
+
+			gargoyle.EnableDynamicStats(func(ownerStats stats.Stats) stats.Stats {
+				return stats.Stats{
+					stats.SpellHaste: ownerStats[stats.MeleeHaste] * PetSpellHasteScale,
+				}
+			}) */
 	}
 
 	dk.AddPet(gargoyle)
@@ -159,7 +165,16 @@ func (garg *GargoylePet) registerGargoyleStrikeSpell() {
 			result := spell.CalcDamage(sim, target, baseDamage, spell.OutcomeMagicHitAndCrit)
 			spell.DealDamage(sim, result)
 
-			garg.GargoyleStrike.Cast(sim, garg.CurrentTarget)
+			// introduce a 400ms delay
+			pa := core.PendingAction{
+				NextActionAt: sim.CurrentTime + time.Millisecond*400,
+				Priority:     core.ActionPriorityAuto,
+				OnAction: func(s *core.Simulation) {
+					// Check if gargoyle is still alive/enabled before casting again
+					garg.GargoyleStrike.Cast(sim, garg.CurrentTarget)
+				},
+			}
+			sim.AddPendingAction(&pa)
 		},
 	})
 }
