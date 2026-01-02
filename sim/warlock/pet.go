@@ -330,6 +330,7 @@ func (warlock *Warlock) makeStatInheritance() core.PetStatInheritance {
 		// the result and then add the hit percent from suppression/ff
 
 		// does correctly not include ff/misery
+		// reverted to flooring hit rating to match 3.3.5a (Idan)
 		ownerHitChance := ownerStats[stats.SpellHit] / core.SpellHitRatingPerHitChance
 
 		// TODO: Account for sunfire/soulfrost
@@ -342,7 +343,7 @@ func (warlock *Warlock) makeStatInheritance() core.PetStatInheritance {
 			stats.SpellPenetration: ownerStats[stats.SpellPenetration],
 			stats.SpellCrit:        improvedDemonicTactics * 0.1 * ownerStats[stats.SpellCrit],
 			stats.MeleeCrit:        improvedDemonicTactics * 0.1 * ownerStats[stats.SpellCrit],
-			stats.MeleeHit:         ownerHitChance * core.MeleeHitRatingPerHitChance,
+			stats.MeleeHit:         math.Floor(ownerHitChance) * core.MeleeHitRatingPerHitChance,
 			stats.SpellHit:         math.Floor(ownerStats[stats.SpellHit] / 12.0 * 17.0),
 			// TODO: revisit
 			stats.Expertise: (ownerStats[stats.SpellHit] / core.SpellHitRatingPerHitChance) *

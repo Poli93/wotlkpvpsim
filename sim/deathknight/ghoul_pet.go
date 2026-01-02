@@ -21,12 +21,21 @@ type GhoulPet struct {
 
 func (dk *Deathknight) NewArmyGhoulPet(_ int) *GhoulPet {
 	// Remove any hit that would be given by NocS as it does not translate to pets
-	var nocsHit float64
+	// reverted to 3.3.5 (Idan) -- hackfix meantime
+	/*
+		var nocsHit float64
+		if dk.nervesOfColdSteelActive() {
+			nocsHit = float64(dk.Talents.NervesOfColdSteel) * core.MeleeHitRatingPerHitChance
+		}
+		if dk.HasDraeneiHitAura {
+			nocsHit += 1 * core.MeleeHitRatingPerHitChance
+		} */
+	nocsHit := 0.0
 	if dk.nervesOfColdSteelActive() {
-		nocsHit = float64(dk.Talents.NervesOfColdSteel) * core.MeleeHitRatingPerHitChance
+		nocsHit = float64(dk.Talents.NervesOfColdSteel)
 	}
 	if dk.HasDraeneiHitAura {
-		nocsHit += 1 * core.MeleeHitRatingPerHitChance
+		nocsHit += 1
 	}
 
 	armyGhoulPetBaseStats := stats.Stats{
@@ -35,8 +44,8 @@ func (dk *Deathknight) NewArmyGhoulPet(_ int) *GhoulPet {
 		stats.Strength:    0,
 		stats.AttackPower: -20,
 
-		stats.MeleeHit:  -nocsHit,
-		stats.Expertise: -nocsHit * PetExpertiseScale,
+		stats.MeleeHit:  -nocsHit * core.MeleeHitRatingPerHitChance,
+		stats.Expertise: -nocsHit * PetExpertiseScale * core.ExpertisePerQuarterPercentReduction,
 	}
 
 	ghoulPet := &GhoulPet{
@@ -195,12 +204,15 @@ func (dk *Deathknight) ghoulStatInheritance() core.PetStatInheritance {
 	baseStatsScale := glyphBonus + 0.7*ravenousDead
 
 	return func(ownerStats stats.Stats) stats.Stats {
+		ownerHitChance := ownerStats[stats.MeleeHit] / core.MeleeHitRatingPerHitChance
+
 		return stats.Stats{
 			stats.Stamina:  ownerStats[stats.Stamina] * baseStatsScale,
 			stats.Strength: ownerStats[stats.Strength] * baseStatsScale,
 
-			stats.MeleeHit:  ownerStats[stats.MeleeHit],
-			stats.Expertise: ownerStats[stats.MeleeHit] * PetExpertiseScale,
+			// revert rounding hit rating to match 3.3.5
+			stats.MeleeHit:  math.Floor(ownerHitChance) * core.MeleeHitRatingPerHitChance,
+			stats.Expertise: math.Floor((math.Floor(ownerHitChance) * PetExpertiseScale)) * core.ExpertisePerQuarterPercentReduction,
 
 			stats.MeleeHaste: ownerStats[stats.MeleeHaste],
 		}
@@ -209,12 +221,15 @@ func (dk *Deathknight) ghoulStatInheritance() core.PetStatInheritance {
 
 func (dk *Deathknight) armyGhoulStatInheritance() core.PetStatInheritance {
 	return func(ownerStats stats.Stats) stats.Stats {
+		ownerHitChance := ownerStats[stats.MeleeHit] / core.MeleeHitRatingPerHitChance
+
 		return stats.Stats{
 			stats.Stamina:     ownerStats[stats.Stamina] * 0.2,
 			stats.AttackPower: ownerStats[stats.AttackPower] * 0.065,
 
-			stats.MeleeHit:  ownerStats[stats.MeleeHit],
-			stats.Expertise: ownerStats[stats.MeleeHit] * PetExpertiseScale,
+			// revert rounding hit rating to match 3.3.5
+			stats.MeleeHit:  math.Floor(ownerHitChance) * core.MeleeHitRatingPerHitChance,
+			stats.Expertise: math.Floor((math.Floor(ownerHitChance) * PetExpertiseScale)) * core.ExpertisePerQuarterPercentReduction,
 
 			stats.MeleeHaste: ownerStats[stats.MeleeHaste],
 		}
