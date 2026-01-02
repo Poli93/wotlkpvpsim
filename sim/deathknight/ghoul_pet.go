@@ -1,6 +1,7 @@
 package deathknight
 
 import (
+	"math"
 	"time"
 
 	"github.com/wowsims/wotlk/sim/core"
