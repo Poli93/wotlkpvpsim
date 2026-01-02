@@ -170,7 +170,6 @@ func (garg *GargoylePet) registerGargoyleStrikeSpell() {
 				NextActionAt: sim.CurrentTime + time.Millisecond*400,
 				Priority:     core.ActionPriorityAuto,
 				OnAction: func(s *core.Simulation) {
-					// Check if gargoyle is still alive/enabled before casting again
 					garg.GargoyleStrike.Cast(sim, garg.CurrentTarget)
 				},
 			}
