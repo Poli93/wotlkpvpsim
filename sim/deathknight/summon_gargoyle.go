@@ -139,7 +139,9 @@ func (garg *GargoylePet) Initialize() {
 func (garg *GargoylePet) Reset(_ *core.Simulation) {
 }
 
-func (garg *GargoylePet) ExecuteCustomRotation(_ *core.Simulation) {
+// fixed using Gargoyle Strike in ExecuteCustomRotation
+func (garg *GargoylePet) ExecuteCustomRotation(sim *core.Simulation) {
+	garg.GargoyleStrike.Cast(sim, garg.CurrentTarget)
 }
 
 func (garg *GargoylePet) registerGargoyleStrikeSpell() {
@@ -155,6 +157,10 @@ func (garg *GargoylePet) registerGargoyleStrikeSpell() {
 			DefaultCast: core.Cast{
 				CastTime: time.Millisecond * 2000,
 			},
+			CD: core.Cooldown{
+				Timer:    garg.NewTimer(),
+				Duration: 400 * time.Millisecond,
+			},
 		},
 
 		DamageMultiplier: 1,
@@ -167,15 +173,17 @@ func (garg *GargoylePet) registerGargoyleStrikeSpell() {
 
 			spell.DealDamage(sim, result)
 
-			core.StartDelayedAction(sim, core.DelayedActionOptions{
-				DoAt:     sim.CurrentTime + time.Millisecond*400,
-				Priority: core.ActionPriorityAuto,
-				OnAction: func(_ *core.Simulation) {
-					if garg.IsEnabled() {
-						garg.GargoyleStrike.Cast(sim, garg.CurrentTarget)
-					}
-				},
-			})
+			// reverted StartDelayedAction in the meantime and using a 400ms CD hackfix instead
+			/*
+				core.StartDelayedAction(sim, core.DelayedActionOptions{
+					DoAt:     sim.CurrentTime + time.Millisecond*400,
+					Priority: core.ActionPriorityAuto,
+					OnAction: func(_ *core.Simulation) {
+						if garg.IsEnabled() {
+							garg.GargoyleStrike.Cast(sim, garg.CurrentTarget)
+						}
+					},
+				}) */
 		},
 	})
 }
