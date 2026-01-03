@@ -146,9 +146,10 @@ func (garg *GargoylePet) registerGargoyleStrikeSpell() {
 	attackPowerModifier := (1.0 + 0.04*float64(garg.dkOwner.Talents.Impurity)) / 3.0
 
 	garg.GargoyleStrike = garg.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: 51963},
-		SpellSchool: core.SpellSchoolNature,
-		ProcMask:    core.ProcMaskSpellDamage,
+		ActionID:     core.ActionID{SpellID: 51963},
+		SpellSchool:  core.SpellSchoolNature,
+		ProcMask:     core.ProcMaskSpellDamage,
+		MissileSpeed: 20,
 
 		Cast: core.CastConfig{
 			DefaultCast: core.Cast{
@@ -163,17 +164,16 @@ func (garg *GargoylePet) registerGargoyleStrikeSpell() {
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			baseDamage := 2.05*sim.Roll(51, 69) + attackPowerModifier*spell.MeleeAttackPower()
 			result := spell.CalcDamage(sim, target, baseDamage, spell.OutcomeMagicHitAndCrit)
+
 			spell.DealDamage(sim, result)
 
-			// introduce a 400ms delay
-			pa := core.PendingAction{
-				NextActionAt: sim.CurrentTime + time.Millisecond*400,
-				Priority:     core.ActionPriorityAuto,
-				OnAction: func(s *core.Simulation) {
+			core.StartDelayedAction(sim, core.DelayedActionOptions{
+				DoAt:     sim.CurrentTime + time.Millisecond*400,
+				Priority: core.ActionPriorityAuto,
+				OnAction: func(_ *core.Simulation) {
 					garg.GargoyleStrike.Cast(sim, garg.CurrentTarget)
 				},
-			}
-			sim.AddPendingAction(&pa)
+			})
 		},
 	})
 }
