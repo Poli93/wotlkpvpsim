@@ -384,7 +384,8 @@ func (druid *Druid) applyOmenOfClarity() {
 		}
 	}
 
-	hasOocGlyph := druid.HasMajorGlyph(proto.DruidMajorGlyph_GlyphOfOmenOfClarity)
+	// Glyph of Omen of Clarity removed (match 3.3.5a)
+	// hasOocGlyph := druid.HasMajorGlyph(proto.DruidMajorGlyph_GlyphOfOmenOfClarity)
 
 	druid.RegisterAura(core.Aura{
 		Label:    "Omen of Clarity",
@@ -436,11 +437,13 @@ func (druid *Druid) applyOmenOfClarity() {
 				}
 			}
 		},
-		OnCastComplete: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell) {
-			if druid.FaerieFire.IsEqual(spell) && druid.InForm(Cat|Bear) && hasOocGlyph {
-				druid.ProcOoc(sim)
-			}
-		},
+		// Removed Faefire Fire procing Omen of Clarity glyph to match 3.3.5a
+		/*
+			OnCastComplete: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell) {
+				if druid.FaerieFire.IsEqual(spell) && druid.InForm(Cat|Bear) && hasOocGlyph {
+					druid.ProcOoc(sim)
+				}
+			}, */
 	})
 }
 

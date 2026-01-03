@@ -228,8 +228,9 @@ func (cat *FeralDruid) postRotation(sim *core.Simulation, nextAction time.Durati
 	timeToCap := time.Duration(((100.0 - cat.CurrentEnergy()) / 10.0) * float64(time.Second))
 	nextAction = min(nextAction, sim.CurrentTime+timeToCap)
 
-	// Schedule an action when Faerie Fire (Feral) is off cooldown next
-	nextAction = min(nextAction, sim.CurrentTime+cat.FaerieFire.TimeToReady(sim))
+	// removed FaerieFire from rotation (3.3.5a)
+	// REMOVED: Schedule an action when Faerie Fire (Feral) is off cooldown next
+	//nextAction = min(nextAction, sim.CurrentTime+cat.FaerieFire.TimeToReady(sim))
 
 	nextAction += cat.latency
 
@@ -243,7 +244,7 @@ func (cat *FeralDruid) postRotation(sim *core.Simulation, nextAction time.Durati
 func (cat *FeralDruid) doRotation(sim *core.Simulation) (bool, time.Duration) {
 	rotation := &cat.Rotation
 
-	curEnergy := cat.CurrentEnergy()
+	curEnergy := cat.CurrentEnergy()z
 	curRage := cat.CurrentRage()
 	curCp := cat.ComboPoints()
 	isClearcast := cat.ClearcastingAura.IsActive()
@@ -329,6 +330,8 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) (bool, time.Duration) {
 
 	roarNow := curCp >= 1 && (!cat.SavageRoarAura.IsActive() || cat.clipRoar(sim))
 
+	// removed FF functions from rotation to match 3.3.5a missing Glyph of Omen of Clarity
+	/*
 	// Faerie Fire on cooldown for Omen procs. Each second of FF delay is
 	// worth ~7 Energy, so it is okay to waste up to 7 Energy to cap when
 	// determining whether to cast it vs. dump Energy first. That puts the
@@ -356,6 +359,8 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) (bool, time.Duration) {
 	// less than a second (and we won't Energy cap by pooling).
 	nextFfEnergy := curEnergy + float64((cat.FaerieFire.TimeToReady(sim)+cat.latency)/core.EnergyTickDuration)
 	waitForFf := (cat.FaerieFire.TimeToReady(sim) < time.Second-cat.Rotation.MaxFfDelay) && (nextFfEnergy < ffThresh) && !isClearcast && (!ripDot.IsActive() || ripDot.RemainingDuration(sim) > time.Second)
+	
+	*/ 
 
 	cat.ripRefreshPending = false
 
@@ -541,9 +546,12 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) (bool, time.Duration) {
 		}
 	} else if emergencyBearweave {
 		cat.readyToShift = true
+	// removed FF from rotation 3.3.5a
+	/* 
 	} else if ffNow {
 		cat.FaerieFire.Cast(sim, cat.CurrentTarget)
 		return false, 0
+	*/ 
 	} else if berserkNow {
 		cat.Berserk.Cast(sim, nil)
 		cat.UpdateMajorCooldowns()
@@ -566,13 +574,15 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) (bool, time.Duration) {
 			return false, 0
 		}
 		timeToNextAction = time.Duration((cat.CurrentFerociousBiteCost() - curEnergy) * float64(core.EnergyTickDuration))
-	} else if mangleNow && !waitForFf {
+		// removed FF from rotation 3.3.5a
+	} else if mangleNow { // } else if mangleNow && !waitForFf {
 		if cat.MangleCat.CanCast(sim, cat.CurrentTarget) {
 			cat.MangleCat.Cast(sim, cat.CurrentTarget)
 			return false, 0
 		}
 		timeToNextAction = time.Duration((cat.CurrentMangleCatCost() - curEnergy) * float64(core.EnergyTickDuration))
-	} else if rakeNow && !waitForFf {
+	// removed FF from rotation 3.3.5a
+	} else if rakeNow { // } else if rakeNow && !waitForFf { 
 		if cat.Rake.CanCast(sim, cat.CurrentTarget) {
 			cat.Rake.Cast(sim, cat.CurrentTarget)
 			return false, 0
@@ -588,7 +598,7 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) (bool, time.Duration) {
 			return false, 0
 		}
 		timeToNextAction = time.Duration((cat.CurrentMangleCatCost() - excessE) * float64(core.EnergyTickDuration))
-	} else if !waitForFf {
+	} else {  // } else if !waitForFf { // removed FF from rotation 3.3.5a
 		if excessE >= cat.CurrentShredCost() || isClearcast {
 			cat.Shred.Cast(sim, cat.CurrentTarget)
 			return false, 0
