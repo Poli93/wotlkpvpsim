@@ -31,6 +31,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecDeathknight, {
 	cssScheme: 'death-knight',
 	// List any known bugs / issues here and they'll be shown on the site.
 	knownIssues: [
+		'Rotation logic still behaves as Gargoyle scales dynamically, change in APL rotation logic is still needed.',
 	],
 
 	// All stats for which EP should be calculated.
