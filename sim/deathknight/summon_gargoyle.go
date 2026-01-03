@@ -171,7 +171,9 @@ func (garg *GargoylePet) registerGargoyleStrikeSpell() {
 				DoAt:     sim.CurrentTime + time.Millisecond*400,
 				Priority: core.ActionPriorityAuto,
 				OnAction: func(_ *core.Simulation) {
-					garg.GargoyleStrike.Cast(sim, garg.CurrentTarget)
+					if garg.IsEnabled() {
+						garg.GargoyleStrike.Cast(sim, garg.CurrentTarget)
+					}
 				},
 			})
 		},
