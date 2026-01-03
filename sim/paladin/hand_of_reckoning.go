@@ -4,13 +4,16 @@ import (
 	"time"
 
 	"github.com/wowsims/wotlk/sim/core"
-	"github.com/wowsims/wotlk/sim/core/proto"
+	// "github.com/wowsims/wotlk/sim/core/proto"
 )
 
 func (paladin *Paladin) registerHandOfReckoningSpell() {
-	if !paladin.HasMajorGlyph(proto.PaladinMajorGlyph_GlyphOfReckoning) {
-		return
-	}
+	/*
+		if !paladin.HasMajorGlyph(proto.PaladinMajorGlyph_GlyphOfReckoning) {
+			return
+		} */
+	// hackfix to disable Hand of Reckoning without deleting the spell in the meantime
+	return
 
 	paladin.HandOfReckoning = paladin.RegisterSpell(core.SpellConfig{
 		ActionID:    core.ActionID{SpellID: 67485}, // 62124 is the "taunt" part
