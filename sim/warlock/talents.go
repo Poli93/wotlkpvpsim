@@ -550,9 +550,12 @@ func (warlock *Warlock) setupDemonicPact() {
 		return
 	}
 
+	// https://www.wowhead.com/blue-tracker/topic/us/wrath-classic-warlock-update-1285286
+	// reverted to 20 icd (3.3.5a)
 	icd := core.Cooldown{
-		Timer:    warlock.NewTimer(),
-		Duration: 1 * time.Second,
+		Timer: warlock.NewTimer(),
+		//Duration: 1 * time.Second,
+		Duration: 20 * time.Second,
 	}
 
 	var demonicPactAuras [25]*core.Aura
@@ -586,15 +589,16 @@ func (warlock *Warlock) setupDemonicPact() {
 			}
 			newSPBonus := math.Round(dpMult * (warlock.GetStat(stats.SpellPower) - lastBonus))
 
-			if warlock.DemonicPactAura.RemainingDuration(sim) < 10*time.Second || newSPBonus >= lastBonus {
-				warlock.updateDPASP(sim)
-				for _, dpAura := range demonicPactAuras {
-					if dpAura != nil {
-						dpAura.ExclusiveEffects[0].SetPriority(sim, newSPBonus)
-						dpAura.Activate(sim)
-					}
+			// no SP check in 3.3.5, only 20s icd (implemented in core.Cooldown)
+			//if warlock.DemonicPactAura.RemainingDuration(sim) < 10*time.Second || newSPBonus >= lastBonus {
+			warlock.updateDPASP(sim)
+			for _, dpAura := range demonicPactAuras {
+				if dpAura != nil {
+					dpAura.ExclusiveEffects[0].SetPriority(sim, newSPBonus)
+					dpAura.Activate(sim)
 				}
 			}
+			//}
 		},
 	})
 }
