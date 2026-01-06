@@ -221,6 +221,7 @@ class TargetPicker extends Input<Encounter, TargetProto> {
 	private readonly aiPicker: Input<null, number>;
 	private readonly levelPicker: Input<null, number>;
 	private readonly mobTypePicker: Input<null, number>;
+	private readonly pvpModePicker: Input<null, boolean>;
 	private readonly tankIndexPicker: Input<null, number>;
 	private readonly statPickers: Array<Input<null, number>>;
 	private readonly swingSpeedPicker: Input<null, number>;
@@ -228,7 +229,6 @@ class TargetPicker extends Input<Encounter, TargetProto> {
 	private readonly dualWieldPicker: Input<null, boolean>;
 	private readonly dwMissPenaltyPicker: Input<null, boolean>;
 	private readonly parryHastePicker: Input<null, boolean>;
-	private readonly pvpModePicker: Input<null, boolean>;
 	private readonly spellSchoolPicker: Input<null, number>;
 	private readonly suppressDodgePicker: Input<null, boolean>;
 	private readonly damageSpreadPicker: Input<null, number>;
@@ -326,6 +326,18 @@ class TargetPicker extends Input<Encounter, TargetProto> {
 			getValue: () => this.getTarget().mobType,
 			setValue: (eventID: EventID, _: null, newValue: number) => {
 				this.getTarget().mobType = newValue;
+				encounter.targetsChangeEmitter.emit(eventID);
+			},
+		});
+		this.pvpModePicker = new BooleanPicker(section1, null, {
+			label: 'PvP',
+			labelTooltip: 'Whether this enemy will be able to dodge from behind.',
+			inline: true,
+			reverse: true,
+			changedEvent: () => encounter.targetsChangeEmitter,
+			getValue: () => this.getTarget().pvpMode,
+			setValue: (eventID: EventID, _: null, newValue: boolean) => {
+				this.getTarget().pvpMode = newValue;
 				encounter.targetsChangeEmitter.emit(eventID);
 			},
 		});
@@ -437,18 +449,6 @@ class TargetPicker extends Input<Encounter, TargetProto> {
 				encounter.targetsChangeEmitter.emit(eventID);
 			},
 		});
-		this.pvpModePicker = new BooleanPicker(section3, null, {
-			label: 'PvP',
-			labelTooltip: 'Whether this enemy will be able to dodge from behind.',
-			inline: true,
-			reverse: true,
-			changedEvent: () => encounter.targetsChangeEmitter,
-			getValue: () => this.getTarget().pvpMode,
-			setValue: (eventID: EventID, _: null, newValue: boolean) => {
-				this.getTarget().pvpMode = newValue;
-				encounter.targetsChangeEmitter.emit(eventID);
-			},
-		});
 		this.spellSchoolPicker = new EnumPicker<null>(section3, null, {
 			label: 'Spell School',
 			labelTooltip: 'Type of damage caused by auto attacks. This is usually Physical, but some enemies have elemental attacks.',
@@ -493,6 +493,7 @@ class TargetPicker extends Input<Encounter, TargetProto> {
 			id: this.aiPicker.getInputValue(),
 			level: this.levelPicker.getInputValue(),
 			mobType: this.mobTypePicker.getInputValue(),
+			pvpMode: this.pvpModePicker.getInputValue(),
 			tankIndex: this.tankIndexPicker.getInputValue(),
 			swingSpeed: this.swingSpeedPicker.getInputValue(),
 			minBaseDamage: this.minBaseDamagePicker.getInputValue(),
@@ -500,7 +501,6 @@ class TargetPicker extends Input<Encounter, TargetProto> {
 			dualWield: this.dualWieldPicker.getInputValue(),
 			dualWieldPenalty: this.dwMissPenaltyPicker.getInputValue(),
 			parryHaste: this.parryHastePicker.getInputValue(),
-			pvpMode: this.pvpModePicker.getInputValue(),
 			spellSchool: this.spellSchoolPicker.getInputValue(),
 			damageSpread: this.damageSpreadPicker.getInputValue(),
 			stats: this.statPickers
@@ -518,6 +518,7 @@ class TargetPicker extends Input<Encounter, TargetProto> {
 		this.aiPicker.setInputValue(newValue.id);
 		this.levelPicker.setInputValue(newValue.level);
 		this.mobTypePicker.setInputValue(newValue.mobType);
+		this.pvpModePicker.setInputValue(newValue.pvpMode);
 		this.tankIndexPicker.setInputValue(newValue.tankIndex);
 		this.swingSpeedPicker.setInputValue(newValue.swingSpeed);
 		this.minBaseDamagePicker.setInputValue(newValue.minBaseDamage);
@@ -525,7 +526,6 @@ class TargetPicker extends Input<Encounter, TargetProto> {
 		this.dualWieldPicker.setInputValue(newValue.dualWield);
 		this.dwMissPenaltyPicker.setInputValue(newValue.dualWieldPenalty);
 		this.parryHastePicker.setInputValue(newValue.parryHaste);
-		this.pvpModePicker.setInputValue(newValue.pvpMode);
 		this.spellSchoolPicker.setInputValue(newValue.spellSchool);
 		this.damageSpreadPicker.setInputValue(newValue.damageSpread);
 		ALL_TARGET_STATS.forEach((statData, i) => this.statPickers[i].setInputValue(newValue.stats[statData.stat]));

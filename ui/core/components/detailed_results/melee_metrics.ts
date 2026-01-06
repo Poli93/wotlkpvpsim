@@ -15,6 +15,12 @@ export class MeleeMetricsTable extends MetricsTable<ActionMetrics> {
 				};
 			}),
 			{
+				name: 'Damage',
+				tooltip: 'Damage',
+				getValue: (metric: ActionMetrics) => metric.damage,
+				getDisplayString: (metric: ActionMetrics) => metric.damage.toFixed(1),
+			},
+			{
 				name: 'DPS',
 				tooltip: 'Damage / Encounter Duration',
 				sort: ColumnSortType.Descending,
@@ -32,6 +38,12 @@ export class MeleeMetricsTable extends MetricsTable<ActionMetrics> {
 				tooltip: 'Damage / (Hits + Crits + Glances + Blocks)',
 				getValue: (metric: ActionMetrics) => metric.avgHit,
 				getDisplayString: (metric: ActionMetrics) => metric.avgHit.toFixed(1),
+			},
+			{
+				name: 'DPET',
+				tooltip: 'Damage / Avg Cast Time',
+				getValue: (metric: ActionMetrics) => metric.dpet,
+				getDisplayString: (metric: ActionMetrics) => metric.dpet.toFixed(1),
 			},
 			{
 				name: 'TPS',

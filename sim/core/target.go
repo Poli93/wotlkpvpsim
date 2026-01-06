@@ -162,9 +162,9 @@ func NewTarget(options *proto.Target, targetIndex int32) *Target {
 }
 
 func (target *Target) Reset(sim *Simulation) {
-	pvpMode := target.PseudoStats.PvpMode // Gemini is a fucking moron (Idan) (Is this necessary?)
+	pvpMode := target.PseudoStats.PvpMode // (Idan) (Is this necessary?)
 	target.Unit.reset(sim, nil)
-	target.PseudoStats.PvpMode = pvpMode // Gemini is a fucking moron (Idan) (Is this necessary?)
+	target.PseudoStats.PvpMode = pvpMode // (Idan) (Is this necessary?)
 	target.SetGCDTimer(sim, 0)
 	if target.AI != nil {
 		target.AI.Reset(sim)

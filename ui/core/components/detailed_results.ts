@@ -6,6 +6,7 @@ import { SimUI } from '../sim_ui';
 import { Component } from './component';
 import { AuraMetricsTable } from './detailed_results/aura_metrics';
 import { CastMetricsTable } from './detailed_results/cast_metrics';
+// import { DamageMetricsTable } from './detailed_results/damage_metrics';
 import { DpsHistogram } from './detailed_results/dps_histogram';
 import { DtpsMeleeMetricsTable } from './detailed_results/dtps_melee_metrics';
 import { DtpsSpellMetricsTable } from './detailed_results/dtps_spell_metrics';
@@ -255,6 +256,11 @@ export abstract class DetailedResults extends Component {
 			parent: this.rootElem.getElementsByClassName('cast-metrics')[0] as HTMLElement,
 			resultsEmitter: this.resultsEmitter,
 		});
+		// damage metrics workground
+		/* const damageMetrics = new DamageMetricsTable({
+			parent: this.rootElem.getElementsByClassName('damage-metrics')[0] as HTMLElement,
+			resultsEmitter: this.resultsEmitter,
+		}); */ 
 		const meleeMetrics = new MeleeMetricsTable({
 			parent: this.rootElem.getElementsByClassName('melee-metrics')[0] as HTMLElement,
 			resultsEmitter: this.resultsEmitter,

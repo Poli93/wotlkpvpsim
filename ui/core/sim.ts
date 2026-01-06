@@ -606,7 +606,7 @@ export class Sim {
 			faction: Faction.Alliance,
 			showDamageMetrics: !isHealingSim,
 			//showThreatMetrics: isTankSim,  
-			showThreatMetrics: true, // changed to always (Idan)
+			showThreatMetrics: false,
 			showHealingMetrics: isHealingSim,
 			language: this.getLanguage(), // Don't change language.
 			filters: Sim.defaultFilters(),

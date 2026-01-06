@@ -169,7 +169,7 @@ export class Encounter {
 	static defaultTargetProto(): TargetProto {
 		return TargetProto.create({
 			level: Mechanics.BOSS_LEVEL,
-			mobType: MobType.MobTypeHumanoid,
+			mobType: MobType.MobTypeGiant, // changed back to Giant
 			tankIndex: 0,
 			swingSpeed: 1.5,
 			minBaseDamage: 65000,

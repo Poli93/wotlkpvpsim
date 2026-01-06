@@ -722,6 +722,10 @@ export class ActionMetrics {
 	get tps() {
 		return this.combinedMetrics.tps;
 	}
+	
+	get dpet() {
+		return this.combinedMetrics.dpet;
+	}
 
 	get casts() {
 		return this.combinedMetrics.casts;
@@ -752,7 +756,7 @@ export class ActionMetrics {
 	get avgCast() {
 		return this.combinedMetrics.avgCast;
 	}
-
+	
 	get avgCastHealing() {
 		return this.combinedMetrics.avgCastHealing;
 	}
@@ -906,7 +910,7 @@ export class TargetedActionMetrics {
 	}
 
 	get damage() {
-		return this.data.damage;
+		return this.data.damage / this.iterations;
 	}
 
 	get dps() {
@@ -932,6 +936,17 @@ export class TargetedActionMetrics {
 	get avgCastTimeMs() {
 		return this.data.castTimeMs / this.iterations / this.casts;
 	}
+	
+	get dpet() {
+		if (this.data.castTimeMs == 0) {
+			const casts = this.data.casts || this.hitAttempts;
+			if (casts == 0) {
+				return 0;
+			}
+			return (this.data.damage / casts) / 1;
+		}
+		return (this.data.damage / this.avgCastTimeMs) * 1000;
+	}
 
 	get healingThroughput() {
 		if (this.avgCastTimeMs) {
@@ -940,7 +955,7 @@ export class TargetedActionMetrics {
 			return 0;
 		}
 	}
-
+	
 	get timeSpentCastingMs() {
 		return this.data.castTimeMs / this.iterations;
 	}
@@ -948,6 +963,7 @@ export class TargetedActionMetrics {
 	get avgCast() {
 		return (this.data.damage / this.iterations) / (this.casts || 1);
 	}
+
 
 	get avgCastHealing() {
 		return ((this.data.healing + this.data.shielding) / this.iterations) / (this.casts || 1);
