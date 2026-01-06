@@ -15,6 +15,7 @@ import { TargetedActionMetrics as TargetedActionMetricsProto } from '../proto/ap
 import { RaidSimRequest, RaidSimResult } from '../proto/api.js';
 import { Class } from '../proto/common.js';
 import { Spec } from '../proto/common.js';
+import { Stat } from '../proto/common.js';
 import { SimRun } from '../proto/ui.js';
 import { ActionId, defaultTargetIcon } from '../proto_utils/action_id.js';
 import { classColors, cssClassForClass } from '../proto_utils/utils.js';
@@ -268,7 +269,7 @@ export class PartyMetrics {
 
 export class UnitMetrics {
 	// If this Unit is a pet, player is the owner. If it's a target, player is null.
-	private readonly player: PlayerProto | null;
+	readonly player: PlayerProto | null;
 	private readonly target: TargetProto | null;
 	private readonly metrics: UnitMetricsProto;
 
@@ -677,7 +678,16 @@ export class ResourceMetrics {
 
 // Manages the metrics for a single unit action (e.g. Lightning Bolt).
 export class ActionMetrics {
-	unit: UnitMetrics | null;
+	private _unit: UnitMetrics | null;
+	get unit() {
+		return this._unit;
+	}
+	set unit(newValue: UnitMetrics | null) {
+		this._unit = newValue;
+		this.targets.forEach(target => target.unit = newValue);
+		this.combinedMetrics.unit = newValue;
+	}
+
 	readonly actionId: ActionId;
 	readonly name: string;
 	readonly iconUrl: string;
@@ -690,7 +700,7 @@ export class ActionMetrics {
 	resources: Array<ResourceMetrics>;
 
 	private constructor(unit: UnitMetrics | null, actionId: ActionId, data: ActionMetricsProto, resultData: SimResultData) {
-		this.unit = unit;
+		this._unit = unit;
 		this.actionId = actionId;
 		this.name = actionId.name;
 		this.iconUrl = actionId.iconUrl;
@@ -698,7 +708,7 @@ export class ActionMetrics {
 		this.iterations = resultData.iterations;
 		this.duration = resultData.duration;
 		this.data = data;
-		this.targets = data.targets.map(tam => new TargetedActionMetrics(this.iterations, this.duration, tam));
+		this.targets = data.targets.map(tam => new TargetedActionMetrics(this.iterations, this.duration, tam, unit));
 		this.combinedMetrics = TargetedActionMetrics.merge(this.targets);
 		this.resources = [];
 	}
@@ -889,14 +899,16 @@ export class TargetedActionMetrics {
 	private readonly iterations: number;
 	private readonly duration: number;
 	readonly data: TargetedActionMetricsProto;
+	unit: UnitMetrics | null;
 
 	readonly landedHitsRaw: number;
 	readonly hitAttempts: number;
 
-	constructor(iterations: number, duration: number, data: TargetedActionMetricsProto) {
+	constructor(iterations: number, duration: number, data: TargetedActionMetricsProto, unit: UnitMetrics | null = null) {
 		this.iterations = iterations;
 		this.duration = duration;
 		this.data = data;
+		this.unit = unit;
 
 		this.landedHitsRaw = this.data.hits + this.data.crits + this.data.blocks + this.data.glances;
 
@@ -936,16 +948,12 @@ export class TargetedActionMetrics {
 	get avgCastTimeMs() {
 		return this.data.castTimeMs / this.iterations / this.casts;
 	}
-	
+
 	get dpet() {
-		if (this.data.castTimeMs == 0) {
-			const casts = this.data.casts || this.hitAttempts;
-			if (casts == 0) {
-				return 0;
-			}
-			return (this.data.damage / casts) / 1;
+		if (this.avgCastTimeMs == 0) {
+			return this.avgCast / (1500 / 1000);
 		}
-		return (this.data.damage / this.avgCastTimeMs) * 1000;
+		return this.avgCast / (this.avgCastTimeMs / 1000);
 	}
 
 	get healingThroughput() {
@@ -1033,6 +1041,7 @@ export class TargetedActionMetrics {
 
 	// Merges an array of metrics into a single metric.
 	static merge(actions: Array<TargetedActionMetrics>): TargetedActionMetrics {
+		const unit = actions[0]?.unit || null;
 		return new TargetedActionMetrics(
 			actions[0]?.iterations || 1,
 			actions[0]?.duration || 1,
@@ -1050,6 +1059,6 @@ export class TargetedActionMetrics {
 				healing: sum(actions.map(a => a.data.healing)),
 				shielding: sum(actions.map(a => a.data.shielding)),
 				castTimeMs: sum(actions.map(a => a.data.castTimeMs)),
-			}));
+			}), unit);
 	}
 }

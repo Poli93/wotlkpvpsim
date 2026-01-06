@@ -826,7 +826,7 @@ export class Timeline extends ResultComponent {
 					)}
 					{totalDamage > 0 && (
 						<span>
-							Total: {totalDamage.toFixed(2)} ({(totalDamage / (castLog.effectiveTime || 1)).toFixed(2)} DPET)
+							Total: {totalDamage.toFixed(2)} ({(totalDamage / Math.max(castLog.effectiveTime, 1)).toFixed(2)} DPET)
 						</span>
 					)}
 				</div>
