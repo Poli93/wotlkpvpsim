@@ -1,6 +1,7 @@
 import { getWowheadLanguagePrefix } from '../constants/lang.js';
 import { ActionID as ActionIdProto } from '../proto/common.js';
-import { ResourceType } from '../proto/api.js';
+//import { ResourceType } from '../proto/api.js';
+import { ResourceType } from '../proto/spell';
 import { OtherAction } from '../proto/common.js';
 import { IconData } from '../proto/ui.js';
 import {

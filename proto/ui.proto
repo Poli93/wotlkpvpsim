@@ -6,6 +6,7 @@ option go_package = "./proto";
 import "api.proto";
 import "apl.proto";
 import "common.proto";
+import "spell.proto";
 import "paladin.proto";
 
 // Holds all WoW data for the UI.

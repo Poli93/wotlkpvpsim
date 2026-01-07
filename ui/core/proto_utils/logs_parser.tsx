@@ -1,10 +1,12 @@
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-import { element } from 'tsx-vanilla';
+import clsx from 'clsx';
 
-import { RaidSimResult, ResourceType } from '../proto/api.js';
+import { CacheHandler } from '../cache_handler';
+import { RaidSimResult } from '../proto/api.js';
+import { SpellSchool } from '../proto/common';
+import { ResourceType } from '../proto/spell';
 import { bucket, getEnumValues, stringComparator, sum } from '../utils.js';
 import { ActionId } from './action_id.js';
-import { resourceNames, stringToResourceType } from './names.js';
+import { resourceNames, spellSchoolNames, stringToResourceType } from './names.js';
 
 export class Entity {
 	readonly name: string;
@@ -26,12 +28,7 @@ export class Entity {
 	}
 
 	equals(other: Entity) {
-		return (
-			this.isTarget == other.isTarget &&
-			this.isPet == other.isPet &&
-			this.index == other.index &&
-			this.name == other.name
-		);
+		return this.isTarget == other.isTarget && this.isPet == other.isPet && this.index == other.index && this.name == other.name;
 	}
 
 	toString(): string {
@@ -44,15 +41,19 @@ export class Entity {
 		}
 	}
 
-	toHTMLString(): string {
+	toHTML() {
 		if (this.isTarget) {
-			return `<span class="text-danger">[Target ${this.index + 1}]</span>`;
+			return <span className="text-danger">[Target {this.index + 1}]</span>;
 		} else if (this.isPet) {
-			return `<span class="text-primary">[${this.ownerName} ${this.index + 1}]</span> - ${
-				this.name
-			}`;
+			return (
+				<>
+					<span className="text-primary">{`[${this.ownerName} ${this.index + 1}]`}</span>
+					{` - `}
+					{this.name}
+				</>
+			);
 		} else {
-			return `<span class="text-primary">[${this.name} ${this.index + 1}]</span>`;
+			return <span className="text-primary">{`[${this.name} ${this.index + 1}]`}</span>;
 		}
 	}
 
@@ -61,8 +62,7 @@ export class Entity {
 	//   'Target 1' if a target,
 	//   'PlayerName (#1)' if a player, or
 	//   'PlayerName (#1) - PetName' if a pet.
-	static parseRegex =
-		/\[(Target (\d+))|(([a-zA-Z0-9]+) \(#(\d+)\) - ([a-zA-Z0-9\s]+))|(([a-zA-Z0-9\s]+) \(#(\d+)\))\]/g;
+	static parseRegex = /\[(Target (\d+))|(([a-zA-Z0-9]+) \(#(\d+)\) - ([a-zA-Z0-9\s]+))|(([a-zA-Z0-9\s]+) \(#(\d+)\))\]/g;
 	static parseAll(str: string): Array<Entity> {
 		return Array.from(str.matchAll(Entity.parseRegex)).map(match => {
 			if (match[1]) {
@@ -85,8 +85,11 @@ interface SimLogParams {
 	source: Entity | null;
 	target: Entity | null;
 	actionId: ActionId | null;
+	spellSchool: SpellSchool | null;
 	threat: number;
 }
+
+const cachedActionIdLink = new CacheHandler<HTMLAnchorElement>();
 
 export class SimLog {
 	readonly raw: string;
@@ -102,13 +105,18 @@ export class SimLog {
 	readonly source: Entity | null;
 	readonly target: Entity | null;
 	readonly actionId: ActionId | null;
+	readonly actionIdAsString: string | null = null;
 
+	// Spell schoool from this event. Note that not all events have spell schools, so this will be 0null.
+	readonly spellSchool: SpellSchool | null;
 	// Amount of threat generated from this event. Note that not all events generate threat, so this will be 0.
 	readonly threat: number;
 
 	// Logs for auras that were active at this timestamp.
 	// This is only filled if populateActiveAuras() is called.
 	activeAuras: Array<AuraUptimeLog>;
+
+	cachedHTML: Record<string | number, Element | null> = {};
 
 	constructor(params: SimLogParams) {
 		this.raw = params.raw;
@@ -117,44 +125,53 @@ export class SimLog {
 		this.source = params.source;
 		this.target = params.target;
 		this.actionId = params.actionId;
+		try {
+			this.actionIdAsString = this.actionId?.toString() || null;
+		} catch {}
+		this.spellSchool = params.spellSchool;
 		this.threat = params.threat;
 		this.activeAuras = [];
 	}
 
-	toString(includeTimestamp = true): string {
-		let str = this.raw;
-		// Base logs already have the timestamp appended by default
-		if (!includeTimestamp) {
-			const regexp = /(\[[0-9.-]+\]) (\[[0-9a-zA-Z\s\-()#]+\])?(.*)/;
-			if (this.raw.match(regexp)) {
-				// TypeScript doesn't handle regex capture typing well
-				const captureArr = regexp.exec(this.raw);
-				// const timestamp = captureArr[1];
-				// const source = captureArr[2];
+	toHTML(includeTimestamp = true) {
+		return this.cacheOutput(includeTimestamp, () => {
+			let html = <>{this.raw}</>;
+			// Base logs already have the timestamp appended by default
+			if (!includeTimestamp) {
+				const regexp = /(\[[0-9.-]+\]) (\[[0-9a-zA-Z\s\-()#]+\])?(.*)/;
+				if (this.raw.match(regexp)) {
+					// TypeScript doesn't handle regex capture typing well
+					const captureArr = regexp.exec(this.raw);
 
-				if (captureArr && captureArr.length == 4) {
-					str = captureArr[3];
+					if (captureArr && captureArr.length == 4) {
+						html = <>{captureArr[3]}</>;
+					}
 				}
 			}
-		}
 
-		if (this.source) {
-			str = `${this.source.toHTMLString()} ${str}`;
-		}
-
-		return str;
+			if (this.source) {
+				html = (
+					<>
+						{this.source.toHTML()} {html}
+					</>
+				);
+			}
+			return html;
+		});
 	}
 
-	toStringPrefix(includeTimestamp = true): string {
+	toPrefix(includeTimestamp = true) {
 		let prefix = '';
 		if (includeTimestamp) {
 			prefix = `[${this.timestamp.toFixed(2)}]`;
 		}
-		if (this.source) {
-			prefix = `${prefix} ${this.source.toHTMLString()}`;
-		}
 
-		return prefix;
+		return (
+			<>
+				{prefix}
+				{this.source?.toHTML()}
+			</>
+		);
 	}
 
 	formattedTimestamp(): string {
@@ -163,33 +180,35 @@ export class SimLog {
 		const seconds = Math.floor(positiveTimestamp - minutes * 60);
 		const milliseconds = ((positiveTimestamp - Math.floor(positiveTimestamp)) * 1000).toFixed();
 
-		let formatted = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(
-			2,
-			'0',
-		)}:${String(milliseconds).padStart(3, '0')}`;
+		let formatted = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}:${String(milliseconds).padStart(3, '0')}`;
 		if (this.timestamp < 0) {
 			formatted = `-${formatted}`;
 		}
 		return formatted;
 	}
 
-	protected newActionIdLink(): string {
-		const iconElem = <span className="icon icon-sm"></span>;
+	protected newActionIdLink(isAura?: boolean) {
+		const cacheKey = this.actionIdAsString ? `${this.actionIdAsString}${isAura || ''}` : undefined;
+		const cachedLink = cacheKey ? cachedActionIdLink.get(cacheKey) : null;
+		if (cachedLink) return cachedLink.cloneNode(true);
+
+		const iconElem = (<span className="icon icon-sm"></span>) as HTMLSpanElement;
 		const actionAnchor = (
 			<a className="log-action" target="_blank">
 				<span>
 					{iconElem} {this.actionId!.name}
 				</span>
 			</a>
-		);
-		this.actionId?.setBackground(iconElem as HTMLAnchorElement);
-		this.actionId?.setWowheadHref(actionAnchor as HTMLAnchorElement);
-		return actionAnchor.outerHTML;
+		) as HTMLAnchorElement;
+		this.actionId?.setBackground(iconElem);
+		this.actionId?.setWowheadHref(actionAnchor);
+		this.actionId?.setWowheadDataset(actionAnchor, { useBuffAura: isAura });
+		if (cacheKey) cachedActionIdLink.set(cacheKey, actionAnchor.cloneNode(true) as HTMLAnchorElement);
+		return actionAnchor;
 	}
 
-	static async parseAll(result: RaidSimResult): Promise<Array<SimLog>> {
+	static async parseAll(result: RaidSimResult): Promise<SimLog[]> {
 		const lines = result.logs.split('\n');
-
 		return Promise.all(
 			lines.map((line, lineIndex) => {
 				const params: SimLogParams = {
@@ -199,8 +218,13 @@ export class SimLog {
 					source: null,
 					target: null,
 					actionId: null,
+					spellSchool: null,
 					threat: 0,
 				};
+				const spellSchoolMatch = line.match(/ \(SpellSchool: (-?[0-9]+)\)/);
+				if (spellSchoolMatch) {
+					params.spellSchool = parseInt(spellSchoolMatch[1]);
+				}
 
 				const threatMatch = line.match(/ \(Threat: (-?[0-9]+\.[0-9]+)\)/);
 				if (threatMatch) {
@@ -269,9 +293,7 @@ export class SimLog {
 	}
 
 	// Group events that happen at the same time.
-	static groupDuplicateTimestamps<LogType extends SimLog>(
-		logs: Array<LogType>,
-	): Array<Array<LogType>> {
+	static groupDuplicateTimestamps<LogType extends SimLog>(logs: Array<LogType>): Array<Array<LogType>> {
 		const grouped: Array<Array<LogType>> = [];
 		let curGroup: Array<LogType> = [];
 
@@ -288,6 +310,12 @@ export class SimLog {
 		}
 
 		return grouped;
+	}
+
+	cacheOutput(cacheKey: string | number | boolean, fn: () => Element) {
+		if (this.cachedHTML[String(cacheKey)]) return this.cachedHTML[String(cacheKey)] as Element;
+		this.cachedHTML[String(cacheKey)] = fn();
+		return this.cachedHTML[String(cacheKey)]! as Element;
 	}
 }
 
@@ -352,55 +380,77 @@ export class DamageDealtLog extends SimLog {
 		return this.type == 'shielding';
 	}
 
-	resultString(): string {
-		let result = '';
-
-		if (this.isHealing()) {
-			result += 'Heal ';
-		} else if (this.isShielding()) {
-			result += 'Shield ';
-		}
-
-		result += this.miss
-			? 'Miss'
-			: this.dodge
-			? 'Dodge'
-			: this.parry
-			? 'Parry'
-			: this.glance
-			? 'Glance'
-			: this.block
-			? this.crit
-				? 'Critical Block'
-				: 'Block'
-			: this.crit
-			? 'Crit'
-			: this.crush
-			? 'Crush'
-			: this.tick
-			? 'Tick'
-			: 'Hit';
-
-		result += ' ' + this.target?.toHTMLString();
-		if (!this.miss && !this.dodge && !this.parry) {
-			result += ` for <strong class="text-danger">${this.amount.toFixed(2)} damage</strong>`;
-			if (this.partialResist1_4) {
-				result += ' (25% Resist)';
-			} else if (this.partialResist2_4) {
-				result += ' (50% Resist)';
-			} else if (this.partialResist3_4) {
-				result += ' (75% Resist)';
-			}
-			result += '.';
-		}
-		return result;
+	result() {
+		const spellSchoolString = typeof this.spellSchool === 'number' ? spellSchoolNames.get(this.spellSchool) : undefined;
+		return (
+			<>
+				{this.isHealing() ? `Healed ` : ''}
+				{this.isShielding() ? `Shielded ` : ''}
+				{!(this.isHealing() || this.isShielding()) && (
+					<>
+						{this.miss
+							? 'Miss'
+							: this.dodge
+							? 'Dodge'
+							: this.parry
+							? 'Parry'
+							: this.glance
+							? 'Glance'
+							: this.block
+							? this.crit
+								? 'Critical Block'
+								: 'Block'
+							: this.crit
+							? 'Crit'
+							: this.crush
+							? 'Crush'
+							: this.tick
+							? 'Tick'
+							: 'Hit'}
+					</>
+				)}
+				{` `}
+				{this.target?.toHTML() || ''}
+				{!this.miss && !this.dodge && !this.parry ? (
+					<>
+						{' '}
+						for{' '}
+						{this.isHealing() || this.isShielding() ? (
+							<strong className={clsx('resource-health')}>{this.amount.toFixed(2)} health</strong>
+						) : (
+							<strong className={clsx('text-danger', spellSchoolString && `spell-school-${spellSchoolString.toLowerCase()}`)}>
+								{this.amount.toFixed(2)} damage
+								{spellSchoolString && <> ({spellSchoolString})</>}
+							</strong>
+						)}
+						{this.partialResist1_4 ? (
+							<> (10% Resist)</>
+						) : this.partialResist2_4 ? (
+							<> (20% Resist)</>
+						) : this.partialResist3_4 ? (
+							<> (30% Resist)</>
+						) : (
+							''
+						)}
+						.
+					</>
+				) : (
+					''
+				)}
+			</>
+		);
 	}
 
-	toString(includeTimestamp = true): string {
-		const threatPostfix = this.source?.isTarget ? '' : ` (${this.threat.toFixed(2)} Threat)`;
-		return `${this.toStringPrefix(
-			includeTimestamp,
-		)} ${this.newActionIdLink()} ${this.resultString()}${threatPostfix}`;
+	toHTML(includeTimestamp = true) {
+		return this.cacheOutput(includeTimestamp, () => {
+			const threatPostfix = this.source?.isTarget ? '' : ` (${this.threat.toFixed(2)} Threat)`;
+			return (
+				<>
+					{this.toPrefix(includeTimestamp)} {this.newActionIdLink()} {this.result()}
+					{threatPostfix}
+				</>
+			);
+		});
 	}
 
 	static parse(params: SimLogParams): Promise<DamageDealtLog> | null {
@@ -428,9 +478,9 @@ export class DamageDealtLog extends SimLog {
 						match[3] == 'Parry',
 						match[3] == 'Block' || match[3] == 'CriticalBlock',
 						Boolean(match[2]) && match[2].includes('tick'),
-						match[14] == '25',
-						match[14] == '50',
-						match[14] == '75',
+						match[14] == '10',
+						match[14] == '20',
+						match[14] == '30',
 					);
 				});
 		} else {
@@ -490,6 +540,7 @@ export class DpsLog extends SimLog {
 					source: ddLogGroup[0].source,
 					target: null,
 					actionId: null,
+					spellSchool: ddLogGroup[0].spellSchool,
 					threat: 0,
 				},
 				dps,
@@ -504,12 +555,7 @@ export class ThreatLogGroup extends SimLog {
 	readonly threatAfter: number;
 	readonly logs: Array<SimLog>;
 
-	constructor(
-		params: SimLogParams,
-		threatBefore: number,
-		threatAfter: number,
-		logs: Array<SimLog>,
-	) {
+	constructor(params: SimLogParams, threatBefore: number, threatAfter: number, logs: Array<SimLog>) {
 		super(params);
 		this.threatBefore = threatBefore;
 		this.threatAfter = threatAfter;
@@ -529,6 +575,7 @@ export class ThreatLogGroup extends SimLog {
 					source: logGroup[0].source,
 					target: logGroup[0].target,
 					actionId: null,
+					spellSchool: logGroup[0].spellSchool,
 					threat: newThreat,
 				},
 				curThreat,
@@ -554,10 +601,14 @@ export class AuraEventLog extends SimLog {
 		this.isRefreshed = isRefreshed;
 	}
 
-	toString(includeTimestamp = true): string {
-		return `${this.toStringPrefix(includeTimestamp)} Aura ${
-			this.isGained ? 'gained' : this.isFaded ? 'faded' : 'refreshed'
-		}: ${this.newActionIdLink()}.`;
+	toHTML(includeTimestamp = true) {
+		return this.cacheOutput(includeTimestamp, () => (
+			<>
+				{this.toPrefix(includeTimestamp)}
+				{`  Aura  `}
+				{this.isGained ? 'gained' : this.isFaded ? 'faded' : 'refreshed'}: {this.newActionIdLink(true)}.
+			</>
+		));
 	}
 
 	static parse(params: SimLogParams): Promise<AuraEventLog> | null {
@@ -568,12 +619,7 @@ export class AuraEventLog extends SimLog {
 				.then(aura => {
 					params.actionId = aura;
 					const event = match[1];
-					return new AuraEventLog(
-						params,
-						event == 'gained',
-						event == 'faded',
-						event == 'refreshed',
-					);
+					return new AuraEventLog(params, event == 'gained', event == 'faded', event == 'refreshed');
 				});
 		} else {
 			return null;
@@ -591,10 +637,12 @@ export class AuraStacksChangeLog extends SimLog {
 		this.newStacks = newStacks;
 	}
 
-	toString(includeTimestamp = true): string {
-		return `${this.toStringPrefix(includeTimestamp)} ${this.newActionIdLink()} stacks: ${
-			this.oldStacks
-		} &rarr; ${this.newStacks}.`;
+	toHTML(includeTimestamp = true) {
+		return this.cacheOutput(includeTimestamp, () => (
+			<>
+				{this.toPrefix(includeTimestamp)} {this.newActionIdLink(true)} stacks: {this.oldStacks} &rarr; {this.newStacks}.
+			</>
+		));
 	}
 
 	static parse(params: SimLogParams): Promise<AuraStacksChangeLog> | null {
@@ -624,15 +672,8 @@ export class AuraUptimeLog extends SimLog {
 		this.stacksChange = stacksChange;
 	}
 
-	static fromLogs(
-		logs: Array<SimLog>,
-		entity: Entity,
-		encounterDuration: number,
-	): Array<AuraUptimeLog> {
-		const unmatchedGainedLogs: Array<{
-			gained: AuraEventLog;
-			stacks: Array<AuraStacksChangeLog>;
-		}> = [];
+	static fromLogs(logs: Array<SimLog>, entity: Entity, encounterDuration: number): Array<AuraUptimeLog> {
+		const unmatchedGainedLogs: Array<{ gained: AuraEventLog; stacks: Array<AuraStacksChangeLog> }> = [];
 		const uptimeLogs: Array<AuraUptimeLog> = [];
 
 		logs.forEach((log: SimLog) => {
@@ -641,9 +682,7 @@ export class AuraUptimeLog extends SimLog {
 			}
 
 			if (log.isAuraStacksChange()) {
-				const matchingGainedIdx = unmatchedGainedLogs.findIndex(gainedLog =>
-					gainedLog.gained.actionId!.equals(log.actionId!),
-				);
+				const matchingGainedIdx = unmatchedGainedLogs.findIndex(gainedLog => gainedLog.gained.actionId!.equals(log.actionId!));
 				if (matchingGainedIdx == -1) {
 					console.warn('Unmatched aura stacks change log: ' + log.actionId!.name);
 					return;
@@ -661,17 +700,12 @@ export class AuraUptimeLog extends SimLog {
 				return;
 			}
 
-			const matchingGainedIdx = unmatchedGainedLogs.findIndex(gainedLog =>
-				gainedLog.gained.actionId!.equals(log.actionId!),
-			);
+			const matchingGainedIdx = unmatchedGainedLogs.findIndex(gainedLog => gainedLog.gained.actionId!.equals(log.actionId!));
 			if (matchingGainedIdx == -1) {
 				console.warn('Unmatched aura faded log: ' + log.actionId!.name);
 				return;
 			}
-			const { gained: gainedLog, stacks: stacksChangeLogs } = unmatchedGainedLogs.splice(
-				matchingGainedIdx,
-				1,
-			)[0];
+			const { gained: gainedLog, stacks: stacksChangeLogs } = unmatchedGainedLogs.splice(matchingGainedIdx, 1)[0];
 
 			uptimeLogs.push(
 				new AuraUptimeLog(
@@ -682,6 +716,7 @@ export class AuraUptimeLog extends SimLog {
 						source: log.source,
 						target: log.target,
 						actionId: gainedLog.actionId,
+						spellSchool: log.spellSchool,
 						threat: gainedLog.threat,
 					},
 					log.timestamp,
@@ -706,6 +741,7 @@ export class AuraUptimeLog extends SimLog {
 						source: gainedLog.source,
 						target: gainedLog.target,
 						actionId: gainedLog.actionId,
+						spellSchool: gainedLog.spellSchool,
 						threat: gainedLog.threat,
 					},
 					encounterDuration,
@@ -724,10 +760,7 @@ export class AuraUptimeLog extends SimLog {
 		let auraLogsIndex = 0;
 
 		logs.forEach(log => {
-			while (
-				auraLogsIndex < auraLogs.length &&
-				auraLogs[auraLogsIndex].gainedAt <= log.timestamp
-			) {
+			while (auraLogsIndex < auraLogs.length && auraLogs[auraLogsIndex].gainedAt <= log.timestamp) {
 				curAuras.push(auraLogs[auraLogsIndex]);
 				auraLogsIndex++;
 			}
@@ -745,42 +778,36 @@ export class ResourceChangedLog extends SimLog {
 	readonly valueBefore: number;
 	readonly valueAfter: number;
 	readonly isSpend: boolean;
+	readonly total: number;
 
-	constructor(
-		params: SimLogParams,
-		resourceType: ResourceType,
-		valueBefore: number,
-		valueAfter: number,
-		isSpend: boolean,
-	) {
+	constructor(params: SimLogParams, resourceType: ResourceType, valueBefore: number, valueAfter: number, isSpend: boolean, total: number) {
 		super(params);
 		this.resourceType = resourceType;
 		this.valueBefore = valueBefore;
 		this.valueAfter = valueAfter;
 		this.isSpend = isSpend;
+		this.total = total;
 	}
 
-	toString(includeTimestamp = true): string {
-		const signedDiff = (this.valueAfter - this.valueBefore) * (this.isSpend ? -1 : 1);
+	toHTML(includeTimestamp = true) {
+		return this.cacheOutput(includeTimestamp, () => {
+			const signedDiff = (this.valueAfter - this.valueBefore) * (this.isSpend ? -1 : 1);
+			const isHealth = this.resourceType == ResourceType.ResourceTypeHealth;
+			const verb = isHealth ? (this.isSpend ? 'Lost' : 'Recovered') : this.isSpend ? 'Spent' : 'Gained';
+			const resourceName = resourceNames.get(this.resourceType)!;
+			const resourceClass = `resource-${resourceName.replace(/\s/g, '-').toLowerCase()}`;
 
-		const isHealth = this.resourceType == ResourceType.ResourceTypeHealth;
-		const verb = isHealth
-			? this.isSpend
-				? 'Lost'
-				: 'Recovered'
-			: this.isSpend
-			? 'Spent'
-			: 'Gained';
-		const resourceName = resourceNames.get(this.resourceType)!;
-		const resourceKlass = `resource-${resourceName.replace(/\s/g, '-').toLowerCase()}`;
-
-		return `${this.toStringPrefix(
-			includeTimestamp,
-		)} ${verb} <strong class="${resourceKlass}">${signedDiff.toFixed(
-			1,
-		)} ${resourceName}</strong> from ${this.newActionIdLink()}. (${this.valueBefore.toFixed(
-			1,
-		)} &rarr; ${this.valueAfter.toFixed(1)})`;
+			return (
+				<>
+					{this.toPrefix(includeTimestamp)} {verb}{' '}
+					<strong className={resourceClass}>
+						{signedDiff.toFixed(1)} {resourceName}
+					</strong>
+					{` from `}
+					{this.newActionIdLink()}. ({this.valueBefore.toFixed(1)} &rarr; {this.valueAfter.toFixed(1)})
+				</>
+			);
+		});
 	}
 
 	resultString(): string {
@@ -794,21 +821,16 @@ export class ResourceChangedLog extends SimLog {
 
 	static parse(params: SimLogParams): Promise<ResourceChangedLog> | null {
 		const match = params.raw.match(
-			/((Gained)|(Spent)) \d+\.?\d* ((health)|(mana)|(energy)|(focus)|(rage)|(combo points)|(runic power)|(blood rune)|(frost rune)|(unholy rune)|(death rune)) from (.*) \((\d+\.?\d*) --> (\d+\.?\d*)\)/,
+			/(Gained|Spent) (\d+\.?\d*) (health|mana|energy|focus|rage|combo points|runic power|blood rune|frost rune|unholy rune|death rune|solar energy|lunar energy|holy power) from (.*?) \((\d+\.?\d*) --> (\d+\.?\d*)\)( of (\d+\.?\d*) total)?/,
 		);
 		if (match) {
-			const resourceType = stringToResourceType(match[4]);
-			return ActionId.fromLogString(match[16])
+			const resourceType = stringToResourceType(match[3]);
+			const total = match[8] !== undefined ? parseFloat(match[8]) : 0;
+			return ActionId.fromLogString(match[4])
 				.fill(params.source?.index)
 				.then(cause => {
 					params.actionId = cause;
-					return new ResourceChangedLog(
-						params,
-						resourceType,
-						parseFloat(match[17]),
-						parseFloat(match[18]),
-						match[1] == 'Spent',
-					);
+					return new ResourceChangedLog(params, resourceType, parseFloat(match[5]), parseFloat(match[6]), match[1] == 'Spent', total);
 				});
 		} else {
 			return null;
@@ -820,41 +842,42 @@ export class ResourceChangedLogGroup extends SimLog {
 	readonly resourceType: ResourceType;
 	readonly valueBefore: number;
 	readonly valueAfter: number;
+	readonly maxValue: number;
 	readonly logs: Array<ResourceChangedLog>;
 
-	constructor(
-		params: SimLogParams,
-		resourceType: ResourceType,
-		valueBefore: number,
-		valueAfter: number,
-		logs: Array<ResourceChangedLog>,
-	) {
+	constructor(params: SimLogParams, resourceType: ResourceType, valueBefore: number, valueAfter: number, maxValue: number, logs: Array<ResourceChangedLog>) {
 		super(params);
 		this.resourceType = resourceType;
 		this.valueBefore = valueBefore;
 		this.valueAfter = valueAfter;
+		this.maxValue = maxValue;
 		this.logs = logs;
 	}
 
-	toString(includeTimestamp = true): string {
-		return `${this.toStringPrefix(includeTimestamp)} ${resourceNames.get(
-			this.resourceType,
-		)}: ${this.valueBefore.toFixed(1)} &rarr; ${this.valueAfter.toFixed(1)}`;
+	toHTML(includeTimestamp = true) {
+		return this.cacheOutput(includeTimestamp, () => (
+			<>
+				{this.toPrefix(includeTimestamp)} {resourceNames.get(this.resourceType)}: {this.valueBefore.toFixed(1)} &rarr; {this.valueAfter.toFixed(1)}
+			</>
+		));
 	}
 
 	static fromLogs(logs: Array<SimLog>): Record<ResourceType, Array<ResourceChangedLogGroup>> {
-		const allResourceChangedLogs = logs.filter((log): log is ResourceChangedLog =>
-			log.isResourceChanged(),
-		);
+		const allResourceChangedLogs = logs.filter((log): log is ResourceChangedLog => log.isResourceChanged());
 
+		const maxResource = function (logs: ResourceChangedLog[]) {
+			let max = 0;
+			logs.forEach(l => {
+				if (l.total > max) {
+					max = l.total;
+				}
+			});
+			return max;
+		};
 		const results: Partial<Record<ResourceType, Array<ResourceChangedLogGroup>>> = {};
-		const resourceTypes = (getEnumValues(ResourceType) as Array<ResourceType>).filter(
-			val => val != ResourceType.ResourceTypeNone,
-		);
+		const resourceTypes = (getEnumValues(ResourceType) as Array<ResourceType>).filter(val => val != ResourceType.ResourceTypeNone);
 		resourceTypes.forEach(resourceType => {
-			const resourceChangedLogs = allResourceChangedLogs.filter(
-				log => log.resourceType == resourceType,
-			);
+			const resourceChangedLogs = allResourceChangedLogs.filter(log => log.resourceType == resourceType);
 
 			const groupedLogs = SimLog.groupDuplicateTimestamps(resourceChangedLogs);
 			results[resourceType] = groupedLogs.map(
@@ -867,11 +890,13 @@ export class ResourceChangedLogGroup extends SimLog {
 							source: logGroup[0].source,
 							target: logGroup[0].target,
 							actionId: null,
+							spellSchool: logGroup[0].spellSchool,
 							threat: 0,
 						},
 						resourceType,
 						logGroup[0].valueBefore,
 						logGroup[logGroup.length - 1].valueAfter,
+						maxResource(logGroup),
 						logGroup,
 					),
 			);
@@ -886,10 +911,12 @@ export class MajorCooldownUsedLog extends SimLog {
 		super(params);
 	}
 
-	toString(includeTimestamp = true): string {
-		return `${this.toStringPrefix(
-			includeTimestamp,
-		)} Major cooldown used: ${this.newActionIdLink()}.`;
+	toHTML(includeTimestamp = true) {
+		return this.cacheOutput(includeTimestamp, () => (
+			<>
+				{this.toPrefix(includeTimestamp)} Major cooldown used: {this.newActionIdLink()}.
+			</>
+		));
 	}
 
 	static parse(params: SimLogParams): Promise<MajorCooldownUsedLog> | null {
@@ -919,18 +946,17 @@ export class CastBeganLog extends SimLog {
 		this.effectiveTime = effectiveTime;
 	}
 
-	toString(includeTimestamp = true): string {
-		return `${this.toStringPrefix(
-			includeTimestamp,
-		)} Casting ${this.newActionIdLink()} (Cast time: ${this.castTime.toFixed(
-			2,
-		)}s, Cost: ${this.manaCost.toFixed(1)} Mana).`;
+	toHTML(includeTimestamp = true) {
+		return this.cacheOutput(includeTimestamp, () => (
+			<>
+				{this.toPrefix(includeTimestamp)} Casting {this.newActionIdLink()} (Cast time: {this.castTime.toFixed(2)}s, Cost: {this.manaCost.toFixed(1)}{' '}
+				Mana).
+			</>
+		));
 	}
 
 	static parse(params: SimLogParams): Promise<CastBeganLog> | null {
-		const match = params.raw.match(
-			/Casting (.*) \(Cost = (\d+\.?\d*), Cast Time = (\d+\.?\d*)(m?s), Effective Time = (\d+\.?\d*)(m?s)\)/,
-		);
+		const match = params.raw.match(/Casting (.*) \(Cost = (\d+\.?\d*), Cast Time = (\d+\.?\d*)(m?s), Effective Time = (\d+\.?\d*)(m?s)\)/);
 		if (match) {
 			let castTime = parseFloat(match[3]);
 			if (match[4] == 'ms') {
@@ -957,8 +983,12 @@ export class CastCompletedLog extends SimLog {
 		super(params);
 	}
 
-	toString(includeTimestamp = true): string {
-		return `${this.toStringPrefix(includeTimestamp)} Completed cast ${this.actionId!.name}.`;
+	toHTML(includeTimestamp = true) {
+		return this.cacheOutput(includeTimestamp, () => (
+			<>
+				{this.toPrefix(includeTimestamp)} Completed cast {this.actionId!.name}.
+			</>
+		));
 	}
 
 	static parse(params: SimLogParams): Promise<CastCompletedLog> | null {
@@ -987,11 +1017,7 @@ export class CastLog extends SimLog {
 	// All instances of damage dealt from the completion of this cast until the completion of the next cast.
 	readonly damageDealtLogs: Array<DamageDealtLog>;
 
-	constructor(
-		castBeganLog: CastBeganLog,
-		castCompletedLog: CastCompletedLog | null,
-		damageDealtLogs: Array<DamageDealtLog>,
-	) {
+	constructor(castBeganLog: CastBeganLog, castCompletedLog: CastCompletedLog | null, damageDealtLogs: Array<DamageDealtLog>) {
 		super({
 			raw: castBeganLog.raw,
 			logIndex: castBeganLog.logIndex,
@@ -999,6 +1025,7 @@ export class CastLog extends SimLog {
 			source: castBeganLog.source,
 			target: castBeganLog.target,
 			actionId: castCompletedLog?.actionId || castBeganLog.actionId, // Use completed log because of arcane blast
+			spellSchool: castCompletedLog?.spellSchool || castBeganLog.spellSchool,
 			threat: castCompletedLog?.threat || castBeganLog.threat,
 		});
 		this.castTime = castBeganLog.castTime;
@@ -1011,7 +1038,6 @@ export class CastLog extends SimLog {
 			this.castTime = this.castCompletedLog.timestamp - this.castBeganLog.timestamp;
 			this.effectiveTime = this.castCompletedLog.timestamp - this.castBeganLog.timestamp;
 		}
-
 		if (
 			this.castCompletedLog &&
 			this.damageDealtLogs.length == 1 &&
@@ -1024,10 +1050,12 @@ export class CastLog extends SimLog {
 		}
 	}
 
-	toString(includeTimestamp = true): string {
-		return `${this.toStringPrefix(includeTimestamp)} Casting ${
-			this.actionId!.name
-		} (Cast time = ${this.castTime.toFixed(2)}s).`;
+	toHTML(includeTimestamp = true) {
+		return this.cacheOutput(includeTimestamp, () => (
+			<>
+				{this.toPrefix(includeTimestamp)} Casting {this.actionId!.name} (Cast time = {this.castTime.toFixed(2)}s).
+			</>
+		));
 	}
 
 	totalDamage(): number {
@@ -1036,9 +1064,7 @@ export class CastLog extends SimLog {
 
 	static fromLogs(logs: Array<SimLog>): Array<CastLog> {
 		const castBeganLogs = logs.filter((log): log is CastBeganLog => log.isCastBegan());
-		const castCompletedLogs = logs.filter((log): log is CastCompletedLog =>
-			log.isCastCompleted(),
-		);
+		const castCompletedLogs = logs.filter((log): log is CastCompletedLog => log.isCastCompleted());
 		const damageDealtLogs = logs.filter((log): log is DamageDealtLog => log.isDamageDealt());
 
 		const toBucketKey = (actionId: ActionId) => {
@@ -1051,9 +1077,7 @@ export class CastLog extends SimLog {
 			}
 		};
 		const castBeganLogsByAbility = bucket(castBeganLogs, log => toBucketKey(log.actionId!));
-		const castCompletedLogsByAbility = bucket(castCompletedLogs, log =>
-			toBucketKey(log.actionId!),
-		);
+		const castCompletedLogsByAbility = bucket(castCompletedLogs, log => toBucketKey(log.actionId!));
 		const damageDealtLogsByAbility = bucket(damageDealtLogs, log => toBucketKey(log.actionId!));
 
 		const castLogs: Array<CastLog> = [];
@@ -1079,11 +1103,7 @@ export class CastLog extends SimLog {
 
 				// Find all damage dealt logs between the cur and next cast completed logs.
 				const ddLogs = [];
-				while (
-					abilityDamageDealt &&
-					ddIdx < abilityDamageDealt.length &&
-					(!nextCcLog || abilityDamageDealt[ddIdx].timestamp < nextCcLog.timestamp)
-				) {
+				while (abilityDamageDealt && ddIdx < abilityDamageDealt.length && (!nextCcLog || abilityDamageDealt[ddIdx].timestamp < nextCcLog.timestamp)) {
 					ddLogs.push(abilityDamageDealt[ddIdx]);
 					ddIdx++;
 				}
@@ -1106,16 +1126,22 @@ export class StatChangeLog extends SimLog {
 		this.stats = stats;
 	}
 
-	toString(includeTimestamp = true): string {
-		if (this.isGain) {
-			return `${this.toStringPrefix(includeTimestamp)} Gained ${
-				this.stats
-			} from ${this.newActionIdLink()}.`;
-		} else {
-			return `${this.toStringPrefix(includeTimestamp)} Lost ${
-				this.stats
-			} from fading ${this.newActionIdLink()}.`;
-		}
+	toHTML(includeTimestamp = true) {
+		return this.cacheOutput(includeTimestamp, () => {
+			if (this.isGain) {
+				return (
+					<>
+						{this.toPrefix(includeTimestamp)} Gained {this.stats} from {this.newActionIdLink()}.
+					</>
+				);
+			} else {
+				return (
+					<>
+						{this.toPrefix(includeTimestamp)} Lost {this.stats} from fading {this.newActionIdLink()}.
+					</>
+				);
+			}
+		});
 	}
 
 	static parse(params: SimLogParams): Promise<StatChangeLog> | null {

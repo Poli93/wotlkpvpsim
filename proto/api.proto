@@ -5,83 +5,100 @@ option go_package = "./proto";
 
 import "common.proto";
 import "apl.proto";
-import "deathknight.proto";
-import "druid.proto";
-import "hunter.proto";
-import "mage.proto";
-import "paladin.proto";
-import "priest.proto";
-import "rogue.proto";
-import "shaman.proto";
-import "warlock.proto";
-import "warrior.proto";
+import "spell.proto";
 
+// NextIndex: 56
 message Player {
+	// Proto version at the time Player were saved.
+	// A "breaking change" here is defined as anything that will break saved
+	// browser data or old sim links; the version need not be incremented if
+	// you simply append a new rarely-used PseudoStat to the end of the
+	// array, for example.
+	int32 api_version = 54;
 	// Label used for logging.
-	string name = 16;
+	string name = 51;
 
 	Race race = 1;
 	Class class = 2;
 
 	EquipmentSpec equipment = 3;
-	Consumes consumes = 4;
-	UnitStats bonus_stats = 36;
 
-	bool enable_item_swap = 46;
-	ItemSwap item_swap = 45;
+	// We have deprecated Consumes in favor of ConsumesSpec
+	Consumes consumes = 4 [deprecated=true];
+	ConsumesSpec consumables = 55;
 
-	IndividualBuffs buffs = 15;
+	UnitStats bonus_stats = 5;
+
+	bool enable_item_swap = 6;
+	ItemSwap item_swap = 7;
+
+	IndividualBuffs buffs = 8;
 
 	oneof spec {
-		BalanceDruid balance_druid = 6;
-		FeralDruid feral_druid = 22;
-		FeralTankDruid feral_tank_druid = 26;
-		RestorationDruid restoration_druid = 37;
-		Hunter hunter = 7;
-		Mage mage = 8;
-		RetributionPaladin retribution_paladin = 9;
-		ProtectionPaladin protection_paladin = 25;
-		HolyPaladin holy_paladin = 38;
-		HealingPriest healing_priest = 34;
-		ShadowPriest shadow_priest = 10;
-		SmitePriest smite_priest = 20;
-		Rogue rogue = 11;
-		ElementalShaman elemental_shaman = 12;
-		EnhancementShaman enhancement_shaman = 18;
-		RestorationShaman restoration_shaman = 39;
-		Warlock warlock = 13;
-		Warrior warrior = 14;
-		ProtectionWarrior protection_warrior = 21;
-		Deathknight deathknight = 31;
-		TankDeathknight tank_deathknight = 32;
+		BloodDeathKnight blood_death_knight = 9;
+		FrostDeathKnight frost_death_knight = 10;
+		UnholyDeathKnight unholy_death_knight = 11;
+
+		BalanceDruid balance_druid = 12;
+		FeralDruid feral_druid = 13;
+		GuardianDruid guardian_druid = 53;
+		RestorationDruid restoration_druid = 14;
+
+		BeastMasteryHunter beast_mastery_hunter = 15;
+		MarksmanshipHunter marksmanship_hunter = 16;
+		SurvivalHunter survival_hunter = 17;
+
+		ArcaneMage arcane_mage = 18;
+		FireMage fire_mage = 19;
+		FrostMage frost_mage = 20;
+
+		HolyPaladin holy_paladin = 21;
+		ProtectionPaladin protection_paladin = 22;
+		RetributionPaladin retribution_paladin = 23;
+
+		DisciplinePriest discipline_priest = 24;
+		HolyPriest holy_priest = 25;
+		ShadowPriest shadow_priest = 26;
+
+		AssassinationRogue assassination_rogue = 27;
+		CombatRogue combat_rogue = 28;
+		SubtletyRogue subtlety_rogue = 29;
+
+		ElementalShaman elemental_shaman = 30;
+		EnhancementShaman enhancement_shaman = 31;
+		RestorationShaman restoration_shaman = 32;
+
+		AfflictionWarlock affliction_warlock = 33;
+		DemonologyWarlock demonology_warlock = 34;
+		DestructionWarlock destruction_warlock = 35;
+
+		ArmsWarrior arms_warrior = 36;
+		FuryWarrior fury_warrior = 37;
+		ProtectionWarrior protection_warrior = 38;
 	}
 
 	// Talents in wowhead format, e.g. '01102123133-12312312-'
-	string talents_string = 17;
-	Glyphs glyphs = 28;
-	Profession profession1 = 29;
-	Profession profession2 = 30;
-	Cooldowns cooldowns = 19;
+	string talents_string = 39;
+	Glyphs glyphs = 40;
+	Profession profession1 = 41;
+	Profession profession2 = 42;
+	Cooldowns cooldowns = 43;
 
-	APLRotation rotation = 40;
+	APLRotation rotation = 44;
 
 	// TODO: Move most of the remaining fields into a 'MiscellaneousPlayerOptions' message.
 	// This will remove a lot of the boilerplate code in the UI for each new field.
 
-	int32 reaction_time_ms = 41;
-	int32 channel_clip_delay_ms = 42;
-	bool in_front_of_target = 23;
-	double distance_from_target = 33;
+	int32 reaction_time_ms = 45;
+	int32 channel_clip_delay_ms = 46;
+	bool in_front_of_target = 47;
+	double distance_from_target = 48;
+	double dark_intent_uptime = 52;
 
-	HealingModel healing_model = 27;
+	HealingModel healing_model = 49;
 
 	// Items/enchants/gems/etc to include in the database.
-	SimDatabase database = 35;
-
-	double nibelung_average_casts = 43;
-	// hack to set a proper default value
-	bool nibelung_average_casts_set = 44;
-	bool pvp_mode = 47;
+	SimDatabase database = 50;
 }
 
 message Party {
@@ -91,7 +108,7 @@ message Party {
 }
 
 message Raid {
-	repeated Party parties = 1; 
+	repeated Party parties = 1;
 
 	// The number of parties in the raid who participate in the sim, e.g.
 	// 10-man vs 25-man raids. The remaining parties are unused but can hold
@@ -124,6 +141,7 @@ message SimOptions {
 	bool is_test = 5; // Only used internally.
 	bool save_all_values = 7; // Only used internally.
 	bool interactive = 8; // Enables interactive mode.
+	bool use_labeled_rands = 9; // Use test level RNG.
 }
 
 // The aggregated results from all uses of a particular action.
@@ -137,6 +155,11 @@ message ActionMetrics {
 	// Note that some spells are untargeted, these will always have a single
 	// element in this array.
 	repeated TargetedActionMetrics targets = 3;
+
+	int32 spell_school = 4;
+
+	// True if action is applied/cast as a result of another action
+	bool is_passive = 5;
 }
 
 // Metrics for a specific action, when cast at a particular target.
@@ -153,6 +176,12 @@ message TargetedActionMetrics {
 	// # of times this action was a critical strike.
 	int32 crits = 3;
 
+	// # of times this action ticked on a target.
+	int32 ticks = 21;
+
+	// # of times this action was a critical tick on a target.
+	int32 crit_ticks = 22;
+
 	// # of times this action was a Miss or Resist.
 	int32 misses = 4;
 
@@ -165,11 +194,32 @@ message TargetedActionMetrics {
 	// # of times this action was a Block.
 	int32 blocks = 7;
 
+	// # of times this action was a Critical Block.
+	int32 crit_blocks = 20;
+
 	// # of times this action was a Glance.
 	int32 glances = 8;
 
 	// Total damage done to this target by this action.
 	double damage = 9;
+
+	// Total critical damage done to this target by this action.
+	double crit_damage = 15;
+
+	// Total tick damage done to this target by this action.
+	double tick_damage = 23;
+
+	// Total critical tick damage done to this target by this action.
+	double crit_tick_damage = 24;
+
+	// Total glancing damage done to this target by this action.
+	double glance_damage = 17;
+
+	// Total block damage done to this target by this action.
+	double block_damage = 18;
+
+	// Total critical block damage done to this target by this action.
+	double crit_block_damage = 19;
 
 	// Total threat done to this target by this action.
 	double threat = 10;
@@ -177,11 +227,19 @@ message TargetedActionMetrics {
 	// Total healing done to this target by this action.
 	double healing = 11;
 
+	// Total critical healing done to this target by this action.
+	double crit_healing = 16;
+
 	// Total shielding done to this target by this action.
 	double shielding = 13;
 
 	// Total time spent casting this action, in milliseconds, either from hard casts, GCD, or channeling.
 	double cast_time_ms = 14;
+}
+
+message AggregatorData {
+	int32 n = 1;
+	double sumSq = 2;
 }
 
 message AuraMetrics {
@@ -191,21 +249,8 @@ message AuraMetrics {
 	double uptime_seconds_stdev = 3;
 
 	double procs_avg = 4;
-}
 
-enum ResourceType {
-	ResourceTypeNone = 0;
-	ResourceTypeMana = 1;
-	ResourceTypeEnergy = 2;
-	ResourceTypeRage = 3;
-	ResourceTypeComboPoints = 4;
-	ResourceTypeFocus = 5;
-	ResourceTypeHealth = 6;
-	ResourceTypeRunicPower = 7;
-	ResourceTypeBloodRune = 8;
-	ResourceTypeFrostRune = 9;
-	ResourceTypeUnholyRune = 10;
-	ResourceTypeDeathRune = 11;
+	AggregatorData aggregator_data = 5;
 }
 
 message ResourceMetrics {
@@ -232,6 +277,7 @@ message DistributionMetrics {
 	int64 min_seed = 7;
 	map<int32, int32> hist = 4;
 	repeated double all_values = 8;
+	AggregatorData aggregator_data = 9;
 }
 
 // All the results for a single Unit (player, target, or pet).
@@ -240,15 +286,14 @@ message UnitMetrics {
 	int32 unit_index = 13;
 
 	DistributionMetrics dps = 1;
-	DistributionMetrics dpasp = 16;
 	DistributionMetrics threat = 8;
 	DistributionMetrics dtps = 11;
-	DistributionMetrics tmi = 17;
+	DistributionMetrics tmi = 16;
 	DistributionMetrics hps = 14;
 	DistributionMetrics tto = 15; // Time To OOM, in seconds.
 
 	// average seconds spent oom per iteration
-	double seconds_oom_avg = 3; 
+	double seconds_oom_avg = 3;
 
 	// Chance (0-1) representing probability of death. Used for tank sims.
 	double chance_of_death = 12;
@@ -280,11 +325,29 @@ message EncounterMetrics {
 	repeated UnitMetrics targets = 1;
 }
 
+enum SimType {
+	SimTypeUnknown = 0;
+	SimTypeIndividual = 1;
+	SimTypeRaid = 2;
+}
+
+enum ErrorOutcomeType {
+	ErrorOutcomeError = 0;
+	ErrorOutcomeAborted = 1;
+}
+
+message ErrorOutcome {
+	ErrorOutcomeType type = 1; // ErrorOutcomeError by default
+	string message = 2;
+}
+
 // RPC RaidSim
 message RaidSimRequest {
+	string request_id = 5;
 	Raid raid = 1;
 	Encounter encounter = 2;
 	SimOptions sim_options = 3;
+	SimType type = 4;
 }
 
 // Result from running the raid sim.
@@ -299,7 +362,34 @@ message RaidSimResult {
 	double first_iteration_duration = 4;
 	double avg_iteration_duration = 6;
 
-	string error_result = 5;
+	ErrorOutcome error = 5;
+
+	int32 iterations_done = 7;
+}
+
+message RaidSimRequestSplitRequest {
+	int32 split_count = 1;
+	RaidSimRequest request = 2;
+}
+
+message RaidSimRequestSplitResult {
+	// The actual split amount made
+	int32 splits_done = 1;
+	repeated RaidSimRequest requests = 2;
+	string error_result = 3;
+}
+
+message RaidSimResultCombinationRequest {
+	repeated RaidSimResult results = 1;
+}
+
+message AbortRequest {
+	string request_id = 1; // The request that should be aborted.
+}
+
+message AbortResponse {
+	string request_id = 1;
+	bool was_triggered = 2; // Id was known and abort signal was triggered.
 }
 
 // RPC ComputeStats
@@ -324,13 +414,24 @@ message SpellStats {
 	bool prepull_only = 5; // Whether this spell may only be cast during prepull.
 	bool encounter_only = 8; // Whether this spell may only be cast during the encounter (not prepull).
 	bool has_cast_time = 9; // Whether this spell has a cast time or not.
+	bool is_friendly = 10; // Whether this spell should be cast on player units
+}
+message APLValidation {
+	LogLevel log_level = 1;
+	string validation = 2;
 }
 message APLActionStats {
-	repeated string warnings = 1;
+	repeated string warnings = 1 [deprecated=true];
+	repeated APLValidation validations = 2;
+}
+message UUIDValidations {
+	UUID uuid = 1;
+	repeated APLValidation validations = 2;
 }
 message APLStats {
 	repeated APLActionStats prepull_actions = 1;
 	repeated APLActionStats priority_list = 2;
+	repeated UUIDValidations uuid_validations = 3;
 }
 message UnitMetadata {
 	string name = 3;
@@ -389,6 +490,35 @@ message StatWeightsRequest {
 	repeated PseudoStat pseudo_stats_to_weigh = 10;
 	Stat ep_reference_stat = 7;
 }
+
+message StatWeightsStatData {
+	int32 unit_stat = 1;
+	double mod_low = 2;
+	double mod_high = 3;
+}
+
+message StatWeightsStatRequestData {
+	StatWeightsStatData stat_data = 1;
+	RaidSimRequest request_low = 2;
+	RaidSimRequest request_high = 3;
+}
+message StatWeightRequestsData {
+	RaidSimRequest base_request = 1;
+	Stat ep_reference_stat = 2;
+	repeated StatWeightsStatRequestData stat_sim_requests = 3;
+}
+
+message StatWeightsStatResultData {
+	StatWeightsStatData stat_data = 1;
+	RaidSimResult result_low = 2;
+	RaidSimResult result_high = 3;
+}
+message StatWeightsCalcRequest {
+	RaidSimResult base_result = 1;
+	Stat ep_reference_stat = 2;
+	repeated StatWeightsStatResultData stat_sim_results = 3;
+}
+
 message StatWeightsResult {
 	StatWeightValues dps = 1;
 	StatWeightValues hps = 4;
@@ -396,6 +526,7 @@ message StatWeightsResult {
 	StatWeightValues dtps = 3;
 	StatWeightValues tmi = 5;
 	StatWeightValues p_death = 6;
+	ErrorOutcome error = 7;
 }
 message StatWeightValues {
 	UnitStats weights = 1;
@@ -405,8 +536,8 @@ message StatWeightValues {
 }
 
 message AsyncAPIResult {
-  string progress_id = 1;
-} 
+	string progress_id = 1;
+}
 
 // ProgressMetrics are used by all async APIs
 message ProgressMetrics {
@@ -416,7 +547,7 @@ message ProgressMetrics {
 	int32 total_sims = 4;
 	bool presim_running = 8;
 
-	// Partial Results 
+	// Partial Results
 	double dps = 5;
 	double hps = 9;
 
@@ -465,17 +596,29 @@ message BulkSettings {
 
 message BulkSimResult {
     repeated BulkComboResult results = 1;
-		BulkComboResult equipped_gear_result = 2;
-    string error_result = 3; // only set if sim failed.
+	BulkComboResult equipped_gear_result = 2;
+    ErrorOutcome error = 3;
 }
 
 message BulkComboResult {
-    repeated ItemSpecWithSlot items_added = 1;
-    UnitMetrics unit_metrics = 2;
+	repeated ItemSpecWithSlot items_added = 1;
+	UnitMetrics unit_metrics = 2;
 	TalentLoadout talent_loadout = 3;
 }
 
 message ItemSpecWithSlot {
     ItemSpec item = 1;
     ItemSlot slot = 2;
+}
+
+// RPC: BulkSimCombos
+message BulkSimCombosRequest {
+	RaidSimRequest base_settings = 1;
+	BulkSettings bulk_settings = 2;
+}
+
+message BulkSimCombosResult {
+	int32 num_combinations = 1;
+	int32 num_iterations = 2;
+	string error_result = 3; // only set if sim failed.
 }

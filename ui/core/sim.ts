@@ -13,6 +13,8 @@ import { BulkSimRequest, BulkSimResult, BulkSettings, Raid as RaidProto } from '
 import { ComputeStatsRequest } from './proto/api.js';
 import { RaidSimRequest, RaidSimResult } from './proto/api.js';
 import { SimOptions } from './proto/api.js';
+import { SimType } from './proto/api.js';
+import { SimType } from './proto/api';
 import { StatWeightsRequest, StatWeightsResult } from './proto/api.js';
 import {
 	DatabaseFilters,
@@ -51,6 +53,11 @@ export enum SimSettingCategories {
 	External, // Buffs and debuffs
 	Encounter,
 	UISettings, // # iterations, EP weights, filters, etc
+}
+
+interface SimProps {
+	// The type of sim. Default `SimType.SimTypeIndividual`
+	type?: SimType;
 }
 
 // Core Sim module which deals only with api types, no UI-related stuff.

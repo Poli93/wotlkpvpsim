@@ -6,7 +6,8 @@ import { maxIndex } from '../utils.js';
 import { sum } from '../utils.js';
 
 import { Player } from '../proto/api.js';
-import { ResourceType } from '../proto/api.js';
+//import { ResourceType } from '../proto/api.js';
+import { ResourceType } from '../proto/spell';
 import { ArmorType, UnitReference_Type } from '../proto/common.js';
 import { Class } from '../proto/common.js';
 import { EnchantType } from '../proto/common.js';

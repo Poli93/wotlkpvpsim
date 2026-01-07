@@ -1,5 +1,6 @@
 import { ResourceMetrics, SimResult, SimResultFilter } from '../../proto_utils/sim_result.js';
-import { ResourceType } from '../../proto/api.js';
+//import { ResourceType } from '../../proto/api.js';
+import { ResourceType } from '../proto/spell';
 import { resourceNames } from '../../proto_utils/names.js';
 import { orderedResourceTypes } from '../../proto_utils/utils.js';
 
