@@ -370,7 +370,7 @@ func (warlock *Warlock) setupNightfall() {
 			aura.Activate(sim)
 		},
 		OnPeriodicDamageDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			if spell == warlock.Corruption { // TODO: also works on drain life...
+			if spell == warlock.Corruption || spell == warlock.DrainLife {
 				if sim.Proc(nightfallProcChance, "Nightfall") {
 					warlock.NightfallProcAura.Activate(sim)
 				}

@@ -130,7 +130,8 @@ func (wp *WarlockPet) registerShadowBiteSpell() {
 				w.Conflagrate,
 				w.Seed,
 				w.DrainSoul,
-				// missing: drain life, shadowflame
+				w.DrainLife,
+				// missing: shadowflame
 			}
 			counter := 0
 			for _, spell := range spells {
