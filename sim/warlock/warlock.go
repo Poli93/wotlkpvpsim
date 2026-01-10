@@ -31,6 +31,7 @@ type Warlock struct {
 	SoulFire           *core.Spell
 	Conflagrate        *core.Spell
 	DrainSoul          *core.Spell
+	DrainLife          *core.Spell
 	Shadowburn         *core.Spell
 	SearingPain        *core.Spell
 
@@ -52,6 +53,7 @@ type Warlock struct {
 	DemonicEmpowermentAura *core.Aura
 	DemonicPactAura        *core.Aura
 	DemonicSoulAura        *core.Aura
+	DeathsEmbraceAura      *core.Aura
 	Metamorphosis          *core.Spell
 	MetamorphosisAura      *core.Aura
 	ImmolationAura         *core.Spell
@@ -104,6 +106,7 @@ func (warlock *Warlock) Initialize() {
 	warlock.registerSoulFireSpell()
 	warlock.registerUnstableAfflictionSpell()
 	warlock.registerDrainSoulSpell()
+	warlock.registerDrainLifeSpell()
 	warlock.registerConflagrateSpell()
 	warlock.registerHauntSpell()
 	warlock.registerChaosBoltSpell()

@@ -69,14 +69,41 @@ func (warlock *Warlock) applyDeathsEmbrace() {
 		return
 	}
 
+	actionID := core.ActionID{SpellID: 47200}
+
 	multiplier := 1.0 + 0.04*float64(warlock.Talents.DeathsEmbrace)
 	warlock.RegisterResetEffect(func(sim *core.Simulation) {
 		sim.RegisterExecutePhaseCallback(func(sim *core.Simulation, isExecute int32) {
 			if isExecute == 35 {
-				warlock.PseudoStats.SchoolDamageDealtMultiplier[stats.SchoolIndexShadow] *= multiplier
+				//warlock.PseudoStats.SchoolDamageDealtMultiplier[stats.SchoolIndexShadow] *= multiplier
+				warlock.DeathsEmbraceAura.Activate(sim)
 			}
 		})
 	})
+
+	warlock.DeathsEmbraceAura = warlock.RegisterAura(core.Aura{
+		Label:    "Death's Embrace",
+		ActionID: actionID,
+		Duration: core.NeverExpires,
+		OnGain: func(aura *core.Aura, sim *core.Simulation) {
+			// cleanup needed
+			//for _, spell := range warlock.Spellbook {
+			//if spell.Flags.Matches(SpellFlagBuilder|SpellFlagFinisher) && spell.DamageMultiplier > 0 {
+			//spell.DamageMultiplier *= multiplier
+			warlock.PseudoStats.SchoolDamageDealtMultiplier[stats.SchoolIndexShadow] *= multiplier
+			//}
+			//}
+		},
+		OnExpire: func(aura *core.Aura, sim *core.Simulation) {
+			//for _, spell := range warlock.Spellbook {
+			//if spell.Flags.Matches(SpellFlagBuilder|SpellFlagFinisher) && spell.DamageMultiplier > 0 {
+			//spell.DamageMultiplier /= multiplier
+			warlock.PseudoStats.SchoolDamageDealtMultiplier[stats.SchoolIndexShadow] /= multiplier
+			//}
+			//}
+		},
+	})
+
 }
 
 func (warlock *Warlock) applyWeaponImbue() {
