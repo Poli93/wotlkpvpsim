@@ -14,7 +14,8 @@ export class LogRunner extends ResultComponent {
 	private ui: {
 		search: HTMLInputElement;
 		actions: HTMLDivElement;
-		buttonToTop: HTMLButtonElement;
+		// still WIP
+		// buttonToTop: HTMLButtonElement;
 		scrollContainer: HTMLDivElement;
 		contentContainer: HTMLTableSectionElement;
 	};
@@ -33,7 +34,7 @@ export class LogRunner extends ResultComponent {
 
 		const searchRef = ref<HTMLInputElement>();
 		const actionsRef = ref<HTMLDivElement>();
-		const buttonToTopRef = ref<HTMLButtonElement>();
+		// const buttonToTopRef = ref<HTMLButtonElement>();
 		const scrollContainerRef = ref<HTMLDivElement>();
 		const contentContainerRef = ref<HTMLTableSectionElement>();
 
@@ -41,9 +42,9 @@ export class LogRunner extends ResultComponent {
 			<>
 				<div ref={actionsRef} className="log-runner-actions">
 					<input ref={searchRef} type="text" className="form-control log-search-input" placeholder="Filter logs" />
-					<button ref={buttonToTopRef} className="btn btn-primary order-last log-runner-scroll-to-top-btn">
+					{/* <button ref={buttonToTopRef} className="btn btn-primary order-last log-runner-scroll-to-top-btn">
 						Top
-					</button>
+					</button> */}
 				</div>
 				<div ref={scrollContainerRef} className="log-runner-scroll">
 					<table className="metrics-table log-runner-table">
@@ -64,7 +65,7 @@ export class LogRunner extends ResultComponent {
 		this.ui = {
 			search: searchRef.value!,
 			actions: actionsRef.value!,
-			buttonToTop: buttonToTopRef.value!,
+			// buttonToTop: buttonToTopRef.value!,
 			scrollContainer: scrollContainerRef.value!,
 			contentContainer: contentContainerRef.value!,
 		};
@@ -74,9 +75,9 @@ export class LogRunner extends ResultComponent {
 			this.searchLogs(this.ui.search.value);
 		};
 		this.ui.search?.addEventListener('input', debounce(onSearchHandler, 150));
-		this.ui.buttonToTop?.addEventListener('click', () => {
-			this.virtualScroll?.scrollToTop();
-		});
+		// this.ui.buttonToTop?.addEventListener('click', () => {
+		// 	this.virtualScroll?.scrollToTop();
+		// });
 
 		new BooleanPicker<LogRunner>(this.ui.actions, this, {
 			extraCssClasses: ['show-debug-picker'],
