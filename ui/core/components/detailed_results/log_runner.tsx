@@ -188,11 +188,13 @@ class CustomVirtualScroll {
 		this.contentContainer = contentContainer;
 		this.items = [];
 		this.itemHeight = itemHeight;
-		this.visibleItemsCount = 50; // +1 for buffer
+		this.visibleItemsCount = 100; // +1 for buffer
 		this.startIndex = 0;
 
-		this.placeholderTop = document.createElement('div');
-		this.placeholderBottom = document.createElement('div');
+		this.placeholderTop = document.createElement('tr');
+		this.placeholderTop.innerHTML = '<td colspan="2"></td>';
+		this.placeholderBottom = document.createElement('tr');
+		this.placeholderBottom.innerHTML = '<td colspan="2"></td>';
 		contentContainer.prepend(this.placeholderTop);
 		contentContainer.append(this.placeholderBottom);
 
@@ -212,23 +214,39 @@ class CustomVirtualScroll {
 	}
 
 	private attachScrollListener(): void {
-		this.scrollContainer.addEventListener('scroll', () => {
-			const newIndex = Math.floor(this.scrollContainer.scrollTop / this.itemHeight);
+		const onScroll = () => {
+			if (!this.scrollContainer.isConnected) {
+				window.removeEventListener('scroll', onScroll, { capture: true });
+				this.scrollContainer.removeEventListener('scroll', onScroll);
+				return;
+			}
+
+			let scrollTop = this.scrollContainer.scrollTop;
+			if (scrollTop == 0) {
+				const rect = this.scrollContainer.getBoundingClientRect();
+				if (rect.top < 0) {
+					scrollTop = Math.abs(rect.top);
+				}
+			}
+
+			const newIndex = Math.floor(scrollTop / this.itemHeight);
 			if (newIndex !== this.startIndex) {
 				this.startIndex = newIndex;
 				this.updateVisibleItems();
 			}
-		});
+		};
+		this.scrollContainer.addEventListener('scroll', onScroll);
+		window.addEventListener('scroll', onScroll, { capture: true });
 	}
 
 	private updateVisibleItems(): void {
 		const endIndex = this.startIndex + this.visibleItemsCount;
 		const visibleItems = this.items.slice(this.startIndex, endIndex);
-		const remainingItems = this.items.length - endIndex;
+		const remainingItems = Math.max(0, this.items.length - endIndex);
 
 		// Update the height of the placeholders before it's placed in the dom to prevent rerender
-		this.placeholderTop.style.height = `${this.startIndex * this.itemHeight}px`;
-		this.placeholderBottom.style.height = `${remainingItems * this.itemHeight}px`;
+		this.placeholderTop.innerHTML = `<td colspan="2" style="height: ${this.startIndex * this.itemHeight}px; border: none; margin: 0; padding: 0;"></td>`;
+		this.placeholderBottom.innerHTML = `<td colspan="2" style="height: ${remainingItems * this.itemHeight}px; border: none; margin: 0; padding: 0;"></td>`;
 		this.contentContainer.replaceChildren(
 			<>
 				{this.placeholderTop}
