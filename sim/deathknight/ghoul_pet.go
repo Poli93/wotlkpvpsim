@@ -76,7 +76,7 @@ func (dk *Deathknight) NewArmyGhoulPet(_ int) *GhoulPet {
 			spell.BonusWeaponDamage()
 
 		spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMeleeWhite)
-		ghoulPet.AutoAttacks.DelayMeleeBy(sim, 200*time.Millisecond)
+		ghoulPet.AutoAttacks.DelayMeleeBy(sim, 400*time.Millisecond)
 	}
 
 	ghoulPet.AddStatDependency(stats.Strength, stats.AttackPower, 1)
