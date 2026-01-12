@@ -61,14 +61,23 @@ func (dk *Deathknight) NewArmyGhoulPet(_ int) *GhoulPet {
 
 	ghoulPet.EnableAutoAttacks(ghoulPet, core.AutoAttackOptions{
 		MainHand: core.Weapon{
-			BaseDamageMin:     30,
-			BaseDamageMax:     74,
+			BaseDamageMin: 30,
+			BaseDamageMax: 74,
+			// added psuedo delay to AoTD auto attacks
 			SwingSpeed:        2,
 			CritMultiplier:    2,
 			AttackPowerPerDPS: 17.5,
 		},
 		AutoSwingMelee: true,
 	})
+
+	ghoulPet.AutoAttacks.MHConfig().ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+		baseDamage := spell.Unit.MHWeaponDamage(sim, spell.MeleeAttackPower()) +
+			spell.BonusWeaponDamage()
+
+		spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMeleeWhite)
+		ghoulPet.AutoAttacks.DelayMeleeBy(sim, 400*time.Millisecond)
+	}
 
 	ghoulPet.AddStatDependency(stats.Strength, stats.AttackPower, 1)
 	ghoulPet.AddStatDependency(stats.Agility, stats.AttackPower, 1)
@@ -179,6 +188,7 @@ func (ghoulPet *GhoulPet) ExecuteCustomRotation(sim *core.Simulation) {
 
 func (ghoulPet *GhoulPet) enable(sim *core.Simulation) {
 	if ghoulPet.IsGuardian() {
+		// changed to 0.8 to emulate delay in AoTD attacks (too much AA reduction, need to add delay to Claw as well)
 		ghoulPet.PseudoStats.MeleeSpeedMultiplier = 1 // guardians are not affected by raid buffs
 		ghoulPet.MultiplyMeleeSpeed(sim, ghoulPet.dkOwner.PseudoStats.MeleeSpeedMultiplier)
 
@@ -242,6 +252,20 @@ func (dk *Deathknight) armyGhoulStatInheritance() core.PetStatInheritance {
 }
 
 func (ghoulPet *GhoulPet) registerClaw() *core.Spell {
+	isArmy := ghoulPet.Name == "Army of the Dead"
+	gcdDuration := time.Second
+
+	var cdConfig core.Cooldown
+
+	if isArmy {
+		gcdDuration += 400 * time.Millisecond
+
+		cdConfig = core.Cooldown{
+			Timer:    ghoulPet.NewTimer(),
+			Duration: 3 * time.Second,
+		}
+	}
+
 	return ghoulPet.RegisterSpell(core.SpellConfig{
 		ActionID:    core.ActionID{SpellID: 47468},
 		SpellSchool: core.SpellSchoolPhysical,
@@ -255,8 +279,9 @@ func (ghoulPet *GhoulPet) registerClaw() *core.Spell {
 
 		Cast: core.CastConfig{
 			DefaultCast: core.Cast{
-				GCD: time.Second,
+				GCD: gcdDuration,
 			},
+			CD:          cdConfig,
 			IgnoreHaste: true,
 		},
 
