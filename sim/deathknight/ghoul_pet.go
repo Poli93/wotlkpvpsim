@@ -263,7 +263,7 @@ func (ghoulPet *GhoulPet) registerClaw() *core.Spell {
 
 		cdConfig = core.Cooldown{
 			Timer:    ghoulPet.NewTimer(),
-			Duration: 4 * time.Second,
+			Duration: 5 * time.Second,
 		}
 	}
 
