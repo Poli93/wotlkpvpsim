@@ -257,12 +257,13 @@ func (ghoulPet *GhoulPet) registerClaw() *core.Spell {
 
 	var cdConfig core.Cooldown
 
+	// hackfix
 	if isArmy {
 		gcdDuration += 400 * time.Millisecond
 
 		cdConfig = core.Cooldown{
 			Timer:    ghoulPet.NewTimer(),
-			Duration: 3 * time.Second,
+			Duration: 4 * time.Second,
 		}
 	}
 
