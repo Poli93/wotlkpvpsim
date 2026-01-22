@@ -606,6 +606,12 @@ func (mage *Mage) registerColdSnapCD() {
 			if mage.SummonWaterElemental != nil {
 				mage.SummonWaterElemental.CD.Reset()
 			}
+			if mage.DeepFreeze != nil {
+				mage.DeepFreeze.CD.Reset()
+			}
+			/*if mage.ConeOfCold != nil {
+				mage.ConeOfCold.CD.Reset()
+			}*/
 		},
 	})
 
