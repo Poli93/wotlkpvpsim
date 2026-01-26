@@ -58,7 +58,7 @@ func (rogue *Rogue) registerMutilateSpell() {
 		return
 	}
 
-	rogue.MutilateMH = rogue.newMutilateHitSpell(true)
+	rogue.MutilateMH = rogue.newMutilateHitSpell(false) // changed to false to mimic Warmane behavior (Mutilate MH shouldn't proc poison twice)
 	rogue.MutilateOH = rogue.newMutilateHitSpell(false)
 
 	rogue.Mutilate = rogue.RegisterSpell(core.SpellConfig{
