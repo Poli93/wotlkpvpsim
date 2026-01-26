@@ -58,14 +58,15 @@ func (rogue *Rogue) registerMutilateSpell() {
 		return
 	}
 
-	rogue.MutilateMH = rogue.newMutilateHitSpell(false) // changed to false to mimic Warmane behavior (Mutilate MH shouldn't proc poison twice)
+	rogue.MutilateMH = rogue.newMutilateHitSpell(true)
 	rogue.MutilateOH = rogue.newMutilateHitSpell(false)
 
 	rogue.Mutilate = rogue.RegisterSpell(core.SpellConfig{
 		ActionID:    core.ActionID{SpellID: MutilateSpellID},
 		SpellSchool: core.SpellSchoolPhysical,
-		ProcMask:    core.ProcMaskMeleeMHSpecial,
-		Flags:       core.SpellFlagMeleeMetrics | core.SpellFlagAPL,
+		//ProcMask:    core.ProcMaskMeleeMHSpecial, // removed MH special procmask on Mutilate "Ghost" spell
+		ProcMask: core.ProcMaskMeleeMHSpecial,
+		Flags:    core.SpellFlagMeleeMetrics | core.SpellFlagAPL,
 
 		EnergyCost: core.EnergyCostOptions{
 			Cost:   rogue.costModifier(60 - core.TernaryFloat64(rogue.HasMajorGlyph(proto.RogueMajorGlyph_GlyphOfMutilate), 5, 0)),
