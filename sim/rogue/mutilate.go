@@ -65,7 +65,7 @@ func (rogue *Rogue) registerMutilateSpell() {
 		ActionID:    core.ActionID{SpellID: MutilateSpellID},
 		SpellSchool: core.SpellSchoolPhysical,
 		//ProcMask:    core.ProcMaskMeleeMHSpecial, // removed MH special procmask on Mutilate "Ghost" spell
-		ProcMask: core.ProcMaskMeleeMHSpecial,
+		ProcMask: core.ProcMaskEmpty,
 		Flags:    core.SpellFlagMeleeMetrics | core.SpellFlagAPL,
 
 		EnergyCost: core.EnergyCostOptions{
