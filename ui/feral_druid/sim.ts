@@ -73,6 +73,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecFeralDruid, {
 		Stat.StatArmorPenetration,
 		Stat.StatExpertise,
 		Stat.StatMana,
+		Stat.StatResilience,
 	],
 
 	defaults: {

@@ -68,6 +68,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecWarrior, {
 		Stat.StatMeleeHaste,
 		Stat.StatArmorPenetration,
 		Stat.StatArmor,
+		Stat.StatResilience,
 	],
 	modifyDisplayStats: (player: Player<Spec.SpecWarrior>) => {
 		let stats = new Stats();

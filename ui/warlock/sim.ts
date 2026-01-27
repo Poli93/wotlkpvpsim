@@ -53,6 +53,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecWarlock, {
 		Stat.StatSpellHaste,
 		Stat.StatMP5,
 		Stat.StatStamina,
+		Stat.StatResilience,
 	],
 
 	defaults: {

@@ -69,6 +69,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecDeathknight, {
 		Stat.StatMeleeHaste,
 		Stat.StatArmorPenetration,
 		Stat.StatExpertise,
+		Stat.StatResilience,
 	],
 	defaults: {
 		// Default equipped gear.

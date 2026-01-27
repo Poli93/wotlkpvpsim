@@ -56,6 +56,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecRestorationShaman, {
 		Stat.StatSpellCrit,
 		Stat.StatSpellHaste,
 		Stat.StatMP5,
+		Stat.StatResilience,
 	],
 	modifyDisplayStats: (player: Player<Spec.SpecRestorationShaman>) => {
 		let stats = new Stats();

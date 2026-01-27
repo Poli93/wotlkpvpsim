@@ -71,7 +71,12 @@ func (warrior *Warrior) RegisterRecklessnessCD() {
 		},
 
 		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
-			if !warrior.StanceMatches(BerserkerStance) {
+			// hackfix to prevent switching to berserker from defensive as a tank
+			/*
+				if !warrior.StanceMatches(BerserkerStance) {
+					warrior.BerserkerStance.Cast(sim, nil)
+				} */
+			if !warrior.StanceMatches(BerserkerStance) && !warrior.StanceMatches(DefensiveStance) {
 				warrior.BerserkerStance.Cast(sim, nil)
 			}
 

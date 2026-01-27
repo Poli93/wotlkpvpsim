@@ -75,6 +75,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecRetributionPaladin, {
 		Stat.StatSpellHit,
 		Stat.StatMana,
 		Stat.StatHealth,
+		Stat.StatResilience,
 	],
 	modifyDisplayStats: (player: Player<Spec.SpecRetributionPaladin>) => {
 		let stats = new Stats();

@@ -56,6 +56,8 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecFeralTankDruid, {
 		Stat.StatArmorPenetration,
 		Stat.StatDefense,
 		Stat.StatDodge,
+		// research why resilience missing for druid tank sim? an oversight? (for now leaving it out of EP calc)
+		//Stat.StatResilience,
 		Stat.StatNatureResistance,
 		Stat.StatShadowResistance,
 		Stat.StatFrostResistance,
@@ -83,6 +85,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecFeralTankDruid, {
 		Stat.StatDodge,
 		Stat.StatSpellHit,
 		Stat.StatSpellCrit,
+		Stat.StatResilience,
 		Stat.StatNatureResistance,
 		Stat.StatShadowResistance,
 		Stat.StatFrostResistance,

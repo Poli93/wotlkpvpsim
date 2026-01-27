@@ -47,6 +47,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecMage, {
 		Stat.StatSpellCrit,
 		Stat.StatSpellHaste,
 		Stat.StatMP5,
+		Stat.StatResilience,
 	],
 	modifyDisplayStats: (player: Player<Spec.SpecMage>) => {
 		let stats = new Stats();

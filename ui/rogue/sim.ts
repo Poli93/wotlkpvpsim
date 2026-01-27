@@ -185,6 +185,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecRogue, {
 		Stat.StatMeleeHaste,
 		Stat.StatArmorPenetration,
 		Stat.StatExpertise,
+		Stat.StatResilience,
 	],
 
 	defaults: {
