@@ -57,6 +57,7 @@ type Warrior struct {
 	MortalStrike         *core.Spell
 	Overpower            *core.Spell
 	Rend                 *core.Spell
+	Retaliation          *core.Spell
 	Intercept            *core.Spell
 	Charge               *core.Spell
 	Revenge              *core.Spell
@@ -147,6 +148,7 @@ func (warrior *Warrior) Initialize() {
 	warrior.SunderArmorDevastate = warrior.newSunderArmorSpell(true)
 
 	warrior.registerBloodrageCD()
+	//warrior.registerRecklessnessCD()
 }
 
 func (warrior *Warrior) Reset(_ *core.Simulation) {

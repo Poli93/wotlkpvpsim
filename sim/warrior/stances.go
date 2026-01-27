@@ -13,6 +13,8 @@ const (
 	BattleStance Stance = 1 << iota
 	DefensiveStance
 	BerserkerStance
+
+	AnyStance = BattleStance | DefensiveStance | BerserkerStance
 )
 
 const stanceEffectCategory = "Stance"

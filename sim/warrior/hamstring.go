@@ -38,6 +38,7 @@ func (warrior *Warrior) registerHamstringSpell() {
 			},
 			IgnoreHaste: true,
 		},
+		// ExtraCastCondition still needs to be implemented, unnecessary as Hamstring can be used in Battle/Berserker(?)
 
 		ThreatMultiplier: 1,
 

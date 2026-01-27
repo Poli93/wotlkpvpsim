@@ -75,6 +75,8 @@ func (war *ProtectionWarrior) Initialize() {
 
 	war.RegisterShieldWallCD()
 	war.RegisterShieldBlockCD()
+	war.RegisterRetaliationCD()
+	war.RegisterRecklessnessCD()
 	war.DefensiveStanceAura.BuildPhase = core.CharacterBuildPhaseTalents
 
 	if war.Options.UseShatteringThrow {

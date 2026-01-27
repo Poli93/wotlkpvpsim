@@ -83,6 +83,6 @@ func (warrior *Warrior) RegisterRecklessnessCD() {
 
 	warrior.AddMajorCooldown(core.MajorCooldown{
 		Spell: reckSpell,
-		Type:  core.CooldownTypeDPS,
+		//Type:  core.CooldownTypeDPS,
 	})
 }

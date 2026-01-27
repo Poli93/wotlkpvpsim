@@ -42,6 +42,9 @@ func (warrior *Warrior) registerChargeSpell() {
 				Duration: 15,
 			},
 		},
+		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
+			return warrior.StanceMatches(BattleStance)
+		},
 
 		ThreatMultiplier: 1,
 

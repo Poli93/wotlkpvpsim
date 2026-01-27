@@ -8,6 +8,7 @@ import (
 )
 
 func (warrior *Warrior) RegisterShatteringThrowCD() {
+	// Shattering Throw Glyph removed to match 3.3.5a
 	//hasGlyph := warrior.HasMinorGlyph(proto.WarriorMinorGlyph_GlyphOfShatteringThrow)
 	shattDebuffs := warrior.NewEnemyAuraArray(core.ShatteringThrowAura)
 

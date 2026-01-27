@@ -43,6 +43,9 @@ func (warrior *Warrior) registerInterceptSpell() {
 				//Duration: warrior.intensifyRageCooldown(time.Minute * 5),
 			},
 		},
+		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
+			return warrior.StanceMatches(BerserkerStance)
+		},
 
 		DamageMultiplier: 1,
 		CritMultiplier:   warrior.critMultiplier(mh),
