@@ -36,9 +36,11 @@ func (warrior *Warrior) RegisterRetaliationCD() {
 		Duration:  time.Second * 12,
 		MaxStacks: 20,
 		OnSpellHitTaken: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			if spell.ProcMask.Matches(core.ProcMaskMeleeWhiteHit) && result.Landed() && result.Damage > 0 {
+			if spell.ProcMask.Matches(core.ProcMaskMelee) && result.Landed() && result.Damage > 0 {
 				attackSpell.Cast(sim, spell.Unit)
+				aura.RemoveStack(sim)
 			}
+
 		},
 	})
 
@@ -67,6 +69,7 @@ func (warrior *Warrior) RegisterRetaliationCD() {
 			}*/
 
 			buffAura.Activate(sim)
+			buffAura.SetStacks(sim, 20)
 		},
 
 		//RelatedSelfBuff: buffAura,
