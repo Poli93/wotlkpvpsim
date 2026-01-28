@@ -685,15 +685,16 @@ export class Player<SpecType extends Spec> {
 
 	getAvoidanceCapInfo(): AvoidanceCapInfo {
 		const finalStats = this.currentStats.finalStats;
+		// level 82 suppression vs the player:
+		// difference of 5 weapon skill for every level, (5*2)*0.04*4 = 1.6
 		const suppression = 1.6;
 		
-		// use PseudoStat? 
 		const dodge = (finalStats?.pseudoStats[PseudoStat.PseudoStatDodge] || 0.0) * 100;
-		const parry = (finalStats?.pseudoStats[PseudoStat.PseudoStatParry] || 0.0) * 100;
+		let parry = (finalStats?.pseudoStats[PseudoStat.PseudoStatParry] || 0.0) * 100;
 		
-		const baseBlock = 5.00;
+		let baseBlock = 5.00;
 		
-		const block = ((((this.currentStats.finalStats?.stats[Stat.StatBlock] || 0.0) / Mechanics.BLOCK_RATING_PER_BLOCK_CHANCE) + (Mechanics.MISS_DODGE_PARRY_BLOCK_CRIT_CHANCE_PER_DEFENSE * Math.floor((this.currentStats.finalStats?.stats[Stat.StatDefense] || 0.0)) / Mechanics.DEFENSE_RATING_PER_DEFENSE)) + baseBlock);
+		let block = (baseBlock + (((this.currentStats.finalStats?.stats[Stat.StatBlock] || 0.0) / Mechanics.BLOCK_RATING_PER_BLOCK_CHANCE) + (Mechanics.MISS_DODGE_PARRY_BLOCK_CRIT_CHANCE_PER_DEFENSE * Math.floor((this.currentStats.finalStats?.stats[Stat.StatDefense] || 0.0)) / Mechanics.DEFENSE_RATING_PER_DEFENSE)));
 		let baseMiss = 5.00; // or 7 if Night Elf
 	
 		
@@ -703,12 +704,18 @@ export class Player<SpecType extends Spec> {
 		}
 		
 		// 5 + (1/(0.0625 + 0.956/(GetCombatRating(CR_DEFENSE_SKILL)/4.918498039*0.04)))
-		let miss = baseMiss + (1 / ( (1/16) + (0.9560 / (Math.floor( (this.currentStats.finalStats?.stats[Stat.StatDefense] || 0.0) / 4.918498039 ) * 0.04)) ));
+		let miss = baseMiss + (1 / ( (1/16) + (0.9560 / (Math.floor( (this.currentStats.finalStats?.stats[Stat.StatDefense] || 0.0) / 4.918498039 ) * 0.04))));
 		
 		if(this.spec === Spec.SpecFeralTankDruid) {
-			// druids k value is 0.9720 while dks paladins warriors is 0.9560
+			// druids k value is 0.9720 while dks paladins and warriors is 0.9560
 			// https://web.archive.org/web/20100808144625/http://elitistjerks.com/f15/t29453-combat_ratings_level_80_a
-			miss = baseMiss + (1 / ( (1/16) + (0.9720 / (Math.floor( (this.currentStats.finalStats?.stats[Stat.StatDefense] || 0.0) / 4.918498039 ) * 0.04)) ));
+			miss = baseMiss + (1 / ( (1/16) + (0.9720 / (Math.floor( (this.currentStats.finalStats?.stats[Stat.StatDefense] || 0.0) / 4.918498039 ) * 0.04))));
+			parry = 0;
+			block = 0;
+		}
+		
+		if(this.spec === Spec.SpecTankDeathknight) {
+			block = 0;
 		}
 
 		let hitDebuff = 0.0;
