@@ -292,7 +292,7 @@ export class CharacterStats extends Component {
 					</div>
 					<div className="character-stats-tooltip-row">
 						<span>Miss (DR):</span>
-						<span>{`${avoidanceInfo.DRmiss.toFixed(2)}%`}</span>
+						<span>{`${avoidanceInfo.miss.toFixed(2)}%`}</span>
 					</div>
 					<div className="character-stats-tooltip-row">
 						<span>Hit Debuffs:</span>
@@ -300,8 +300,12 @@ export class CharacterStats extends Component {
 					</div>
 					<hr/>
 					<div className="character-stats-tooltip-row">
-						<span>Total Avoidance:</span>
+						<span>Player Avoidance:</span>
 						<span>{`${avoidanceInfo.baseAvoidance.toFixed(2)}%`}</span>
+					</div>
+					<div className="character-stats-tooltip-row">
+						<span>Total Avoidance:</span>
+						<span>{`${(avoidanceInfo.baseAvoidance + avoidanceInfo.hitDebuff).toFixed(2)}%`}</span>
 					</div>
 				</div>
 			);
@@ -456,7 +460,7 @@ export class CharacterStats extends Component {
 		if(playerAvoidanceCapDelta === 0.0) {
 			return 'Exact';
 		}
-
+		//aslkdkasldasldkas
 		const prefix = playerAvoidanceCapDelta < 0 ? 'Over by ' : 'Under by ';
 		return `${prefix} ${Math.abs(playerAvoidanceCapDelta).toFixed(2)}%`;
 	}

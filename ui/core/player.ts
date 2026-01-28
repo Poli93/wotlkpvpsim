@@ -207,7 +207,7 @@ export interface AvoidanceCapInfo {
 	block: number,
 	parry: number,
 	baseMiss: number,
-	DRmiss: number,
+	miss: number,
 	hitDebuff: number,
 	baseAvoidance: number,
 	playerAvoidanceCapDelta: number
@@ -685,6 +685,7 @@ export class Player<SpecType extends Spec> {
 
 	getAvoidanceCapInfo(): AvoidanceCapInfo {
 		const finalStats = this.currentStats.finalStats;
+		const suppression = 1.6;
 		
 		// use PseudoStat? 
 		const dodge = (finalStats?.pseudoStats[PseudoStat.PseudoStatDodge] || 0.0) * 100;
@@ -702,12 +703,12 @@ export class Player<SpecType extends Spec> {
 		}
 		
 		// 5 + (1/(0.0625 + 0.956/(GetCombatRating(CR_DEFENSE_SKILL)/4.918498039*0.04)))
-		let DRmiss = baseMiss + (1 / ( (1/16) + (0.9560 / (Math.floor( (this.currentStats.finalStats?.stats[Stat.StatDefense] || 0.0) / 4.918498039 ) * 0.04)) ));
+		let miss = baseMiss + (1 / ( (1/16) + (0.9560 / (Math.floor( (this.currentStats.finalStats?.stats[Stat.StatDefense] || 0.0) / 4.918498039 ) * 0.04)) ));
 		
 		if(this.spec === Spec.SpecFeralTankDruid) {
 			// druids k value is 0.9720 while dks paladins warriors is 0.9560
 			// https://web.archive.org/web/20100808144625/http://elitistjerks.com/f15/t29453-combat_ratings_level_80_a
-			DRmiss = baseMiss + (1 / ( (1/16) + (0.9720 / (Math.floor( (this.currentStats.finalStats?.stats[Stat.StatDefense] || 0.0) / 4.918498039 ) * 0.04)) ));
+			miss = baseMiss + (1 / ( (1/16) + (0.9720 / (Math.floor( (this.currentStats.finalStats?.stats[Stat.StatDefense] || 0.0) / 4.918498039 ) * 0.04)) ));
 		}
 
 		let hitDebuff = 0.0;
@@ -717,15 +718,16 @@ export class Player<SpecType extends Spec> {
 			hitDebuff = 3.0;
 		}
 		
-		const baseAvoidance = dodge + block + parry + DRmiss;
-		const playerAvoidanceCapDelta = 101.6 - baseAvoidance - hitDebuff;
+		const baseAvoidance = dodge + block + parry + miss;
+		const attackTable = 100 + suppression;
+		const playerAvoidanceCapDelta = attackTable - (baseAvoidance + hitDebuff);
 		
 		return {
 			dodge,
 			block,
 			parry,
 			baseMiss,
-			DRmiss,
+			miss,
 			hitDebuff,
 			baseAvoidance,
 			playerAvoidanceCapDelta
