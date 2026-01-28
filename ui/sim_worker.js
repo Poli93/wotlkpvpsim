@@ -1,3 +1,5 @@
+importScripts('wasm_exec.js'); // <--- ADD THIS LINE
+
 // Wasm binary calls this function when its done loading.
 function wasmready() {
 	postMessage({
