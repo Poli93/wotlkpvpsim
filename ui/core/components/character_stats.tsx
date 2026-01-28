@@ -291,7 +291,7 @@ export class CharacterStats extends Component {
 						<span>{`${avoidanceInfo.block.toFixed(2)}%`}</span>
 					</div>
 					<div className="character-stats-tooltip-row">
-						<span>Miss (DR):</span>
+						<span>Miss:</span>
 						<span>{`${avoidanceInfo.miss.toFixed(2)}%`}</span>
 					</div>
 					<div className="character-stats-tooltip-row">
