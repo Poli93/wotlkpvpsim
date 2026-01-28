@@ -58,10 +58,13 @@ func (warrior *Warrior) RegisterRetaliationCD() {
 			},
 		},
 		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return warrior.StanceMatches(BattleStance)
+			return warrior.StanceMatches(BattleStance) || warrior.BattleStance.IsReady(sim)
 		},
 
 		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
+			if !warrior.StanceMatches(BattleStance) {
+				warrior.BattleStance.Cast(sim, nil)
+			}
 			// hackfix to force stance swap like in Recklessness?
 			// meanwhile requires manual stance swap
 			/*if !warrior.StanceMatches(BerserkerStance) {
@@ -81,8 +84,9 @@ func (warrior *Warrior) RegisterRetaliationCD() {
 		Spell: warrior.Retaliation,
 		Type:  core.CooldownTypeDPS,
 		// Require manual CD usage
-		ShouldActivate: func(sim *core.Simulation, character *core.Character) bool {
-			return false
-		},
+		/*
+			ShouldActivate: func(sim *core.Simulation, character *core.Character) bool {
+				return false
+			}, */
 	})
 }

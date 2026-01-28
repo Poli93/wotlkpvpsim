@@ -76,7 +76,7 @@ func (warrior *Warrior) RegisterRecklessnessCD() {
 				if !warrior.StanceMatches(BerserkerStance) {
 					warrior.BerserkerStance.Cast(sim, nil)
 				} */
-			if !warrior.StanceMatches(BerserkerStance) && !warrior.StanceMatches(DefensiveStance) {
+			if !warrior.StanceMatches(BerserkerStance) {
 				warrior.BerserkerStance.Cast(sim, nil)
 			}
 
