@@ -78,7 +78,7 @@ export class CharacterStats extends Component {
 		if (this.shouldShowAvoidanceCap(player)) {
 			const row = (
 				<tr className='character-stats-table-row'>
-					<td className="character-stats-table-label">Avoidance Cap</td>
+					<td className="character-stats-table-label">Avoidance Cap (101.6%)</td>
 					<td className="character-stats-table-value"></td>
 				</tr>
 			);
