@@ -202,6 +202,17 @@ export interface MeleeCritCapInfo {
 	playerCritCapDelta: number
 }
 
+export interface AvoidanceCapInfo {
+	dodge: number,
+	block: number,
+	parry: number,
+	baseMiss: number,
+	DRmiss: number,
+	hitDebuff: number,
+	baseAvoidance: number,
+	playerAvoidanceCapDelta: number
+}
+
 export type AutoRotationGenerator<SpecType extends Spec> = (player: Player<SpecType>) => APLRotation;
 export type SimpleRotationGenerator<SpecType extends Spec> = (player: Player<SpecType>, simpleRotation: SpecRotation<SpecType>, cooldowns: Cooldowns) => APLRotation;
 
@@ -670,6 +681,59 @@ export class Player<SpecType extends Spec> {
 
 		this.bonusStats = newBonusStats;
 		this.bonusStatsChangeEmitter.emit(eventID);
+	}
+
+	getAvoidanceCapInfo(): AvoidanceCapInfo {
+		const finalStats = this.currentStats.finalStats;
+		
+		// use PseudoStat? 
+		const dodge = (finalStats?.pseudoStats[PseudoStat.PseudoStatDodge] || 0.0) * 100;
+		const parry = (finalStats?.pseudoStats[PseudoStat.PseudoStatParry] || 0.0) * 100;
+		
+		const baseBlock = 5.00;
+		
+		const block = ((((this.currentStats.finalStats?.stats[Stat.StatBlock] || 0.0) / Mechanics.BLOCK_RATING_PER_BLOCK_CHANCE) + (Mechanics.MISS_DODGE_PARRY_BLOCK_CRIT_CHANCE_PER_DEFENSE * Math.floor((this.currentStats.finalStats?.stats[Stat.StatDefense] || 0.0)) / Mechanics.DEFENSE_RATING_PER_DEFENSE)) + baseBlock);
+		let baseMiss = 5.00; // or 7 if Night Elf
+	
+		
+		if(this.race === Race.RaceNightElf) {
+			// https://www.wowhead.com/wotlk/spell=20582/Quickness
+			baseMiss = 7; 
+		}
+		
+		// 5 + (1/(0.0625 + 0.956/(GetCombatRating(CR_DEFENSE_SKILL)/4.918498039*0.04)))
+		let DRmiss = baseMiss + (1 / ( (1/16) + (0.9560 / (Math.floor( (this.currentStats.finalStats?.stats[Stat.StatDefense] || 0.0) / 4.918498039 ) * 0.04)) ));
+		
+		if(this.spec === Spec.SpecFeralTankDruid) {
+			// druids k value is 0.9720 while dks paladins warriors is 0.9560
+			// https://web.archive.org/web/20100808144625/http://elitistjerks.com/f15/t29453-combat_ratings_level_80_a
+			DRmiss = baseMiss + (1 / ( (1/16) + (0.9720 / (Math.floor( (this.currentStats.finalStats?.stats[Stat.StatDefense] || 0.0) / 4.918498039 ) * 0.04)) ));
+		}
+
+		let hitDebuff = 0.0;
+
+		const debuffs = this.sim.raid.getDebuffs();
+		if (debuffs.insectSwarm || debuffs.scorpidSting) {
+			hitDebuff = 3.0;
+		}
+		
+		const baseAvoidance = dodge + block + parry + DRmiss;
+		const playerAvoidanceCapDelta = 101.6 - baseAvoidance - hitDebuff;
+		
+		return {
+			dodge,
+			block,
+			parry,
+			baseMiss,
+			DRmiss,
+			hitDebuff,
+			baseAvoidance,
+			playerAvoidanceCapDelta
+		};
+	}
+	
+	getAvoidanceCap() {
+		return this.getAvoidanceCapInfo().playerAvoidanceCapDelta
 	}
 
 	getMeleeCritCapInfo(): MeleeCritCapInfo {
