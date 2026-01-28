@@ -20,7 +20,8 @@ export class CharacterStats extends Component {
 	readonly stats: Array<Stat>;
 	readonly valueElems: Array<HTMLTableCellElement>;
 	readonly meleeCritCapValueElem: HTMLTableCellElement | undefined;
-
+	readonly avoidanceCapValueElem: HTMLTableCellElement | undefined;
+	
 	private readonly player: Player<any>;
 	private readonly modifyDisplayStats?: (player: Player<any>) => StatMods;
 
@@ -72,6 +73,20 @@ export class CharacterStats extends Component {
 			this.meleeCritCapValueElem = row.getElementsByClassName('character-stats-table-value')[0] as HTMLTableCellElement;
 		} else {
 			this.meleeCritCapValueElem = undefined;
+		}
+		
+		if (this.shouldShowAvoidanceCap(player)) {
+			const row = (
+				<tr className='character-stats-table-row'>
+					<td className="character-stats-table-label">Avoidance Cap</td>
+					<td className="character-stats-table-value"></td>
+				</tr>
+			);
+
+			table.appendChild(row);
+			this.avoidanceCapValueElem = row.getElementsByClassName('character-stats-table-value')[0] as HTMLTableCellElement;
+		} else {
+			this.avoidanceCapValueElem = undefined;
 		}
 
 		this.updateStats(player);
@@ -240,6 +255,62 @@ export class CharacterStats extends Component {
 				html: true,
 			});
 		}
+		if (this.avoidanceCapValueElem) {
+			const avoidanceInfo = player.getAvoidanceCapInfo();
+
+			const valueElem = (
+				<a href="javascript:void(0)" className="stat-value-link" attributes={{role:"button"}}>
+					{`${this.avoidanceCapDisplayString(player, finalStats)} `}
+				</a>
+			);
+
+			const capDelta = avoidanceInfo.playerAvoidanceCapDelta;
+			if (capDelta == 0) {
+				valueElem.classList.add('text-white');
+			} else if (capDelta > 0) {
+				valueElem.classList.add('text-danger'); 
+			} else if (capDelta < 0) {
+				valueElem.classList.add('text-success'); 
+			}
+
+			this.avoidanceCapValueElem.querySelector('.stat-value-link')?.remove();
+			this.avoidanceCapValueElem.prepend(valueElem);
+
+			const tooltipContent = (
+				<div>
+					<div className="character-stats-tooltip-row">
+						<span>Dodge:</span>
+						<span>{`${avoidanceInfo.dodge.toFixed(2)}%`}</span>
+					</div>
+					<div className="character-stats-tooltip-row">
+						<span>Parry:</span>
+						<span>{`${avoidanceInfo.parry.toFixed(2)}%`}</span>
+					</div>
+					<div className="character-stats-tooltip-row">
+						<span>Block:</span>
+						<span>{`${avoidanceInfo.block.toFixed(2)}%`}</span>
+					</div>
+					<div className="character-stats-tooltip-row">
+						<span>Miss (DR):</span>
+						<span>{`${avoidanceInfo.DRmiss.toFixed(2)}%`}</span>
+					</div>
+					<div className="character-stats-tooltip-row">
+						<span>Hit Debuffs:</span>
+						<span>{`${avoidanceInfo.hitDebuff.toFixed(2)}%`}</span>
+					</div>
+					<hr/>
+					<div className="character-stats-tooltip-row">
+						<span>Total Avoidance:</span>
+						<span>{`${avoidanceInfo.baseAvoidance.toFixed(2)}%`}</span>
+					</div>
+				</div>
+			);
+
+			Tooltip.getOrCreateInstance(valueElem, {
+				title: tooltipContent,
+				html: true,
+			});
+		}
 	}
 
 	private statDisplayString(stats: Stats, deltaStats: Stats, stat: Stat): string {
@@ -368,5 +439,25 @@ export class CharacterStats extends Component {
 
 		const prefix = playerCritCapDelta > 0 ? 'Over by ' : 'Under by ';
 		return `${prefix} ${Math.abs(playerCritCapDelta).toFixed(2)}%`;
+	}
+	
+	private shouldShowAvoidanceCap(player: Player<any>): boolean {
+		return [
+			Spec.SpecFeralTankDruid,
+			Spec.SpecProtectionPaladin,
+			Spec.SpecProtectionWarrior,
+			Spec.SpecTankDeathknight
+		].includes(player.spec);
+	}
+
+	private avoidanceCapDisplayString(player: Player<any>, finalStats: Stats): string {
+		const playerAvoidanceCapDelta = player.getAvoidanceCap();
+
+		if(playerAvoidanceCapDelta === 0.0) {
+			return 'Exact';
+		}
+
+		const prefix = playerAvoidanceCapDelta < 0 ? 'Over by ' : 'Under by ';
+		return `${prefix} ${Math.abs(playerAvoidanceCapDelta).toFixed(2)}%`;
 	}
 }
