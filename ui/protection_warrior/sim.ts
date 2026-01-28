@@ -164,6 +164,8 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecProtectionWarrior, {
 	playerIconInputs: [
 		ProtectionWarriorInputs.ShoutPicker,
 		ProtectionWarriorInputs.ShatteringThrow,
+		ProtectionWarriorInputs.Recklessness,
+		ProtectionWarriorInputs.Retaliation,
 	],
 	// Buff and Debuff inputs to include/exclude, overriding the EP-based defaults.
 	includeBuffDebuffInputs: [

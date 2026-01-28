@@ -58,6 +58,7 @@ type Warrior struct {
 	Overpower            *core.Spell
 	Rend                 *core.Spell
 	Retaliation          *core.Spell
+	Recklessness         *core.Spell
 	Intercept            *core.Spell
 	Charge               *core.Spell
 	Revenge              *core.Spell

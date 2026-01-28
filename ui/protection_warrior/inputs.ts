@@ -29,3 +29,13 @@ export const ShatteringThrow = InputHelpers.makeSpecOptionsBooleanIconInput<Spec
 	fieldName: 'useShatteringThrow',
 	id: ActionId.fromSpellId(64382),
 });
+
+export const Recklessness = InputHelpers.makeSpecOptionsBooleanIconInput<Spec.SpecProtectionWarrior>({
+	fieldName: 'useRecklessness',
+	id: ActionId.fromSpellId(1719),
+});
+
+export const Retaliation = InputHelpers.makeSpecOptionsBooleanIconInput<Spec.SpecProtectionWarrior>({
+	fieldName: 'useRetaliation',
+	id: ActionId.fromSpellId(20230),
+});

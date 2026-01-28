@@ -20,6 +20,7 @@ export const ShatteringThrow = InputHelpers.makeSpecOptionsBooleanIconInput<Spec
 	id: ActionId.fromSpellId(64382),
 });
 
+
 export const StartingRage = InputHelpers.makeSpecOptionsNumberInput<Spec.SpecWarrior>({
 	fieldName: 'startingRage',
 	label: 'Starting Rage',
