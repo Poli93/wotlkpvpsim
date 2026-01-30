@@ -238,6 +238,16 @@ var EnchantOverrides = []*proto.UIEnchant{
 	{EffectId: 2647, SpellId: 27899, Name: "Bracer - Brawn", Quality: proto.ItemQuality_ItemQualityUncommon, Stats: stats.Stats{stats.Strength: 12}.ToFloatArray(), Type: proto.ItemType_ItemTypeWrist},
 	{EffectId: 1593, SpellId: 34002, Name: "Bracer - Assault", Quality: proto.ItemQuality_ItemQualityUncommon, Stats: stats.Stats{stats.AttackPower: 24, stats.RangedAttackPower: 24}.ToFloatArray(), Type: proto.ItemType_ItemTypeWrist},
 	{EffectId: 1891, SpellId: 27905, Name: "Bracer - Stats", Quality: proto.ItemQuality_ItemQualityUncommon, Stats: stats.Stats{stats.Stamina: 4, stats.Intellect: 4, stats.Spirit: 4, stats.Strength: 4, stats.Agility: 4}.ToFloatArray(), Type: proto.ItemType_ItemTypeWrist},
+	{EffectId: 2648, ItemId: 22530, SpellId: 27906, Name: "Bracer - Major Defense", Quality: proto.ItemQuality_ItemQualityUncommon, Stats: stats.Stats{stats.Defense: 12}.ToFloatArray(), Type: proto.ItemType_ItemTypeWrist},
+	{EffectId: 923, ItemId: 11223, SpellId: 13931, Name: "Bracer - Deflection", Quality: proto.ItemQuality_ItemQualityUncommon, Stats: stats.Stats{stats.Defense: 5}.ToFloatArray(), Type: proto.ItemType_ItemTypeWrist},
+	
+	// chest hands legs or feet
+	// Vindicator's Armor Kit
+	{EffectId: 2793, ItemId: 25651, SpellId: 32398, Name: "Vindicator's Armor Kit", Quality: proto.ItemQuality_ItemQualityCommon, Stats: stats.Stats{stats.Defense: 8}.ToFloatArray(), Type: proto.ItemType_ItemTypeChest},
+	{EffectId: 2793, ItemId: 25651, SpellId: 32398, Name: "Vindicator's Armor Kit", Quality: proto.ItemQuality_ItemQualityCommon, Stats: stats.Stats{stats.Defense: 8}.ToFloatArray(), Type: proto.ItemType_ItemTypeHead},
+	{EffectId: 2793, ItemId: 25651, SpellId: 32398, Name: "Vindicator's Armor Kit", Quality: proto.ItemQuality_ItemQualityCommon, Stats: stats.Stats{stats.Defense: 8}.ToFloatArray(), Type: proto.ItemType_ItemTypeHands},
+	{EffectId: 2793, ItemId: 25651, SpellId: 32398, Name: "Vindicator's Armor Kit", Quality: proto.ItemQuality_ItemQualityCommon, Stats: stats.Stats{stats.Defense: 8}.ToFloatArray(), Type: proto.ItemType_ItemTypeFeet},
+	
 
 	// Hands
 	{EffectId: 2935, ItemId: 28271, SpellId: 33994, Name: "Gloves - Spell Strike", Quality: proto.ItemQuality_ItemQualityUncommon, Stats: stats.Stats{stats.SpellHit: 15}.ToFloatArray(), Type: proto.ItemType_ItemTypeHands},
@@ -288,6 +298,10 @@ var EnchantOverrides = []*proto.UIEnchant{
 	{EffectId: 2929, ItemId: 22535, SpellId: 27920, Name: "Striking", Quality: proto.ItemQuality_ItemQualityCommon, Stats: stats.Stats{}.ToFloatArray(), Type: proto.ItemType_ItemTypeFinger, RequiredProfession: proto.Profession_Enchanting},
 	{EffectId: 2928, ItemId: 22536, SpellId: 27924, Name: "Spellpower", Quality: proto.ItemQuality_ItemQualityCommon, Stats: stats.Stats{stats.SpellPower: 12}.ToFloatArray(), Type: proto.ItemType_ItemTypeFinger, RequiredProfession: proto.Profession_Enchanting},
 	{EffectId: 2931, ItemId: 22538, SpellId: 27927, Name: "Stats", Quality: proto.ItemQuality_ItemQualityCommon, Stats: stats.Stats{stats.Stamina: 4, stats.Intellect: 4, stats.Spirit: 4, stats.Strength: 4, stats.Agility: 4}.ToFloatArray(), Type: proto.ItemType_ItemTypeFinger, RequiredProfession: proto.Profession_Enchanting},
+
+	// Warrior
+	{EffectId: 2583, ItemId: 19782, SpellId: 24149, Name: "Presence of Might", Quality: proto.ItemQuality_ItemQualityRare, Stats: stats.Stats{stats.Stamina: 10, stats.Defense: 7, stats.BlockValue: 15}.ToFloatArray(), Type: proto.ItemType_ItemTypeHead, ExtraTypes: []proto.ItemType{proto.ItemType_ItemTypeLegs}, EnchantType: proto.EnchantType_EnchantTypeKit, Phase: 4, ClassAllowlist: []proto.Class{proto.Class_ClassWarrior}},
+
 
 	// Ranged
 	{EffectId: 2523, ItemId: 18283, SpellId: 22779, Name: "Biznicks 247x128 Accurascope", Quality: proto.ItemQuality_ItemQualityRare, Stats: stats.Stats{}.ToFloatArray(), Type: proto.ItemType_ItemTypeRanged},
