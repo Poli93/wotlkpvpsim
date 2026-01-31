@@ -332,8 +332,7 @@ type PseudoStats struct {
 	MeleeHasteRatingPerHastePercent float64
 
 	// Important when unit is attacker or target
-	BlockValueMultiplier  float64
-	BlockValuePerStrength float64
+	BlockValueMultiplier float64
 
 	// Only used for NPCs, governs variance in enemy auto-attack damage
 	DamageSpread float64
