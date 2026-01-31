@@ -172,6 +172,27 @@ func NewWarrior(character *core.Character, talents string, inputs WarriorInputs)
 	warrior.AddStatDependency(stats.Agility, stats.Dodge, core.DodgeRatingPerDodgeChance/84.746)
 	warrior.AddStatDependency(stats.Strength, stats.AttackPower, 2)
 	warrior.AddStatDependency(stats.Strength, stats.BlockValue, .5) // 50% block from str
+	baseStr := 20.0
+	switch warrior.Race {
+	case proto.Race_RaceHuman:
+		baseStr = 20
+	case proto.Race_RaceDwarf:
+		baseStr = 22
+	case proto.Race_RaceNightElf:
+		baseStr = 17
+	case proto.Race_RaceGnome:
+		baseStr = 15
+	case proto.Race_RaceOrc:
+		baseStr = 23
+	case proto.Race_RaceUndead:
+		baseStr = 19
+	case proto.Race_RaceTauren:
+		baseStr = 25
+	case proto.Race_RaceTroll:
+		baseStr = 21
+	}
+
+	warrior.AddStat(stats.BlockValue, -0.5*baseStr) // hackfix to deduce blackValue from racial
 	warrior.AddStatDependency(stats.BonusArmor, stats.Armor, 1)
 
 	// Base dodge unaffected by Diminishing Returns
