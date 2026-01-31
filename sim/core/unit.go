@@ -334,6 +334,41 @@ func (unit *Unit) Armor() float64 {
 	return unit.PseudoStats.ArmorMultiplier * unit.stats[stats.Armor]
 }
 
+/*
+func (unit *Unit) BlockValue() float64 {
+	// old: BlockValue = (BlockValue + Strength/20) * (1 + 0.1*float64(warrior.Talents.ShieldMastery)
+	// new: BlockValue = math.Ceiling(BlockValue * (1 + 0.1*float64(warrior.Talents.ShieldMastery) - 0.5) + math.Floor(Strength/20) - 1
+	//return unit.PseudoStats.BlockValueMultiplier * unit.stats[stats.BlockValue]
+	//return unit.PseudoStats.BlockValueMultiplier*unit.stats[stats.BlockValue] +
+	//return math.Ceil(unit.PseudoStats.BlockValueMultiplier*unit.stats[stats.BlockValue]-0.5) +
+	//	math.Floor(unit.PseudoStats.BlockValuePerStrength*unit.stats[stats.Strength]) - 1
+	//return math.Ceil(unit.stats[stats.BlockValue]*(1+unit.PseudoStats.BlockValueMultiplier)-0.5) + math.Floor(unit.stats[stats.Strength]/20) - 1
+	// 1. Get base BV from gear/enchants
+	// 1. Level 80 Warrior Base BV is 10
+	// 1. Get total Strength (including Kings/talents)
+	// 1. Racial Base Strength (Assuming 20 for now; ideally unit.RaceBaseStrength)
+	// This prevents "naked" characters from having mismatched BV.
+	const racialBaseStr = 20.0
+
+	// 2. Calculate Bonus Strength
+	// Paladins get 1 BV per 2 Str (0.5), Warriors get 1 BV per 20 Str (0.05)
+	bonusStr := math.Max(0, unit.stats[stats.Strength]-racialBaseStr)
+	strengthBV := math.Floor(bonusStr * unit.PseudoStats.BlockValuePerStrength)
+
+	// 3. Base Gear Block Value (from Shield/Items)
+	gearBV := unit.stats[stats.BlockValue]
+
+	// 4. Multiplier (Shield Mastery / Shield Specialization)
+	masteryMult := unit.PseudoStats.BlockValueMultiplier
+
+	// 5. The "Blizzlike" Assembly: ceil(Gear * Mult - 0.5) + StrengthBV - 1
+	// Note: We use 1.0 + masteryMult because PseudoStats often stores the *bonus* (e.g., 0.3)
+	totalBV := math.Ceil(gearBV*(1.0+masteryMult)-0.5) + strengthBV - 1.0
+
+	return math.Max(0, totalBV)
+}
+*/
+
 func (unit *Unit) BlockValue() float64 {
 	return unit.PseudoStats.BlockValueMultiplier * unit.stats[stats.BlockValue]
 }

@@ -192,7 +192,30 @@ func NewPaladin(character *core.Character, talentsStr string) *Paladin {
 	paladin.PseudoStats.MeleeHasteRatingPerHastePercent /= 1.3
 
 	// Paladins get 1 block value per 2 str
-	paladin.AddStatDependency(stats.Strength, stats.BlockValue, .5)
+	//paladin.AddStatDependency(stats.Strength, stats.BlockValue, .5)
+	// hackfix in the meantime to force (-20/2) reduction in block value for Humans
+	paladin.AddStatDependency(stats.Strength, stats.BlockValue, 0.5)
+	baseStr := 20.0
+	switch paladin.Race {
+	case proto.Race_RaceHuman:
+		baseStr = 20
+	case proto.Race_RaceDwarf:
+		baseStr = 22
+	case proto.Race_RaceNightElf:
+		baseStr = 17
+	case proto.Race_RaceGnome:
+		baseStr = 15
+	case proto.Race_RaceOrc:
+		baseStr = 23
+	case proto.Race_RaceUndead:
+		baseStr = 19
+	case proto.Race_RaceTauren:
+		baseStr = 25
+	case proto.Race_RaceTroll:
+		baseStr = 21
+	}
+
+	paladin.AddStat(stats.BlockValue, -0.5*baseStr)
 
 	// Bonus Armor and Armor are treated identically for Paladins
 	paladin.AddStatDependency(stats.BonusArmor, stats.Armor, 1)
