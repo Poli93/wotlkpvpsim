@@ -1,4 +1,4 @@
-import { Stat, Class, PseudoStat, Spec, UnitStats } from '..//proto/common.js';
+import { Stat, Class, PseudoStat, Spec } from '..//proto/common.js';
 import { TristateEffect } from '..//proto/common.js'
 import { getClassStatName, statOrder } from '..//proto_utils/names.js';
 import { Stats } from '..//proto_utils/stats.js';
@@ -13,7 +13,6 @@ import { Component } from './component.js';
 import { Popover, Tooltip } from 'bootstrap';
 
 import { element, fragment } from 'tsx-vanilla';
-import { unitFieldConfig } from './individual_sim_ui/apl_helpers.js';
 
 export type StatMods = { talents: Stats };
 
@@ -323,29 +322,6 @@ export class CharacterStats extends Component {
 
 		if (stat == Stat.StatBlockValue) {
 			rawValue *= stats.getPseudoStat(PseudoStat.PseudoStatBlockValueMultiplier) || 1;
-			// 1. Get the current Strength
-        //const totalStr = stats.getStat(Stat.StatStrength) || 0;
-
-        // 2. Racial Base Strength (Using 20 for Human Paladin as default)
-        // Note: If you have access to the character's race, use that value here.
-        //const racialBaseStr = 20; 
-
-        // 3. Paladin conversion: floor((Str - Base) / 2)
-        //const strBV = Math.floor(Math.max(0, totalStr - racialBaseStr) / 2);
-
-        // 4. Isolate Gear BV
-        // If your sim was using AddStatDependency, rawValue currently includes strBV.
-        // We MUST subtract it to apply the multiplier only to the gear.
-        //const gearOnlyBV = rawValue - strBV;
-
-        // 5. Get the Shield Specialization multiplier (e.g., 1.3)
-        //const multiplier = stats.getPseudoStat(PseudoStat.PseudoStatBlockValueMultiplier) || 1;
-
-        // 6. Final Blizzlike Assembly: ceil(Gear * Mult - 0.5) + StrBV - 1
-        //rawValue = Math.ceil(gearOnlyBV * multiplier - 0.5) + strBV - 1;
-			//rawValue *= unit.BlockValue();
-			//rawValue *= math.Ceil(unit.stats[stats.BlockValue]*(1+unit.PseudoStats.BlockValueMultiplier)-0.5) + math.Floor(unit.stats[stats.Strength]/20) - 1
-			//rawValue *= Math.ceil(stats.getStat(Stat.StatBlockValue) *(stats.getPseudoStat(PseudoStat.PseudoStatBlockValueMultiplier))) +Math.floor(stats.getStat(Stat.StatStrength) / 20);
 		}
 
 		let displayStr = String(Math.round(rawValue));
