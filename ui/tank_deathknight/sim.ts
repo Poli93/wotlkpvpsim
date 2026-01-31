@@ -105,8 +105,6 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecTankDeathknight, {
 			[Stat.StatMeleeCrit]: 0.28,
 			[Stat.StatMeleeHaste]: 0.21,
 			[Stat.StatArmorPenetration]: 0.19,
-			[Stat.StatBlock]: 0.35,
-			[Stat.StatBlockValue]: 0.59,
 			[Stat.StatDodge]: 0.7,
 			[Stat.StatParry]: 0.58,
 			[Stat.StatDefense]: 0.8,
