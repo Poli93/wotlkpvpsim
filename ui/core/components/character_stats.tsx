@@ -279,11 +279,11 @@ export class CharacterStats extends Component {
 			const tooltipContent = (
 				<div>
 					<div className="character-stats-tooltip-row">
-						<span>Dodge:</span>
+						<span>Dodge: (DR)</span>
 						<span>{`${avoidanceInfo.dodge.toFixed(2)}%`}</span>
 					</div>
 					<div className="character-stats-tooltip-row">
-						<span>Parry:</span>
+						<span>Parry: (DR)</span>
 						<span>{`${avoidanceInfo.parry.toFixed(2)}%`}</span>
 					</div>
 					<div className="character-stats-tooltip-row">

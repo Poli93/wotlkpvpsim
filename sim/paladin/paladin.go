@@ -180,13 +180,26 @@ func NewPaladin(character *core.Character, talentsStr string) *Paladin {
 	paladin.HasTuralyonsOrLiadrinsBattlegear2Pc = paladin.HasSetBonus(ItemSetTuralyonsBattlegear, 2)
 
 	paladin.PseudoStats.CanParry = true
+	// Base dodge is unaffected by Diminishing Returns
+	paladin.PseudoStats.BaseDodge += 0.034943
+	paladin.PseudoStats.BaseParry += 0.05
 
 	paladin.EnableManaBar()
 	paladin.AddStatDependency(stats.Strength, stats.AttackPower, 2.0)
 	paladin.AddStatDependency(stats.Agility, stats.MeleeCrit, core.CritPerAgiMaxLevel[character.Class]*core.CritRatingPerCritChance)
 
 	// Paladins get 0.0167 dodge per agi. ~1% per 59.88
-	paladin.AddStatDependency(stats.Agility, stats.Dodge, (1.0/59.88)*core.DodgeRatingPerDodgeChance)
+	const dodgePerAgility = (1.0 / 59.88023952) / 100.0
+	const agiToRating = (1.0 / 59.88023952) * core.DodgeRatingPerDodgeChance
+
+	baseAgi := paladin.GetBaseStats()[stats.Agility]
+
+	paladin.PseudoStats.BaseDodge += baseAgi * dodgePerAgility
+
+	// how much Rating to exempt from DR
+	paladin.Unit.PseudoStatsDodgeRatingExempt = baseAgi * agiToRating
+
+	paladin.AddStatDependency(stats.Agility, stats.Dodge, agiToRating)
 
 	// Paladins get more melee haste from haste than other classes
 	paladin.PseudoStats.MeleeHasteRatingPerHastePercent /= 1.3
@@ -219,10 +232,6 @@ func NewPaladin(character *core.Character, talentsStr string) *Paladin {
 
 	// Bonus Armor and Armor are treated identically for Paladins
 	paladin.AddStatDependency(stats.BonusArmor, stats.Armor, 1)
-
-	// Base dodge is unaffected by Diminishing Returns
-	paladin.PseudoStats.BaseDodge += 0.034943
-	paladin.PseudoStats.BaseParry += 0.05
 
 	return paladin
 }

@@ -169,7 +169,25 @@ func NewWarrior(character *core.Character, talents string, inputs WarriorInputs)
 	warrior.PseudoStats.CanParry = true
 
 	warrior.AddStatDependency(stats.Agility, stats.MeleeCrit, core.CritPerAgiMaxLevel[character.Class]*core.CritRatingPerCritChance)
-	warrior.AddStatDependency(stats.Agility, stats.Dodge, core.DodgeRatingPerDodgeChance/84.746)
+	//warrior.AddStatDependency(stats.Agility, stats.Dodge, core.DodgeRatingPerDodgeChance/84.746)
+
+	// Base dodge unaffected by Diminishing Returns
+	warrior.PseudoStats.BaseDodge += 0.03664
+	warrior.PseudoStats.BaseParry += 0.05
+
+	// Warriors get 0.0118 dodge per agi. ~1% per 84.74
+	const dodgePerAgility = (1.0 / 84.74576271) / 100.0
+	const agiToRating = (1.0 / 84.74576271) * core.DodgeRatingPerDodgeChance
+
+	baseAgi := warrior.GetBaseStats()[stats.Agility]
+
+	warrior.PseudoStats.BaseDodge += baseAgi * dodgePerAgility
+
+	// how much Rating to exempt from DR
+	warrior.Unit.PseudoStatsDodgeRatingExempt = baseAgi * agiToRating
+
+	warrior.AddStatDependency(stats.Agility, stats.Dodge, agiToRating)
+
 	warrior.AddStatDependency(stats.Strength, stats.AttackPower, 2)
 	warrior.AddStatDependency(stats.Strength, stats.BlockValue, .5) // 50% block from str
 	baseStr := 20.0
@@ -194,10 +212,6 @@ func NewWarrior(character *core.Character, talents string, inputs WarriorInputs)
 
 	warrior.AddStat(stats.BlockValue, -0.5*baseStr) // hackfix to deduce blackValue from racial
 	warrior.AddStatDependency(stats.BonusArmor, stats.Armor, 1)
-
-	// Base dodge unaffected by Diminishing Returns
-	warrior.PseudoStats.BaseDodge += 0.03664
-	warrior.PseudoStats.BaseParry += 0.05
 
 	return warrior
 }
