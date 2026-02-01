@@ -178,7 +178,7 @@ export const statNames: Map<Stat, string> = new Map([
 	[Stat.StatDefense, 'Defense'],
 	[Stat.StatBlock, 'Block'],
 	[Stat.StatBlockValue, 'Block Value'],
-	[Stat.StatDodge, 'Dodge (DR'],
+	[Stat.StatDodge, 'Dodge (DR)'],
 	[Stat.StatParry, 'Parry (DR)'],
 	[Stat.StatResilience, 'Resilience'],
 	[Stat.StatHealth, 'Health'],
