@@ -48,7 +48,7 @@ func (unit *Unit) GetDiminishedDodgeChance() float64 {
 
 	totalRating := unit.stats[stats.Dodge]
 
-	// subtract the exempt rating, hackfix to handle it here so UI still gets stats.Dodge
+	// subtract the exempt rating no subject to DR, hackfix to handle it here so UI still gets default stats.Dodge
 	diminishableRating := totalRating - unit.PseudoStatsDodgeRatingExempt
 
 	if diminishableRating < 0 {
