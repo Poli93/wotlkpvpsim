@@ -344,6 +344,7 @@ var ExtraItemIcons = []int32{
 	42999,
 	43000,
 	43015,
+	43652,
 
 	// Flask IDs
 	13512,
@@ -360,7 +361,7 @@ var ExtraItemIcons = []int32{
 	46378,
 	46379,
 
-	// Elixer IDs
+	// Elixir IDs
 	40072,
 	40078,
 	40097,
@@ -368,7 +369,7 @@ var ExtraItemIcons = []int32{
 	44328,
 	44332,
 
-	// Elixer IDs
+	// Elixir IDs
 	13452,
 	13454,
 	22824,
@@ -396,6 +397,7 @@ var ExtraItemIcons = []int32{
 	44331,
 	9088,
 	9224,
+	6662,
 
 	// Potions / In Battle Consumes
 	13442,

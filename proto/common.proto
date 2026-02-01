@@ -338,6 +338,7 @@ enum BattleElixir {
 	ElixirOfTheMongoose = 19;
 	FelStrengthElixir = 20;
 	GreaterArcaneElixir = 21;
+	ElixirofGiantGrowth = 22;
 }
 
 enum GuardianElixir {
@@ -382,6 +383,7 @@ enum Food {
 	FoodSkullfishSoup = 18;
 	FoodSpicyHotTalbuk = 19;
 	FoodFishermansFeast = 20;
+	FoodSlipperyEel = 21;
 }
 
 enum PetFood {

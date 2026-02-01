@@ -206,6 +206,10 @@ func applyConsumeEffects(agent Agent) {
 				stats.Agility:   25,
 				stats.MeleeCrit: 28,
 			})
+		case proto.BattleElixir_ElixirofGiantGrowth:
+			character.AddStats(stats.Stats{
+				stats.Strength: 8,
+			})
 		case proto.BattleElixir_FelStrengthElixir:
 			character.AddStats(stats.Stats{
 				stats.AttackPower:       90,
@@ -355,6 +359,10 @@ func applyConsumeEffects(agent Agent) {
 			stats.MeleeHaste: 40,
 			stats.SpellHaste: 40,
 			stats.Stamina:    40,
+		})
+	case proto.Food_FoodSlipperyEel:
+		character.AddStats(stats.Stats{
+			stats.Dodge: 40,
 		})
 	case proto.Food_FoodSnapperExtreme:
 		character.AddStats(stats.Stats{

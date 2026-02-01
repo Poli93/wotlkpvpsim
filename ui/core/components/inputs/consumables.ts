@@ -183,6 +183,7 @@ export const ElixirOfMastery          = { actionId: ActionId.fromItemId(28104), 
 export const ElixirOfTheMongoose      = { actionId: ActionId.fromItemId(13452), value: BattleElixir.ElixirOfTheMongoose };
 export const FelStrengthElixir        = { actionId: ActionId.fromItemId(31679), value: BattleElixir.FelStrengthElixir };
 export const GreaterArcaneElixir      = { actionId: ActionId.fromItemId(13454), value: BattleElixir.GreaterArcaneElixir };
+export const ElixirofGiantGrowth      = { actionId: ActionId.fromItemId(6662), value: BattleElixir.ElixirofGiantGrowth };
 
 export const BATTLE_ELIXIRS_CONFIG = [
   { config: ElixirOfAccuracy,       stats: [Stat.StatMeleeHit, Stat.StatSpellHit] },
@@ -255,6 +256,7 @@ export const FoodMegaMammothMeal        = { actionId: ActionId.fromItemId(34754)
 export const FoodSpicedWormBurger       = { actionId: ActionId.fromItemId(34756), value: Food.FoodSpicedWormBurger };
 export const FoodRhinoliciousWormsteak  = { actionId: ActionId.fromItemId(42994), value: Food.FoodRhinoliciousWormsteak };
 export const FoodImperialMantaSteak     = { actionId: ActionId.fromItemId(34769), value: Food.FoodImperialMantaSteak };
+export const FoodSlipperyEel     		= { actionId: ActionId.fromItemId(43652), value: Food.FoodSlipperyEel };
 export const FoodSnapperExtreme         = { actionId: ActionId.fromItemId(42996), value: Food.FoodSnapperExtreme };
 export const FoodMightyRhinoDogs        = { actionId: ActionId.fromItemId(34758), value: Food.FoodMightyRhinoDogs };
 export const FoodFirecrackerSalmon      = { actionId: ActionId.fromItemId(34767), value: Food.FoodFirecrackerSalmon };
@@ -282,6 +284,7 @@ export const FOOD_CONFIG = [
   { config: FoodSnapperExtreme,         stats: [Stat.StatMeleeHit, Stat.StatSpellHit] },
   { config: FoodSpicedWormBurger,       stats: [Stat.StatMeleeCrit, Stat.StatSpellCrit] },
   { config: FoodImperialMantaSteak,     stats: [Stat.StatMeleeHaste, Stat.StatSpellHaste] },
+  { config: FoodSlipperyEel,     		stats: [Stat.StatDodge] },
   { config: FoodMightyRhinoDogs,        stats: [Stat.StatMP5] },
 ] as ConsumableStatOption<Food>[];
 
