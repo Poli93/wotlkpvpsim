@@ -21,6 +21,7 @@ const Diminish_kCm_Nondruid = (Diminish_k_Nondruid * Diminish_Cm)
 // Diminishing Returns for tank avoidance
 // Non-diminishing sources are added separately in spell outcome funcs
 
+/*
 func (unit *Unit) GetDiminishedDodgeChance() float64 {
 
 	// undiminished Dodge % = D
@@ -29,6 +30,33 @@ func (unit *Unit) GetDiminishedDodgeChance() float64 {
 	dodgeChance :=
 		unit.stats[stats.Dodge]/DodgeRatingPerDodgeChance/100 +
 			unit.stats[stats.Defense]*DefenseRatingToChanceReduction
+
+	if unit.PseudoStats.CanParry {
+		return (dodgeChance * Diminish_Cd_Nondruid) / (Diminish_kCd_Nondruid + dodgeChance)
+	} else {
+		return (dodgeChance * Diminish_Cd_Druid) / (Diminish_kCd_Druid + dodgeChance)
+	}
+}
+*/
+
+// a whim at fixing dodge order of operations
+// refactor DR formula to support undiminished base stats
+func (unit *Unit) GetDiminishedDodgeChance() float64 {
+
+	// undiminished Dodge % = D
+	// diminished Dodge % = (D * Cd)/((k*Cd) + D)
+
+	totalRating := unit.stats[stats.Dodge]
+
+	// subtract the exempt rating no subject to DR, hackfix to handle it here so UI still gets default stats.Dodge
+	diminishableRating := totalRating - unit.PseudoStatsDodgeRatingExempt
+
+	if diminishableRating < 0 {
+		diminishableRating = 0
+	}
+
+	dodgeChance := diminishableRating/DodgeRatingPerDodgeChance/100 +
+		unit.stats[stats.Defense]*DefenseRatingToChanceReduction
 
 	if unit.PseudoStats.CanParry {
 		return (dodgeChance * Diminish_Cd_Nondruid) / (Diminish_kCd_Nondruid + dodgeChance)

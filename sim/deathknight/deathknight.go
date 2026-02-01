@@ -382,7 +382,13 @@ func NewDeathknight(character *core.Character, inputs DeathknightInputs, talents
 	dk.AddStatDependency(stats.Agility, stats.MeleeCrit, core.CritPerAgiMaxLevel[character.Class]*core.CritRatingPerCritChance)
 	dk.AddStatDependency(stats.Agility, stats.Dodge, core.DodgeRatingPerDodgeChance/84.74576271)
 	dk.AddStatDependency(stats.Strength, stats.AttackPower, 2)
-	dk.AddStatDependency(stats.Strength, stats.Parry, 0.25)
+	dk.AddStatDependency(stats.Strength, stats.Parry, 0.25) // fix DR applying to parry from base strength
+	//baseStrength := dk.GetBaseStats()[stats.Strength]
+
+	//dk.PseudoStats.BaseParryChance += baseStrength * core.StrengthToParryPercent
+	//dk.AddStat(stats.Parry, -baseStrength*core.StrengthToParryRating)
+	// fix base strength DR
+
 	dk.AddStatDependency(stats.BonusArmor, stats.Armor, 1)
 
 	dk.PseudoStats.CanParry = true

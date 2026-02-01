@@ -78,6 +78,10 @@ type Unit struct {
 
 	initialPseudoStats stats.PseudoStats
 
+	// stats that should be ignored by diminishing returns
+	PseudoStatsDodgeRatingExempt float64
+	PseudoStatsParryRatingExempt float64
+
 	// Cast speed without any temporary effects.
 	initialCastSpeed float64
 
