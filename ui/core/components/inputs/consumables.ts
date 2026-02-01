@@ -196,6 +196,7 @@ export const BATTLE_ELIXIRS_CONFIG = [
   { config: GurusElixir,            stats: [Stat.StatStamina, Stat.StatAgility, Stat.StatStrength, Stat.StatSpirit, Stat.StatIntellect] },
   { config: SpellpowerElixir,       stats: [Stat.StatSpellPower] },
   { config: WrathElixir,            stats: [Stat.StatAttackPower, Stat.StatRangedAttackPower] },
+  { config: ElixirofGiantGrowth, stats: [Stat.StatStrength] },
 ] as ConsumableStatOption<BattleElixir>[];
 
 export const makeBattleElixirsInput = makeConsumeInputFactory({
