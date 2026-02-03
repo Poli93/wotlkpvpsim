@@ -8,16 +8,12 @@ import (
 )
 
 func (hunter *Hunter) registerRaptorStrikeSpell() {
-	// 1. DAMAGE SPELL
-	// This mirrors the Warrior's "Heroic Strike" registration.
-	// It handles the actual damage dealing when the swing lands.
 	hunter.RaptorStrike = hunter.RegisterSpell(core.SpellConfig{
 		ActionID: core.ActionID{SpellID: 48996},
 		//ActionID:    core.ActionID{SpellID: 48996}.WithTag(1),
 		SpellSchool: core.SpellSchoolPhysical,
 		ProcMask:    core.ProcMaskMeleeMHSpecial, // Becomes a yellow hit
-		// EXACT FLAGS FROM WARRIOR: MeleeMetrics | IncludeTargetBonus | NoOnCastComplete
-		Flags: core.SpellFlagMeleeMetrics | core.SpellFlagIncludeTargetBonusDamage | core.SpellFlagNoOnCastComplete,
+		Flags:       core.SpellFlagMeleeMetrics | core.SpellFlagIncludeTargetBonusDamage | core.SpellFlagNoOnCastComplete,
 
 		ManaCost: core.ManaCostOptions{
 			BaseCost:   0.04,
@@ -25,6 +21,10 @@ func (hunter *Hunter) registerRaptorStrikeSpell() {
 		},
 		Cast: core.CastConfig{
 			DefaultCast: core.Cast{},
+		},
+
+		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
+			return hunter.DistanceFromTarget <= 5
 		},
 
 		BonusCritRating:  float64(hunter.Talents.SavageStrikes) * 10 * core.CritRatingPerCritChance,
@@ -37,16 +37,18 @@ func (hunter *Hunter) registerRaptorStrikeSpell() {
 				spell.Unit.MHWeaponDamage(sim, spell.MeleeAttackPower()) +
 				spell.BonusWeaponDamage()
 
-			// In WotLK, Raptor Strike can crit and trigger procs just like Heroic Strike
 			result := spell.CalcDamage(sim, target, baseDamage, spell.OutcomeMeleeWeaponSpecialHitAndCrit)
 
 			spell.DealDamage(sim, result)
 
-			// Deactivate the queue after the damage lands
 			if hunter.curQueueAura != nil {
 				hunter.curQueueAura.Deactivate(sim)
 			}
 			hunter.RaptorStrike.CD.Use(sim)
+
+			if hunter.DistanceFromTarget <= 5 {
+				hunter.SwitchToRanged(sim) // TEST
+			}
 		},
 	})
 
@@ -87,7 +89,8 @@ func (hunter *Hunter) makeQueueSpellsAndAura(srcSpell *core.Spell) *core.Spell {
 		Flags:       core.SpellFlagMeleeMetrics | core.SpellFlagAPL,
 
 		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return hunter.curQueueAura != queueAura &&
+			return hunter.DistanceFromTarget <= 5 &&
+				hunter.curQueueAura != queueAura &&
 				hunter.CurrentMana() >= srcSpell.DefaultCast.Cost &&
 				sim.CurrentTime >= hunter.Hardcast.Expires &&
 				srcSpell.CD.IsReady(sim)
@@ -98,17 +101,17 @@ func (hunter *Hunter) makeQueueSpellsAndAura(srcSpell *core.Spell) *core.Spell {
 		},
 	})
 
+	queueSpell.CD = srcSpell.CD
+
 	return queueSpell
 }
 
-// 4. THE SWAP LOGIC
-// Mirrors: warrior.TryHSOrCleave
 func (hunter *Hunter) TryRaptorStrike(sim *core.Simulation, mhSwingSpell *core.Spell) *core.Spell {
 	if !hunter.curQueueAura.IsActive() {
 		return mhSwingSpell
 	}
 
-	if !hunter.curQueuedAutoSpell.CD.IsReady(sim) || hunter.CurrentMana() < hunter.curQueuedAutoSpell.DefaultCast.Cost {
+	if hunter.CurrentMana() < hunter.curQueuedAutoSpell.DefaultCast.Cost {
 		hunter.curQueueAura.Deactivate(sim)
 		return mhSwingSpell
 	}
