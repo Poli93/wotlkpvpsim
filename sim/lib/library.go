@@ -182,6 +182,16 @@ func trySpell(act int) bool {
 	}
 	// End of Heroic strike hack
 
+	// Hack for Raptor Strike
+	if spell.ActionID.SpellID == 48996 {
+		aura := player.GetCharacter().GetAura("Raptor Strike Queue Aura")
+		if aura.IsActive() {
+			return false
+		}
+		aura.Activate(_active_sim)
+		return true
+	}
+
 	if spell.CanCast(_active_sim, target) {
 		casted = spell.Cast(_active_sim, target)
 		if casted && spell.CurCast.GCD > 0 {

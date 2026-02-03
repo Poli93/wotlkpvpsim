@@ -74,8 +74,8 @@ type Hunter struct {
 	// Fake spells to encapsulate weaving logic.
 	TrapWeaveSpell *core.Spell
 	//MeleeWeaveSpell *core.Spell //??
-	raptorStrikeQueueAura   *core.Aura
-	raptorStrikeQueuedSpell *core.Spell
+	curQueueAura       *core.Aura
+	curQueuedAutoSpell *core.Spell
 
 	AspectOfTheDragonhawkAura *core.Aura
 	AspectOfTheViperAura      *core.Aura
@@ -158,8 +158,8 @@ func (hunter *Hunter) Reset(_ *core.Simulation) {
 	// disable/enable on Reset
 	hunter.AutoAttacks.AutoSwingMelee = true
 	hunter.AutoAttacks.AutoSwingRanged = true
-	hunter.raptorStrikeQueueAura = nil
-	hunter.raptorStrikeQueuedSpell = nil
+	hunter.curQueueAura = nil
+	hunter.curQueuedAutoSpell = nil
 }
 
 func NewHunter(character *core.Character, options *proto.Player) *Hunter {
@@ -264,17 +264,10 @@ func (hunter *Hunter) SwitchToMelee(sim *core.Simulation) {
 }
 
 func (hunter *Hunter) SwitchToRanged(sim *core.Simulation) {
-	// If already in ranged mode...
+	// If already in ranged mode, do nothing.
 	if hunter.AutoAttacks.AutoSwingRanged {
-		// FIX: Force a tiny delay to break the infinite APL loop.
-		// This consumes time so the APL doesn't fire 1000 times in 0 seconds.
-		if sim.CurrentTime >= hunter.Hardcast.Expires {
-			hunter.Hardcast.Expires = sim.CurrentTime + time.Millisecond
-			hunter.Hardcast.Actor = hunter.GetCharacter().UnitIndex
-		}
 		return
 	}
-
 	// 1. Stop the current Melee swing timer
 	hunter.AutoAttacks.CancelAutoSwing(sim)
 	hunter.AutoAttacks.AutoSwingMelee = false

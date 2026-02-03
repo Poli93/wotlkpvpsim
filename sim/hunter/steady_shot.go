@@ -63,8 +63,11 @@ func (hunter *Hunter) registerSteadyShotSpell() {
 				CastTime: time.Second * 2,
 			},
 			IgnoreHaste: true, // Hunter GCD is locked at 1.5s
-			ModifyCast: func(_ *core.Simulation, spell *core.Spell, cast *core.Cast) {
+			ModifyCast: func(sim *core.Simulation, spell *core.Spell, cast *core.Cast) {
 				cast.CastTime = spell.CastTime()
+				if cast.CastTime > 0 {
+					hunter.AutoAttacks.DelayMeleeBy(sim, cast.CastTime)
+				}
 			},
 
 			CastTime: func(spell *core.Spell) time.Duration {

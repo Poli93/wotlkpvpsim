@@ -12,7 +12,8 @@ func (hunter *Hunter) registerRaptorStrikeSpell() {
 	// This mirrors the Warrior's "Heroic Strike" registration.
 	// It handles the actual damage dealing when the swing lands.
 	hunter.RaptorStrike = hunter.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: 48996},
+		ActionID: core.ActionID{SpellID: 48996},
+		//ActionID:    core.ActionID{SpellID: 48996}.WithTag(1),
 		SpellSchool: core.SpellSchoolPhysical,
 		ProcMask:    core.ProcMaskMeleeMHSpecial, // Becomes a yellow hit
 		// EXACT FLAGS FROM WARRIOR: MeleeMetrics | IncludeTargetBonus | NoOnCastComplete
@@ -24,10 +25,6 @@ func (hunter *Hunter) registerRaptorStrikeSpell() {
 		},
 		Cast: core.CastConfig{
 			DefaultCast: core.Cast{},
-			CD: core.Cooldown{
-				Timer:    hunter.NewTimer(),
-				Duration: time.Second * 6,
-			},
 		},
 
 		BonusCritRating:  float64(hunter.Talents.SavageStrikes) * 10 * core.CritRatingPerCritChance,
@@ -41,80 +38,80 @@ func (hunter *Hunter) registerRaptorStrikeSpell() {
 				spell.BonusWeaponDamage()
 
 			// In WotLK, Raptor Strike can crit and trigger procs just like Heroic Strike
-			spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMeleeSpecialHitAndCrit)
+			result := spell.CalcDamage(sim, target, baseDamage, spell.OutcomeMeleeWeaponSpecialHitAndCrit)
+
+			spell.DealDamage(sim, result)
 
 			// Deactivate the queue after the damage lands
-			if hunter.raptorStrikeQueueAura != nil {
-				hunter.raptorStrikeQueueAura.Deactivate(sim)
+			if hunter.curQueueAura != nil {
+				hunter.curQueueAura.Deactivate(sim)
 			}
+			hunter.RaptorStrike.CD.Use(sim)
 		},
 	})
 
-	// Register the Queue spell and Aura (mirrors warrior.makeQueueSpellsAndAura)
-	hunter.makeRaptorStrikeQueueSpell()
+	hunter.RaptorStrike.CD = core.Cooldown{
+		Timer:    hunter.NewTimer(),
+		Duration: time.Second * 6,
+	}
+
+	hunter.makeQueueSpellsAndAura(hunter.RaptorStrike)
 }
 
-func (hunter *Hunter) makeRaptorStrikeQueueSpell() {
-	// 2. THE AURA
-	// When active, converts the next white hit into Raptor Strike
-	hunter.raptorStrikeQueueAura = hunter.RegisterAura(core.Aura{
-		Label:    "Raptor Strike Queue Aura",
-		ActionID: hunter.RaptorStrike.ActionID,
+func (hunter *Hunter) makeQueueSpellsAndAura(srcSpell *core.Spell) *core.Spell {
+	queueAura := hunter.RegisterAura(core.Aura{
+		Label: "Raptor Strike Queue Aura-" + srcSpell.ActionID.String(),
+		//Label:    "Raptor Strike Queue Aura",
+		ActionID: srcSpell.ActionID,
 		Duration: core.NeverExpires,
 		OnGain: func(aura *core.Aura, sim *core.Simulation) {
-			if hunter.raptorStrikeQueueAura != nil {
-				hunter.raptorStrikeQueueAura.Deactivate(sim)
+			if hunter.curQueueAura != nil {
+				hunter.curQueueAura.Deactivate(sim)
 			}
-			// EXACT WARRIOR BEHAVIOR: Disable DW penalty while queued
-			if hunter.HasOHWeapon() {
-				hunter.PseudoStats.DisableDWMissPenalty = true
-			}
-			hunter.raptorStrikeQueueAura = aura
-			hunter.raptorStrikeQueuedSpell = hunter.RaptorStrike
+			hunter.PseudoStats.DisableDWMissPenalty = true
+			hunter.curQueueAura = aura
+			hunter.curQueuedAutoSpell = srcSpell
 		},
 		OnExpire: func(aura *core.Aura, sim *core.Simulation) {
-			if hunter.HasOHWeapon() {
-				hunter.PseudoStats.DisableDWMissPenalty = false
-			}
-			hunter.raptorStrikeQueuedSpell = nil
+			hunter.PseudoStats.DisableDWMissPenalty = false
+			hunter.curQueueAura = nil
+			hunter.curQueuedAutoSpell = nil
 		},
 	})
 
-	// 3. THE QUEUE SPELL (APL ACTION)
-	// This is what the APL calls. It has NO cast time and NO GCD cost.
-	hunter.RegisterSpell(core.SpellConfig{
-		ActionID:    hunter.RaptorStrike.WithTag(1),
+	queueSpell := hunter.RegisterSpell(core.SpellConfig{
+		ActionID: srcSpell.WithTag(1),
+		//ActionID:    srcSpell.WithTag(0),
 		SpellSchool: core.SpellSchoolPhysical,
 		ProcMask:    core.ProcMaskMeleeMHSpecial,
-		// EXACT FLAGS FROM WARRIOR: MeleeMetrics | APL
-		// Note: NO SpellFlagNoOnCastComplete here. This allows the APL to see it "happened".
-		Flags: core.SpellFlagMeleeMetrics | core.SpellFlagAPL,
+		Flags:       core.SpellFlagMeleeMetrics | core.SpellFlagAPL,
 
 		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return !hunter.raptorStrikeQueueAura.IsActive() &&
-				hunter.CurrentMana() >= hunter.RaptorStrike.DefaultCast.Cost &&
-				hunter.RaptorStrike.IsReady(sim)
+			return hunter.curQueueAura != queueAura &&
+				hunter.CurrentMana() >= srcSpell.DefaultCast.Cost &&
+				sim.CurrentTime >= hunter.Hardcast.Expires &&
+				srcSpell.CD.IsReady(sim)
 		},
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			hunter.raptorStrikeQueueAura.Activate(sim)
+			queueAura.Activate(sim)
 		},
 	})
+
+	return queueSpell
 }
 
 // 4. THE SWAP LOGIC
 // Mirrors: warrior.TryHSOrCleave
 func (hunter *Hunter) TryRaptorStrike(sim *core.Simulation, mhSwingSpell *core.Spell) *core.Spell {
-	// If the aura isn't active, just do a normal swing
-	if !hunter.raptorStrikeQueueAura.IsActive() {
+	if !hunter.curQueueAura.IsActive() {
 		return mhSwingSpell
 	}
 
-	// Double check we can still cast (mana/CD) at the moment of the swing
-	if !hunter.raptorStrikeQueuedSpell.CanCast(sim, hunter.CurrentTarget) {
-		hunter.raptorStrikeQueueAura.Deactivate(sim)
+	if !hunter.curQueuedAutoSpell.CD.IsReady(sim) || hunter.CurrentMana() < hunter.curQueuedAutoSpell.DefaultCast.Cost {
+		hunter.curQueueAura.Deactivate(sim)
 		return mhSwingSpell
 	}
 
-	return hunter.raptorStrikeQueuedSpell
+	return hunter.curQueuedAutoSpell
 }
