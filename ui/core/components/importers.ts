@@ -488,7 +488,7 @@ export class IndividualAddonImporter<SpecType extends Spec> extends Importer {
 
 		this.descriptionElem.innerHTML = `
 			<p>
-				Import settings from the <a href="https://www.curseforge.com/wow/addons/wowsimsexporter" target="_blank">WoWSims Importer In-Game Addon</a>.
+				Import settings from the <a href="https://github.com/napnapnapnap/wowsimsexporter-wotlk-335" target="_blank">WoWSims Importer In-Game Addon Backport</a>.
 			</p>
 			<p>
 				This feature imports gear, race, talents, glyphs, and professions. It does NOT import buffs, debuffs, consumes, rotation, or custom stats.
