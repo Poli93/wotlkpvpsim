@@ -12,11 +12,6 @@ var TalentTreeSizes = [3]int{26, 27, 28}
 
 const ThoridalTheStarsFuryItemID = 34334
 
-const WeaveDelay = time.Millisecond * 150
-
-//const WeaveDelay = time.Millisecond * time.Duration(hunter.Options.TimeToTrapWeaveMs)
-// const WeaveDelay = time.Millisecond * (reactionTime * latency)
-
 func RegisterHunter() {
 	core.RegisterAgentFactory(
 		proto.Player_Hunter{},
@@ -74,6 +69,8 @@ type Hunter struct {
 	// Fake spells to encapsulate weaving logic.
 	TrapWeaveSpell *core.Spell
 	//MeleeWeaveSpell *core.Spell //??
+	curQueueAura       *core.Aura
+	curQueuedAutoSpell *core.Spell
 
 	AspectOfTheDragonhawkAura *core.Aura
 	AspectOfTheViperAura      *core.Aura
@@ -82,6 +79,9 @@ type Hunter struct {
 	RapidFireAura             *core.Aura
 	ScorpidStingAuras         core.AuraArray
 	TalonOfAlarAura           *core.Aura
+
+	rangedDistance    float64
+	WeaveReactionTime time.Duration
 }
 
 func (hunter *Hunter) GetCharacter() *core.Character {
@@ -152,10 +152,14 @@ func (hunter *Hunter) Initialize() {
 
 func (hunter *Hunter) Reset(_ *core.Simulation) {
 	hunter.mayMoveAt = 0
+	hunter.DistanceFromTarget = hunter.rangedDistance
 
 	// disable/enable on Reset
-	hunter.AutoAttacks.AutoSwingMelee = false
+	hunter.AutoAttacks.AutoSwingMelee = hunter.DistanceFromTarget <= 5
 	hunter.AutoAttacks.AutoSwingRanged = true
+	// hunter.AutoAttacks.AutoSwingRanged = true
+	hunter.curQueueAura = nil
+	hunter.curQueuedAutoSpell = nil
 }
 
 func NewHunter(character *core.Character, options *proto.Player) *Hunter {
@@ -166,6 +170,8 @@ func NewHunter(character *core.Character, options *proto.Player) *Hunter {
 		Talents:   &proto.HunterTalents{},
 		Options:   hunterOptions.Options,
 	}
+	hunter.rangedDistance = character.DistanceFromTarget
+	hunter.WeaveReactionTime = time.Duration(hunter.Options.TimeToMeleeWeaveMs) * time.Millisecond
 	core.FillTalentsProto(hunter.Talents.ProtoReflect(), options.TalentsString, TalentTreeSizes)
 	hunter.EnableManaBar()
 
@@ -209,13 +215,28 @@ func NewHunter(character *core.Character, options *proto.Player) *Hunter {
 	})
 	// Ensure melee auto-attacks are initialized in reset, so that they can be enabled later.
 	hunter.RegisterResetEffect(func(sim *core.Simulation) {
-		hunter.AutoAttacks.AutoSwingMelee = true
+		hunter.AutoAttacks.AutoSwingMelee = hunter.DistanceFromTarget <= 5
 	})
+	hunter.AutoAttacks.MHConfig().ExtraCastCondition = func(sim *core.Simulation, target *core.Unit) bool {
+		return hunter.DistanceFromTarget <= 5
+	}
+	hunter.AutoAttacks.MHConfig().ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+		baseDamage := spell.Unit.MHWeaponDamage(sim, spell.MeleeAttackPower()) +
+			spell.BonusWeaponDamage()
+
+		spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMeleeWhite)
+		//hunter.AutoAttacks.DelayRangedUntil(sim, hunter.WeaveReactionTime)
+		hunter.AutoAttacks.DelayRangedUntil(sim, 50*time.Millisecond)
+	}
+	hunter.AutoAttacks.OHConfig().ExtraCastCondition = func(sim *core.Simulation, target *core.Unit) bool {
+		return hunter.DistanceFromTarget <= 5
+	}
 	hunter.AutoAttacks.RangedConfig().ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 		baseDamage := hunter.RangedWeaponDamage(sim, spell.RangedAttackPower(target)) +
 			hunter.AmmoDamageBonus +
 			spell.BonusWeaponDamage()
 		spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeRangedHitAndCrit)
+		hunter.AutoAttacks.DelayMeleeBy(sim, hunter.WeaveReactionTime)
 	}
 
 	hunter.pet = hunter.NewHunterPet()
@@ -230,15 +251,9 @@ func NewHunter(character *core.Character, options *proto.Player) *Hunter {
 	return hunter
 }
 
-// WeaveReactionTime is the delay seen when switching states (reactionTime + latency).
-// seen delay of ~187ms from a user testing with 23ms
-//const WeaveReactionTime = time.Millisecond * 150
-
-//const WeaveReactionTime = time.Millisecond * hunter.Options.TimeToMeleeWeaveMs
-
 func (hunter *Hunter) SwitchToMelee(sim *core.Simulation) {
 	// If already in melee mode or auto attacks are disabled, do nothing.
-	if hunter.AutoAttacks.AutoSwingMelee {
+	if hunter.AutoAttacks.AutoSwingMelee && !hunter.AutoAttacks.AutoSwingRanged {
 		return
 	}
 
@@ -248,36 +263,36 @@ func (hunter *Hunter) SwitchToMelee(sim *core.Simulation) {
 	// 2. Flip the flags to enable Melee and disable Ranged
 	hunter.AutoAttacks.AutoSwingRanged = false
 	hunter.AutoAttacks.AutoSwingMelee = true
+	hunter.DistanceFromTarget = 5
 
 	// 3. Restart the swing timer.
 	// This registers the Melee swing to happen ASAP based on weapon speed.
 	hunter.AutoAttacks.EnableAutoSwing(sim)
 
-	WeaveReactionTime := time.Duration(hunter.Options.TimeToMeleeWeaveMs) * time.Millisecond
 	// 4. Apply the weaving delay (reaction time + latency).
 	// This pushes the "next attack" time forward, simulating the human delay.
-	hunter.AutoAttacks.DelayMeleeBy(sim, WeaveReactionTime)
+	hunter.AutoAttacks.DelayMeleeBy(sim, hunter.WeaveReactionTime)
 }
 
 func (hunter *Hunter) SwitchToRanged(sim *core.Simulation) {
-	// If already in ranged mode, do nothing.
-	if hunter.AutoAttacks.AutoSwingRanged {
+	if hunter.rangedDistance <= 5 {
 		return
 	}
 
+	// If already in ranged mode, do nothing.
+	if hunter.AutoAttacks.AutoSwingRanged && !hunter.AutoAttacks.AutoSwingMelee {
+		return
+	}
 	// 1. Stop the current Melee swing timer
 	hunter.AutoAttacks.CancelAutoSwing(sim)
-
-	// 2. Flip the flags to enable Ranged and disable Melee
 	hunter.AutoAttacks.AutoSwingMelee = false
 	hunter.AutoAttacks.AutoSwingRanged = true
+	hunter.DistanceFromTarget = hunter.rangedDistance
 
 	// 3. Restart the swing timer for Auto Shot.
 	hunter.AutoAttacks.EnableAutoSwing(sim)
 
-	// Optional: You can also apply a delay to Ranged here if you want to simulate
-	// the time it takes to run out of melee range.
-	// hunter.AutoAttacks.DelayRangedUntil(sim, sim.CurrentTime + WeaveReactionTime)
+	hunter.AutoAttacks.DelayRangedUntil(sim, sim.CurrentTime+hunter.WeaveReactionTime)
 }
 
 // Agent is a generic way to access underlying hunter on any of the agents.
