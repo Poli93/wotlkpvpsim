@@ -41,6 +41,7 @@ import { Player } from '../../player.js';
 import { TextDropdownPicker } from '../dropdown_picker.js';
 import { ListItemPickerConfig, ListPicker } from '../list_picker.js';
 import { FeralDruid_Rotation_AplType } from '../../proto/druid.js';
+import { HunterAction, HunterActionWeave } from '../../proto/hunter.js';
 
 import * as AplHelpers from './apl_helpers.js';
 import * as AplValues from './apl_values.js';
@@ -295,6 +296,39 @@ function actionListFieldConfig(field: string): AplHelpers.APLPickerBuilderFieldC
 					useIcon: true,
 				}
 			}
+		}),
+	};
+}
+
+
+function hunterWeaveMeleeFieldConfig(field: string): AplHelpers.APLPickerBuilderFieldConfig<any, any> {
+	return {
+		field: field,
+		newValue: () => true,
+		factory: (parent, player, config) => new TextDropdownPicker(parent, player, {
+			...config,
+			defaultLabel: 'Ranged',
+			equals: (a, b) => a == b,
+			values: [
+				{ value: true, label: 'Melee' },
+				{ value: false, label: 'Ranged' },
+			],
+			getValue: (player) => {
+				// config.getValue(player) returns the value of the field we selected ('action')
+				const actionWrapper = config.getValue(player);
+				if (actionWrapper && actionWrapper.oneofKind == 'weave') {
+					return actionWrapper.weave.melee;
+				}
+				return false;
+			},
+			setValue: (eventID, player, newValue) => {
+				// We need to set the full 'action' object structure
+				const newActionWrapper = {
+					oneofKind: 'weave',
+					weave: HunterActionWeave.create({ melee: newValue }),
+				};
+				config.setValue(eventID, player, newActionWrapper);
+			},
 		}),
 	};
 }
@@ -628,6 +662,22 @@ const actionKindFactories: {[f in NonNullable<APLActionKind>]: ActionKindConfig<
 			AplHelpers.booleanFieldConfig('flowerWeave', 'Flower Weave', {
 				'labelTooltip': 'Fish for Clearcasting procs during AOE rotation with GotW. Ignored for Single Target rotation or if not using manual advanced parameters.',
 			}),
+		],
+	}),
+	['hunterAction']: inputBuilder({
+		label: 'Hunter',
+		submenu: ['Hunter'],
+		shortDescription: 'Hunter specific actions',
+		includeIf: (player: Player<any>) => player.spec == Spec.SpecHunter,
+		newValue: () => HunterAction.create({
+			action: {
+				oneofKind: 'weave',
+				weave: HunterActionWeave.create({ melee: true }),
+			},
+		}),
+		fields: [
+			// Use 'action' here to target the oneof wrapper field
+			hunterWeaveMeleeFieldConfig('action'),
 		],
 	}),
 };

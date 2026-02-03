@@ -131,6 +131,7 @@ export const DefaultOptions = HunterOptions.create({
 	petUptime: 1,
 	sniperTrainingUptime: 0.9,
 	timeToTrapWeaveMs: 2000,
+	timeToMeleeWeaveMs: 2000, 
 });
 
 export const BMDefaultOptions = HunterOptions.create({
@@ -141,6 +142,7 @@ export const BMDefaultOptions = HunterOptions.create({
 	petUptime: 1,
 	sniperTrainingUptime: 0.9,
 	timeToTrapWeaveMs: 2000,
+	timeToMeleeWeaveMs: 2000, 
 });
 
 export const DefaultConsumes = Consumes.create({

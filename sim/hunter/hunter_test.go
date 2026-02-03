@@ -164,6 +164,7 @@ var PlayerOptionsBasic = &proto.Player_Hunter{
 			PetUptime:  0.9,
 
 			TimeToTrapWeaveMs:    2000,
+			TimeToMeleeWeaveMs:   2000,
 			SniperTrainingUptime: 0.8,
 			UseHuntersMark:       true,
 		},

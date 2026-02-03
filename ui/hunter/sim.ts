@@ -234,6 +234,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecHunter, {
 		inputs: [
 			HunterInputs.PetUptime,
 			HunterInputs.TimeToTrapWeaveMs,
+			HunterInputs.TimeToMeleeWeaveMs,
 			HunterInputs.SniperTrainingUptime,
 			OtherInputs.TankAssignment,
 			OtherInputs.DistanceFromTarget,
