@@ -232,7 +232,9 @@ func NewHunter(character *core.Character, options *proto.Player) *Hunter {
 
 // WeaveReactionTime is the delay seen when switching states (reactionTime + latency).
 // seen delay of ~187ms from a user testing with 23ms
-const WeaveReactionTime = time.Millisecond * 150
+//const WeaveReactionTime = time.Millisecond * 150
+
+//const WeaveReactionTime = time.Millisecond * hunter.Options.TimeToMeleeWeaveMs
 
 func (hunter *Hunter) SwitchToMelee(sim *core.Simulation) {
 	// If already in melee mode or auto attacks are disabled, do nothing.
@@ -251,6 +253,7 @@ func (hunter *Hunter) SwitchToMelee(sim *core.Simulation) {
 	// This registers the Melee swing to happen ASAP based on weapon speed.
 	hunter.AutoAttacks.EnableAutoSwing(sim)
 
+	WeaveReactionTime := time.Duration(hunter.Options.TimeToMeleeWeaveMs) * time.Millisecond
 	// 4. Apply the weaving delay (reaction time + latency).
 	// This pushes the "next attack" time forward, simulating the human delay.
 	hunter.AutoAttacks.DelayMeleeBy(sim, WeaveReactionTime)
