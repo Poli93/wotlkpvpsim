@@ -74,6 +74,8 @@ type Hunter struct {
 	// Fake spells to encapsulate weaving logic.
 	TrapWeaveSpell *core.Spell
 	//MeleeWeaveSpell *core.Spell //??
+	raptorStrikeQueueAura   *core.Aura
+	raptorStrikeQueuedSpell *core.Spell
 
 	AspectOfTheDragonhawkAura *core.Aura
 	AspectOfTheViperAura      *core.Aura
@@ -154,8 +156,10 @@ func (hunter *Hunter) Reset(_ *core.Simulation) {
 	hunter.mayMoveAt = 0
 
 	// disable/enable on Reset
-	hunter.AutoAttacks.AutoSwingMelee = false
+	hunter.AutoAttacks.AutoSwingMelee = true
 	hunter.AutoAttacks.AutoSwingRanged = true
+	hunter.raptorStrikeQueueAura = nil
+	hunter.raptorStrikeQueuedSpell = nil
 }
 
 func NewHunter(character *core.Character, options *proto.Player) *Hunter {
@@ -260,6 +264,32 @@ func (hunter *Hunter) SwitchToMelee(sim *core.Simulation) {
 }
 
 func (hunter *Hunter) SwitchToRanged(sim *core.Simulation) {
+	// If already in ranged mode...
+	if hunter.AutoAttacks.AutoSwingRanged {
+		// FIX: Force a tiny delay to break the infinite APL loop.
+		// This consumes time so the APL doesn't fire 1000 times in 0 seconds.
+		if sim.CurrentTime >= hunter.Hardcast.Expires {
+			hunter.Hardcast.Expires = sim.CurrentTime + time.Millisecond
+			hunter.Hardcast.Actor = hunter.GetCharacter().UnitIndex
+		}
+		return
+	}
+
+	// 1. Stop the current Melee swing timer
+	hunter.AutoAttacks.CancelAutoSwing(sim)
+	hunter.AutoAttacks.AutoSwingMelee = false
+	hunter.AutoAttacks.AutoSwingRanged = true
+
+	// 3. Restart the swing timer for Auto Shot.
+	hunter.AutoAttacks.EnableAutoSwing(sim)
+
+	// Optional: You can also apply a delay to Ranged here if you want to simulate
+	// the time it takes to run out of melee range.
+	// hunter.AutoAttacks.DelayRangedUntil(sim, sim.CurrentTime + WeaveReactionTime)
+}
+
+/*
+func (hunter *Hunter) SwitchToRanged(sim *core.Simulation) {
 	// If already in ranged mode, do nothing.
 	if hunter.AutoAttacks.AutoSwingRanged {
 		return
@@ -279,6 +309,7 @@ func (hunter *Hunter) SwitchToRanged(sim *core.Simulation) {
 	// the time it takes to run out of melee range.
 	// hunter.AutoAttacks.DelayRangedUntil(sim, sim.CurrentTime + WeaveReactionTime)
 }
+*/
 
 // Agent is a generic way to access underlying hunter on any of the agents.
 type HunterAgent interface {
