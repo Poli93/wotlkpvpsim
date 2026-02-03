@@ -207,6 +207,10 @@ func NewHunter(character *core.Character, options *proto.Player) *Hunter {
 		AutoSwingRanged: true,
 		AutoSwingMelee:  true, // meleeweaving support
 	})
+	// Ensure melee auto-attacks are initialized in reset, so that they can be enabled later.
+	hunter.RegisterResetEffect(func(sim *core.Simulation) {
+		hunter.AutoAttacks.AutoSwingMelee = true
+	})
 	hunter.AutoAttacks.RangedConfig().ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 		baseDamage := hunter.RangedWeaponDamage(sim, spell.RangedAttackPower(target)) +
 			hunter.AmmoDamageBonus +
