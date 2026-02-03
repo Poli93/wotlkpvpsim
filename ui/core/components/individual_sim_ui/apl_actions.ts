@@ -665,8 +665,8 @@ const actionKindFactories: {[f in NonNullable<APLActionKind>]: ActionKindConfig<
 		],
 	}),
 	['hunterAction']: inputBuilder({
-		label: 'Hunter',
-		submenu: ['Melee Weave'],
+		label: 'Melee Weave',
+		submenu: ['Hunter'],
 		shortDescription: 'Executes melee weaving rotation using APL',
 		includeIf: (player: Player<any>) => player.spec == Spec.SpecHunter,
 		newValue: () => HunterAction.create({
