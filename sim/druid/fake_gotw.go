@@ -24,7 +24,10 @@ func (druid *Druid) registerFakeGotw() {
 			},
 		},
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+			//druid.AutoAttacks.StopMeleeUntil(sim, sim.CurrentTime, false) // GoTW doesn't reset swing on warmane
 			spell.CalcAndDealOutcome(sim, target, spell.OutcomeAlwaysHit)
+			//spell.CalcOutcome(sim, target, spell.OutcomeAlwaysHit)
+
 		},
 	})
 }

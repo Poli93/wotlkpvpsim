@@ -38,7 +38,7 @@ func (druid *Druid) registerSurvivalInstinctsCD() {
 
 	druid.SurvivalInstincts = druid.RegisterSpell(Cat|Bear, core.SpellConfig{
 		ActionID: actionID,
-		Flags:    SpellFlagOmenTrigger,
+		Flags:    SpellFlagOmenTrigger | core.SpellFlagAPL,
 		Cast: core.CastConfig{
 			CD: core.Cooldown{
 				Timer:    cdTimer,
@@ -47,6 +47,7 @@ func (druid *Druid) registerSurvivalInstinctsCD() {
 		},
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			druid.SurvivalInstinctsAura.Activate(sim)
+			spell.CalcAndDealOutcome(sim, target, spell.OutcomeAlwaysHit) // IS can proc OOC in warmane
 		},
 	})
 

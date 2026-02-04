@@ -237,6 +237,8 @@ func (druid *Druid) RegisterFeralCatSpells() {
 	druid.registerTigersFurySpell()
 	druid.registerMaimSpell()
 	druid.registerPounceSpell()
+	druid.registerBarkskinCD()
+	druid.registerSurvivalInstinctsCD()
 }
 
 func (druid *Druid) RegisterFeralTankSpells() {
