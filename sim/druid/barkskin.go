@@ -8,9 +8,10 @@ import (
 )
 
 func (druid *Druid) registerBarkskinCD() {
-	if !druid.InForm(Bear) {
-		return
-	}
+	// all druids can use Barkskin to fish to OOC procs as it doesn't reset the swing in warmane as of 4th of Feb 2026
+	//if !druid.InForm(Bear) {
+	//	return
+	//}
 
 	actionId := core.ActionID{SpellID: 22812}
 
@@ -45,9 +46,11 @@ func (druid *Druid) registerBarkskinCD() {
 				Duration: (time.Second * 60.0) - cdSetBonus,
 			},
 		},
-		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
+		//ApplyEffects: func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
+		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			druid.BarkskinAura.Activate(sim)
-			druid.AutoAttacks.StopMeleeUntil(sim, sim.CurrentTime, false)
+			//druid.AutoAttacks.StopMeleeUntil(sim, sim.CurrentTime, false) // barkskin doesn't reset swing in warmane
+			spell.CalcAndDealOutcome(sim, target, spell.OutcomeAlwaysHit) // Barkskin can proc OOC in warmane
 		},
 	})
 
