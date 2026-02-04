@@ -40,9 +40,97 @@ type APLActionCancelAura struct {
 	aura *Aura
 }
 
+type APLActionResetSwing struct {
+	defaultAPLActionImpl
+	unit           *Unit
+	lastExecutedAt time.Duration
+}
+
+type APLActionStopAttack struct {
+	defaultAPLActionImpl
+	unit           *Unit
+	lastExecutedAt time.Duration
+}
+
 type APLActionActivateAura struct {
 	defaultAPLActionImpl
 	aura *Aura
+}
+
+func (rot *APLRotation) newActionStopAttack(config *proto.APLActionStopAttack) APLActionImpl {
+	return &APLActionStopAttack{
+		unit:           rot.unit,
+		lastExecutedAt: -1,
+	}
+}
+
+func (action *APLActionStopAttack) Reset(sim *Simulation) {
+	action.lastExecutedAt = -1
+}
+
+func (action *APLActionStopAttack) IsReady(sim *Simulation) bool {
+	return action.unit.AutoAttacks.IsEnabled() && action.lastExecutedAt != sim.CurrentTime
+}
+
+func (action *APLActionStopAttack) Execute(sim *Simulation) {
+	action.lastExecutedAt = sim.CurrentTime
+	if sim.Log != nil {
+		action.unit.Log(sim, "Stopping Swing Timer")
+	}
+
+	// Workaround for core engine bug:
+	// If StopAttack is called during a swing (e.g. via APL), the current swing function
+	// is already running and will reschedule itself upon return, ignoring the disabled state.
+	// We push the next swing time far into the future so that the rescheduled swing
+	// effectively never happens (or happens after the fight ends).
+	safeFuture := sim.CurrentTime + time.Hour
+
+	aa := &action.unit.AutoAttacks
+	if aa.AutoSwingMelee {
+		aa.mh.curSwingDuration = time.Hour
+		aa.mh.swingAt = safeFuture
+		if aa.IsDualWielding {
+			aa.oh.curSwingDuration = time.Hour
+			aa.oh.swingAt = safeFuture
+		}
+	}
+	if aa.AutoSwingRanged {
+		aa.ranged.curSwingDuration = time.Hour
+		aa.ranged.swingAt = safeFuture
+	}
+
+	action.unit.AutoAttacks.CancelAutoSwing(sim)
+}
+
+func (action *APLActionStopAttack) String() string {
+	return "Stop Attack()"
+}
+
+func (rot *APLRotation) newActionResetSwing(config *proto.APLActionResetSwing) APLActionImpl {
+	return &APLActionResetSwing{
+		unit:           rot.unit,
+		lastExecutedAt: -1,
+	}
+}
+
+func (action *APLActionResetSwing) Reset(sim *Simulation) {
+	action.lastExecutedAt = -1
+}
+
+func (action *APLActionResetSwing) IsReady(sim *Simulation) bool {
+	return action.unit.AutoAttacks.IsEnabled() && action.lastExecutedAt != sim.CurrentTime
+}
+
+func (action *APLActionResetSwing) Execute(sim *Simulation) {
+	action.lastExecutedAt = sim.CurrentTime
+	if sim.Log != nil {
+		action.unit.Log(sim, "Resetting Swing Timer")
+	}
+	action.unit.AutoAttacks.StopMeleeUntil(sim, sim.CurrentTime, false)
+}
+
+func (action *APLActionResetSwing) String() string {
+	return "Reset Swing()"
 }
 
 func (rot *APLRotation) newActionCancelAura(config *proto.APLActionCancelAura) APLActionImpl {

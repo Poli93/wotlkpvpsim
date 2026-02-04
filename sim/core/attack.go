@@ -495,6 +495,10 @@ func (aa *AutoAttacks) startPull(sim *Simulation) {
 	}
 }
 
+func (aa *AutoAttacks) IsEnabled() bool {
+	return aa.enabled
+}
+
 // Stops the auto swing action for the rest of the iteration. Used for pets
 // after being disabled.
 func (aa *AutoAttacks) CancelAutoSwing(sim *Simulation) {

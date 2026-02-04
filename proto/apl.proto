@@ -79,6 +79,8 @@ message APLAction {
         APLActionCustomRotation custom_rotation = 19;
 		
 		HunterAction hunter_action = 20; 
+        APLActionResetSwing reset_swing = 21;
+        APLActionStopAttack stop_attack = 22;
     }
 }
 
@@ -244,6 +246,12 @@ message APLActionChangeTarget {
 
 message APLActionCancelAura {
     ActionID aura_id = 1;
+}
+
+message APLActionResetSwing {
+}
+
+message APLActionStopAttack {
 }
 
 message APLActionActivateAura {
