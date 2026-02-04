@@ -26,10 +26,6 @@ func (druid *Druid) registerMaulSpell() {
 			Refund: 0.8,
 		},
 
-		Cast: core.CastConfig{
-			DefaultCast: core.Cast{},
-		},
-
 		DamageMultiplier: 1 + 0.1*float64(druid.Talents.SavageFury),
 		CritMultiplier:   druid.MeleeCritMultiplier(Bear),
 		ThreatMultiplier: 1,
