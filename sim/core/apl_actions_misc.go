@@ -77,28 +77,8 @@ func (action *APLActionStopAttack) Execute(sim *Simulation) {
 	if sim.Log != nil {
 		action.unit.Log(sim, "Stopping Swing Timer")
 	}
-
-	// Workaround for core engine bug:
-	// If StopAttack is called during a swing (e.g. via APL), the current swing function
-	// is already running and will reschedule itself upon return, ignoring the disabled state.
-	// We push the next swing time far into the future so that the rescheduled swing
-	// effectively never happens (or happens after the fight ends).
-	safeFuture := sim.CurrentTime + time.Hour
-
-	aa := &action.unit.AutoAttacks
-	if aa.AutoSwingMelee {
-		aa.mh.curSwingDuration = time.Hour
-		aa.mh.swingAt = safeFuture
-		if aa.IsDualWielding {
-			aa.oh.curSwingDuration = time.Hour
-			aa.oh.swingAt = safeFuture
-		}
-	}
-	if aa.AutoSwingRanged {
-		aa.ranged.curSwingDuration = time.Hour
-		aa.ranged.swingAt = safeFuture
-	}
-
+	//action.unit.AutoAttacks.StopMeleeUntil(sim, sim.CurrentTime, false)
+	//action.unit.AutoAttacks.DelayMeleeBy(sim, cast.CastTime)
 	action.unit.AutoAttacks.CancelAutoSwing(sim)
 }
 
