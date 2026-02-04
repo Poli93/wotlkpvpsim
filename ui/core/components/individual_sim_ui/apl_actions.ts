@@ -23,10 +23,11 @@ import {
 	APLActionChangeTarget,
 	APLActionActivateAura,
 	APLActionCancelAura,
+	APLActionResetSwing,
+	APLActionStopAttack,
 	APLActionTriggerICD,
 	APLActionItemSwap,
 	APLActionItemSwap_SwapSet as ItemSwapSet,
-
 	APLActionCustomRotation,
 	APLActionCatOptimalRotationAction,
 
@@ -583,6 +584,20 @@ const actionKindFactories: {[f in NonNullable<APLActionKind>]: ActionKindConfig<
 		fields: [
 			AplHelpers.actionIdFieldConfig('auraId', 'auras'),
 		],
+	}),
+	['resetSwing']: inputBuilder({
+		label: 'Reset Swing',
+		submenu: ['Misc'],
+		shortDescription: 'Resets the swing timer, equivalent to spells resetting the swing timer or other weaving effects that reset swing.',
+		newValue: () => APLActionResetSwing.create(),
+		fields: [],
+	}),
+	['stopAttack']: inputBuilder({
+		label: 'Stop Attack',
+		submenu: ['Misc'],
+		shortDescription: 'Stops the swing timer, equivalent to /stopattack',
+		newValue: () => APLActionStopAttack.create(),
+		fields: [],
 	}),
 	['triggerIcd']: inputBuilder({
 		label: 'Trigger ICD',

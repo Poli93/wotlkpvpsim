@@ -40,9 +40,77 @@ type APLActionCancelAura struct {
 	aura *Aura
 }
 
+type APLActionResetSwing struct {
+	defaultAPLActionImpl
+	unit           *Unit
+	lastExecutedAt time.Duration
+}
+
+type APLActionStopAttack struct {
+	defaultAPLActionImpl
+	unit           *Unit
+	lastExecutedAt time.Duration
+}
+
 type APLActionActivateAura struct {
 	defaultAPLActionImpl
 	aura *Aura
+}
+
+func (rot *APLRotation) newActionStopAttack(config *proto.APLActionStopAttack) APLActionImpl {
+	return &APLActionStopAttack{
+		unit:           rot.unit,
+		lastExecutedAt: -1,
+	}
+}
+
+func (action *APLActionStopAttack) Reset(sim *Simulation) {
+	action.lastExecutedAt = -1
+}
+
+func (action *APLActionStopAttack) IsReady(sim *Simulation) bool {
+	return action.unit.AutoAttacks.IsEnabled() && action.lastExecutedAt != sim.CurrentTime
+}
+
+func (action *APLActionStopAttack) Execute(sim *Simulation) {
+	action.lastExecutedAt = sim.CurrentTime
+	if sim.Log != nil {
+		action.unit.Log(sim, "Stopping Swing Timer")
+	}
+	//action.unit.AutoAttacks.StopMeleeUntil(sim, sim.CurrentTime, false)
+	//action.unit.AutoAttacks.DelayMeleeBy(sim, cast.CastTime)
+	action.unit.AutoAttacks.CancelAutoSwing(sim)
+}
+
+func (action *APLActionStopAttack) String() string {
+	return "Stop Attack()"
+}
+
+func (rot *APLRotation) newActionResetSwing(config *proto.APLActionResetSwing) APLActionImpl {
+	return &APLActionResetSwing{
+		unit:           rot.unit,
+		lastExecutedAt: -1,
+	}
+}
+
+func (action *APLActionResetSwing) Reset(sim *Simulation) {
+	action.lastExecutedAt = -1
+}
+
+func (action *APLActionResetSwing) IsReady(sim *Simulation) bool {
+	return action.unit.AutoAttacks.IsEnabled() && action.lastExecutedAt != sim.CurrentTime
+}
+
+func (action *APLActionResetSwing) Execute(sim *Simulation) {
+	action.lastExecutedAt = sim.CurrentTime
+	if sim.Log != nil {
+		action.unit.Log(sim, "Resetting Swing Timer")
+	}
+	action.unit.AutoAttacks.StopMeleeUntil(sim, sim.CurrentTime, false)
+}
+
+func (action *APLActionResetSwing) String() string {
+	return "Reset Swing()"
 }
 
 func (rot *APLRotation) newActionCancelAura(config *proto.APLActionCancelAura) APLActionImpl {
