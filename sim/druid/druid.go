@@ -205,6 +205,7 @@ func (druid *Druid) Initialize() {
 	druid.registerRebirthSpell()
 	druid.registerInnervateCD()
 	druid.registerFakeGotw()
+	druid.registerFakeNG()
 }
 
 func (druid *Druid) RegisterBalanceSpells() {

@@ -64,8 +64,14 @@ func (druid *Druid) registerFaerieFireSpell() {
 				baseDamage = 1 + 0.15*spell.MeleeAttackPower()
 				outcome = spell.OutcomeMagicHitAndCrit
 			}
+			else if druid.InForm(Cat) {
+				result = spell.CalcOutcome(sim, target, outcome)
+			}
+			else {
+				result := spell.CalcAndDealDamage(sim, target, baseDamage, outcome)
+			}
+			
 
-			result := spell.CalcAndDealDamage(sim, target, baseDamage, outcome)
 			if result.Landed() {
 				druid.FaerieFireAuras.Get(target).Activate(sim)
 			}
