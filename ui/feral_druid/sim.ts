@@ -4,6 +4,7 @@ import {
 	Debuffs,
 	Faction,
 	IndividualBuffs,
+	ItemSlot,
 	PartyBuffs,
 	PseudoStat,
 	Race,
@@ -152,6 +153,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecFeralDruid, {
 			OtherInputs.InFrontOfTarget,
 		],
 	},
+	itemSwapSlots: [ItemSlot.ItemSlotMainHand, ItemSlot.ItemSlotOffHand],
 	encounterPicker: {
 		// Whether to include 'Execute Duration (%)' in the 'Encounter' section of the settings tab.
 		showExecuteProportion: false,
