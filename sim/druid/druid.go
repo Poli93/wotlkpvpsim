@@ -43,6 +43,7 @@ type Druid struct {
 	HurricaneTickSpell   *DruidSpell
 	InsectSwarm          *DruidSpell
 	GiftOfTheWild        *DruidSpell
+	NaturesGrasp         *DruidSpell
 	Lacerate             *DruidSpell
 	Languish             *DruidSpell
 	MangleBear           *DruidSpell
