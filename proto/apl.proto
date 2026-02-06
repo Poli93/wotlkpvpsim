@@ -81,6 +81,7 @@ message APLAction {
 		HunterAction hunter_action = 20; 
         APLActionResetSwing reset_swing = 21;
         APLActionStopAttack stop_attack = 22;
+        APLActionStopAttackUntil stop_attack_until = 23;
     }
 }
 
@@ -215,6 +216,14 @@ message APLActionWait {
     APLValue duration = 1;
 }
 
+message APLActionStopAttack {
+    APLValue duration = 1;
+}
+
+message APLActionStopAttackUntil {
+    APLValue condition = 1;
+}
+
 message APLActionWaitUntil {
     APLValue condition = 1;
 }
@@ -249,9 +258,6 @@ message APLActionCancelAura {
 }
 
 message APLActionResetSwing {
-}
-
-message APLActionStopAttack {
 }
 
 message APLActionActivateAura {

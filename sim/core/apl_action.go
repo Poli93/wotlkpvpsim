@@ -153,6 +153,8 @@ func (rot *APLRotation) newAPLActionImpl(config *proto.APLAction) APLActionImpl 
 	// Timing
 	case *proto.APLAction_Wait:
 		return rot.newActionWait(config.GetWait())
+	case *proto.APLAction_StopAttack:
+		return rot.newActionStopAttack(config.GetStopAttack())
 	case *proto.APLAction_WaitUntil:
 		return rot.newActionWaitUntil(config.GetWaitUntil())
 	case *proto.APLAction_Schedule:

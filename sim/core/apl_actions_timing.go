@@ -8,6 +8,44 @@ import (
 	"github.com/wowsims/wotlk/sim/core/proto"
 )
 
+type APLActionStopAttack struct {
+	defaultAPLActionImpl
+	unit     *Unit
+	duration APLValue
+
+	curWaitTime time.Duration
+}
+
+func (rot *APLRotation) newActionStopAttack(config *proto.APLActionStopAttack) APLActionImpl {
+	unit := rot.unit
+	durationVal := rot.coerceTo(rot.newAPLValue(config.Duration), proto.APLValueType_ValueTypeDuration)
+	if durationVal == nil {
+		return nil
+	}
+
+	return &APLActionStopAttack{
+		unit:     unit,
+		duration: durationVal,
+	}
+}
+func (action *APLActionStopAttack) GetAPLValues() []APLValue {
+	return []APLValue{action.duration}
+}
+func (action *APLActionStopAttack) IsReady(sim *Simulation) bool {
+	return action.duration.GetDuration(sim) > 0
+}
+
+func (action *APLActionStopAttack) Execute(sim *Simulation) {
+	action.unit.Rotation.pushControllingAction(action) // needed?
+	action.curWaitTime = sim.CurrentTime + action.duration.GetDuration(sim)
+
+	action.unit.AutoAttacks.DelayMeleeBy(sim, action.curWaitTime)
+}
+
+func (action *APLActionStopAttack) String() string {
+	return fmt.Sprintf("Wait(%s)", action.duration)
+}
+
 type APLActionWait struct {
 	defaultAPLActionImpl
 	unit     *Unit
@@ -100,6 +138,57 @@ func (action *APLActionWaitUntil) GetNextAction(sim *Simulation) *APLAction {
 
 func (action *APLActionWaitUntil) String() string {
 	return fmt.Sprintf("WaitUntil(%s)", action.condition)
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////
+
+type APLActionStopAttackUntil struct {
+	defaultAPLActionImpl
+	unit      *Unit
+	condition APLValue
+}
+
+func (rot *APLRotation) newActionStopAttackUntil(config *proto.APLActionStopAttackUntil) APLActionImpl {
+	unit := rot.unit
+	conditionVal := rot.coerceTo(rot.newAPLValue(config.Condition), proto.APLValueType_ValueTypeBool)
+	if conditionVal == nil {
+		return nil
+	}
+
+	return &APLActionStopAttackUntil{
+		unit:      unit,
+		condition: conditionVal,
+	}
+}
+func (action *APLActionStopAttackUntil) GetAPLValues() []APLValue {
+	return []APLValue{action.condition}
+}
+func (action *APLActionStopAttackUntil) IsReady(sim *Simulation) bool {
+	return !action.condition.GetBool(sim)
+}
+
+func (action *APLActionStopAttackUntil) Execute(sim *Simulation) {
+	action.unit.Rotation.pushControllingAction(action)
+}
+
+func (action *APLActionStopAttackUntil) GetNextAction(sim *Simulation) *APLAction {
+	if action.condition.GetBool(sim) {
+		action.unit.Rotation.popControllingAction(action)
+		return action.unit.Rotation.getNextAction(sim)
+	}
+
+	checkInterval := time.Millisecond * 50
+	nextAttack := action.unit.AutoAttacks.NextAttackAt()
+	if nextAttack < sim.CurrentTime+checkInterval {
+		action.unit.AutoAttacks.DelayMeleeBy(sim, sim.CurrentTime+checkInterval-nextAttack+1)
+	}
+
+	action.unit.WaitUntil(sim, sim.CurrentTime+checkInterval)
+	return nil
+}
+
+func (action *APLActionStopAttackUntil) String() string {
+	return fmt.Sprintf("StopAttackUntil(%s)", action.condition)
 }
 
 type APLActionSchedule struct {

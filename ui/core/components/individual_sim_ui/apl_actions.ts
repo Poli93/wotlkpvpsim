@@ -25,6 +25,7 @@ import {
 	APLActionCancelAura,
 	APLActionResetSwing,
 	APLActionStopAttack,
+	APLActionStopAttackUntil,
 	APLActionTriggerICD,
 	APLActionItemSwap,
 	APLActionItemSwap_SwapSet as ItemSwapSet,
@@ -595,9 +596,30 @@ const actionKindFactories: {[f in NonNullable<APLActionKind>]: ActionKindConfig<
 	['stopAttack']: inputBuilder({
 		label: 'Stop Attack',
 		submenu: ['Misc'],
-		shortDescription: 'Stops the swing timer, equivalent to /stopattack',
-		newValue: () => APLActionStopAttack.create(),
-		fields: [],
+		shortDescription: 'Stops the swing timer for a specific amount of time, equivalent to /stopattack',
+		newValue: () => APLActionStopAttack.create({
+			duration: {
+				value: {
+					oneofKind: 'const',
+					const: {
+						val: '1500ms',
+					},
+				},
+			},
+		}),
+		fields: [
+			AplValues.valueFieldConfig('duration'),
+		],
+	}),
+	['stopAttackUntil']: inputBuilder({
+		label: 'Stop Attack Until',
+		submenu: ['Misc'],
+		shortDescription: 'Pauses all auto-attacks until the specified condition is <b>True</b>.',
+		includeIf: (player: Player<any>, isPrepull: boolean) => !isPrepull,
+		newValue: () => APLActionStopAttackUntil.create(),
+		fields: [
+			AplValues.valueFieldConfig('condition'),
+		],
 	}),
 	['triggerIcd']: inputBuilder({
 		label: 'Trigger ICD',
