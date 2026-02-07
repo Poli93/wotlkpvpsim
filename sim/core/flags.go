@@ -187,6 +187,7 @@ const (
 	SpellFlagHelpful                                        // For healing spells / buffs.
 	SpellFlagMeleeMetrics                                   // Marks a spell as a melee ability for metrics.
 	SpellFlagNoOnCastComplete                               // Disables the OnCastComplete callback.
+	SpellFlagCastTimeNoGCD                                  // Indicates this spell is off the GCD (e.g. hunter's Auto Shot)
 	SpellFlagNoMetrics                                      // Disables metrics for a spell.
 	SpellFlagNoLogs                                         // Disables logs for a spell.
 	SpellFlagAPL                                            // Indicates this spell can be used from an APL rotation.

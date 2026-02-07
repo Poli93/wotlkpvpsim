@@ -91,6 +91,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecHealingPriest, {
 	otherInputs: {
 		inputs: [
 			HealingPriestInputs.RapturesPerMinute,
+			//otherInputs.ReactionTime // missing OtherInputs on healing priest sim?
 		],
 	},
 	encounterPicker: {

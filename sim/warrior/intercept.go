@@ -27,7 +27,7 @@ func (warrior *Warrior) registerInterceptSpell() {
 		ActionID:    actionID,
 		SpellSchool: core.SpellSchoolPhysical,
 		ProcMask:    core.ProcMaskMeleeMHSpecial,
-		Flags:       core.SpellFlagAPL,
+		Flags:       core.SpellFlagAPL | core.SpellFlagCastTimeNoGCD,
 
 		RageCost: core.RageCostOptions{
 			Cost: 10 - float64(warrior.Talents.FocusedRage),

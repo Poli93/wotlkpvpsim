@@ -39,7 +39,7 @@ func (druid *Druid) registerBarkskinCD() {
 
 	druid.Barkskin = druid.RegisterSpell(Any, core.SpellConfig{
 		ActionID: actionId,
-		Flags:    SpellFlagOmenTrigger | core.SpellFlagAPL,
+		Flags:    SpellFlagOmenTrigger | core.SpellFlagAPL | core.SpellFlagCastTimeNoGCD,
 		Cast: core.CastConfig{
 			CD: core.Cooldown{
 				Timer:    druid.NewTimer(),

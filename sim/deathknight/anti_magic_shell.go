@@ -13,7 +13,7 @@ func (dk *Deathknight) registerAntiMagicShellSpell() {
 
 	dk.AntiMagicShell = dk.RegisterSpell(core.SpellConfig{
 		ActionID: actionID,
-		Flags:    core.SpellFlagAPL,
+		Flags:    core.SpellFlagAPL | core.SpellFlagCastTimeNoGCD,
 
 		RuneCost: core.RuneCostOptions{
 			RunicPowerCost: 20,

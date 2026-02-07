@@ -192,7 +192,8 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecDeathknight, {
 			DeathKnightInputs.UseAMSInput,
 			DeathKnightInputs.AvgAMSSuccessRateInput,
 			DeathKnightInputs.AvgAMSHitInput,
-
+			
+			OtherInputs.ReactionTime,
 			OtherInputs.TankAssignment,
 			OtherInputs.InFrontOfTarget,
 		],

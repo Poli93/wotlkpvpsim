@@ -15,6 +15,7 @@ func (warrior *Warrior) registerBloodrageCD() {
 
 	brSpell := warrior.RegisterSpell(core.SpellConfig{
 		ActionID: actionID,
+		Flags:    core.SpellFlagAPL | core.SpellFlagCastTimeNoGCD,
 
 		Cast: core.CastConfig{
 			CD: core.Cooldown{

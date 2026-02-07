@@ -36,6 +36,7 @@ func (warrior *Warrior) RegisterShieldWallCD() {
 
 	swSpell := warrior.RegisterSpell(core.SpellConfig{
 		ActionID: actionID,
+		Flags:    core.SpellFlagAPL | core.SpellFlagCastTimeNoGCD,
 
 		Cast: core.CastConfig{
 			DefaultCast: core.Cast{

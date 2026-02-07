@@ -185,6 +185,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecProtectionWarrior, {
 			OtherInputs.InspirationUptime,
 			ProtectionWarriorInputs.StartingRage,
 			OtherInputs.InFrontOfTarget,
+			OtherInputs.ReactionTime,
 		],
 	},
 	encounterPicker: {

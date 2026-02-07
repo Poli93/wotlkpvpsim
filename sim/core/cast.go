@@ -120,7 +120,9 @@ func (spell *Spell) makeCastFunc(config CastConfig) CastSuccessFunc {
 		}
 
 		// By panicking if spell is on CD, we force each sim to properly check for their own CDs.
-		if spell.CurCast.GCD != 0 && !spell.Unit.GCD.IsReady(sim) {
+		//if spell.CurCast.GCD != 0 && !spell.Unit.GCD.IsReady(sim) {
+		if spell.CurCast.GCD > 0 && !spell.Unit.GCD.IsReady(sim) { // added spellQueueWindow
+			// > 0 or != 0 ?
 			return spell.castFailureHelper(sim, "GCD on cooldown for %s, curTime = %s", spell.Unit.GCD.TimeToReady(sim), sim.CurrentTime)
 		}
 

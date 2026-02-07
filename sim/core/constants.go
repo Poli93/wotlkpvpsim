@@ -8,6 +8,8 @@ const CharacterLevel = 80
 
 const GCDMin = time.Second * 1
 const GCDDefault = time.Millisecond * 1500
+const SpellBatchWindow = time.Millisecond * 10
+const MaxSpellQueueWindow = time.Millisecond * 400
 
 const DefaultAttackPowerPerDPS = 14.0
 const ArmorPenPerPercentArmor = 13.99

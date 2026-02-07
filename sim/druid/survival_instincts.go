@@ -38,7 +38,7 @@ func (druid *Druid) registerSurvivalInstinctsCD() {
 
 	druid.SurvivalInstincts = druid.RegisterSpell(Cat|Bear, core.SpellConfig{
 		ActionID: actionID,
-		Flags:    SpellFlagOmenTrigger | core.SpellFlagAPL,
+		Flags:    SpellFlagOmenTrigger | core.SpellFlagAPL | core.SpellFlagCastTimeNoGCD,
 		Cast: core.CastConfig{
 			CD: core.Cooldown{
 				Timer:    cdTimer,

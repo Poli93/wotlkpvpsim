@@ -25,7 +25,8 @@ func (value *APLValueSpellCanCast) Type() proto.APLValueType {
 	return proto.APLValueType_ValueTypeBool
 }
 func (value *APLValueSpellCanCast) GetBool(sim *Simulation) bool {
-	return value.spell.CanCast(sim, value.spell.Unit.CurrentTarget)
+	//return value.spell.CanCast(sim, value.spell.Unit.CurrentTarget)
+	return value.spell.CanCastOrQueue(sim, value.spell.Unit.CurrentTarget) // added spellQueueWindow
 }
 func (value *APLValueSpellCanCast) String() string {
 	return fmt.Sprintf("Can Cast(%s)", value.spell.ActionID)
@@ -49,7 +50,8 @@ func (value *APLValueSpellIsReady) Type() proto.APLValueType {
 	return proto.APLValueType_ValueTypeBool
 }
 func (value *APLValueSpellIsReady) GetBool(sim *Simulation) bool {
-	return value.spell.IsReady(sim)
+	//return value.spell.IsReady(sim)
+	return value.spell.IsReady(sim) || (value.spell.TimeToReady(sim) <= MaxSpellQueueWindow) // added spellQueueWindow
 }
 func (value *APLValueSpellIsReady) String() string {
 	return fmt.Sprintf("Is Ready(%s)", value.spell.ActionID)

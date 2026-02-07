@@ -29,6 +29,7 @@ func (warrior *Warrior) RegisterShieldBlockCD() {
 	warrior.ShieldBlock = warrior.RegisterSpell(core.SpellConfig{
 		ActionID:    actionID,
 		SpellSchool: core.SpellSchoolPhysical,
+		Flags:       core.SpellFlagAPL | core.SpellFlagCastTimeNoGCD,
 
 		Cast: core.CastConfig{
 			DefaultCast: core.Cast{},

@@ -28,7 +28,7 @@ func (paladin *Paladin) registerDivineProtectionSpell() {
 
 	paladin.DivineProtection = paladin.RegisterSpell(core.SpellConfig{
 		ActionID: actionID,
-		Flags:    core.SpellFlagAPL,
+		Flags:    core.SpellFlagAPL | core.SpellFlagCastTimeNoGCD,
 
 		Cast: core.CastConfig{
 			CD: core.Cooldown{

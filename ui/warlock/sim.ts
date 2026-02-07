@@ -123,6 +123,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecWarlock, {
 			OtherInputs.DistanceFromTarget,
 			OtherInputs.TankAssignment,
 			OtherInputs.ChannelClipDelay,
+			OtherInputs.ReactionTime,
 			OtherInputs.nibelungAverageCasts,
 		],
 	},

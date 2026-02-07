@@ -9,6 +9,7 @@ import (
 
 func (hunter *Hunter) registerRapidFireCD() {
 	actionID := core.ActionID{SpellID: 3045}
+	//Flags: core.SpellFlagCastTimeNoGCD,
 
 	var manaMetrics *core.ResourceMetrics
 	if hunter.Talents.RapidRecuperation > 0 {

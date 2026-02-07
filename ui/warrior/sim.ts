@@ -158,6 +158,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecWarrior, {
 			WarriorInputs.DisableExpertiseGemming,
 			OtherInputs.TankAssignment,
 			OtherInputs.InFrontOfTarget,
+			OtherInputs.ReactionTime,
 		],
 	},
 	encounterPicker: {

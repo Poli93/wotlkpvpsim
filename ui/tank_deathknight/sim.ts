@@ -177,6 +177,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecTankDeathknight, {
 			OtherInputs.BurstWindow,
 			OtherInputs.InspirationUptime,
 			OtherInputs.InFrontOfTarget,
+			OtherInputs.ReactionTime,
 			DeathKnightInputs.StartingRunicPower,
 		],
 	},

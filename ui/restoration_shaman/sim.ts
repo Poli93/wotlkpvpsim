@@ -120,7 +120,8 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecRestorationShaman, {
 	otherInputs: {
 		inputs: [
 			ShamanInputs.TriggerEarthShield,
-			OtherInputs.TankAssignment
+			OtherInputs.TankAssignment,
+			OtherInputs.ReactionTime
 		],
 	},
 	customSections: [

@@ -151,6 +151,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecFeralDruid, {
 			DruidInputs.AssumeBleedActive,
 			OtherInputs.TankAssignment,
 			OtherInputs.InFrontOfTarget,
+			//OtherInputs.ReactionTime // feral has LatencyMs in the meantime, will merge later
 		],
 	},
 	itemSwapSlots: [ItemSlot.ItemSlotMainHand, ItemSlot.ItemSlotOffHand],

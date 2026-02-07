@@ -224,7 +224,7 @@ func (dk *Deathknight) applyDeathchill() {
 
 	dk.Deathchill = dk.RegisterSpell(core.SpellConfig{
 		ActionID: actionID,
-		Flags:    core.SpellFlagNoOnCastComplete,
+		Flags:    core.SpellFlagNoOnCastComplete | core.SpellFlagAPL | core.SpellFlagCastTimeNoGCD,
 
 		Cast: core.CastConfig{
 			CD: core.Cooldown{

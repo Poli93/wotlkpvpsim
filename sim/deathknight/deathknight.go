@@ -301,7 +301,7 @@ func (dk *Deathknight) registerMindFreeze() {
 			ActionID:    core.ActionID{SpellID: 47528},
 			SpellSchool: core.SpellSchoolMagic,
 			ProcMask:    core.ProcMaskSpellDamage,
-			Flags:       core.SpellFlagNoOnCastComplete | core.SpellFlagIgnoreModifiers,
+			Flags:       core.SpellFlagNoOnCastComplete | core.SpellFlagIgnoreModifiers | core.SpellFlagCastTimeNoGCD | core.SpellFlagAPL,
 
 			Cast: core.CastConfig{
 				CD: core.Cooldown{

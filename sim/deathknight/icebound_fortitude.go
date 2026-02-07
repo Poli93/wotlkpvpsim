@@ -33,7 +33,7 @@ func (dk *Deathknight) registerIceboundFortitudeSpell() {
 
 	dk.IceboundFortitude = dk.RegisterSpell(core.SpellConfig{
 		ActionID: actionID,
-		Flags:    core.SpellFlagNoOnCastComplete | core.SpellFlagAPL,
+		Flags:    core.SpellFlagNoOnCastComplete | core.SpellFlagAPL | core.SpellFlagCastTimeNoGCD,
 
 		RuneCost: core.RuneCostOptions{
 			RunicPowerCost: 20,

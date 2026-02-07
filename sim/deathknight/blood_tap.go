@@ -30,7 +30,7 @@ func (dk *Deathknight) registerBloodTapSpell() {
 
 	dk.BloodTap = dk.RegisterSpell(core.SpellConfig{
 		ActionID: actionID,
-		Flags:    core.SpellFlagAPL,
+		Flags:    core.SpellFlagAPL | core.SpellFlagCastTimeNoGCD,
 
 		Cast: core.CastConfig{
 			CD: core.Cooldown{

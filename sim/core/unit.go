@@ -159,6 +159,9 @@ type Unit struct {
 
 	// The currently-channeled DOT spell, otherwise nil.
 	ChanneledDot *Dot
+
+	// Data about the most recently queued spell, otherwise nil.
+	QueuedSpell *QueuedSpell
 }
 
 // Units can be disabled for several reasons:

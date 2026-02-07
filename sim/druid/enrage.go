@@ -41,7 +41,7 @@ func (druid *Druid) registerEnrageSpell() {
 
 	druid.Enrage = druid.RegisterSpell(Bear, core.SpellConfig{
 		ActionID: actionID,
-		Flags:    core.SpellFlagAPL,
+		Flags:    core.SpellFlagAPL | core.SpellFlagCastTimeNoGCD,
 
 		Cast: core.CastConfig{
 			CD: core.Cooldown{
