@@ -32,11 +32,14 @@ export const SelfInnervate = InputHelpers.makeSpecOptionsBooleanIconInput<Spec.S
 	},
 });
 
+// removed for spellQueueWindow
+/*
 export const LatencyMs = InputHelpers.makeSpecOptionsNumberInput<Spec.SpecFeralDruid>({
 	fieldName: 'latencyMs',
 	label: 'Latency',
 	labelTooltip: 'Player latency, in milliseconds. Adds a delay to actions that cannot be spell queued.',
 });
+*/
 
 export const AssumeBleedActive = InputHelpers.makeSpecOptionsBooleanInput<Spec.SpecFeralDruid>({
 	fieldName: 'assumeBleedActive',
@@ -44,6 +47,7 @@ export const AssumeBleedActive = InputHelpers.makeSpecOptionsBooleanInput<Spec.S
 	labelTooltip: 'Assume bleed always exists for \'Rend and Tear\' calculations. Otherwise will only calculate based on own rip/rake/lacerate.',
 	extraCssClasses: ['within-raid-sim-hide'],
 })
+
 
 function ShouldShowAdvParamST(player: Player<Spec.SpecFeralDruid>): boolean {
 	let rot = player.getSimpleRotation();

@@ -119,7 +119,8 @@ func (warrior *Warrior) Initialize() {
 	primaryTimer := warrior.NewTimer()
 	overpowerRevengeTimer := warrior.NewTimer()
 
-	warrior.reactionTime = time.Millisecond * 500
+	// removed standalone reactionTime from warrior sim to feature classwide spellQueueWindow
+	//warrior.reactionTime = time.Millisecond * 500
 
 	warrior.registerShouts()
 	warrior.registerStances()

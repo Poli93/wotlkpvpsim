@@ -102,7 +102,6 @@ var PlayerOptionsMonoCat = &proto.Player_FeralDruid{
 	FeralDruid: &proto.FeralDruid{
 		Options: &proto.FeralDruid_Options{
 			InnervateTarget:   &proto.UnitReference{}, // no Innervate
-			LatencyMs:         100,
 			AssumeBleedActive: true,
 		},
 		Rotation: &proto.FeralDruid_Rotation{
@@ -131,7 +130,6 @@ var PlayerOptionsMonoCatNoBleed = &proto.Player_FeralDruid{
 	FeralDruid: &proto.FeralDruid{
 		Options: &proto.FeralDruid_Options{
 			InnervateTarget:   &proto.UnitReference{}, // no Innervate
-			LatencyMs:         100,
 			AssumeBleedActive: false,
 		},
 		Rotation: &proto.FeralDruid_Rotation{
@@ -160,7 +158,6 @@ var PlayerOptionsFlowerCatAoe = &proto.Player_FeralDruid{
 	FeralDruid: &proto.FeralDruid{
 		Options: &proto.FeralDruid_Options{
 			InnervateTarget:   &proto.UnitReference{}, // no Innervate
-			LatencyMs:         100,
 			AssumeBleedActive: false,
 		},
 		Rotation: &proto.FeralDruid_Rotation{

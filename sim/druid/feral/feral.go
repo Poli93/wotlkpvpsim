@@ -26,12 +26,12 @@ func RegisterFeralDruid() {
 }
 
 func NewFeralDruid(character *core.Character, options *proto.Player) *FeralDruid {
-	feralOptions := options.GetFeralDruid()
+	feralOptions := options.GetFeralDruid() // still necessary(?) spellQueueWindow
 	selfBuffs := druid.SelfBuffs{}
 
 	cat := &FeralDruid{
-		Druid:   druid.New(character, druid.Cat, selfBuffs, options.TalentsString),
-		latency: time.Duration(max(feralOptions.Options.LatencyMs, 1)) * time.Millisecond,
+		Druid: druid.New(character, druid.Cat, selfBuffs, options.TalentsString),
+		//latency: time.Duration(max(feralOptions.Options.LatencyMs, 1)) * time.Millisecond, // spellQueueWindow
 	}
 
 	cat.SelfBuffs.InnervateTarget = &proto.UnitReference{}
@@ -62,12 +62,12 @@ type FeralDruid struct {
 
 	Rotation FeralDruidRotation
 
-	prepopOoc         bool
-	missChance        float64
-	readyToShift      bool
-	readyToGift       bool
-	waitingForTick    bool
-	latency           time.Duration
+	prepopOoc      bool
+	missChance     float64
+	readyToShift   bool
+	readyToGift    bool
+	waitingForTick bool
+	//latency           time.Duration // spellQueueWindow
 	maxRipTicks       int32
 	berserkUsed       bool
 	bleedAura         *core.Aura

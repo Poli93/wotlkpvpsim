@@ -143,6 +143,9 @@ type Spell struct {
 
 	// Per-target auras that are related to this spell, usually buffs or debuffs applied by the spell.
 	RelatedAuras []AuraArray
+
+	// Store the results of CanCastOrQueue() and CastOrQueue() calls
+	IsQueued bool
 }
 
 func (unit *Unit) OnSpellRegistered(handler SpellRegisteredHandler) {
