@@ -27,7 +27,8 @@ func (rot *APLRotation) newActionCastSpell(config *proto.APLActionCastSpell) APL
 }
 func (action *APLActionCastSpell) IsReady(sim *Simulation) bool {
 	//return action.spell.CanCast(sim, action.target.Get()) && (!action.spell.Flags.Matches(SpellFlagMCD) || action.spell.Unit.GCD.IsReady(sim)) // added spellQueueWindow
-	return action.spell.CanCastOrQueue(sim, action.target.Get()) && (!action.spell.Flags.Matches(SpellFlagMCD) || action.spell.Flags.Matches(SpellFlagCastTimeNoGCD) || action.spell.Unit.GCD.IsReady(sim))
+	return action.spell.CanCastOrQueue(sim, action.target.Get()) && (!action.spell.Flags.Matches(SpellFlagMCD) || action.spell.Flags.Matches(SpellFlagCastTimeNoGCD) || action.spell.Unit.GCD.IsReady(sim) || action.spell.Unit.Rotation.inSequence)
+
 }
 func (action *APLActionCastSpell) Execute(sim *Simulation) {
 	//action.spell.Cast(sim, action.target.Get())
@@ -256,6 +257,7 @@ func (action *APLActionAutocastOtherCooldowns) IsReady(sim *Simulation) bool {
 	// before the next spell, rather than immediately after the previous spell. This is
 	// true even for MCDs which do not require the GCD.
 	return action.nextReadyMCD != nil && action.character.GCD.IsReady(sim)
+	// revisit this later due to spellQueueWIndow changes
 }
 func (action *APLActionAutocastOtherCooldowns) Execute(sim *Simulation) {
 	action.nextReadyMCD.tryActivateHelper(sim, action.character)

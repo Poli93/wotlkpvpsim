@@ -11,7 +11,8 @@ type APLValueGCDIsReady struct {
 	unit *Unit
 }
 
-func (rot *APLRotation) newValueGCDIsReady(config *proto.APLValueGCDIsReady) APLValue {
+// func (rot *APLRotation) newValueGCDIsReady(config *proto.APLValueGCDIsReady) APLValue {
+func (rot *APLRotation) newValueGCDIsReady(_ *proto.APLValueGCDIsReady) APLValue {
 	return &APLValueGCDIsReady{
 		unit: rot.unit,
 	}
@@ -32,7 +33,8 @@ type APLValueGCDTimeToReady struct {
 	unit *Unit
 }
 
-func (rot *APLRotation) newValueGCDTimeToReady(config *proto.APLValueGCDTimeToReady) APLValue {
+// func (rot *APLRotation) newValueGCDTimeToReady(config *proto.APLValueGCDTimeToReady) APLValue {
+func (rot *APLRotation) newValueGCDTimeToReady(_ *proto.APLValueGCDTimeToReady) APLValue {
 	return &APLValueGCDTimeToReady{
 		unit: rot.unit,
 	}

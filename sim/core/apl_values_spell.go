@@ -9,7 +9,8 @@ import (
 
 type APLValueSpellCanCast struct {
 	DefaultAPLValueImpl
-	spell *Spell
+	spell  *Spell
+	target UnitReference
 }
 
 func (rot *APLRotation) newValueSpellCanCast(config *proto.APLValueSpellCanCast) APLValue {

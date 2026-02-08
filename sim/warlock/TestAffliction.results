@@ -102,7 +102,7 @@ dps_results: {
 dps_results: {
  key: "TestAffliction-AllItems-BlessedRegaliaofUndeadCleansing"
  value: {
-  dps: 10732.54758
+  dps: 10729.59213
   tps: 9725.6315
  }
 }
@@ -200,8 +200,8 @@ dps_results: {
 dps_results: {
  key: "TestAffliction-AllItems-DeathbringerGarb"
  value: {
-  dps: 11616.99913
-  tps: 10509.46726
+  dps: 11480.90477
+  tps: 10378.89398
  }
 }
 dps_results: {
@@ -284,8 +284,8 @@ dps_results: {
 dps_results: {
  key: "TestAffliction-AllItems-EyeoftheBroodmother-45308"
  value: {
-  dps: 14516.58401
-  tps: 13323.50999
+  dps: 14494.14017
+  tps: 13301.56499
  }
 }
 dps_results: {
@@ -340,7 +340,7 @@ dps_results: {
 dps_results: {
  key: "TestAffliction-AllItems-Gladiator'sFelshroud"
  value: {
-  dps: 11474.70349
+  dps: 11471.51735
   tps: 10408.35285
  }
 }
@@ -431,7 +431,7 @@ dps_results: {
 dps_results: {
  key: "TestAffliction-AllItems-MaleficRaiment"
  value: {
-  dps: 8805.81268
+  dps: 8803.98468
   tps: 7818.52974
  }
 }
@@ -494,7 +494,7 @@ dps_results: {
 dps_results: {
  key: "TestAffliction-AllItems-PlagueheartGarb"
  value: {
-  dps: 11060.58182
+  dps: 11059.2996
   tps: 9981.08545
  }
 }

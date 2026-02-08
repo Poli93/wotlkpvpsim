@@ -78,8 +78,9 @@ func (action *APLActionWait) Execute(sim *Simulation) {
 	action.curWaitTime = sim.CurrentTime + action.duration.GetDuration(sim)
 
 	pa := &PendingAction{
-		Priority:     ActionPriorityLow,
-		OnAction:     action.unit.gcdAction.OnAction,
+		Priority: ActionPriorityLow,
+		//OnAction:     action.unit.gcdAction.OnAction,
+		OnAction:     action.unit.rotationAction.OnAction,
 		NextActionAt: action.curWaitTime,
 	}
 	sim.AddPendingAction(pa)

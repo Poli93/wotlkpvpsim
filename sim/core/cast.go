@@ -16,6 +16,7 @@ type Hardcast struct {
 	Expires    time.Duration
 	ActionID   ActionID
 	OnComplete func(*Simulation, *Unit)
+	Unit       *Unit
 	Target     *Unit
 }
 
@@ -121,6 +122,7 @@ func (spell *Spell) makeCastFunc(config CastConfig) CastSuccessFunc {
 
 		// By panicking if spell is on CD, we force each sim to properly check for their own CDs.
 		//if spell.CurCast.GCD != 0 && !spell.Unit.GCD.IsReady(sim) {
+		// MOST IMPORTANT FIX???
 		if spell.CurCast.GCD > 0 && !spell.Unit.GCD.IsReady(sim) { // added spellQueueWindow
 			// > 0 or != 0 ?
 			return spell.castFailureHelper(sim, "GCD on cooldown for %s, curTime = %s", spell.Unit.GCD.TimeToReady(sim), sim.CurrentTime)

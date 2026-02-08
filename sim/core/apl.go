@@ -30,6 +30,9 @@ type APLRotation struct {
 	inLoop bool
 
 	// Used to override MCD restrictions within sequences.
+	inSequence bool
+
+	// Used to override MCD restrictions within sequences.
 	//inSequence bool
 
 	// Validation warnings that occur during proto parsing.
@@ -220,6 +223,10 @@ func (apl *APLRotation) DoNextAction(sim *Simulation) {
 		return
 	}
 
+	if !apl.unit.RotationTimer.IsReady(sim) {
+		return
+	}
+
 	i := 0
 	apl.inLoop = true
 
@@ -236,10 +243,21 @@ func (apl *APLRotation) DoNextAction(sim *Simulation) {
 		apl.unit.Log(sim, "No available actions!")
 	}
 
-	gcdReady := apl.unit.GCD.IsReady(sim)
+	/*gcdReady := apl.unit.GCD.IsReady(sim)
 	if gcdReady {
 		apl.unit.WaitUntil(sim, sim.CurrentTime+apl.unit.ReactionTime) // changed to reactionTime (spellQueueWindow)
 		//apl.unit.WaitUntil(sim, sim.CurrentTime+time.Millisecond*50)
+	}*/
+	// Schedule the next rotation evaluation based on either the GCD or reaction time
+	// new spellQueueWindow + Rotation Timers
+	if apl.unit.RotationTimer.IsReady(sim) {
+		nextEvaluation := sim.CurrentTime + apl.unit.ReactionTime
+
+		//if !apl.unit.IsMoving() {
+		nextEvaluation = max(nextEvaluation, apl.unit.NextGCDAt())
+		//}
+
+		apl.unit.WaitUntil(sim, nextEvaluation)
 	}
 }
 
