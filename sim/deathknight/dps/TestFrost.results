@@ -1,35 +1,35 @@
 character_stats_results: {
  key: "TestFrost-CharacterStats-Default"
  value: {
-  final_stats: 2584.296
+  final_stats: 2535.104
   final_stats: 544.5
-  final_stats: 2351.25
+  final_stats: 2298.45
   final_stats: 179.3
   final_stats: 233.2
   final_stats: 500
   final_stats: 109
-  final_stats: 269
-  final_stats: 1592.05987
-  final_stats: 283
+  final_stats: 252
+  final_stats: 1558.05987
+  final_stats: 278
   final_stats: 0
-  final_stats: 8207.64426
-  final_stats: 367.36997
-  final_stats: 2138.39161
-  final_stats: 283
-  final_stats: 208
+  final_stats: 8095.48019
+  final_stats: 350.36997
+  final_stats: 2104.39161
+  final_stats: 278
+  final_stats: 202
   final_stats: 186.98748
   final_stats: 1000
   final_stats: 0
   final_stats: 0
-  final_stats: 18968.5
+  final_stats: 18839.5
   final_stats: 1700.6
   final_stats: 0
   final_stats: 0
   final_stats: 0
   final_stats: 290.73698
-  final_stats: 646.074
+  final_stats: 633.776
   final_stats: 0
-  final_stats: 31453.5
+  final_stats: 30925.5
   final_stats: 75
   final_stats: 75
   final_stats: 75
@@ -46,1215 +46,1215 @@ character_stats_results: {
 dps_results: {
  key: "TestFrost-AllItems-Althor'sAbacus-50359"
  value: {
-  dps: 10953.10867
-  tps: 6306.08662
+  dps: 10782.41113
+  tps: 6236.38086
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-Althor'sAbacus-50366"
  value: {
-  dps: 10953.10867
-  tps: 6306.08662
+  dps: 10782.41113
+  tps: 6236.38086
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-AustereEarthsiegeDiamond"
  value: {
-  dps: 11195.07388
-  tps: 6451.23694
+  dps: 10952.90633
+  tps: 6338.65485
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-Bandit'sInsignia-40371"
  value: {
-  dps: 11183.94957
-  tps: 6443.05322
+  dps: 10973.04176
+  tps: 6348.90468
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-BaubleofTrueBlood-50354"
  value: {
-  dps: 10952.896
-  tps: 6305.95902
-  hps: 94.96225
+  dps: 10782.27179
+  tps: 6236.29725
+  hps: 95.26265
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-BaubleofTrueBlood-50726"
  value: {
-  dps: 10952.896
-  tps: 6305.95902
-  hps: 94.96225
+  dps: 10782.27179
+  tps: 6236.29725
+  hps: 95.26265
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-BeamingEarthsiegeDiamond"
  value: {
-  dps: 11221.48866
-  tps: 6467.11985
+  dps: 10972.52932
+  tps: 6350.45602
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-Beast-tamer'sShoulders-30892"
  value: {
-  dps: 10774.67481
-  tps: 6213.12973
+  dps: 10493.80465
+  tps: 6074.3511
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-BlessedBattlegearofUndeadSlaying"
  value: {
-  dps: 8881.40394
-  tps: 5105.97515
+  dps: 8604.31475
+  tps: 4967.31805
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-BlessedGarboftheUndeadSlayer"
  value: {
-  dps: 8763.50354
-  tps: 5039.84661
+  dps: 8508.93364
+  tps: 4913.64019
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-BlessedRegaliaofUndeadCleansing"
  value: {
-  dps: 8448.40507
-  tps: 4852.72732
+  dps: 8217.84561
+  tps: 4740.92292
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-BracingEarthsiegeDiamond"
  value: {
-  dps: 11187.81929
-  tps: 6317.97986
+  dps: 10945.79126
+  tps: 6207.72492
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-Bryntroll,theBoneArbiter-50415"
  value: {
-  dps: 11491.21901
-  tps: 6628.95282
+  dps: 11241.15972
+  tps: 6511.63002
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-Bryntroll,theBoneArbiter-50709"
  value: {
-  dps: 11491.21901
-  tps: 6628.95282
+  dps: 11241.15972
+  tps: 6511.63002
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-ChaoticSkyflareDiamond"
  value: {
-  dps: 11497.88131
-  tps: 6632.95544
+  dps: 11243.60698
+  tps: 6513.10261
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-CorpseTongueCoin-50349"
  value: {
-  dps: 10953.10867
-  tps: 6306.08662
+  dps: 10782.41113
+  tps: 6236.38086
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-CorpseTongueCoin-50352"
  value: {
-  dps: 10953.10867
-  tps: 6306.08662
+  dps: 10782.41113
+  tps: 6236.38086
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-CorrodedSkeletonKey-50356"
  value: {
-  dps: 10953.10867
-  tps: 6306.08662
+  dps: 10782.41113
+  tps: 6236.38086
   hps: 64
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-DarkmoonCard:Berserker!-42989"
  value: {
-  dps: 11112.14233
-  tps: 6401.50682
+  dps: 10932.99794
+  tps: 6326.73294
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-DarkmoonCard:Death-42990"
  value: {
-  dps: 11164.7231
-  tps: 6432.5578
+  dps: 10966.81618
+  tps: 6346.0977
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-DarkmoonCard:Greatness-44255"
  value: {
-  dps: 11187.6148
-  tps: 6436.73717
+  dps: 11017.02952
+  tps: 6367.94416
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-DarkrunedBattlegear"
  value: {
-  dps: 9636.89502
-  tps: 5543.10329
+  dps: 9311.85924
+  tps: 5376.4512
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-DarkrunedPlate"
  value: {
-  dps: 8620.46808
-  tps: 4944.85229
+  dps: 8286.96195
+  tps: 4774.07475
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-DeadlyGladiator'sSigilofStrife-42620"
  value: {
-  dps: 10918.17095
-  tps: 6285.12399
+  dps: 10665.13146
+  tps: 6166.01306
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-DeathKnight'sAnguish-38212"
  value: {
-  dps: 11079.4551
-  tps: 6381.89448
+  dps: 10902.01006
+  tps: 6308.14021
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-Deathbringer'sWill-50362"
  value: {
-  dps: 11523.71405
-  tps: 6641.49834
+  dps: 11365.73559
+  tps: 6579.84861
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-Deathbringer'sWill-50363"
  value: {
-  dps: 11652.74011
-  tps: 6720.36137
+  dps: 11440.82811
+  tps: 6627.2855
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-Defender'sCode-40257"
  value: {
-  dps: 10973.23271
-  tps: 6318.06473
+  dps: 10802.43885
+  tps: 6248.31937
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-DestructiveSkyflareDiamond"
  value: {
-  dps: 11224.8784
-  tps: 6469.15369
+  dps: 10978.77266
+  tps: 6354.20203
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-DislodgedForeignObject-50348"
  value: {
-  dps: 11161.95192
-  tps: 6420.33246
+  dps: 11009.84969
+  tps: 6363.27316
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-DislodgedForeignObject-50353"
  value: {
-  dps: 11139.65945
-  tps: 6409.08643
+  dps: 10994.19442
+  tps: 6352.54096
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-EffulgentSkyflareDiamond"
  value: {
-  dps: 11187.81929
-  tps: 6446.91823
+  dps: 10945.79126
+  tps: 6334.41319
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-EmberSkyflareDiamond"
  value: {
-  dps: 11187.81929
-  tps: 6446.91823
+  dps: 10945.79126
+  tps: 6334.41319
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-EnigmaticSkyflareDiamond"
  value: {
-  dps: 11221.48866
-  tps: 6467.11985
+  dps: 10972.52932
+  tps: 6350.45602
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-EnigmaticStarflareDiamond"
  value: {
-  dps: 11215.72589
-  tps: 6463.66219
+  dps: 10969.85466
+  tps: 6348.85122
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-EphemeralSnowflake-50260"
  value: {
-  dps: 11050.30794
-  tps: 6356.37531
+  dps: 10832.98541
+  tps: 6257.04447
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-EssenceofGossamer-37220"
  value: {
-  dps: 10953.10867
-  tps: 6306.08662
+  dps: 10782.41113
+  tps: 6236.38086
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-EternalEarthsiegeDiamond"
  value: {
-  dps: 11187.81929
-  tps: 6446.91823
+  dps: 10945.79126
+  tps: 6334.41319
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-ExtractofNecromanticPower-40373"
  value: {
-  dps: 11158.25193
-  tps: 6429.17281
+  dps: 10949.2046
+  tps: 6335.07579
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-EyeoftheBroodmother-45308"
  value: {
-  dps: 11092.11248
-  tps: 6389.48891
+  dps: 10905.20586
+  tps: 6310.05769
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-Figurine-SapphireOwl-42413"
  value: {
-  dps: 10953.10867
-  tps: 6306.08662
+  dps: 10782.41113
+  tps: 6236.38086
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-ForethoughtTalisman-40258"
  value: {
-  dps: 10953.10867
-  tps: 6306.08662
+  dps: 10782.41113
+  tps: 6236.38086
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-ForgeEmber-37660"
  value: {
-  dps: 11069.33191
-  tps: 6375.82057
+  dps: 10890.87992
+  tps: 6301.46213
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-ForlornSkyflareDiamond"
  value: {
-  dps: 11187.81929
-  tps: 6446.91823
+  dps: 10945.79126
+  tps: 6334.41319
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-ForlornStarflareDiamond"
  value: {
-  dps: 11187.81929
-  tps: 6446.91823
+  dps: 10945.79126
+  tps: 6334.41319
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-FuriousGladiator'sSigilofStrife-42621"
  value: {
-  dps: 10919.03075
-  tps: 6285.63987
+  dps: 10666.01521
+  tps: 6166.5433
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-FuryoftheFiveFlights-40431"
  value: {
-  dps: 11198.98891
-  tps: 6453.61477
+  dps: 11027.43725
+  tps: 6383.39653
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-FuturesightRune-38763"
  value: {
-  dps: 10953.10867
-  tps: 6306.08662
+  dps: 10782.41113
+  tps: 6236.38086
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-GlowingTwilightScale-54573"
  value: {
-  dps: 10953.10867
-  tps: 6306.08662
+  dps: 10782.41113
+  tps: 6236.38086
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-GlowingTwilightScale-54589"
  value: {
-  dps: 10953.10867
-  tps: 6306.08662
+  dps: 10782.41113
+  tps: 6236.38086
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-GnomishLightningGenerator-41121"
  value: {
-  dps: 11104.45318
-  tps: 6397.54893
+  dps: 10923.99788
+  tps: 6319.94057
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-HatefulGladiator'sSigilofStrife-42619"
  value: {
-  dps: 10916.34574
-  tps: 6284.02886
+  dps: 10663.281
+  tps: 6164.90278
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-IllustrationoftheDragonSoul-40432"
  value: {
-  dps: 10953.10867
-  tps: 6306.08662
+  dps: 10782.41113
+  tps: 6236.38086
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-ImpassiveSkyflareDiamond"
  value: {
-  dps: 11221.48866
-  tps: 6467.11985
+  dps: 10972.52932
+  tps: 6350.45602
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-ImpassiveStarflareDiamond"
  value: {
-  dps: 11215.72589
-  tps: 6463.66219
+  dps: 10969.85466
+  tps: 6348.85122
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-IncisorFragment-37723"
  value: {
-  dps: 11187.69484
-  tps: 6446.23461
+  dps: 11018.48859
+  tps: 6377.53765
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-InsightfulEarthsiegeDiamond"
  value: {
-  dps: 11187.81929
-  tps: 6446.91823
+  dps: 10945.79126
+  tps: 6334.41319
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-InvigoratingEarthsiegeDiamond"
  value: {
-  dps: 11221.4874
-  tps: 6466.94777
-  hps: 16.93247
+  dps: 10979.10114
+  tps: 6354.26015
+  hps: 16.54514
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-LastWord-50179"
  value: {
-  dps: 11491.21901
-  tps: 6628.95282
+  dps: 11241.15972
+  tps: 6511.63002
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-LastWord-50708"
  value: {
-  dps: 11491.21901
-  tps: 6628.95282
+  dps: 11241.15972
+  tps: 6511.63002
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-Lavanthor'sTalisman-37872"
  value: {
-  dps: 10953.10867
-  tps: 6306.08662
+  dps: 10782.41113
+  tps: 6236.38086
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-MajesticDragonFigurine-40430"
  value: {
-  dps: 10953.10867
-  tps: 6306.08662
+  dps: 10782.41113
+  tps: 6236.38086
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-MeteoriteWhetstone-37390"
  value: {
-  dps: 11180.52759
-  tps: 6436.49827
+  dps: 10978.41918
+  tps: 6350.17782
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-NevermeltingIceCrystal-50259"
  value: {
-  dps: 11220.22422
-  tps: 6466.35595
+  dps: 11022.46302
+  tps: 6380.41199
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-OfferingofSacrifice-37638"
  value: {
-  dps: 10966.13011
-  tps: 6313.83716
+  dps: 10795.37024
+  tps: 6244.10578
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-PersistentEarthshatterDiamond"
  value: {
-  dps: 11215.07443
-  tps: 6463.13262
+  dps: 10972.7564
+  tps: 6350.47977
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-PersistentEarthsiegeDiamond"
  value: {
-  dps: 11221.4874
-  tps: 6466.94777
+  dps: 10979.10114
+  tps: 6354.26015
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-PetrifiedScarab-21685"
  value: {
-  dps: 10953.10867
-  tps: 6306.08662
+  dps: 10782.41113
+  tps: 6236.38086
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-PetrifiedTwilightScale-54571"
  value: {
-  dps: 11007.1358
-  tps: 6338.24433
+  dps: 10836.17965
+  tps: 6268.43224
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-PetrifiedTwilightScale-54591"
  value: {
-  dps: 11014.09635
-  tps: 6342.38735
+  dps: 10843.10689
+  tps: 6272.56156
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-PowerfulEarthshatterDiamond"
  value: {
-  dps: 11187.81929
-  tps: 6446.91823
+  dps: 10945.79126
+  tps: 6334.41319
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-PowerfulEarthsiegeDiamond"
  value: {
-  dps: 11187.81929
-  tps: 6446.91823
+  dps: 10945.79126
+  tps: 6334.41319
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-PurifiedShardoftheGods"
  value: {
-  dps: 10953.10867
-  tps: 6306.08662
+  dps: 10782.41113
+  tps: 6236.38086
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-ReignoftheDead-47316"
  value: {
-  dps: 10935.55206
-  tps: 6296.60134
+  dps: 10762.30383
+  tps: 6223.98277
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-ReignoftheDead-47477"
  value: {
-  dps: 10937.66664
-  tps: 6297.87009
+  dps: 10764.52518
+  tps: 6225.31558
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-RelentlessEarthsiegeDiamond"
  value: {
-  dps: 11491.21901
-  tps: 6628.95282
+  dps: 11241.15972
+  tps: 6511.63002
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-RelentlessGladiator'sSigilofStrife-42622"
  value: {
-  dps: 10920.03384
-  tps: 6286.24172
+  dps: 10667.04624
+  tps: 6167.16192
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-RevitalizingSkyflareDiamond"
  value: {
-  dps: 11187.81929
-  tps: 6446.91823
+  dps: 10945.79126
+  tps: 6334.41319
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-RuneofRepulsion-40372"
  value: {
-  dps: 10953.10867
-  tps: 6306.08662
+  dps: 10782.41113
+  tps: 6236.38086
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-SavageGladiator'sSigilofStrife-42618"
  value: {
-  dps: 10916.06569
-  tps: 6283.86083
+  dps: 10662.99025
+  tps: 6164.72833
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-ScourgeborneBattlegear"
  value: {
-  dps: 9466.67701
-  tps: 5445.42043
+  dps: 9124.51589
+  tps: 5267.48839
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-ScourgebornePlate"
  value: {
-  dps: 8542.1432
-  tps: 4899.42809
+  dps: 8276.25099
+  tps: 4767.48935
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-Scourgelord'sBattlegear"
  value: {
-  dps: 11411.93792
-  tps: 6599.22072
+  dps: 11194.93086
+  tps: 6499.01133
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-Scourgelord'sPlate"
  value: {
-  dps: 9379.4979
-  tps: 5384.60992
+  dps: 9107.32865
+  tps: 5252.17949
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-SealofthePantheon-36993"
  value: {
-  dps: 10973.20611
-  tps: 6318.14508
+  dps: 10802.63988
+  tps: 6248.51811
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-Shadowmourne-49623"
  value: {
-  dps: 11491.21901
-  tps: 6628.95282
+  dps: 11241.15972
+  tps: 6511.63002
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-ShinyShardoftheGods"
  value: {
-  dps: 10953.10867
-  tps: 6306.08662
+  dps: 10782.41113
+  tps: 6236.38086
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-SigilofDeflection-45144"
  value: {
-  dps: 10913.87199
-  tps: 6282.54461
+  dps: 10660.71276
+  tps: 6163.36184
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-SigilofHauntedDreams-40715"
  value: {
-  dps: 10933.00352
-  tps: 6294.02353
+  dps: 10677.75205
+  tps: 6173.58541
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-SigilofInsolence-47672"
  value: {
-  dps: 10913.87199
-  tps: 6282.54461
+  dps: 10660.71276
+  tps: 6163.36184
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-SigilofVirulence-47673"
  value: {
-  dps: 11358.05953
-  tps: 6541.93347
+  dps: 11099.67702
+  tps: 6420.10324
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-SigiloftheBoneGryphon-50462"
  value: {
-  dps: 10913.87199
-  tps: 6282.54461
+  dps: 10660.71276
+  tps: 6163.36184
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-SigiloftheHangedMan-50459"
  value: {
-  dps: 11398.11942
-  tps: 6565.29265
+  dps: 11139.05372
+  tps: 6443.09873
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-SigiloftheUnfalteringKnight-40714"
  value: {
-  dps: 10913.87199
-  tps: 6282.54461
+  dps: 10660.71276
+  tps: 6163.36184
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-Sindragosa'sFlawlessFang-50361"
  value: {
-  dps: 10953.10867
-  tps: 6306.08662
+  dps: 10782.41113
+  tps: 6236.38086
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-SliverofPureIce-50339"
  value: {
-  dps: 10953.10867
-  tps: 6306.08662
+  dps: 10782.41113
+  tps: 6236.38086
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-SliverofPureIce-50346"
  value: {
-  dps: 10953.10867
-  tps: 6306.08662
+  dps: 10782.41113
+  tps: 6236.38086
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-SoulPreserver-37111"
  value: {
-  dps: 10953.10867
-  tps: 6306.08662
+  dps: 10782.41113
+  tps: 6236.38086
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-SouloftheDead-40382"
  value: {
-  dps: 11098.02851
-  tps: 6393.03853
+  dps: 10921.26007
+  tps: 6319.69022
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-SparkofLife-37657"
  value: {
-  dps: 11004.60625
-  tps: 6333.05788
+  dps: 10879.80788
+  tps: 6291.11222
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-SphereofRedDragon'sBlood-37166"
  value: {
-  dps: 11143.24716
-  tps: 6420.82453
+  dps: 10961.67832
+  tps: 6341.71712
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-StormshroudArmor"
  value: {
-  dps: 8358.36643
-  tps: 4801.76367
+  dps: 8137.578
+  tps: 4695.36197
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-SwiftSkyflareDiamond"
  value: {
-  dps: 11221.4874
-  tps: 6466.94777
+  dps: 10979.10114
+  tps: 6354.26015
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-SwiftStarflareDiamond"
  value: {
-  dps: 11215.07443
-  tps: 6463.13262
+  dps: 10972.7564
+  tps: 6350.47977
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-SwiftWindfireDiamond"
  value: {
-  dps: 11203.85172
-  tps: 6456.45611
+  dps: 10961.65311
+  tps: 6343.86412
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-TalismanofTrollDivinity-37734"
  value: {
-  dps: 10953.10867
-  tps: 6306.08662
+  dps: 10782.41113
+  tps: 6236.38086
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-TearsoftheVanquished-47215"
  value: {
-  dps: 10953.10867
-  tps: 6306.08662
+  dps: 10782.41113
+  tps: 6236.38086
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-Thassarian'sBattlegear"
  value: {
-  dps: 9753.48874
-  tps: 5614.55235
+  dps: 9510.36689
+  tps: 5497.60317
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-Thassarian'sPlate"
  value: {
-  dps: 8591.75805
-  tps: 4930.50589
+  dps: 8397.14753
+  tps: 4842.04459
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-TheGeneral'sHeart-45507"
  value: {
-  dps: 10953.10867
-  tps: 6306.08662
+  dps: 10782.41113
+  tps: 6236.38086
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-TheTwinBladesofAzzinoth"
  value: {
-  dps: 9439.56186
-  tps: 5413.08217
+  dps: 9161.87212
+  tps: 5275.78308
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-ThunderingSkyflareDiamond"
  value: {
-  dps: 11206.85136
-  tps: 6456.4629
+  dps: 10975.4404
+  tps: 6348.41636
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-TinyAbominationinaJar-50351"
  value: {
-  dps: 11262.695
-  tps: 6493.41303
+  dps: 11026.38742
+  tps: 6379.84526
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-TinyAbominationinaJar-50706"
  value: {
-  dps: 11269.61898
-  tps: 6499.20503
+  dps: 11052.59926
+  tps: 6395.44713
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-TirelessSkyflareDiamond"
  value: {
-  dps: 11187.81929
-  tps: 6446.91823
+  dps: 10945.79126
+  tps: 6334.41319
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-TirelessStarflareDiamond"
  value: {
-  dps: 11187.81929
-  tps: 6446.91823
+  dps: 10945.79126
+  tps: 6334.41319
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-TomeofArcanePhenomena-36972"
  value: {
-  dps: 11021.79549
-  tps: 6342.54575
+  dps: 10816.1049
+  tps: 6252.46158
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-TrenchantEarthshatterDiamond"
  value: {
-  dps: 11187.81929
-  tps: 6446.91823
+  dps: 10945.79126
+  tps: 6334.41319
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-TrenchantEarthsiegeDiamond"
  value: {
-  dps: 11187.81929
-  tps: 6446.91823
+  dps: 10945.79126
+  tps: 6334.41319
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-UndeadSlayer'sBlessedArmor"
  value: {
-  dps: 8665.48706
-  tps: 4979.84353
+  dps: 8463.08881
+  tps: 4887.42225
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-Val'anyr,HammerofAncientKings-46017"
  value: {
-  dps: 10400.01533
-  tps: 5974.55318
+  dps: 10054.9388
+  tps: 5799.78082
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-WingedTalisman-37844"
  value: {
-  dps: 10953.10867
-  tps: 6306.08662
+  dps: 10782.41113
+  tps: 6236.38086
  }
 }
 dps_results: {
  key: "TestFrost-AllItems-WrathfulGladiator'sSigilofStrife-51417"
  value: {
-  dps: 10921.18023
-  tps: 6286.92956
+  dps: 10668.22456
+  tps: 6167.86892
  }
 }
 dps_results: {
  key: "TestFrost-Average-Default"
  value: {
-  dps: 11428.05306
-  tps: 6593.01599
+  dps: 11134.61702
+  tps: 6449.87552
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Human-p3_frost-Basic-frost_bl_pesti-FullBuffs-LongMultiTarget"
  value: {
-  dps: 31842.12035
-  tps: 18850.37243
+  dps: 31109.49278
+  tps: 18441.56688
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Human-p3_frost-Basic-frost_bl_pesti-FullBuffs-LongSingleTarget"
  value: {
-  dps: 11478.27997
-  tps: 6629.97994
+  dps: 11148.80214
+  tps: 6461.47238
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Human-p3_frost-Basic-frost_bl_pesti-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 13770.76102
-  tps: 7372.91086
+  dps: 13445.71512
+  tps: 7303.97995
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Human-p3_frost-Basic-frost_bl_pesti-NoBuffs-LongMultiTarget"
  value: {
-  dps: 16454.15487
-  tps: 9698.42734
+  dps: 16066.18442
+  tps: 9487.83738
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Human-p3_frost-Basic-frost_bl_pesti-NoBuffs-LongSingleTarget"
  value: {
-  dps: 6910.85991
-  tps: 3972.25793
+  dps: 6691.1079
+  tps: 3864.68249
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Human-p3_frost-Basic-frost_bl_pesti-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 8141.28816
-  tps: 4288.66566
+  dps: 7699.43206
+  tps: 4120.79576
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Human-p3_frost-Basic-frost_uh_pesti-FullBuffs-LongMultiTarget"
  value: {
-  dps: 26960.51085
-  tps: 15937.65039
+  dps: 26338.12656
+  tps: 15594.08517
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Human-p3_frost-Basic-frost_uh_pesti-FullBuffs-LongSingleTarget"
  value: {
-  dps: 9615.08614
-  tps: 5529.42337
+  dps: 9364.02247
+  tps: 5407.81625
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Human-p3_frost-Basic-frost_uh_pesti-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 12771.42301
-  tps: 6807.21142
+  dps: 12465.48708
+  tps: 6748.49994
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Human-p3_frost-Basic-frost_uh_pesti-NoBuffs-LongMultiTarget"
  value: {
-  dps: 13668.55896
-  tps: 8032.1655
+  dps: 13239.49948
+  tps: 7796.84507
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Human-p3_frost-Basic-frost_uh_pesti-NoBuffs-LongSingleTarget"
  value: {
-  dps: 5828.98256
-  tps: 3327.65778
+  dps: 5679.98122
+  tps: 3261.88599
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Human-p3_frost-Basic-frost_uh_pesti-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 7375.92218
-  tps: 3836.84135
+  dps: 7043.38587
+  tps: 3729.817
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Human-p3_frost-Desync-frost_bl_pesti-FullBuffs-LongMultiTarget"
  value: {
-  dps: 31842.12035
-  tps: 18850.37243
+  dps: 31109.49278
+  tps: 18441.56688
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Human-p3_frost-Desync-frost_bl_pesti-FullBuffs-LongSingleTarget"
  value: {
-  dps: 11478.27997
-  tps: 6629.97994
+  dps: 11148.80214
+  tps: 6461.47238
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Human-p3_frost-Desync-frost_bl_pesti-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 13770.76102
-  tps: 7372.91086
+  dps: 13445.71512
+  tps: 7303.97995
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Human-p3_frost-Desync-frost_bl_pesti-NoBuffs-LongMultiTarget"
  value: {
-  dps: 16454.15487
-  tps: 9698.42734
+  dps: 16066.18442
+  tps: 9487.83738
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Human-p3_frost-Desync-frost_bl_pesti-NoBuffs-LongSingleTarget"
  value: {
-  dps: 6910.85991
-  tps: 3972.25793
+  dps: 6691.1079
+  tps: 3864.68249
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Human-p3_frost-Desync-frost_bl_pesti-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 8141.28816
-  tps: 4288.66566
+  dps: 7699.43206
+  tps: 4120.79576
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Human-p3_frost-Desync-frost_uh_pesti-FullBuffs-LongMultiTarget"
  value: {
-  dps: 26960.51085
-  tps: 15937.65039
+  dps: 26338.12656
+  tps: 15594.08517
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Human-p3_frost-Desync-frost_uh_pesti-FullBuffs-LongSingleTarget"
  value: {
-  dps: 9615.08614
-  tps: 5529.42337
+  dps: 9364.02247
+  tps: 5407.81625
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Human-p3_frost-Desync-frost_uh_pesti-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 12771.42301
-  tps: 6807.21142
+  dps: 12465.48708
+  tps: 6748.49994
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Human-p3_frost-Desync-frost_uh_pesti-NoBuffs-LongMultiTarget"
  value: {
-  dps: 13668.55896
-  tps: 8032.1655
+  dps: 13239.49948
+  tps: 7796.84507
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Human-p3_frost-Desync-frost_uh_pesti-NoBuffs-LongSingleTarget"
  value: {
-  dps: 5828.98256
-  tps: 3327.65778
+  dps: 5679.98122
+  tps: 3261.88599
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Human-p3_frost-Desync-frost_uh_pesti-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 7375.92218
-  tps: 3836.84135
+  dps: 7043.38587
+  tps: 3729.817
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Orc-p3_frost-Basic-frost_bl_pesti-FullBuffs-LongMultiTarget"
  value: {
-  dps: 31983.47299
-  tps: 18925.12668
+  dps: 31245.76739
+  tps: 18514.59385
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Orc-p3_frost-Basic-frost_bl_pesti-FullBuffs-LongSingleTarget"
  value: {
-  dps: 11491.21901
-  tps: 6628.95282
+  dps: 11241.15972
+  tps: 6511.63002
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Orc-p3_frost-Basic-frost_bl_pesti-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 13875.20952
-  tps: 7419.68916
+  dps: 13460.3333
+  tps: 7298.75732
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Orc-p3_frost-Basic-frost_bl_pesti-NoBuffs-LongMultiTarget"
  value: {
-  dps: 16509.10896
-  tps: 9727.41449
+  dps: 16114.67257
+  tps: 9514.45622
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Orc-p3_frost-Basic-frost_bl_pesti-NoBuffs-LongSingleTarget"
  value: {
-  dps: 6910.84497
-  tps: 3966.82987
+  dps: 6709.09794
+  tps: 3871.43096
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Orc-p3_frost-Basic-frost_bl_pesti-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 8166.5039
-  tps: 4293.81943
+  dps: 7663.14119
+  tps: 4091.09884
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Orc-p3_frost-Basic-frost_uh_pesti-FullBuffs-LongMultiTarget"
  value: {
-  dps: 26952.25454
-  tps: 15926.18686
+  dps: 26377.85507
+  tps: 15612.06802
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Orc-p3_frost-Basic-frost_uh_pesti-FullBuffs-LongSingleTarget"
  value: {
-  dps: 9623.98792
-  tps: 5528.38849
+  dps: 9361.78552
+  tps: 5401.00999
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Orc-p3_frost-Basic-frost_uh_pesti-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 12810.17337
-  tps: 6816.28145
+  dps: 12427.84903
+  tps: 6714.44221
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Orc-p3_frost-Basic-frost_uh_pesti-NoBuffs-LongMultiTarget"
  value: {
-  dps: 13692.90527
-  tps: 8042.49341
+  dps: 13301.42832
+  tps: 7829.56998
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Orc-p3_frost-Basic-frost_uh_pesti-NoBuffs-LongSingleTarget"
  value: {
-  dps: 5872.37795
-  tps: 3350.03517
+  dps: 5683.48283
+  tps: 3259.80717
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Orc-p3_frost-Basic-frost_uh_pesti-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 7435.72264
-  tps: 3864.41984
+  dps: 7067.01623
+  tps: 3734.4816
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Orc-p3_frost-Desync-frost_bl_pesti-FullBuffs-LongMultiTarget"
  value: {
-  dps: 31983.47299
-  tps: 18925.12668
+  dps: 31245.76739
+  tps: 18514.59385
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Orc-p3_frost-Desync-frost_bl_pesti-FullBuffs-LongSingleTarget"
  value: {
-  dps: 11491.21901
-  tps: 6628.95282
+  dps: 11241.15972
+  tps: 6511.63002
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Orc-p3_frost-Desync-frost_bl_pesti-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 13875.20952
-  tps: 7419.68916
+  dps: 13460.3333
+  tps: 7298.75732
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Orc-p3_frost-Desync-frost_bl_pesti-NoBuffs-LongMultiTarget"
  value: {
-  dps: 16509.10896
-  tps: 9727.41449
+  dps: 16114.67257
+  tps: 9514.45622
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Orc-p3_frost-Desync-frost_bl_pesti-NoBuffs-LongSingleTarget"
  value: {
-  dps: 6910.84497
-  tps: 3966.82987
+  dps: 6709.09794
+  tps: 3871.43096
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Orc-p3_frost-Desync-frost_bl_pesti-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 8166.5039
-  tps: 4293.81943
+  dps: 7663.14119
+  tps: 4091.09884
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Orc-p3_frost-Desync-frost_uh_pesti-FullBuffs-LongMultiTarget"
  value: {
-  dps: 26952.25454
-  tps: 15926.18686
+  dps: 26377.85507
+  tps: 15612.06802
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Orc-p3_frost-Desync-frost_uh_pesti-FullBuffs-LongSingleTarget"
  value: {
-  dps: 9623.98792
-  tps: 5528.38849
+  dps: 9361.78552
+  tps: 5401.00999
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Orc-p3_frost-Desync-frost_uh_pesti-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 12810.17337
-  tps: 6816.28145
+  dps: 12427.84903
+  tps: 6714.44221
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Orc-p3_frost-Desync-frost_uh_pesti-NoBuffs-LongMultiTarget"
  value: {
-  dps: 13692.90527
-  tps: 8042.49341
+  dps: 13301.42832
+  tps: 7829.56998
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Orc-p3_frost-Desync-frost_uh_pesti-NoBuffs-LongSingleTarget"
  value: {
-  dps: 5872.37795
-  tps: 3350.03517
+  dps: 5683.48283
+  tps: 3259.80717
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Orc-p3_frost-Desync-frost_uh_pesti-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 7435.72264
-  tps: 3864.41984
+  dps: 7067.01623
+  tps: 3734.4816
  }
 }
 dps_results: {
  key: "TestFrost-SwitchInFrontOfTarget-Default"
  value: {
-  dps: 11175.89172
-  tps: 6458.97408
+  dps: 10826.36959
+  tps: 6302.80424
  }
 }
