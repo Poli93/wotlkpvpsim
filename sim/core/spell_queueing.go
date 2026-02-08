@@ -65,6 +65,7 @@ func (unit *Unit) QueueSpell(sim *Simulation, spell *Spell, target *Unit, queueA
 	if sim.Log != nil {
 		unit.Log(sim, "Queueing up %s to cast at %s.", spell.ActionID, fireAt)
 	}
+	unit.SetRotationTimer(sim, fireAt)
 }
 
 // Enforce only one queued spell per timestep

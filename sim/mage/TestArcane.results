@@ -97,8 +97,8 @@ dps_results: {
 dps_results: {
  key: "TestArcane-AllItems-BlessedRegaliaofUndeadCleansing"
  value: {
-  dps: 7969.65296
-  tps: 4893.9579
+  dps: 7965.28948
+  tps: 4891.33436
  }
 }
 dps_results: {
@@ -154,8 +154,8 @@ dps_results: {
 dps_results: {
  key: "TestArcane-AllItems-DarkmoonCard:Death-42990"
  value: {
-  dps: 10615.81215
-  tps: 6524.84121
+  dps: 10613.6949
+  tps: 6523.35923
  }
 }
 dps_results: {
@@ -210,8 +210,8 @@ dps_results: {
 dps_results: {
  key: "TestArcane-AllItems-DislodgedForeignObject-50348"
  value: {
-  dps: 11226.12349
-  tps: 6874.55909
+  dps: 11226.13125
+  tps: 6874.56297
  }
 }
 dps_results: {
@@ -343,8 +343,8 @@ dps_results: {
 dps_results: {
  key: "TestArcane-AllItems-Gladiator'sRegalia"
  value: {
-  dps: 8551.0907
-  tps: 5229.85707
+  dps: 8549.77888
+  tps: 5229.06998
  }
 }
 dps_results: {
@@ -364,8 +364,8 @@ dps_results: {
 dps_results: {
  key: "TestArcane-AllItems-GnomishLightningGenerator-41121"
  value: {
-  dps: 10607.27507
-  tps: 6517.35164
+  dps: 10604.01875
+  tps: 6515.24448
  }
 }
 dps_results: {
@@ -679,8 +679,8 @@ dps_results: {
 dps_results: {
  key: "TestArcane-AllItems-TempestRegalia"
  value: {
-  dps: 6489.38829
-  tps: 4005.76891
+  dps: 6495.60486
+  tps: 4009.88614
  }
 }
 dps_results: {
@@ -735,8 +735,8 @@ dps_results: {
 dps_results: {
  key: "TestArcane-AllItems-TomeofArcanePhenomena-36972"
  value: {
-  dps: 10706.11019
-  tps: 6556.6806
+  dps: 10705.2252
+  tps: 6556.1496
  }
 }
 dps_results: {
@@ -763,8 +763,8 @@ dps_results: {
 dps_results: {
  key: "TestArcane-Average-Default"
  value: {
-  dps: 10950.61842
-  tps: 6704.39209
+  dps: 10950.54051
+  tps: 6704.34327
  }
 }
 dps_results: {
@@ -791,15 +791,15 @@ dps_results: {
 dps_results: {
  key: "TestArcane-Settings-Troll-p3_arcane_alliance-Arcane-arcane-NoBuffs-LongMultiTarget"
  value: {
-  dps: 5725.29643
-  tps: 4879.1131
+  dps: 5724.22392
+  tps: 4878.93326
  }
 }
 dps_results: {
  key: "TestArcane-Settings-Troll-p3_arcane_alliance-Arcane-arcane-NoBuffs-LongSingleTarget"
  value: {
-  dps: 5725.29643
-  tps: 3519.10108
+  dps: 5724.22392
+  tps: 3518.81519
  }
 }
 dps_results: {
@@ -819,8 +819,8 @@ dps_results: {
 dps_results: {
  key: "TestArcane-Settings-Troll-p3_arcane_alliance-Arcane-arcane_aoe-FullBuffs-LongSingleTarget"
  value: {
-  dps: 2354.49343
-  tps: 1550.79371
+  dps: 2355.56439
+  tps: 1551.67525
  }
 }
 dps_results: {
@@ -840,8 +840,8 @@ dps_results: {
 dps_results: {
  key: "TestArcane-Settings-Troll-p3_arcane_alliance-Arcane-arcane_aoe-NoBuffs-LongSingleTarget"
  value: {
-  dps: 1158.36643
-  tps: 766.09678
+  dps: 1156.8262
+  tps: 765.13136
  }
 }
 dps_results: {

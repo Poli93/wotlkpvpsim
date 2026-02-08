@@ -136,7 +136,8 @@ func (eb *energyBar) onEnergyGain(sim *Simulation, crossedThreshold bool) {
 	}
 
 	if !sim.Options.Interactive && crossedThreshold {
-		eb.unit.Rotation.DoNextAction(sim)
+		//eb.unit.Rotation.DoNextAction(sim) // RotationTimer
+		eb.unit.ReactToEvent(sim)
 	}
 }
 

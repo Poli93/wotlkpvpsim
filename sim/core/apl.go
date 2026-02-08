@@ -223,6 +223,10 @@ func (apl *APLRotation) DoNextAction(sim *Simulation) {
 		return
 	}
 
+	if len(apl.priorityList) == 0 {
+		return
+	}
+
 	if !apl.unit.RotationTimer.IsReady(sim) {
 		return
 	}
@@ -250,12 +254,25 @@ func (apl *APLRotation) DoNextAction(sim *Simulation) {
 	}*/
 	// Schedule the next rotation evaluation based on either the GCD or reaction time
 	// new spellQueueWindow + Rotation Timers
-	if apl.unit.RotationTimer.IsReady(sim) {
+	// trying to fix master/pet spellQueueWindow bug
+	/*if apl.unit.RotationTimer.IsReady(sim) {
 		nextEvaluation := sim.CurrentTime + apl.unit.ReactionTime
 
 		//if !apl.unit.IsMoving() {
 		nextEvaluation = max(nextEvaluation, apl.unit.NextGCDAt())
 		//}
+
+		apl.unit.WaitUntil(sim, nextEvaluation)
+	} */
+	if apl.unit.RotationTimer.IsReady(sim) {
+		nextEvaluation := sim.CurrentTime + apl.unit.ReactionTime
+
+		if !apl.unit.GCD.IsReady(sim) {
+			sqwStart := apl.unit.NextGCDAt() - MaxSpellQueueWindow
+			if sqwStart > nextEvaluation {
+				nextEvaluation = sqwStart
+			}
+		}
 
 		apl.unit.WaitUntil(sim, nextEvaluation)
 	}

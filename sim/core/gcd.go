@@ -48,7 +48,15 @@ func (unit *Unit) SetGCDTimer(sim *Simulation, gcdReadyAt time.Duration) {
 	}
 
 	unit.GCD.Set(gcdReadyAt)
-	unit.SetRotationTimer(sim, gcdReadyAt)
+
+	rotationReadyAt := gcdReadyAt
+	if unit.Rotation != nil {
+		rotationReadyAt = gcdReadyAt - MaxSpellQueueWindow
+		if rotationReadyAt < sim.CurrentTime {
+			rotationReadyAt = sim.CurrentTime
+		}
+	}
+	unit.SetRotationTimer(sim, rotationReadyAt)
 }
 
 func (unit *Unit) SetRotationTimer(sim *Simulation, rotationReadyAt time.Duration) {
@@ -62,8 +70,11 @@ func (unit *Unit) SetRotationTimer(sim *Simulation, rotationReadyAt time.Duratio
 		unit.rotationAction.Cancel(sim)
 	}
 
-	unit.rotationAction.cancelled = false
-	unit.rotationAction.NextActionAt = rotationReadyAt
+	unit.rotationAction = &PendingAction{
+		NextActionAt: rotationReadyAt,
+		Priority:     unit.rotationAction.Priority,
+		OnAction:     unit.rotationAction.OnAction,
+	}
 	sim.AddPendingAction(unit.rotationAction)
 }
 

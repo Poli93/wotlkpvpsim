@@ -165,9 +165,10 @@ func (spell *Spell) makeCastFunc(config CastConfig) CastSuccessFunc {
 				Target: target,
 			}
 
-			if spell.Unit.Hardcast.Expires != spell.Unit.NextGCDAt() {
-				spell.Unit.newHardcastAction(sim)
-			}
+			// https://github.com/wowsims/cata/commit/9b2cf68c4e80efd44c97a04b030be54c4196467b
+			//if spell.Unit.Hardcast.Expires != spell.Unit.NextGCDAt() {
+			spell.Unit.newHardcastAction(sim)
+			//}
 
 			return true
 		}

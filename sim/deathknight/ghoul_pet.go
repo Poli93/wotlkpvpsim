@@ -54,7 +54,7 @@ func (dk *Deathknight) NewArmyGhoulPet(_ int) *GhoulPet {
 		dkOwner: dk,
 	}
 
-	ghoulPet.RotationTimer = ghoulPet.NewTimer()
+	//ghoulPet.RotationTimer = ghoulPet.NewTimer()
 
 	ghoulPet.PseudoStats.DamageTakenMultiplier *= 0.1
 	ghoulPet.PseudoStats.MeleeHasteRatingPerHastePercent = dk.PseudoStats.MeleeHasteRatingPerHastePercent
@@ -117,7 +117,7 @@ func (dk *Deathknight) NewGhoulPet(permanent bool) *GhoulPet {
 		dkOwner: dk,
 	}
 
-	ghoulPet.RotationTimer = ghoulPet.NewTimer()
+	//ghoulPet.RotationTimer = ghoulPet.NewTimer()
 
 	// NightOfTheDead
 	ghoulPet.PseudoStats.DamageTakenMultiplier *= 1.0 - float64(dk.Talents.NightOfTheDead)*0.45

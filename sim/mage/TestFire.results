@@ -798,8 +798,8 @@ dps_results: {
 dps_results: {
  key: "TestFire-Settings-Troll-p3_fire_alliance-Fire-fire-NoBuffs-LongSingleTarget"
  value: {
-  dps: 4893.7972
-  tps: 3941.69448
+  dps: 4893.35954
+  tps: 3941.15305
  }
 }
 dps_results: {
@@ -819,8 +819,8 @@ dps_results: {
 dps_results: {
  key: "TestFire-Settings-Troll-p3_fire_alliance-Fire-fire_aoe-FullBuffs-LongSingleTarget"
  value: {
-  dps: 4308.82868
-  tps: 3427.7148
+  dps: 4125.90848
+  tps: 3283.58322
  }
 }
 dps_results: {
@@ -840,8 +840,8 @@ dps_results: {
 dps_results: {
  key: "TestFire-Settings-Troll-p3_fire_alliance-Fire-fire_aoe-NoBuffs-LongSingleTarget"
  value: {
-  dps: 1906.14473
-  tps: 1518.2328
+  dps: 1790.97763
+  tps: 1426.49964
  }
 }
 dps_results: {

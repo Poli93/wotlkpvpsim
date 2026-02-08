@@ -76,14 +76,16 @@ func (action *APLActionWait) IsReady(sim *Simulation) bool {
 func (action *APLActionWait) Execute(sim *Simulation) {
 	action.unit.Rotation.pushControllingAction(action)
 	action.curWaitTime = sim.CurrentTime + action.duration.GetDuration(sim)
+	action.unit.WaitUntil(sim, action.curWaitTime) // spellQueueWindow
 
-	pa := &PendingAction{
+	// removed for SQW
+	/*pa := &PendingAction{
 		Priority: ActionPriorityLow,
 		//OnAction:     action.unit.gcdAction.OnAction,
 		OnAction:     action.unit.rotationAction.OnAction,
 		NextActionAt: action.curWaitTime,
 	}
-	sim.AddPendingAction(pa)
+	sim.AddPendingAction(pa) */
 }
 
 func (action *APLActionWait) GetNextAction(sim *Simulation) *APLAction {

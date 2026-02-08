@@ -123,7 +123,15 @@ func (fireElemental *FireElemental) ExecuteCustomRotation(sim *core.Simulation) 
 		return
 	}
 
-	fireElemental.WaitUntil(sim, sim.CurrentTime+time.Second)
+	// spellQueueWindow, import from cata
+	minCd := min(fireElemental.FireBlast.CD.ReadyAt(), fireElemental.FireNova.CD.ReadyAt())
+	fireElemental.ExtendGCDUntil(sim, max(minCd, sim.CurrentTime+time.Second))
+
+	if !fireElemental.GCD.IsReady(sim) {
+		return
+	}
+
+	fireElemental.ExtendGCDUntil(sim, sim.CurrentTime+time.Second)
 }
 
 func (fireElemental *FireElemental) TryCast(sim *core.Simulation, target *core.Unit, spell *core.Spell, maxCastCount int32) bool {
