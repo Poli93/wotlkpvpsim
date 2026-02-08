@@ -209,11 +209,15 @@ func (dot *Dot) TickOnce(sim *Simulation) {
 		if dot.MaxTicksRemaining() == 0 {
 			if dot.Spell.Unit.GCD.IsReady(sim) {
 				dot.Spell.Unit.WaitUntil(sim, sim.CurrentTime+dot.Spell.Unit.ChannelClipDelay)
+			} else { // spellQueueWindow hackfix wakeup for APL after channels
+				dot.Spell.Unit.WaitUntil(sim, dot.Spell.Unit.NextGCDAt())
 			}
 		} else if dot.Spell.Unit.Rotation.shouldInterruptChannel(sim) {
 			dot.Cancel(sim)
 			if dot.Spell.Unit.GCD.IsReady(sim) {
 				dot.Spell.Unit.WaitUntil(sim, sim.CurrentTime+dot.Spell.Unit.ChannelClipDelay)
+			} else { // spellQueueWindow hackfix wakeup for APL after channels
+				dot.Spell.Unit.WaitUntil(sim, dot.Spell.Unit.NextGCDAt())
 			}
 		}
 	}
