@@ -201,10 +201,13 @@ func (shaman *Shaman) RegisterFlametongueImbue(procMask core.ProcMask, isDownran
 
 	// https://www.wowhead.com/wotlk/spell=58792/flametongue-weapon-passive
 	// 8ms ICD
-	icd := core.Cooldown{
-		Timer:    shaman.NewTimer(),
-		Duration: time.Millisecond,
-	}
+	// warmane has no ICD for flametongue
+	/*
+		icd := core.Cooldown{
+			Timer:    shaman.NewTimer(),
+			Duration: time.Millisecond,
+		}
+	*/
 
 	mhSpell := shaman.newFlametongueImbueSpell(shaman.MainHand(), isDownranked)
 	ohSpell := shaman.newFlametongueImbueSpell(shaman.OffHand(), isDownranked)
@@ -227,11 +230,12 @@ func (shaman *Shaman) RegisterFlametongueImbue(procMask core.ProcMask, isDownran
 				return
 			}
 
+			/* // warmane has no ICD for flametongue
 			if !icd.IsReady(sim) {
 				return
-			}
+			} */
 
-			icd.Use(sim)
+			// icd.Use(sim) // warmane has no ICD for flametongue
 
 			if spell.IsMH() {
 				mhSpell.Cast(sim, result.Target)
