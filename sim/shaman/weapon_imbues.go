@@ -94,6 +94,8 @@ func (shaman *Shaman) RegisterWindfuryImbue(procMask core.ProcMask) {
 		proc += 0.02 //TODO: confirm how this actually works
 	}
 
+	// https://www.wowhead.com/wotlk/spell=33757/windfury-weapon-passive
+	// 20% Proc chance, 3s ICD
 	icd := core.Cooldown{
 		Timer:    shaman.NewTimer(),
 		Duration: time.Second * 3,
@@ -197,6 +199,8 @@ func (shaman *Shaman) RegisterFlametongueImbue(procMask core.ProcMask, isDownran
 		return
 	}
 
+	// https://www.wowhead.com/wotlk/spell=58792/flametongue-weapon-passive
+	// 8ms ICD
 	icd := core.Cooldown{
 		Timer:    shaman.NewTimer(),
 		Duration: time.Millisecond,
