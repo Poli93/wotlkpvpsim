@@ -247,35 +247,22 @@ func (apl *APLRotation) DoNextAction(sim *Simulation) {
 		apl.unit.Log(sim, "No available actions!")
 	}
 
-	/*gcdReady := apl.unit.GCD.IsReady(sim)
-	if gcdReady {
-		apl.unit.WaitUntil(sim, sim.CurrentTime+apl.unit.ReactionTime) // changed to reactionTime (spellQueueWindow)
-		//apl.unit.WaitUntil(sim, sim.CurrentTime+time.Millisecond*50)
-	}*/
-	// Schedule the next rotation evaluation based on either the GCD or reaction time
-	// new spellQueueWindow + Rotation Timers
-	// trying to fix master/pet spellQueueWindow bug
-	/*if apl.unit.RotationTimer.IsReady(sim) {
-		nextEvaluation := sim.CurrentTime + apl.unit.ReactionTime
-
-		//if !apl.unit.IsMoving() {
-		nextEvaluation = max(nextEvaluation, apl.unit.NextGCDAt())
-		//}
-
-		apl.unit.WaitUntil(sim, nextEvaluation)
-	} */
 	if apl.unit.RotationTimer.IsReady(sim) {
+		// If we have a queued spell, we generally don't need to schedule a wakeup because the spell's execution will do it.
+		// However, if the queued spell fails to cast for some reason, we need a backup wakeup.
 		nextEvaluation := sim.CurrentTime + apl.unit.ReactionTime
-
-		if !apl.unit.GCD.IsReady(sim) {
-			sqwStart := apl.unit.NextGCDAt() - MaxSpellQueueWindow
-			if sqwStart > nextEvaluation {
-				nextEvaluation = sqwStart
+		if apl.unit.QueuedSpell != nil {
+			backupTime := apl.unit.NextGCDAt() + time.Millisecond
+			if backupTime < sim.CurrentTime {
+				backupTime = sim.CurrentTime + time.Millisecond
 			}
+			apl.unit.WaitUntil(sim, backupTime)
+			return
 		}
 
 		apl.unit.WaitUntil(sim, nextEvaluation)
 	}
+
 }
 
 func (apl *APLRotation) getNextAction(sim *Simulation) *APLAction {
