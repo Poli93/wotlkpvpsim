@@ -10,6 +10,7 @@ func RegisterHolyPaladin() {
 	core.RegisterAgentFactory(
 		proto.Player_HolyPaladin{},
 		proto.Spec_SpecHolyPaladin,
+
 		func(character *core.Character, options *proto.Player) core.Agent {
 			return NewHolyPaladin(character, options)
 		},
@@ -32,8 +33,14 @@ type HolyPaladin struct {
 func NewHolyPaladin(character *core.Character, options *proto.Player) *HolyPaladin {
 	holyOptions := options.GetHolyPaladin()
 
-	holy := &HolyPaladin{
+	/*holy := &HolyPaladin{
 		Paladin: paladin.NewPaladin(character, options.TalentsString),
+		Options: holyOptions.Options,
+	}*/
+
+	basePaladin := paladin.NewPaladin(character, options.TalentsString)
+	holy := &HolyPaladin{
+		Paladin: basePaladin,
 		Options: holyOptions.Options,
 	}
 

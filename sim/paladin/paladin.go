@@ -182,6 +182,10 @@ func NewPaladin(character *core.Character, talentsStr string) *Paladin {
 		Character: *character,
 		Talents:   &proto.PaladinTalents{},
 	}
+	if paladin.Class == proto.Class_ClassUnknown {
+		paladin.Class = proto.Class_ClassPaladin
+	}
+
 	core.FillTalentsProto(paladin.Talents.ProtoReflect(), talentsStr, TalentTreeSizes)
 
 	// This is used to cache its effect in talents.go
