@@ -44,6 +44,7 @@ type Paladin struct {
 	DivineProtection      *core.Spell
 	SovDotSpell           *core.Spell
 	HammerOfJustice       *core.Spell
+	HolyLight             *core.Spell
 	// SealOfWisdom        *core.Spell
 	// SealOfLight         *core.Spell
 
@@ -72,6 +73,8 @@ type Paladin struct {
 	HasTuralyonsOrLiadrinsBattlegear2Pc bool
 
 	DemonAndUndeadTargetCount int32
+
+	//rangedDistance    float64
 
 	mutualLockoutDPAW *core.Timer
 }
@@ -163,9 +166,14 @@ func (paladin *Paladin) Initialize() {
 	}
 }
 
+func (paladin *Paladin) RegisterHealingSpells() {
+	paladin.registerHolyLightSpell()
+}
+
 func (paladin *Paladin) Reset(_ *core.Simulation) {
 	paladin.CurrentSeal = nil
 	paladin.CurrentJudgement = nil
+	//paladin.DistanceFromTarget = paladin.rangedDistance
 }
 
 // maybe need to add stat dependencies
