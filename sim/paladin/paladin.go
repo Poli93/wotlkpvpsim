@@ -45,9 +45,11 @@ type Paladin struct {
 	SovDotSpell           *core.Spell
 	HammerOfJustice       *core.Spell
 	HolyLight             *core.Spell
-	BeaconOfLight         *core.Spell
-	SacredShield          *core.Spell
-	// SealOfWisdom        *core.Spell
+	//FlashOfLight          *core.Spell
+	//HolyShock             *core.Spell
+	BeaconOfLight *core.Spell
+	SacredShield  *core.Spell
+	SealOfWisdom  *core.Spell
 	// SealOfLight         *core.Spell
 
 	HolyShieldAura          *core.Aura
@@ -84,6 +86,8 @@ type Paladin struct {
 	//rangedDistance    float64
 
 	mutualLockoutDPAW *core.Timer
+
+	GlyphOfHolyLightTargets int32
 }
 
 // Implemented by each Paladin spec.
@@ -255,6 +259,8 @@ func NewPaladin(character *core.Character, talentsStr string) *Paladin {
 
 	// Bonus Armor and Armor are treated identically for Paladins
 	paladin.AddStatDependency(stats.BonusArmor, stats.Armor, 1)
+
+	paladin.GlyphOfHolyLightTargets = 5
 
 	return paladin
 }

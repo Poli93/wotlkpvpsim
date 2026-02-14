@@ -90,7 +90,7 @@ func (paladin *Paladin) registerHolyLightSpell() {
 					return 0
 				})
 
-				for i := 0; i < len(candidates) && i < 5; i++ {
+				for i := 0; i < len(candidates) && i < int(paladin.GlyphOfHolyLightTargets); i++ {
 					glyphHeal.Cast(sim, candidates[i].Unit)
 				}
 			}

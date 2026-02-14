@@ -75,6 +75,7 @@ func (paladin *Paladin) ApplyTalents() {
 	paladin.applyGuardedByTheLight()
 	paladin.applyLightsGrace()
 	paladin.applyJudgementsOfThePure()
+	paladin.applyIllumination()
 }
 
 func (paladin *Paladin) getTalentSealsOfThePureBonus() float64 {
@@ -754,6 +755,31 @@ func (paladin *Paladin) applyJudgementsOfThePure() {
 		OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			if result.Landed() && spell.Flags.Matches(SpellFlagPrimaryJudgement) {
 				jotpAura.Activate(sim)
+			}
+		},
+	})
+}
+
+func (paladin *Paladin) applyIllumination() {
+	if paladin.Talents.Illumination == 0 {
+		return
+	}
+
+	procChance := 0.2 * float64(paladin.Talents.Illumination)
+	manaMetrics := paladin.NewManaMetrics(core.ActionID{SpellID: 20215})
+
+	paladin.RegisterAura(core.Aura{
+		Label:    "Illumination",
+		Duration: core.NeverExpires,
+		OnReset: func(aura *core.Aura, sim *core.Simulation) {
+			aura.Activate(sim)
+		},
+		OnHealDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
+			//if result.Outcome.Matches(core.OutcomeCrit) && (spell == paladin.HolyLight || spell == paladin.FlashOfLight || spell == paladin.HolyShock) {
+			if result.Outcome.Matches(core.OutcomeCrit) && (spell == paladin.HolyLight) {
+				if sim.Proc(procChance, "Illumination") {
+					paladin.AddMana(sim, spell.DefaultCast.Cost*0.30, manaMetrics)
+				}
 			}
 		},
 	})
