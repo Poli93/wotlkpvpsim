@@ -1,14 +1,34 @@
 package paladin
 
 import (
+	"slices"
 	"time"
 
 	"github.com/wowsims/wotlk/sim/core"
-	//"github.com/wowsims/wotlk/sim/core/proto"
+	"github.com/wowsims/wotlk/sim/core/proto"
 )
 
 func (paladin *Paladin) registerHolyLightSpell() {
 	spellCoeff := (2.5 / 3.5 * 1.25 * 1.88) // + 0.04*float64(priest.Talents.EmpoweredHealing)
+
+	var glyphHeal *core.Spell
+	var glyphHealAmount float64
+
+	if paladin.HasMajorGlyph(proto.PaladinMajorGlyph_GlyphOfHolyLight) {
+		glyphHeal = paladin.RegisterSpell(core.SpellConfig{
+			ActionID:    core.ActionID{SpellID: 54968},
+			SpellSchool: core.SpellSchoolHoly,
+			ProcMask:    core.ProcMaskSpellHealing,
+			Flags:       core.SpellFlagHelpful | core.SpellFlagNoOnCastComplete | core.SpellFlagIgnoreModifiers,
+
+			DamageMultiplier: 1,
+			ThreatMultiplier: 1,
+
+			ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+				spell.CalcAndDealHealing(sim, target, glyphHealAmount, spell.OutcomeAlwaysHit)
+			},
+		})
+	}
 
 	paladin.HolyLight = paladin.RegisterSpell(core.SpellConfig{
 		ActionID:    core.ActionID{SpellID: 48782},
@@ -42,7 +62,38 @@ func (paladin *Paladin) registerHolyLightSpell() {
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			baseHealing := sim.Roll(4888, 5444) + spellCoeff*spell.HealingPower(target)
-			spell.CalcAndDealHealing(sim, target, baseHealing, spell.OutcomeHealingCrit)
+			result := spell.CalcAndDealHealing(sim, target, baseHealing, spell.OutcomeHealingCrit)
+
+			if glyphHeal != nil && result.Damage > 0 {
+				glyphHealAmount = result.Damage * 0.1
+
+				targets := paladin.Env.Raid.AllUnits
+				type Candidate struct {
+					Unit *core.Unit
+					HPP  float64
+				}
+				candidates := make([]Candidate, 0, len(targets))
+				for _, unit := range targets {
+					if unit == target {
+						continue
+					}
+					candidates = append(candidates, Candidate{Unit: unit, HPP: unit.CurrentHealthPercent()})
+				}
+
+				slices.SortFunc(candidates, func(a, b Candidate) int {
+					if a.HPP < b.HPP {
+						return -1
+					}
+					if a.HPP > b.HPP {
+						return 1
+					}
+					return 0
+				})
+
+				for i := 0; i < len(candidates) && i < 5; i++ {
+					glyphHeal.Cast(sim, candidates[i].Unit)
+				}
+			}
 		},
 	})
 }

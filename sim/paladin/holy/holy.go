@@ -28,6 +28,8 @@ type HolyPaladin struct {
 	*paladin.Paladin
 
 	Options *proto.HolyPaladin_Options
+
+	Judgement proto.PaladinJudgement
 }
 
 func NewHolyPaladin(character *core.Character, options *proto.Player) *HolyPaladin {
@@ -72,6 +74,10 @@ func (holy *HolyPaladin) Initialize() {
 	holy.CurrentTarget = holy.GetMainTarget()
 	holy.Paladin.Initialize()
 	holy.Paladin.RegisterHealingSpells()
+
+	if len(holy.Env.Encounter.TargetUnits) > 0 {
+		holy.AutoAttacks.SetTarget(holy.Env.Encounter.TargetUnits[0])
+	}
 
 	//hpriest.ApplyRapture(hpriest.Options.RapturesPerMinute) // apply seal
 	// priest.RegisterHymnOfHopeCD() // ??

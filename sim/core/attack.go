@@ -227,8 +227,9 @@ func (aa *AutoAttacks) RangedConfig() *SpellConfig {
 type WeaponAttack struct {
 	Weapon
 
-	agent Agent
-	unit  *Unit
+	agent  Agent
+	unit   *Unit
+	target *Unit
 
 	config SpellConfig
 	spell  *Spell
@@ -276,7 +277,11 @@ func (wa *WeaponAttack) swing(sim *Simulation) time.Duration {
 	// Update swing timer BEFORE the cast, so that APL checks for TimeToNextAuto behave correctly
 	// if the attack causes APL evaluations (e.g. from rage gain).
 	wa.swingAt = sim.CurrentTime + wa.curSwingDuration
-	attackSpell.Cast(sim, wa.unit.CurrentTarget)
+	target := wa.unit.CurrentTarget
+	if wa.target != nil {
+		target = wa.target
+	}
+	attackSpell.Cast(sim, target)
 
 	if !sim.Options.Interactive && wa.unit.Rotation != nil {
 		wa.unit.Rotation.DoNextAction(sim)
@@ -493,6 +498,12 @@ func (aa *AutoAttacks) startPull(sim *Simulation) {
 	if aa.AutoSwingRanged {
 		aa.ranged.addWeaponAttack(sim, aa.ranged.unit.RangedSwingSpeed())
 	}
+}
+
+func (aa *AutoAttacks) SetTarget(target *Unit) {
+	aa.mh.target = target
+	aa.oh.target = target
+	aa.ranged.target = target
 }
 
 func (aa *AutoAttacks) IsEnabled() bool {
@@ -714,6 +725,7 @@ func (aa *AutoAttacks) NewPPMManager(ppm float64, procMask ProcMask) PPMManager 
 // Using NewPPMManager() is preferred; this function should only be used when
 // the attacker is not known at initialization time.
 func (aa *AutoAttacks) PPMProc(sim *Simulation, ppm float64, procMask ProcMask, label string, spell *Spell) bool {
+
 	if !aa.AutoSwingMelee && !aa.AutoSwingRanged {
 		return false
 	}

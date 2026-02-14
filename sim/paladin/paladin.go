@@ -45,6 +45,8 @@ type Paladin struct {
 	SovDotSpell           *core.Spell
 	HammerOfJustice       *core.Spell
 	HolyLight             *core.Spell
+	BeaconOfLight         *core.Spell
+	SacredShield          *core.Spell
 	// SealOfWisdom        *core.Spell
 	// SealOfLight         *core.Spell
 
@@ -60,9 +62,14 @@ type Paladin struct {
 	DivineProtectionAura    *core.Aura
 	ForbearanceAura         *core.Aura
 	VengeanceAura           *core.Aura
+	LightsGraceProcAura     *core.Aura
 
 	// SealOfWisdomAura        *core.Aura
 	// SealOfLightAura         *core.Aura
+
+	BeaconTarget       *core.Unit
+	SacredShieldTarget *core.Unit
+	SacredShieldAuras  core.AuraArray
 
 	ArtOfWarInstantCast *core.Aura
 
@@ -168,11 +175,15 @@ func (paladin *Paladin) Initialize() {
 
 func (paladin *Paladin) RegisterHealingSpells() {
 	paladin.registerHolyLightSpell()
+	paladin.registerBeaconOfLightSpell()
+	paladin.registerSacredShieldSpell()
 }
 
 func (paladin *Paladin) Reset(_ *core.Simulation) {
 	paladin.CurrentSeal = nil
 	paladin.CurrentJudgement = nil
+	paladin.BeaconTarget = nil
+	paladin.SacredShieldTarget = nil
 	//paladin.DistanceFromTarget = paladin.rangedDistance
 }
 
