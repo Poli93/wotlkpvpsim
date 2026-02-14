@@ -38,6 +38,9 @@ func (paladin *Paladin) registerHammerOfJusticeSpell() {
 				Timer:    paladin.NewTimer(),
 				Duration: time.Second * 45,
 			},
+			DefaultCast: core.Cast{
+				GCD: core.GCDDefault,
+			},
 		},
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {

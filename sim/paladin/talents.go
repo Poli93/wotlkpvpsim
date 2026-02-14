@@ -73,6 +73,9 @@ func (paladin *Paladin) ApplyTalents() {
 	paladin.applyRighteousVengeance()
 	paladin.applyMinorGlyphOfSenseUndead()
 	paladin.applyGuardedByTheLight()
+	paladin.applyLightsGrace()
+	paladin.applyJudgementsOfThePure()
+	paladin.applyIllumination()
 }
 
 func (paladin *Paladin) getTalentSealsOfThePureBonus() float64 {
@@ -679,6 +682,104 @@ func (paladin *Paladin) applyGuardedByTheLight() {
 
 			if paladin.DivinePleaAura.IsActive() {
 				paladin.DivinePleaAura.Refresh(sim)
+			}
+		},
+	})
+}
+
+func (paladin *Paladin) applyLightsGrace() {
+	if paladin.Talents.LightsGrace == 0 {
+		return
+	}
+
+	paladin.LightsGraceProcAura = paladin.RegisterAura(core.Aura{
+		Label:    "Light's Grace",
+		ActionID: core.ActionID{SpellID: 31834},
+		Duration: time.Second * 15,
+		OnGain: func(aura *core.Aura, sim *core.Simulation) {
+			paladin.HolyLight.CastTimeMultiplier -= 0.5
+		},
+		OnExpire: func(aura *core.Aura, sim *core.Simulation) {
+			paladin.HolyLight.CastTimeMultiplier += 0.5
+			paladin.LightsGraceProcAura.Deactivate(sim)
+		},
+		//OnCastComplete: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell) {
+		//	if spell == paladin.HolyLight {
+		//		aura.Deactivate(sim)
+		//	}
+		//},
+	})
+
+	paladin.RegisterAura(core.Aura{
+		Label:    "Light's Grace Talent",
+		Duration: core.NeverExpires,
+		OnReset: func(aura *core.Aura, sim *core.Simulation) {
+			aura.Activate(sim)
+		},
+		OnCastComplete: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell) {
+			if spell == paladin.HolyLight {
+				paladin.LightsGraceProcAura.Activate(sim)
+			}
+		},
+	})
+}
+
+func (paladin *Paladin) applyJudgementsOfThePure() {
+	if paladin.Talents.JudgementsOfThePure == 0 {
+		return
+	}
+
+	// 3% haste per point, up to 15%
+	hasteBonus := 0.03 * float64(paladin.Talents.JudgementsOfThePure)
+
+	jotpAura := paladin.RegisterAura(core.Aura{
+		Label:    "Judgements of the Pure",
+		ActionID: core.ActionID{SpellID: 54155},
+		Duration: time.Minute * 1,
+		OnGain: func(aura *core.Aura, sim *core.Simulation) {
+			paladin.MultiplyMeleeSpeed(sim, 1.0+hasteBonus)
+			paladin.MultiplyCastSpeed(1.0 + hasteBonus)
+		},
+		OnExpire: func(aura *core.Aura, sim *core.Simulation) {
+			paladin.MultiplyMeleeSpeed(sim, 1.0/(1.0+hasteBonus))
+			paladin.MultiplyCastSpeed(1.0 / (1.0 + hasteBonus))
+		},
+	})
+
+	paladin.RegisterAura(core.Aura{
+		Label:    "Judgements of the Pure Talent",
+		Duration: core.NeverExpires,
+		OnReset: func(aura *core.Aura, sim *core.Simulation) {
+			aura.Activate(sim)
+		},
+		OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
+			if result.Landed() && spell.Flags.Matches(SpellFlagPrimaryJudgement) {
+				jotpAura.Activate(sim)
+			}
+		},
+	})
+}
+
+func (paladin *Paladin) applyIllumination() {
+	if paladin.Talents.Illumination == 0 {
+		return
+	}
+
+	procChance := 0.2 * float64(paladin.Talents.Illumination)
+	manaMetrics := paladin.NewManaMetrics(core.ActionID{SpellID: 20215})
+
+	paladin.RegisterAura(core.Aura{
+		Label:    "Illumination",
+		Duration: core.NeverExpires,
+		OnReset: func(aura *core.Aura, sim *core.Simulation) {
+			aura.Activate(sim)
+		},
+		OnHealDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
+			//if result.Outcome.Matches(core.OutcomeCrit) && (spell == paladin.HolyLight || spell == paladin.FlashOfLight || spell == paladin.HolyShock) {
+			if result.Outcome.Matches(core.OutcomeCrit) && (spell == paladin.HolyLight) {
+				if sim.Proc(procChance, "Illumination") {
+					paladin.AddMana(sim, spell.DefaultCast.Cost*0.30, manaMetrics)
+				}
 			}
 		},
 	})

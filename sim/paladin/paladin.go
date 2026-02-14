@@ -44,7 +44,12 @@ type Paladin struct {
 	DivineProtection      *core.Spell
 	SovDotSpell           *core.Spell
 	HammerOfJustice       *core.Spell
-	// SealOfWisdom        *core.Spell
+	HolyLight             *core.Spell
+	//FlashOfLight          *core.Spell
+	//HolyShock             *core.Spell
+	BeaconOfLight *core.Spell
+	SacredShield  *core.Spell
+	SealOfWisdom  *core.Spell
 	// SealOfLight         *core.Spell
 
 	HolyShieldAura          *core.Aura
@@ -59,9 +64,14 @@ type Paladin struct {
 	DivineProtectionAura    *core.Aura
 	ForbearanceAura         *core.Aura
 	VengeanceAura           *core.Aura
+	LightsGraceProcAura     *core.Aura
 
 	// SealOfWisdomAura        *core.Aura
 	// SealOfLightAura         *core.Aura
+
+	BeaconTarget       *core.Unit
+	SacredShieldTarget *core.Unit
+	SacredShieldAuras  core.AuraArray
 
 	ArtOfWarInstantCast *core.Aura
 
@@ -73,7 +83,11 @@ type Paladin struct {
 
 	DemonAndUndeadTargetCount int32
 
+	//rangedDistance    float64
+
 	mutualLockoutDPAW *core.Timer
+
+	GlyphOfHolyLightTargets int32
 }
 
 // Implemented by each Paladin spec.
@@ -163,9 +177,18 @@ func (paladin *Paladin) Initialize() {
 	}
 }
 
+func (paladin *Paladin) RegisterHealingSpells() {
+	paladin.registerHolyLightSpell()
+	paladin.registerBeaconOfLightSpell()
+	paladin.registerSacredShieldSpell()
+}
+
 func (paladin *Paladin) Reset(_ *core.Simulation) {
 	paladin.CurrentSeal = nil
 	paladin.CurrentJudgement = nil
+	paladin.BeaconTarget = nil
+	paladin.SacredShieldTarget = nil
+	//paladin.DistanceFromTarget = paladin.rangedDistance
 }
 
 // maybe need to add stat dependencies
@@ -174,6 +197,10 @@ func NewPaladin(character *core.Character, talentsStr string) *Paladin {
 		Character: *character,
 		Talents:   &proto.PaladinTalents{},
 	}
+	if paladin.Class == proto.Class_ClassUnknown {
+		paladin.Class = proto.Class_ClassPaladin
+	}
+
 	core.FillTalentsProto(paladin.Talents.ProtoReflect(), talentsStr, TalentTreeSizes)
 
 	// This is used to cache its effect in talents.go
@@ -232,6 +259,8 @@ func NewPaladin(character *core.Character, talentsStr string) *Paladin {
 
 	// Bonus Armor and Armor are treated identically for Paladins
 	paladin.AddStatDependency(stats.BonusArmor, stats.Armor, 1)
+
+	paladin.GlyphOfHolyLightTargets = 5
 
 	return paladin
 }
