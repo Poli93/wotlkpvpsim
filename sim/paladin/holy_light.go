@@ -19,7 +19,7 @@ func (paladin *Paladin) registerHolyLightSpell() {
 			ActionID:    core.ActionID{SpellID: 54968},
 			SpellSchool: core.SpellSchoolHoly,
 			ProcMask:    core.ProcMaskSpellHealing,
-			Flags:       core.SpellFlagHelpful | core.SpellFlagNoOnCastComplete | core.SpellFlagIgnoreModifiers,
+			Flags:       core.SpellFlagHelpful,
 
 			DamageMultiplier: 1,
 			ThreatMultiplier: 1,
@@ -47,6 +47,12 @@ func (paladin *Paladin) registerHolyLightSpell() {
 			DefaultCast: core.Cast{
 				GCD:      core.GCDDefault,
 				CastTime: time.Millisecond * 2500,
+			},
+			ModifyCast: func(sim *core.Simulation, spell *core.Spell, cast *core.Cast) {
+				cast.CastTime = spell.CastTime()
+				if cast.CastTime > 0 {
+					paladin.AutoAttacks.DelayMeleeBy(sim, cast.CastTime)
+				}
 			},
 		},
 

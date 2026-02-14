@@ -66,6 +66,12 @@ export class TypedResourceMetricsTable extends MetricsTable<ResourceMetrics> {
 				getDisplayString: (metric: ResourceMetrics) => metric.gainPerSecond.toFixed(1),
 			},
 			{
+				name: 'Gain / 5s',
+				tooltip: 'Gain / Second * 5',
+				getValue: (metric: ResourceMetrics) => (metric.gainPerSecond * 5),
+				getDisplayString: (metric: ResourceMetrics) => (metric.gainPerSecond * 5).toFixed(1),
+			},
+			{
 				name: 'Avg Gain',
 				tooltip: 'Gain / Event',
 				getValue: (metric: ResourceMetrics) => metric.avgGain,

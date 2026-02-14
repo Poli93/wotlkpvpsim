@@ -19,7 +19,7 @@ func (paladin *Paladin) registerBeaconOfLightSpell() {
 		ActionID:    core.ActionID{SpellID: 53652},
 		SpellSchool: core.SpellSchoolHoly,
 		ProcMask:    core.ProcMaskSpellHealing,
-		Flags:       core.SpellFlagHelpful | core.SpellFlagNoOnCastComplete | core.SpellFlagIgnoreModifiers,
+		Flags:       core.SpellFlagHelpful,
 
 		DamageMultiplier: 1,
 		ThreatMultiplier: 1,
