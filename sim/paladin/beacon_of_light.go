@@ -4,12 +4,15 @@ import (
 	"time"
 
 	"github.com/wowsims/wotlk/sim/core"
+	"github.com/wowsims/wotlk/sim/core/proto"
 )
 
 func (paladin *Paladin) registerBeaconOfLightSpell() {
 	if !paladin.Talents.BeaconOfLight {
 		return
 	}
+
+	BoLDuration := time.Second * time.Duration(60+core.TernaryInt32(paladin.HasMajorGlyph(proto.PaladinMajorGlyph_GlyphOfBeaconOfLight), 30, 0))
 
 	actionID := core.ActionID{SpellID: 53563}
 
@@ -32,7 +35,8 @@ func (paladin *Paladin) registerBeaconOfLightSpell() {
 	beaconAura := paladin.RegisterAura(core.Aura{
 		Label:    "Beacon of Light",
 		ActionID: actionID,
-		Duration: time.Minute,
+		//Duration: time.Minute,
+		Duration: BoLDuration,
 		OnHealDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			if paladin.BeaconTarget == nil {
 				return
@@ -52,7 +56,7 @@ func (paladin *Paladin) registerBeaconOfLightSpell() {
 		return target.GetOrRegisterAura(core.Aura{
 			Label:    "Beacon of Light-" + paladin.Label,
 			ActionID: actionID,
-			Duration: time.Minute,
+			Duration: BoLDuration,
 			OnExpire: func(aura *core.Aura, sim *core.Simulation) {
 				if paladin.BeaconTarget == aura.Unit {
 					paladin.BeaconTarget = nil

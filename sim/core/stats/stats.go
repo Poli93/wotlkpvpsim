@@ -380,6 +380,7 @@ type PseudoStats struct {
 	ReducedShadowHitTakenChance   float64
 
 	HealingTakenMultiplier float64
+	HealingDealtMultiplier float64
 }
 
 func NewPseudoStats() PseudoStats {
@@ -413,6 +414,7 @@ func NewPseudoStats() PseudoStats {
 		ArmorMultiplier: 1,
 
 		HealingTakenMultiplier: 1,
+		HealingDealtMultiplier: 1,
 	}
 }
 

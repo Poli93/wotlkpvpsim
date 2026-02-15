@@ -29,7 +29,6 @@ func (paladin *Paladin) registerHolyLightSpell() {
 			},
 		})
 	}
-	manaReduction := core.TernaryFloat64(paladin.Ranged().ID == 28592, 113, 0)
 
 	paladin.HolyLight = paladin.RegisterSpell(core.SpellConfig{
 		ActionID:    core.ActionID{SpellID: 48782},
@@ -38,11 +37,11 @@ func (paladin *Paladin) registerHolyLightSpell() {
 		Flags:       core.SpellFlagHelpful | core.SpellFlagAPL,
 
 		ManaCost: core.ManaCostOptions{
-			BaseCost:   0.29 - (manaReduction / paladin.BaseMana), // is it flat reduction?
-			Multiplier: 1,
+			BaseCost: 0.29,
+			Multiplier: 1 -
+				core.TernaryFloat64(paladin.HasMajorGlyph(proto.PaladinMajorGlyph_GlyphOfSealOfWisdom), .05, 0),
 			/*Multiplier: 1 -
-			.05*float64(priest.Talents.ImprovedFlashHeal) -
-			core.TernaryFloat64(priest.HasMajorGlyph(proto.PriestMajorGlyph_GlyphOfFlashHeal), .1, 0),*/
+			core.TernaryFloat64(paladin.HasMajorGlyph(proto.PaladinMajorGlyph_GlyphOfSealOfWisdom), .05, 0),*/
 		},
 		Cast: core.CastConfig{
 			DefaultCast: core.Cast{
@@ -56,6 +55,9 @@ func (paladin *Paladin) registerHolyLightSpell() {
 					//paladin.AutoAttacks.StopMeleeUntil(sim, sim.CurrentTime+cast.CastTime, false)
 					paladin.AutoAttacks.DelayMeleeBy(sim, cast.CastTime)
 				}
+				//if paladin.HasMajorGlyph(proto.PaladinMajorGlyph_GlyphOfSealOfWisdom) {
+				//	cast.Cost *= 0.95
+				//}
 			},
 		},
 

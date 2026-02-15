@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"github.com/wowsims/wotlk/sim/core"
+	"github.com/wowsims/wotlk/sim/core/proto"
 	"github.com/wowsims/wotlk/sim/core/stats"
 )
 
@@ -230,6 +231,61 @@ func (paladin *Paladin) getItemSetGladiatorsVindicationBonusGloves() float64 {
 
 func init() {
 	// Librams implemented in seals.go and judgement.go
+
+	/* core.NewItemEffect(40705, func(agent core.Agent) {
+	paladin := agent.(PaladinAgent).GetPaladin()
+		paladin.RegisterAura(core.Aura{
+			Label:    "Libram of Renewal",
+			Duration: core.NeverExpires,
+			OnReset: func(aura *core.Aura, sim *core.Simulation) {
+				aura.Activate(sim)
+			},
+			OnGain: func(aura *core.Aura, sim *core.Simulation) {
+				// hackfix
+				paladin.HolyLight.DefaultCast.Cost = float64(int(paladin.HolyLight.DefaultCast.Cost))
+
+				paladin.HolyLight.DefaultCast.Cost -= 113
+
+				if paladin.HasMajorGlyph(proto.PaladinMajorGlyph_GlyphOfSealOfWisdom) {
+					paladin.HolyLight.DefaultCast.Cost *= 0.95
+				}
+			},
+			OnExpire: func(aura *core.Aura, sim *core.Simulation) {
+				if paladin.HasMajorGlyph(proto.PaladinMajorGlyph_GlyphOfSealOfWisdom) {
+					paladin.HolyLight.DefaultCast.Cost /= 0.95
+				}
+				paladin.HolyLight.DefaultCast.Cost += 113
+			},
+		})
+	}) */
+
+	core.NewItemEffect(40705, func(agent core.Agent) {
+		paladin := agent.(PaladinAgent).GetPaladin()
+		paladin.RegisterAura(core.Aura{
+			Label:    "Libram of Renewal",
+			Duration: core.NeverExpires,
+			OnReset: func(aura *core.Aura, sim *core.Simulation) {
+				aura.Activate(sim)
+			},
+			OnGain: func(aura *core.Aura, sim *core.Simulation) {
+				paladin.HolyLight.DefaultCast.Cost = float64(int(paladin.HolyLight.DefaultCast.Cost))
+
+				reduction := 113.0
+				if paladin.HasMajorGlyph(proto.PaladinMajorGlyph_GlyphOfSealOfWisdom) {
+					reduction *= 0.95
+				}
+
+				paladin.HolyLight.DefaultCast.Cost -= reduction
+			},
+			OnExpire: func(aura *core.Aura, sim *core.Simulation) {
+				reduction := 113.0
+				if paladin.HasMajorGlyph(proto.PaladinMajorGlyph_GlyphOfSealOfWisdom) {
+					reduction *= 0.95
+				}
+				paladin.HolyLight.DefaultCast.Cost += reduction
+			},
+		})
+	})
 
 	core.NewItemEffect(37574, func(agent core.Agent) {
 		paladin := agent.(PaladinAgent).GetPaladin()

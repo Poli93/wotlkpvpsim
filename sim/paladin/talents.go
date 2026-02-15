@@ -94,6 +94,7 @@ func (paladin *Paladin) ApplyTalents() {
 	paladin.applyLightsGrace()
 	paladin.applyJudgementsOfThePure()
 	paladin.applyIllumination()
+	paladin.applyDivinity()
 }
 
 func (paladin *Paladin) getTalentSealsOfThePureBonus() float64 {
@@ -798,4 +799,18 @@ func (paladin *Paladin) applyIllumination() {
 			}
 		},
 	})
+}
+
+func (paladin *Paladin) applyDivinity() {
+	if paladin.Talents.Divinity == 0 {
+		return
+	}
+
+	// Divinity: Increases all healing done by you and all healing effects on you by 1/2/3/4/5%.
+	multiplier := 1.0 + 0.01*float64(paladin.Talents.Divinity)
+
+	//paladin.PseudoStats.HealingDealtMultiplier *= multiplier
+	//paladin.PseudoStats.HealingTakenMultiplier *= multiplier
+	paladin.PseudoStats.HealingDealtMultiplier *= multiplier
+	//paladin.PseudoStats.DamageDealtMultiplier /= multiplier
 }
