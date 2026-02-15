@@ -29,7 +29,8 @@ func (paladin *Paladin) registerHolyLightSpell() {
 			},
 		})
 	}
-
+	manaReduction := core.TernaryFloat64(paladin.Ranged().ID == 28592, 113, 0)
+	
 	paladin.HolyLight = paladin.RegisterSpell(core.SpellConfig{
 		ActionID:    core.ActionID{SpellID: 48782},
 		SpellSchool: core.SpellSchoolHoly,
@@ -37,7 +38,7 @@ func (paladin *Paladin) registerHolyLightSpell() {
 		Flags:       core.SpellFlagHelpful | core.SpellFlagAPL,
 
 		ManaCost: core.ManaCostOptions{
-			BaseCost:   0.29,
+			BaseCost:   0.29 - (manaReduction / paladin.BaseMana), // is it flat reduction?
 			Multiplier: 1,
 			/*Multiplier: 1 -
 			.05*float64(priest.Talents.ImprovedFlashHeal) -
@@ -58,8 +59,8 @@ func (paladin *Paladin) registerHolyLightSpell() {
 			},
 		},
 
-		//BonusCritRating: float64(priest.Talents.HolySpecialization) * 1 * core.CritRatingPerCritChance,
-		DamageMultiplier: 1,
+		BonusCritRating: float64(priest.Talents.SanctifiedLight) * 2 * core.CritRatingPerCritChance,
+		DamageMultiplier: 1 * (1 + (0.04 * float64(priest.Talents.HealingLight)),
 		/*DamageMultiplier: 1 *
 		(1 + .02*float64(priest.Talents.SpiritualHealing)) *
 		(1 + .01*float64(priest.Talents.BlessedResilience)) *

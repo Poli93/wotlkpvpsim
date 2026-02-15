@@ -59,6 +59,24 @@ func (paladin *Paladin) ApplyTalents() {
 		paladin.PseudoStats.DamageTakenMultiplier *= 1 - 0.01*float64(paladin.Talents.ShieldOfTheTemplar)
 	}
 
+	// Holy talents
+	if paladin.Talents.HolyGuidance > 0 {
+		paladin.AddStatDependency(stats.Intellect, stats.SpellPower, (0.04 * float64(paladin.Talents.HolyGuidance)))
+	}
+
+	if paladin.Talents.HolyPower > 0 {
+		//paladin.AddStat(stats.SpellCrit, float64(paladin.Talents.HolyPower)*1*core.CritRatingPerCritChance)
+		paladin.AddStat(stats.SpellCrit, float64(paladin.Talents.HolyPower)*core.CritRatingPerCritChance)
+	}
+
+	if paladin.Talents.EnlightenedJudgements > 0 {
+		// 0.02 * float64(paladin.Talents.EnlightenedJudgements) * core.MeleeHitRatingPerHitChance
+		paladin.AddStat(stats.MeleeHit, (0.02 * float64(paladin.Talents.EnlightenedJudgements) * core.MeleeHitRatingPerHitChance))
+		paladin.AddStat(stats.SpellHit, (0.02 * float64(paladin.Talents.EnlightenedJudgements) * core.MeleeHitRatingPerHitChance))
+	}
+
+	// end of holy
+
 	paladin.applyRedoubt()
 	paladin.applyReckoning()
 	paladin.applyArdentDefender()
