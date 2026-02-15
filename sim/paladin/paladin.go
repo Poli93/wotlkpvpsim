@@ -65,6 +65,7 @@ type Paladin struct {
 	ForbearanceAura         *core.Aura
 	VengeanceAura           *core.Aura
 	LightsGraceAura         *core.Aura
+	SealOfWisdomAura        *core.Aura
 
 	// SealOfWisdomAura        *core.Aura
 	// SealOfLightAura         *core.Aura
@@ -143,6 +144,7 @@ func (paladin *Paladin) Initialize() {
 	paladin.registerSealOfVengeanceSpellAndAura()
 	paladin.registerSealOfRighteousnessSpellAndAura()
 	paladin.registerSealOfCommandSpellAndAura()
+	paladin.registerSealOfWisdomSpellAndAura()
 	// paladin.setupSealOfTheCrusader()
 	// paladin.setupSealOfWisdom()
 	// paladin.setupSealOfLight()

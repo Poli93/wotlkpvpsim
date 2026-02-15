@@ -693,22 +693,18 @@ func (paladin *Paladin) applyLightsGrace() {
 	}
 	procChance := 0.3333 * float64(paladin.Talents.LightsGrace)
 
-	// The Buff: Reduces BASE cast time by 0.5s
 	paladin.LightsGraceAura = paladin.RegisterAura(core.Aura{
 		Label:    "Light's Grace",
 		ActionID: core.ActionID{SpellID: 31834},
 		Duration: time.Second * 15,
 		OnGain: func(aura *core.Aura, sim *core.Simulation) {
-			// Reduce the BASE cast time by 0.5s (500ms)
 			paladin.HolyLight.DefaultCast.CastTime -= time.Millisecond * 500
 		},
 		OnExpire: func(aura *core.Aura, sim *core.Simulation) {
-			// Revert the cast time when the buff fades
 			paladin.HolyLight.DefaultCast.CastTime += time.Millisecond * 500
 		},
 	})
 
-	// The Talent Watcher: Triggers the proc/refresh on cast completion
 	paladin.RegisterAura(core.Aura{
 		Label:    "Light's Grace Talent",
 		Duration: core.NeverExpires,
