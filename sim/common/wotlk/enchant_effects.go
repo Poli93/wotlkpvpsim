@@ -327,11 +327,12 @@ func init() {
 				// Shared CD with Offensive trinkets has been removed.
 				// https://twitter.com/AggrendWoW/status/1579664462843633664
 				// Change possibly temporary, but developers have confirmed it was intended.
+				// redded to match 3.3.5a
 
-				// SharedCD: core.Cooldown{
-				// 	Timer:    character.GetOffensiveTrinketCD(),
-				// 	Duration: time.Second * 12,
-				// },
+				SharedCD: core.Cooldown{
+					Timer:    character.GetOffensiveTrinketCD(),
+					Duration: time.Second * 12,
+				},
 			},
 
 			ApplyEffects: func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {

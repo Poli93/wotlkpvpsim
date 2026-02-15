@@ -315,8 +315,8 @@ dps_results: {
 dps_results: {
  key: "TestBM-AllItems-EphemeralSnowflake-50260"
  value: {
-  dps: 6323.40169
-  tps: 4269.289
+  dps: 6280.25706
+  tps: 4233.48102
  }
 }
 dps_results: {
@@ -420,8 +420,8 @@ dps_results: {
 dps_results: {
  key: "TestBM-AllItems-GnomishLightningGenerator-41121"
  value: {
-  dps: 6353.18254
-  tps: 4297.81363
+  dps: 6353.36601
+  tps: 4297.93708
  }
 }
 dps_results: {
@@ -469,8 +469,8 @@ dps_results: {
 dps_results: {
  key: "TestBM-AllItems-IncisorFragment-37723"
  value: {
-  dps: 6379.33789
-  tps: 4320.86876
+  dps: 6361.98342
+  tps: 4301.24484
  }
 }
 dps_results: {
@@ -526,8 +526,8 @@ dps_results: {
 dps_results: {
  key: "TestBM-AllItems-NevermeltingIceCrystal-50259"
  value: {
-  dps: 6361.55111
-  tps: 4296.08571
+  dps: 6328.06739
+  tps: 4278.45083
  }
 }
 dps_results: {
@@ -715,8 +715,8 @@ dps_results: {
 dps_results: {
  key: "TestBM-AllItems-SphereofRedDragon'sBlood-37166"
  value: {
-  dps: 6391.20434
-  tps: 4271.2163
+  dps: 6384.52616
+  tps: 4281.43
  }
 }
 dps_results: {
@@ -820,8 +820,8 @@ dps_results: {
 dps_results: {
  key: "TestBM-AllItems-TomeofArcanePhenomena-36972"
  value: {
-  dps: 6289.00433
-  tps: 4228.54265
+  dps: 6267.06625
+  tps: 4205.96228
  }
 }
 dps_results: {
@@ -862,8 +862,8 @@ dps_results: {
 dps_results: {
  key: "TestBM-AllItems-WingedTalisman-37844"
  value: {
-  dps: 6251.44972
-  tps: 4207.11558
+  dps: 6234.87278
+  tps: 4193.23297
  }
 }
 dps_results: {

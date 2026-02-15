@@ -326,8 +326,8 @@ dps_results: {
 dps_results: {
  key: "TestUnholy-AllItems-EphemeralSnowflake-50260"
  value: {
-  dps: 9275.40014
-  tps: 5646.12045
+  dps: 9241.85064
+  tps: 5744.69055
   hps: 41.44646
  }
 }
@@ -446,8 +446,8 @@ dps_results: {
 dps_results: {
  key: "TestUnholy-AllItems-GnomishLightningGenerator-41121"
  value: {
-  dps: 9173.80536
-  tps: 5760.54515
+  dps: 9137.13186
+  tps: 5743.68106
   hps: 41.44646
  }
 }
@@ -486,8 +486,8 @@ dps_results: {
 dps_results: {
  key: "TestUnholy-AllItems-IncisorFragment-37723"
  value: {
-  dps: 9193.9825
-  tps: 5767.12439
+  dps: 9191.23439
+  tps: 5751.91495
   hps: 41.44646
  }
 }
@@ -550,8 +550,8 @@ dps_results: {
 dps_results: {
  key: "TestUnholy-AllItems-NevermeltingIceCrystal-50259"
  value: {
-  dps: 9157.99716
-  tps: 5753.54656
+  dps: 9151.34626
+  tps: 5738.57453
   hps: 41.44646
  }
 }
@@ -838,8 +838,8 @@ dps_results: {
 dps_results: {
  key: "TestUnholy-AllItems-SphereofRedDragon'sBlood-37166"
  value: {
-  dps: 9270.05753
-  tps: 5798.45742
+  dps: 9227.38888
+  tps: 5757.66518
   hps: 41.44646
  }
 }
@@ -966,8 +966,8 @@ dps_results: {
 dps_results: {
  key: "TestUnholy-AllItems-TomeofArcanePhenomena-36972"
  value: {
-  dps: 9172.48129
-  tps: 5704.49147
+  dps: 9121.37238
+  tps: 5674.6547
   hps: 41.44646
  }
 }
@@ -1006,8 +1006,8 @@ dps_results: {
 dps_results: {
  key: "TestUnholy-AllItems-WingedTalisman-37844"
  value: {
-  dps: 9022.53686
-  tps: 5629.85732
+  dps: 9022.10082
+  tps: 5617.20676
   hps: 41.44646
  }
 }

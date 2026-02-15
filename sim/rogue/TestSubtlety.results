@@ -273,8 +273,8 @@ dps_results: {
 dps_results: {
  key: "TestSubtlety-AllItems-EphemeralSnowflake-50260"
  value: {
-  dps: 6249.85328
-  tps: 4437.39583
+  dps: 6240.4819
+  tps: 4430.74215
  }
 }
 dps_results: {
@@ -378,8 +378,8 @@ dps_results: {
 dps_results: {
  key: "TestSubtlety-AllItems-GnomishLightningGenerator-41121"
  value: {
-  dps: 6226.55675
-  tps: 4420.85529
+  dps: 6222.28402
+  tps: 4417.82165
  }
 }
 dps_results: {
@@ -420,8 +420,8 @@ dps_results: {
 dps_results: {
  key: "TestSubtlety-AllItems-IncisorFragment-37723"
  value: {
-  dps: 6315.95473
-  tps: 4484.32786
+  dps: 6310.93099
+  tps: 4480.761
  }
 }
 dps_results: {
@@ -463,8 +463,8 @@ dps_results: {
 dps_results: {
  key: "TestSubtlety-AllItems-NevermeltingIceCrystal-50259"
  value: {
-  dps: 6241.53462
-  tps: 4431.48958
+  dps: 6202.8266
+  tps: 4404.00689
  }
 }
 dps_results: {
@@ -638,8 +638,8 @@ dps_results: {
 dps_results: {
  key: "TestSubtlety-AllItems-SphereofRedDragon'sBlood-37166"
  value: {
-  dps: 6311.55394
-  tps: 4481.2033
+  dps: 6339.38983
+  tps: 4500.96678
  }
 }
 dps_results: {
@@ -743,8 +743,8 @@ dps_results: {
 dps_results: {
  key: "TestSubtlety-AllItems-TomeofArcanePhenomena-36972"
  value: {
-  dps: 6194.85726
-  tps: 4398.34865
+  dps: 6195.15131
+  tps: 4398.55743
  }
 }
 dps_results: {
@@ -778,8 +778,8 @@ dps_results: {
 dps_results: {
  key: "TestSubtlety-AllItems-WingedTalisman-37844"
  value: {
-  dps: 6162.30177
-  tps: 4375.23425
+  dps: 6159.56752
+  tps: 4373.29294
  }
 }
 dps_results: {
