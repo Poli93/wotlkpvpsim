@@ -30,7 +30,7 @@ func (paladin *Paladin) registerHolyLightSpell() {
 		})
 	}
 	manaReduction := core.TernaryFloat64(paladin.Ranged().ID == 28592, 113, 0)
-	
+
 	paladin.HolyLight = paladin.RegisterSpell(core.SpellConfig{
 		ActionID:    core.ActionID{SpellID: 48782},
 		SpellSchool: core.SpellSchoolHoly,
@@ -59,8 +59,9 @@ func (paladin *Paladin) registerHolyLightSpell() {
 			},
 		},
 
-		BonusCritRating: float64(priest.Talents.SanctifiedLight) * 2 * core.CritRatingPerCritChance,
-		DamageMultiplier: 1 * (1 + (0.04 * float64(priest.Talents.HealingLight)),
+		BonusCritRating: float64(paladin.Talents.SanctifiedLight) * 2 * core.CritRatingPerCritChance,
+		DamageMultiplier: 1 *
+			(1 + .04*float64(paladin.Talents.HealingLight)),
 		/*DamageMultiplier: 1 *
 		(1 + .02*float64(priest.Talents.SpiritualHealing)) *
 		(1 + .01*float64(priest.Talents.BlessedResilience)) *
