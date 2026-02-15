@@ -64,7 +64,7 @@ type Paladin struct {
 	DivineProtectionAura    *core.Aura
 	ForbearanceAura         *core.Aura
 	VengeanceAura           *core.Aura
-	LightsGraceProcAura     *core.Aura
+	LightsGraceAura         *core.Aura
 
 	// SealOfWisdomAura        *core.Aura
 	// SealOfLightAura         *core.Aura
