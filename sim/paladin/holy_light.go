@@ -52,8 +52,8 @@ func (paladin *Paladin) registerHolyLightSpell() {
 				// removed recalculation of cast.CastTime
 
 				if cast.CastTime > 0 {
-					paladin.AutoAttacks.StopMeleeUntil(sim, sim.CurrentTime+cast.CastTime, false)
-					//paladin.AutoAttacks.DelayMeleeBy(sim, cast.CastTime)
+					//paladin.AutoAttacks.StopMeleeUntil(sim, sim.CurrentTime+cast.CastTime, false)
+					paladin.AutoAttacks.DelayMeleeBy(sim, cast.CastTime)
 				}
 			},
 		},
