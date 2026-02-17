@@ -489,6 +489,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestProtection-AllItems-LibramofRenewal-40705"
+ value: {
+  dps: 3089.65943
+  tps: 7408.35589
+ }
+}
+dps_results: {
  key: "TestProtection-AllItems-LibramofThreeTruths-50455"
  value: {
   dps: 3089.65943
