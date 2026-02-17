@@ -10,7 +10,7 @@ import (
 )
 
 func (paladin *Paladin) registerHolyLightSpell() {
-	spellCoeff := (2.5 / 3.5 * 1.25 * 1.88)
+	spellCoeff := (2.5 / 3.5 * 1.25 * 1.88) // + 0.04*float64(priest.Talents.EmpoweredHealing)
 
 	var glyphHeal *core.Spell
 	var glyphHealAmount float64
@@ -57,8 +57,13 @@ func (paladin *Paladin) registerHolyLightSpell() {
 		BonusCritRating: float64(paladin.Talents.SanctifiedLight) * 2 * core.CritRatingPerCritChance,
 		DamageMultiplier: 1 *
 			(1 + .04*float64(paladin.Talents.HealingLight)),
+		/*DamageMultiplier: 1 *
+		(1 + .02*float64(priest.Talents.SpiritualHealing)) *
+		(1 + .01*float64(priest.Talents.BlessedResilience)) *
+		(1 + .02*float64(priest.Talents.FocusedPower)),*/
 		CritMultiplier:   paladin.DefaultHealingCritMultiplier(),
 		ThreatMultiplier: 1,
+		//ThreatMultiplier: 1 - []float64{0, .07, .14, .20}[priest.Talents.SilentResolve],
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			baseHealing := sim.Roll(4888, 5444) + spellCoeff*spell.HealingPower(target)
