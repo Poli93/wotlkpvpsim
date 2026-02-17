@@ -1,6 +1,7 @@
 package paladin
 
 import (
+	"math"
 	"slices"
 	"time"
 
@@ -9,7 +10,7 @@ import (
 )
 
 func (paladin *Paladin) registerHolyLightSpell() {
-	spellCoeff := (2.5 / 3.5 * 1.25 * 1.88) // + 0.04*float64(priest.Talents.EmpoweredHealing)
+	spellCoeff := (2.5 / 3.5 * 1.25 * 1.88)
 
 	var glyphHeal *core.Spell
 	var glyphHealAmount float64
@@ -40,8 +41,6 @@ func (paladin *Paladin) registerHolyLightSpell() {
 			BaseCost: 0.29,
 			Multiplier: 1 -
 				core.TernaryFloat64(paladin.HasMajorGlyph(proto.PaladinMajorGlyph_GlyphOfSealOfWisdom), .05, 0),
-			/*Multiplier: 1 -
-			core.TernaryFloat64(paladin.HasMajorGlyph(proto.PaladinMajorGlyph_GlyphOfSealOfWisdom), .05, 0),*/
 		},
 		Cast: core.CastConfig{
 			DefaultCast: core.Cast{
@@ -49,28 +48,17 @@ func (paladin *Paladin) registerHolyLightSpell() {
 				CastTime: time.Millisecond * 2500,
 			},
 			ModifyCast: func(sim *core.Simulation, spell *core.Spell, cast *core.Cast) {
-				// removed recalculation of cast.CastTime
-
 				if cast.CastTime > 0 {
-					//paladin.AutoAttacks.StopMeleeUntil(sim, sim.CurrentTime+cast.CastTime, false)
 					paladin.AutoAttacks.DelayMeleeBy(sim, cast.CastTime)
 				}
-				//if paladin.HasMajorGlyph(proto.PaladinMajorGlyph_GlyphOfSealOfWisdom) {
-				//	cast.Cost *= 0.95
-				//}
 			},
 		},
 
 		BonusCritRating: float64(paladin.Talents.SanctifiedLight) * 2 * core.CritRatingPerCritChance,
 		DamageMultiplier: 1 *
 			(1 + .04*float64(paladin.Talents.HealingLight)),
-		/*DamageMultiplier: 1 *
-		(1 + .02*float64(priest.Talents.SpiritualHealing)) *
-		(1 + .01*float64(priest.Talents.BlessedResilience)) *
-		(1 + .02*float64(priest.Talents.FocusedPower)),*/
 		CritMultiplier:   paladin.DefaultHealingCritMultiplier(),
 		ThreatMultiplier: 1,
-		//ThreatMultiplier: 1 - []float64{0, .07, .14, .20}[priest.Talents.SilentResolve],
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			baseHealing := sim.Roll(4888, 5444) + spellCoeff*spell.HealingPower(target)
@@ -108,4 +96,20 @@ func (paladin *Paladin) registerHolyLightSpell() {
 			}
 		},
 	})
+
+	// Libram of Renewal hackfix
+	if paladin.Ranged().ID == 40705 {
+		base := paladin.BaseMana * 0.29
+		floored := math.Floor(base + 1e-9)
+
+		mult := 1.0
+		if paladin.HasMajorGlyph(proto.PaladinMajorGlyph_GlyphOfSealOfWisdom) {
+			mult = 0.95
+		}
+
+		paladin.HolyLight.DefaultCast.Cost -= (base - floored) * mult
+
+		reduction := 113.0 * mult
+		paladin.HolyLight.DefaultCast.Cost -= reduction
+	}
 }

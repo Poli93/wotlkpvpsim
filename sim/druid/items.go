@@ -571,17 +571,7 @@ func init() {
 	})*/
 	// Wrathful Gladiator's Dragonhide Gloves
 	core.NewItemEffect(51426, func(agent core.Agent) {
-		druid := agent.(DruidAgent).GetDruid()
-
-		druid.RegisterAura(core.Aura{
-			Label: "Maim Energy Reduction",
-			OnInit: func(aura *core.Aura, sim *core.Simulation) {
-				// ADDED CHECK: If Maim is nil (e.g. Balance druid), skip.
-				if druid.Maim != nil {
-					druid.Maim.DefaultCast.Cost -= 15
-				}
-			},
-		})
+		// Handled in maim.go
 	})
 
 	makeGladiatorIdolEffect := func(itemId int32, spellId int32, atkPwr float64, numSeconds int, label string) {

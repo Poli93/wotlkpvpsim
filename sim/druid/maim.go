@@ -25,9 +25,6 @@ func (druid *Druid) registerMaimSpell() {
 				Timer:    druid.NewTimer(),
 				Duration: time.Second * 20,
 			},
-			//ModifyCast: func(sim *core.Simulation, spell *core.Spell, cast *core.Cast) {
-			//	spell.SetMetricsSplit(spell.Unit.ComboPoints())
-			//},
 		},
 		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
 			return druid.ComboPoints() > 0
@@ -54,4 +51,9 @@ func (druid *Druid) registerMaimSpell() {
 			}
 		},
 	})
+
+	// Wrathful Gladiator's Dragonhide Gloves
+	if druid.Hands().ID == 51426 {
+		druid.Maim.DefaultCast.Cost -= 15
+	}
 }
