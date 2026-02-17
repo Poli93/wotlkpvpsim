@@ -149,12 +149,22 @@ export function downloadString(data: string, fileName: string) {
 	downloadAnchorNode.remove();
 }
 
-export function formatDeltaTextElem(elem: HTMLElement, before: number, after: number, precision: number, lowerIsBetter?: boolean, noColor?: boolean) {
+// utils.ts
+
+export function formatDeltaTextElem(elem: HTMLElement, before: number, after: number, precision: number, lowerIsBetter?: boolean, noColor?: boolean, showPercentage?: boolean) {
 	const delta = after - before;
 	let deltaStr = delta.toFixed(precision);
 	if (delta >= 0) {
 		deltaStr = '+' + deltaStr;
 	}
+
+	if (showPercentage && before != 0) {
+		const pct = (delta / before) * 100;
+		// 1 decimal (+1.2%)
+		const pctStr = (pct >= 0 ? '+' : '') + pct.toFixed(1) + '%';
+		deltaStr += ` (${pctStr})`;
+	}
+
 	elem.textContent = deltaStr;
 
 	if (noColor || delta == 0) {
