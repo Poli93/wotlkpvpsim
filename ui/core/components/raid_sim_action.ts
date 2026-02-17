@@ -275,12 +275,14 @@ export class RaidSimResultsManager {
 		if (typeof curMetricsTemp === 'number') {
 			const curMetrics = curMetricsTemp as number;
 			const refMetrics = refMetricsTemp as number;
-			formatDeltaTextElem(elem, refMetrics, curMetrics, precision, lowerIsBetter);
+			// added percentages
+			formatDeltaTextElem(elem, refMetrics, curMetrics, precision, lowerIsBetter, undefined, true);
 		} else {
 			const curMetrics = curMetricsTemp as DistributionMetricsProto;
 			const refMetrics = refMetricsTemp as DistributionMetricsProto;
 			const isDiff = this.applyZTestTooltip(elem, ref.iterations, refMetrics.avg, refMetrics.stdev, cur.iterations, curMetrics.avg, curMetrics.stdev);
-			formatDeltaTextElem(elem, refMetrics.avg, curMetrics.avg, precision, lowerIsBetter, !isDiff);
+			// isdiff for color 
+			formatDeltaTextElem(elem, refMetrics.avg, curMetrics.avg, precision, lowerIsBetter, !isDiff, true);
 		}
 	}
 

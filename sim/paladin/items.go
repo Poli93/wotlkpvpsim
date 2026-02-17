@@ -268,6 +268,9 @@ func init() {
 				aura.Activate(sim)
 			},
 			OnGain: func(aura *core.Aura, sim *core.Simulation) {
+				if paladin.HolyLight == nil {
+					return
+				}
 				paladin.HolyLight.DefaultCast.Cost = float64(int(paladin.HolyLight.DefaultCast.Cost))
 
 				reduction := 113.0
