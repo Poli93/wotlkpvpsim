@@ -238,8 +238,8 @@ dps_results: {
 dps_results: {
  key: "TestFeral-AllItems-DreamwalkerBattlegear"
  value: {
-  dps: 6114.832
-  tps: 4341.53072
+  dps: 6114.34796
+  tps: 4341.18705
  }
 }
 dps_results: {
@@ -420,8 +420,8 @@ dps_results: {
 dps_results: {
  key: "TestFeral-AllItems-Heartpierce-50641"
  value: {
-  dps: 6961.36638
-  tps: 4942.57013
+  dps: 6961.35247
+  tps: 4942.56025
  }
 }
 dps_results: {
@@ -610,8 +610,8 @@ dps_results: {
 dps_results: {
  key: "TestFeral-AllItems-NightsongBattlegear"
  value: {
-  dps: 6335.28341
-  tps: 4498.05122
+  dps: 6334.99001
+  tps: 4497.84291
  }
 }
 dps_results: {
@@ -960,8 +960,8 @@ dps_results: {
 dps_results: {
  key: "TestFeral-Average-Default"
  value: {
-  dps: 6806.00405
-  tps: 4832.26287
+  dps: 6805.99747
+  tps: 4832.25821
  }
 }
 dps_results: {
@@ -1030,15 +1030,15 @@ dps_results: {
 dps_results: {
  key: "TestFeral-Settings-Tauren-p1-Default-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 4128.88423
-  tps: 2931.5078
+  dps: 4128.6296
+  tps: 2931.32702
  }
 }
 dps_results: {
  key: "TestFeral-Settings-Tauren-p1-Default-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 4128.88423
-  tps: 2931.5078
+  dps: 4128.6296
+  tps: 2931.32702
  }
 }
 dps_results: {
@@ -1093,7 +1093,7 @@ dps_results: {
 dps_results: {
  key: "TestFeral-SwitchInFrontOfTarget-Default"
  value: {
-  dps: 5666.46509
-  tps: 4023.19022
+  dps: 5666.18474
+  tps: 4022.99116
  }
 }
