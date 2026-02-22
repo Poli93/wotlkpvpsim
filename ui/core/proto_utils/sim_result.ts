@@ -640,6 +640,7 @@ export class ResourceMetrics {
 		return new ResourceMetrics(unit, actionId, resourceMetrics, resultData);
 	}
 
+	
 	// Merges an array of metrics into a single metrics.
 	static merge(resources: Array<ResourceMetrics>, removeTag?: boolean, actionIdOverride?: ActionId): ResourceMetrics {
 		const firstResource = resources[0];
@@ -652,6 +653,7 @@ export class ResourceMetrics {
 			unit,
 			actionId,
 			ResourceMetricsProto.create({
+				type: firstResource.type, 
 				events: sum(resources.map(a => a.data.events)),
 				gain: sum(resources.map(a => a.data.gain)),
 				actualGain: sum(resources.map(a => a.data.actualGain)),
@@ -747,6 +749,19 @@ export class ActionMetrics {
 		}
 
 		return 0;
+	}
+	
+	get dpr() {
+		if (this.damage === 0 || !this.unit) return 0;
+
+		const baseId = this.actionId.toStringIgnoringTag();
+		const validTypes = [ResourceType.ResourceTypeMana, ResourceType.ResourceTypeEnergy, ResourceType.ResourceTypeRage, ResourceType.ResourceTypeRunicPower];
+
+		const totalSpent = this.unit.resources
+			.filter(r => r.actionId.toStringIgnoringTag() === baseId && r.gain < 0 && validTypes.includes(r.type))
+			.reduce((sum, r) => sum - r.gain, 0);
+
+		return totalSpent > 0 ? this.damage / totalSpent : 0;
 	}
 
 	get healingThroughput() {
@@ -845,8 +860,8 @@ export class ActionMetrics {
 		const actionId = await ActionId.fromProto(actionMetrics.id!).fill(playerIndex);
 		return new ActionMetrics(unit, actionId, actionMetrics, resultData);
 	}
-
-	// Merges an array of metrics into a single metric.
+	
+	/*// Merges an array of metrics into a single metric.
 	static merge(actions: Array<ActionMetrics>, removeTag?: boolean, actionIdOverride?: ActionId): ActionMetrics {
 		const firstAction = actions[0];
 		const unit = firstAction.unit
@@ -866,6 +881,34 @@ export class ActionMetrics {
 				targets: mergedTargets.map(t => t.data),
 			}),
 			firstAction.resultData);
+	}*/
+	
+	// Merges an array of metrics into a single metric.
+	static merge(actions: Array<ActionMetrics>, removeTag?: boolean, actionIdOverride?: ActionId): ActionMetrics {
+		const firstAction = actions[0];
+		const unit = firstAction.unit
+		let actionId = actionIdOverride || firstAction.actionId;
+		if (removeTag) {
+			actionId = actionId.withoutTag();
+		}
+
+		const maxTargets = Math.max(...actions.map(action => action.targets.length));
+		const mergedTargets = [...Array(maxTargets).keys()].map(i => TargetedActionMetrics.merge(actions.map(action => action.targets[i])));
+
+		const mergedAction = new ActionMetrics(
+			unit,
+			actionId,
+			ActionMetricsProto.create({
+				isMelee: firstAction.isMeleeAction,
+				targets: mergedTargets.map(t => t.data),
+			}),
+			firstAction.resultData);
+
+		const allResources = actions.map(a => a.resources).flat();
+		const resourcesByType = bucket(allResources, r => r.type.toString());
+		mergedAction.resources = Object.values(resourcesByType).map(resArr => ResourceMetrics.merge(resArr, removeTag, actionIdOverride));
+
+		return mergedAction;
 	}
 
 	// Groups similar metrics, i.e. metrics with the same item/spell/other ID but

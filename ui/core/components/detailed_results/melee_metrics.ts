@@ -46,6 +46,12 @@ export class MeleeMetricsTable extends MetricsTable<ActionMetrics> {
 				getDisplayString: (metric: ActionMetrics) => metric.dpet.toFixed(1),
 			},
 			{
+				name: 'DPR',
+				tooltip: 'Damage Per Resource Spent',
+				getValue: (metric: ActionMetrics) => metric.dpr,
+				getDisplayString: (metric: ActionMetrics) => metric.dpr.toFixed(1)
+			},
+			{
 				name: 'TPS',
 				tooltip: 'Threat / Encounter Duration',
 				columnClass: 'threat-metrics',
