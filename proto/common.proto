@@ -467,7 +467,7 @@ message RaidBuffs {
 	bool strength_of_wrynn = 49;
 	bool fungal_creep = 50;
 	bool essence_of_the_blood_queen = 51;
-	bool power_spark = 52;
+	int32 power_spark = 52;
 	int32 polarity_shift = 53; 
 	bool starlight = 54;
 	bool shadow_crash = 55;

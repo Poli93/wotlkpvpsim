@@ -121,6 +121,10 @@ func applyBuffEffects(agent Agent, raidBuffs *proto.RaidBuffs, partyBuffs *proto
 		MakePermanent(PolarityShiftAura(character, raidBuffs.PolarityShift))
 	}
 
+	if raidBuffs.PowerSpark > 0 {
+		MakePermanent(PowerSparkAura(character, raidBuffs.PowerSpark))
+	}
+
 	if raidBuffs.ArcaneEmpowerment || raidBuffs.FerociousInspiration || raidBuffs.SanctifiedRetribution {
 		character.PseudoStats.DamageDealtMultiplier *= 1.03
 	}
@@ -1598,23 +1602,38 @@ func RuneOfPowerAura(character *Character) *Aura {
 
 // 2. Shadow Crash (General Vezax)
 // 100% increased magic damage, 100% increased casting speed, 70% reduced mana costs.
-// Note: We use DamageDealtMultiplier here to cover all magic damage simply.
+// apparently 100% increased magic on all schools besides shadow with 70% increase
+// https://www.wowhead.com/wotlk/spell=63277
+// haste spell: https://www.wowhead.com/wotlk/spell=65269/shadow-crash
 func ShadowCrashAura(character *Character) *Aura {
 	return character.GetOrRegisterAura(Aura{
 		Label:    "Shadow Crash",
 		ActionID: ActionID{SpellID: 63277},
 		Duration: NeverExpires,
 		OnGain: func(aura *Aura, sim *Simulation) {
-			aura.Unit.PseudoStats.DamageDealtMultiplier *= 2.0
+			aura.Unit.PseudoStats.SchoolDamageDealtMultiplier[stats.SchoolIndexShadow] *= 1.75
+			aura.Unit.PseudoStats.SchoolDamageDealtMultiplier[stats.SchoolIndexFire] *= 2.0
+			aura.Unit.PseudoStats.SchoolDamageDealtMultiplier[stats.SchoolIndexArcane] *= 2.0
+			aura.Unit.PseudoStats.SchoolDamageDealtMultiplier[stats.SchoolIndexNature] *= 2.0
+			aura.Unit.PseudoStats.SchoolDamageDealtMultiplier[stats.SchoolIndexHoly] *= 2.0
+
 			aura.Unit.MultiplyCastSpeed(2.0)
-			if aura.Unit.HasManaBar() {
+
+			// small hackfix to avoid it cutting costs of feral spells as well
+			if aura.Unit.HasManaBar() && aura.Unit.GetCurrentPowerBar() == ManaBar {
 				aura.Unit.PseudoStats.CostMultiplier -= 0.7
 			}
 		},
 		OnExpire: func(aura *Aura, sim *Simulation) {
-			aura.Unit.PseudoStats.DamageDealtMultiplier /= 2.0
+			aura.Unit.PseudoStats.SchoolDamageDealtMultiplier[stats.SchoolIndexShadow] /= 1.75
+			aura.Unit.PseudoStats.SchoolDamageDealtMultiplier[stats.SchoolIndexFire] /= 2.0
+			aura.Unit.PseudoStats.SchoolDamageDealtMultiplier[stats.SchoolIndexArcane] /= 2.0
+			aura.Unit.PseudoStats.SchoolDamageDealtMultiplier[stats.SchoolIndexNature] /= 2.0
+			aura.Unit.PseudoStats.SchoolDamageDealtMultiplier[stats.SchoolIndexHoly] /= 2.0
+
 			aura.Unit.MultiplyCastSpeed(0.5) // The inverse of multiplying by 2.0
-			if aura.Unit.HasManaBar() {
+
+			if aura.Unit.HasManaBar() && aura.Unit.GetCurrentPowerBar() == ManaBar {
 				aura.Unit.PseudoStats.CostMultiplier += 0.7
 			}
 		},
@@ -1641,13 +1660,14 @@ func StarlightAura(character *Character) *Aura {
 
 // increases damage by 10% for each positive or negative charge the player has next to them
 func PolarityShiftAura(character *Character, percentIncrease int32) *Aura {
-	// Converts the raw number (e.g., 20) into a multiplier (e.g., 1.20)
-	damageMultiplier := 1.0 + (float64(percentIncrease) / 100.0)
+	// Convert the UI value (e.g., 20) into a damage multiplier (e.g., 1.20)
+	damageMultiplier := 1.0 + (float64(percentIncrease*10) / 100.0)
 
 	return character.GetOrRegisterAura(Aura{
-		Label:    "Polarity Shift",
-		ActionID: ActionID{SpellID: 28089},
-		Duration: NeverExpires,
+		Label:      "Polarity Shift-" + strconv.Itoa(int(percentIncrease)),
+		ActionID:   ActionID{SpellID: 28089},
+		Duration:   NeverExpires,
+		BuildPhase: CharacterBuildPhaseBuffs,
 		OnGain: func(aura *Aura, sim *Simulation) {
 			aura.Unit.PseudoStats.DamageDealtMultiplier *= damageMultiplier
 		},
@@ -1659,18 +1679,22 @@ func PolarityShiftAura(character *Character, percentIncrease int32) *Aura {
 
 // 6. Power Spark (Malygos)
 // This is a STACKING aura. Each spark increases damage by 50%.
-func PowerSparkAura(character *Character) *Aura {
-	return character.GetOrRegisterAura(Aura{
-		Label:     "Power Spark",
-		ActionID:  ActionID{SpellID: 55849},
-		Duration:  NeverExpires,
-		MaxStacks: 10,
-		OnStacksChange: func(aura *Aura, sim *Simulation, oldStacks int32, newStacks int32) {
-			// Safely remove the old multiplier and apply the new one based on stack count
-			oldMultiplier := 1.0 + 0.5*float64(oldStacks)
-			newMultiplier := 1.0 + 0.5*float64(newStacks)
+// Power Spark (Malygos)
+// Increases damage dealt by 50% per spark.
+func PowerSparkAura(character *Character, powerSparks int32) *Aura {
+	// 1 spark = 1.5 multiplier, 2 sparks = 2.0 multiplier, etc.
+	damageMultiplier := 1.0 + (0.5 * float64(powerSparks))
 
-			aura.Unit.PseudoStats.DamageDealtMultiplier = (aura.Unit.PseudoStats.DamageDealtMultiplier / oldMultiplier) * newMultiplier
+	return character.GetOrRegisterAura(Aura{
+		Label:      "Power Spark-" + strconv.Itoa(int(powerSparks)),
+		ActionID:   ActionID{SpellID: 55849},
+		Duration:   NeverExpires,
+		BuildPhase: CharacterBuildPhaseBuffs,
+		OnGain: func(aura *Aura, sim *Simulation) {
+			aura.Unit.PseudoStats.DamageDealtMultiplier *= damageMultiplier
+		},
+		OnExpire: func(aura *Aura, sim *Simulation) {
+			aura.Unit.PseudoStats.DamageDealtMultiplier /= damageMultiplier
 		},
 	})
 }

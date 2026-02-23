@@ -185,8 +185,8 @@ export const RuneOfPower = makeBooleanRaidBuffInput({actionId: ActionId.fromSpel
 export const ShadowCrash = makeBooleanRaidBuffInput({actionId: ActionId.fromSpellId(63277), fieldName: 'shadowCrash'});
 export const Starlight = makeBooleanRaidBuffInput({actionId: ActionId.fromSpellId(62807), fieldName: 'starlight'});
 //export const PolarityShift = makeBooleanRaidBuffInput({actionId: ActionId.fromSpellId(28089), fieldName: 'polarityShift'});
-export const PolarityShift = makeMultistateRaidBuffInput({actionId: ActionId.fromSpellId(28089), numStates: 25, fieldName: 'polarityShift', multiplier: 10});
-export const PowerSpark = makeBooleanRaidBuffInput({actionId: ActionId.fromSpellId(55849), fieldName: 'powerSpark'});
+export const PolarityShift = makeMultistateRaidBuffInput({actionId: ActionId.fromSpellId(28089), numStates: 25, fieldName: 'polarityShift', multiplier: 1});
+export const PowerSpark = makeMultistateRaidBuffInput({actionId: ActionId.fromSpellId(55849), numStates: 5, fieldName: 'powerSpark', multiplier: 1});
 export const BattleSquawk = makeBooleanPartyBuffInput({actionId: ActionId.fromSpellId(23060), fieldName: 'battleSquawk'});
 
 
