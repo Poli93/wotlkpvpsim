@@ -755,11 +755,34 @@ export class ActionMetrics {
 		if (this.damage === 0 || !this.unit) return 0;
 
 		const baseId = this.actionId.toStringIgnoringTag();
-		const validTypes = [ResourceType.ResourceTypeMana, ResourceType.ResourceTypeEnergy, ResourceType.ResourceTypeRage, ResourceType.ResourceTypeRunicPower];
+		
+		/*
+		const runeTypes = [
+			ResourceType.ResourceTypeBloodRune,
+			ResourceType.ResourceTypeFrostRune,
+			ResourceType.ResourceTypeUnholyRune,
+			ResourceType.ResourceTypeDeathRune
+		]; */
+
+		const validTypes = [
+			ResourceType.ResourceTypeMana, 
+			ResourceType.ResourceTypeEnergy, 
+			ResourceType.ResourceTypeRage, 
+			ResourceType.ResourceTypeRunicPower /*,
+			...runeTypes */
+		];
 
 		const totalSpent = this.unit.resources
 			.filter(r => r.actionId.toStringIgnoringTag() === baseId && r.gain < 0 && validTypes.includes(r.type))
 			.reduce((sum, r) => sum - r.gain, 0);
+			/*.reduce((sum, r) => {
+				let cost = -r.gain;
+				// * 10 to normalize with RP
+				if (runeTypes.includes(r.type)) {
+					cost *= 10;
+				}
+				return sum + cost;
+			}, 0); */
 
 		return totalSpent > 0 ? this.damage / totalSpent : 0;
 	}

@@ -179,6 +179,16 @@ export const PowerInfusion = makeMultistateIndividualBuffInput({actionId: Action
 export const FocusMagic = makeBooleanIndividualBuffInput({actionId: ActionId.fromSpellId(54648), fieldName: 'focusMagic'});
 export const TricksOfTheTrade = makeMultistateIndividualBuffInput({actionId: ActionId.fromSpellId(57933), numStates: 20, fieldName: 'tricksOfTheTrades'});
 export const UnholyFrenzy = makeMultistateIndividualBuffInput({actionId: ActionId.fromSpellId(49016), numStates: 11, fieldName: 'unholyFrenzy'});
+export const FungalCreep = makeBooleanRaidBuffInput({actionId: ActionId.fromSpellId(29232), fieldName: 'fungalCreep'});
+export const EssenceOfTheBloodQueen = makeBooleanRaidBuffInput({actionId: ActionId.fromSpellId(70879), fieldName: 'essenceOfTheBloodQueen'});
+export const RuneOfPower = makeBooleanRaidBuffInput({actionId: ActionId.fromSpellId(64320), fieldName: 'runeOfPower'});
+export const ShadowCrash = makeBooleanRaidBuffInput({actionId: ActionId.fromSpellId(63277), fieldName: 'shadowCrash'});
+export const Starlight = makeBooleanRaidBuffInput({actionId: ActionId.fromSpellId(62807), fieldName: 'starlight'});
+//export const PolarityShift = makeBooleanRaidBuffInput({actionId: ActionId.fromSpellId(28089), fieldName: 'polarityShift'});
+export const PolarityShift = makeMultistateRaidBuffInput({actionId: ActionId.fromSpellId(28089), numStates: 25, fieldName: 'polarityShift', multiplier: 1});
+export const PowerSpark = makeMultistateRaidBuffInput({actionId: ActionId.fromSpellId(55849), numStates: 5, fieldName: 'powerSpark', multiplier: 1});
+export const BattleSquawk = makeBooleanPartyBuffInput({actionId: ActionId.fromSpellId(23060), fieldName: 'battleSquawk'});
+
 
 ///////////////////////////////////////////////////////////////////////////
 //                                 DEBUFFS
@@ -260,6 +270,7 @@ export const JudgementOfLight = makeBooleanDebuffInput({actionId: ActionId.fromS
 export const ShatteringThrow = makeMultistateIndividualBuffInput({actionId: ActionId.fromSpellId(64382), numStates: 20, fieldName: 'shatteringThrows'});
 export const GiftOfArthas = makeBooleanDebuffInput({actionId: ActionId.fromSpellId(11374), fieldName: 'giftOfArthas'});
 export const CrystalYield = makeBooleanDebuffInput({actionId: ActionId.fromSpellId(15235), fieldName: 'crystalYield'});
+export const ShadowSight = makeBooleanDebuffInput({actionId: ActionId.fromSpellId(34709), fieldName: 'shadowSight'});
 
 ///////////////////////////////////////////////////////////////////////////
 //                                 CONFIGS
@@ -455,6 +466,46 @@ export const RAID_BUFFS_MISC_CONFIG = [
     picker: IconPicker,
     stats: [Stat.StatAttackPower, Stat.StatRangedAttackPower],
   },
+  {
+    config: FungalCreep,
+    picker: IconPicker,
+    stats: [Stat.StatSpellCrit, Stat.StatMeleeCrit],
+  },
+  {
+    config: EssenceOfTheBloodQueen,
+    picker: IconPicker,
+    stats: [Stat.StatAttackPower, Stat.StatRangedAttackPower, Stat.StatSpellPower],
+  },
+  {
+    config: PolarityShift,
+    picker: IconPicker,
+    stats: [Stat.StatAttackPower, Stat.StatRangedAttackPower, Stat.StatSpellPower],
+  },
+  {
+    config: PowerSpark,
+    picker: IconPicker,
+    stats: [Stat.StatAttackPower, Stat.StatRangedAttackPower, Stat.StatSpellPower],
+  },
+  {
+    config: Starlight,
+    picker: IconPicker,
+	stats: [Stat.StatMeleeHaste, Stat.StatSpellHaste],
+  },
+  {
+    config: ShadowCrash,
+    picker: IconPicker,
+    stats: [Stat.StatAttackPower, Stat.StatRangedAttackPower, Stat.StatSpellPower, Stat.StatMeleeHaste, Stat.StatSpellHaste, Stat.StatMP5],
+  },
+  {
+    config: RuneOfPower,
+    picker: IconPicker,
+    stats: [Stat.StatAttackPower, Stat.StatRangedAttackPower, Stat.StatSpellPower],
+  },
+  {
+    config: BattleSquawk,
+    picker: IconPicker,
+    stats: [Stat.StatMeleeHaste],
+  },
 ] as IconPickerStatOption[]
 
 export const DEBUFFS_CONFIG = [
@@ -545,5 +596,10 @@ export const DEBUFFS_MISC_CONFIG = [
     config: CrystalYield,
     picker: IconPicker,
     stats: [Stat.StatArmorPenetration],
+  },
+  {
+    config: ShadowSight,
+    picker: IconPicker,
+    stats: [Stat.StatAttackPower, Stat.StatRangedAttackPower, Stat.StatSpellPower],
   },
 ] as IconPickerStatOption[];
