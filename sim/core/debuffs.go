@@ -60,6 +60,9 @@ func applyDebuffEffects(target *Unit, targetIdx int, debuffs *proto.Debuffs, rai
 	if debuffs.CrystalYield {
 		MakePermanent(CrystalYieldAura(target))
 	}
+	if debuffs.ShadowSight {
+		MakePermanent(ShadowSightAura(target))
+	}
 
 	if debuffs.Mangle && targetIdx == 0 {
 		MakePermanent(MangleAura(target))
@@ -952,6 +955,20 @@ func CrystalYieldAura(target *Unit) *Aura {
 		},
 		OnExpire: func(aura *Aura, sim *Simulation) {
 			aura.Unit.stats[stats.Armor] += 200
+		},
+	})
+}
+
+func ShadowSightAura(target *Unit) *Aura {
+	return target.GetOrRegisterAura(Aura{
+		Label:    "Shadow Sight",
+		ActionID: ActionID{SpellID: 15235},
+		Duration: 15 * time.Second,
+		OnGain: func(aura *Aura, sim *Simulation) {
+			aura.Unit.PseudoStats.DamageTakenMultiplier *= 1.05
+		},
+		OnExpire: func(aura *Aura, sim *Simulation) {
+			aura.Unit.PseudoStats.DamageTakenMultiplier /= 1.05
 		},
 	})
 }

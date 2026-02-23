@@ -97,6 +97,30 @@ func applyBuffEffects(agent Agent, raidBuffs *proto.RaidBuffs, partyBuffs *proto
 		character.PseudoStats.HealingTakenMultiplier *= 1.30
 	}
 
+	if raidBuffs.FungalCreep {
+		MakePermanent(FungalCreepAura(character))
+	}
+
+	if raidBuffs.EssenceOfTheBloodQueen {
+		MakePermanent(EssenceOfTheBloodQueenAura(character))
+	}
+
+	if raidBuffs.RuneOfPower {
+		MakePermanent(RuneOfPowerAura(character))
+	}
+
+	if raidBuffs.ShadowCrash {
+		MakePermanent(ShadowCrashAura(character))
+	}
+
+	if raidBuffs.Starlight {
+		MakePermanent(StarlightAura(character))
+	}
+
+	if raidBuffs.PolarityShift > 0 {
+		MakePermanent(PolarityShiftAura(character, raidBuffs.PolarityShift))
+	}
+
 	if raidBuffs.ArcaneEmpowerment || raidBuffs.FerociousInspiration || raidBuffs.SanctifiedRetribution {
 		character.PseudoStats.DamageDealtMultiplier *= 1.03
 	}
@@ -299,6 +323,9 @@ func applyBuffEffects(agent Agent, raidBuffs *proto.RaidBuffs, partyBuffs *proto
 	}
 	if partyBuffs.ChainOfTheTwilightOwl {
 		character.AddStats(stats.Stats{stats.MeleeCrit: 45, stats.SpellCrit: 45})
+	}
+	if partyBuffs.BattleSquawk {
+		MakePermanent(BattleSquawkAura(character))
 	}
 	if individualBuffs.FocusMagic {
 		FocusMagicAura(nil, &character.Unit)
@@ -1518,4 +1545,146 @@ func FocusMagicAura(caster *Unit, target *Unit) (*Aura, *Aura) {
 	}
 
 	return casterAura, aura
+}
+
+func FungalCreepAura(character *Character) *Aura {
+	return character.GetOrRegisterAura(Aura{
+		Label:    "Fungal Creep",
+		ActionID: ActionID{SpellID: 29232},
+		Duration: 90 * time.Second,
+		OnGain: func(aura *Aura, sim *Simulation) {
+			aura.Unit.AddStatsDynamic(sim, stats.Stats{
+				stats.MeleeCrit: 50 * CritRatingPerCritChance,
+				stats.SpellCrit: 50 * CritRatingPerCritChance,
+			})
+		},
+		OnExpire: func(aura *Aura, sim *Simulation) {
+			aura.Unit.AddStatsDynamic(sim, stats.Stats{
+				stats.MeleeCrit: -50 * CritRatingPerCritChance,
+				stats.SpellCrit: -50 * CritRatingPerCritChance,
+			})
+		},
+	})
+}
+
+func EssenceOfTheBloodQueenAura(character *Character) *Aura {
+	return character.GetOrRegisterAura(Aura{
+		Label:    "Essence of the Blood Queen",
+		ActionID: ActionID{SpellID: 70879}, //
+		//Duration: 60 * time.Second,
+		Duration: NeverExpires,
+		OnGain: func(aura *Aura, sim *Simulation) {
+			aura.Unit.PseudoStats.DamageDealtMultiplier *= 2.0
+		},
+		OnExpire: func(aura *Aura, sim *Simulation) {
+			aura.Unit.PseudoStats.DamageDealtMultiplier /= 2.0
+		},
+	})
+}
+
+func RuneOfPowerAura(character *Character) *Aura {
+	return character.GetOrRegisterAura(Aura{
+		Label:    "Rune of Power",
+		ActionID: ActionID{SpellID: 63277},
+		Duration: NeverExpires,
+		OnGain: func(aura *Aura, sim *Simulation) {
+			aura.Unit.PseudoStats.DamageDealtMultiplier *= 1.5
+		},
+		OnExpire: func(aura *Aura, sim *Simulation) {
+			aura.Unit.PseudoStats.DamageDealtMultiplier /= 1.5
+		},
+	})
+}
+
+// 2. Shadow Crash (General Vezax)
+// 100% increased magic damage, 100% increased casting speed, 70% reduced mana costs.
+// Note: We use DamageDealtMultiplier here to cover all magic damage simply.
+func ShadowCrashAura(character *Character) *Aura {
+	return character.GetOrRegisterAura(Aura{
+		Label:    "Shadow Crash",
+		ActionID: ActionID{SpellID: 63277},
+		Duration: NeverExpires,
+		OnGain: func(aura *Aura, sim *Simulation) {
+			aura.Unit.PseudoStats.DamageDealtMultiplier *= 2.0
+			aura.Unit.MultiplyCastSpeed(2.0)
+			if aura.Unit.HasManaBar() {
+				aura.Unit.PseudoStats.CostMultiplier -= 0.7
+			}
+		},
+		OnExpire: func(aura *Aura, sim *Simulation) {
+			aura.Unit.PseudoStats.DamageDealtMultiplier /= 2.0
+			aura.Unit.MultiplyCastSpeed(0.5) // The inverse of multiplying by 2.0
+			if aura.Unit.HasManaBar() {
+				aura.Unit.PseudoStats.CostMultiplier += 0.7
+			}
+		},
+	})
+}
+
+// 3. Starlight (Hodir)
+// Increases melee attack speed and spell casting speed by 50%.
+func StarlightAura(character *Character) *Aura {
+	return character.GetOrRegisterAura(Aura{
+		Label:    "Starlight",
+		ActionID: ActionID{SpellID: 62807},
+		Duration: NeverExpires,
+		OnGain: func(aura *Aura, sim *Simulation) {
+			character.MultiplyAttackSpeed(sim, 1.5)
+			aura.Unit.MultiplyCastSpeed(1.5)
+		},
+		OnExpire: func(aura *Aura, sim *Simulation) {
+			character.MultiplyAttackSpeed(sim, 1.0/1.5)
+			aura.Unit.MultiplyCastSpeed(1.0 / 1.5)
+		},
+	})
+}
+
+// increases damage by 10% for each positive or negative charge the player has next to them
+func PolarityShiftAura(character *Character, percentIncrease int32) *Aura {
+	// Converts the raw number (e.g., 20) into a multiplier (e.g., 1.20)
+	damageMultiplier := 1.0 + (float64(percentIncrease) / 100.0)
+
+	return character.GetOrRegisterAura(Aura{
+		Label:    "Polarity Shift",
+		ActionID: ActionID{SpellID: 28089},
+		Duration: NeverExpires,
+		OnGain: func(aura *Aura, sim *Simulation) {
+			aura.Unit.PseudoStats.DamageDealtMultiplier *= damageMultiplier
+		},
+		OnExpire: func(aura *Aura, sim *Simulation) {
+			aura.Unit.PseudoStats.DamageDealtMultiplier /= damageMultiplier
+		},
+	})
+}
+
+// 6. Power Spark (Malygos)
+// This is a STACKING aura. Each spark increases damage by 50%.
+func PowerSparkAura(character *Character) *Aura {
+	return character.GetOrRegisterAura(Aura{
+		Label:     "Power Spark",
+		ActionID:  ActionID{SpellID: 55849},
+		Duration:  NeverExpires,
+		MaxStacks: 10,
+		OnStacksChange: func(aura *Aura, sim *Simulation, oldStacks int32, newStacks int32) {
+			// Safely remove the old multiplier and apply the new one based on stack count
+			oldMultiplier := 1.0 + 0.5*float64(oldStacks)
+			newMultiplier := 1.0 + 0.5*float64(newStacks)
+
+			aura.Unit.PseudoStats.DamageDealtMultiplier = (aura.Unit.PseudoStats.DamageDealtMultiplier / oldMultiplier) * newMultiplier
+		},
+	})
+}
+
+func BattleSquawkAura(character *Character) *Aura {
+	return character.GetOrRegisterAura(Aura{
+		Label:    "Battle Squawk",
+		ActionID: ActionID{SpellID: 23060},
+		Duration: 4 * time.Minute,
+		OnGain: func(aura *Aura, sim *Simulation) {
+			character.MultiplyAttackSpeed(sim, 1.05)
+		},
+		OnExpire: func(aura *Aura, sim *Simulation) {
+			character.MultiplyAttackSpeed(sim, 1.0/1.05)
+		},
+	})
 }

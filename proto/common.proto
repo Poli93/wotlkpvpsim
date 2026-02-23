@@ -465,6 +465,14 @@ message RaidBuffs {
 	TristateEffect stoneskin_totem = 42;
 	bool retribution_aura = 32;
 	bool strength_of_wrynn = 49;
+	bool fungal_creep = 50;
+	bool essence_of_the_blood_queen = 51;
+	bool power_spark = 52;
+	int32 polarity_shift = 53; 
+	bool starlight = 54;
+	bool shadow_crash = 55;
+	bool rune_of_power = 56;
+	
 
 	// Drums
 	bool drums_of_forgotten_kings = 34;
@@ -488,6 +496,7 @@ message PartyBuffs {
 	bool braided_eternium_chain = 3;
 	bool eye_of_the_night = 4;
 	bool chain_of_the_twilight_owl = 5;
+	bool battle_squawk = 8;
 	
 	// Group buffs
 	int32 mana_tide_totems = 6;
@@ -614,6 +623,7 @@ message Debuffs {
 	int32 hunters_mark = 35;
 
 	bool crystal_yield = 38;
+	bool shadow_sight = 39;
 }
 
 enum MobType {
