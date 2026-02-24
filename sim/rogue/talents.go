@@ -122,6 +122,7 @@ func (rogue *Rogue) slaughterFromTheShadowsMultiplier() float64 {
 	return 1.0 + 0.01*float64(rogue.Talents.SlaughterFromTheShadows)
 }
 
+/*
 func (rogue *Rogue) registerHungerForBlood() {
 	if !rogue.Talents.HungerForBlood {
 		return
@@ -154,6 +155,58 @@ func (rogue *Rogue) registerHungerForBlood() {
 			DefaultCast: core.Cast{
 				GCD: time.Second,
 			},
+		},
+		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
+			rogue.HungerForBloodAura.Activate(sim)
+		},
+	})
+} */
+
+func (rogue *Rogue) registerHungerForBlood() {
+	if !rogue.Talents.HungerForBlood {
+		return
+	}
+	actionID := core.ActionID{SpellID: 51662}
+	multiplier := 1.05
+	if rogue.HasMajorGlyph(proto.RogueMajorGlyph_GlyphOfHungerForBlood) {
+		multiplier += 0.03
+	}
+	rogue.HungerForBloodAura = rogue.RegisterAura(core.Aura{
+		Label:    "Hunger for Blood",
+		ActionID: actionID,
+		Duration: time.Minute,
+		OnGain: func(aura *core.Aura, sim *core.Simulation) {
+			rogue.PseudoStats.DamageDealtMultiplier *= multiplier
+		},
+		OnExpire: func(aura *core.Aura, sim *core.Simulation) {
+			rogue.PseudoStats.DamageDealtMultiplier *= 1 / multiplier
+		},
+	})
+
+	rogue.HungerForBlood = rogue.RegisterSpell(core.SpellConfig{
+		ActionID: actionID,
+		Flags:    core.SpellFlagAPL,
+
+		EnergyCost: core.EnergyCostOptions{
+			Cost: 15,
+		},
+		Cast: core.CastConfig{
+			DefaultCast: core.Cast{
+				GCD: time.Second,
+			},
+		},
+		// Added missing validation check for bleeds
+		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
+			// 1. Check if the user toggled the UI option to assume bleeds are always active
+			if rogue.Options.AssumeBleedActive {
+				return true
+			}
+
+			// 2. Otherwise, check if the Rogue's own bleed DoTs are actively ticking on the target
+			garroteActive := rogue.Garrote != nil && rogue.Garrote.Dot(target) != nil && rogue.Garrote.Dot(target).IsActive()
+			ruptureActive := rogue.Rupture != nil && rogue.Rupture.Dot(target) != nil && rogue.Rupture.Dot(target).IsActive()
+
+			return garroteActive || ruptureActive
 		},
 		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
 			rogue.HungerForBloodAura.Activate(sim)

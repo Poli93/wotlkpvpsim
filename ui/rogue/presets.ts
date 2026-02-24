@@ -184,6 +184,7 @@ export const DefaultOptions = RogueOptions.create({
 	startingOverkillDuration: 20,
 	vanishBreakTime: 0.1,
 	honorOfThievesCritRate: 400,
+	assumeBleedActive: true,
 });
 
 export const DefaultConsumes = Consumes.create({

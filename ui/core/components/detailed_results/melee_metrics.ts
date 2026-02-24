@@ -47,7 +47,7 @@ export class MeleeMetricsTable extends MetricsTable<ActionMetrics> {
 			},
 			{
 				name: 'DPR',
-				tooltip: 'Damage Per Resource Spent',
+				tooltip: 'Damage / Avg Resource Cost',
 				getValue: (metric: ActionMetrics) => metric.dpr,
 				getDisplayString: (metric: ActionMetrics) => metric.dpr.toFixed(1)
 			},
