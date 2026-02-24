@@ -303,20 +303,24 @@ var PlayerOptionsSubtletyID = &proto.Player_Rogue{
 }
 
 var DeadlyInstant = &proto.Rogue_Options{
-	MhImbue: proto.Rogue_Options_DeadlyPoison,
-	OhImbue: proto.Rogue_Options_InstantPoison,
+	MhImbue:           proto.Rogue_Options_DeadlyPoison,
+	OhImbue:           proto.Rogue_Options_InstantPoison,
+	AssumeBleedActive: true,
 }
 var InstantDeadly = &proto.Rogue_Options{
-	MhImbue: proto.Rogue_Options_InstantPoison,
-	OhImbue: proto.Rogue_Options_DeadlyPoison,
+	MhImbue:           proto.Rogue_Options_InstantPoison,
+	OhImbue:           proto.Rogue_Options_DeadlyPoison,
+	AssumeBleedActive: true,
 }
 var InstantInstant = &proto.Rogue_Options{
-	MhImbue: proto.Rogue_Options_InstantPoison,
-	OhImbue: proto.Rogue_Options_InstantPoison,
+	MhImbue:           proto.Rogue_Options_InstantPoison,
+	OhImbue:           proto.Rogue_Options_InstantPoison,
+	AssumeBleedActive: true,
 }
 var DeadlyDeadly = &proto.Rogue_Options{
-	MhImbue: proto.Rogue_Options_DeadlyPoison,
-	OhImbue: proto.Rogue_Options_DeadlyPoison,
+	MhImbue:           proto.Rogue_Options_DeadlyPoison,
+	OhImbue:           proto.Rogue_Options_DeadlyPoison,
+	AssumeBleedActive: true,
 }
 
 var FullConsumes = &proto.Consumes{
