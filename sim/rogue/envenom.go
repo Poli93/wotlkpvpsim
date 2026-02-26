@@ -59,8 +59,8 @@ func (rogue *Rogue) registerEnvenom() {
 			// - the aura is active even if the attack fails to land
 			// - the aura is applied before the hit effect
 			// See: https://github.com/where-fore/rogue-wotlk/issues/32
-			rogue.EnvenomAura.Duration = time.Second * time.Duration(1+comboPoints)
-			rogue.EnvenomAura.Activate(sim)
+			//rogue.EnvenomAura.Duration = time.Second * time.Duration(1+comboPoints)
+			//rogue.EnvenomAura.Activate(sim)
 
 			dp := rogue.DeadlyPoison.Dot(target)
 			// - 215 base is scaled by consumed doses (<= comboPoints)
@@ -85,6 +85,10 @@ func (rogue *Rogue) registerEnvenom() {
 			}
 
 			spell.DealDamage(sim, result)
+
+			// moved to mimic warmane behavior, applies after the spell is casted
+			rogue.EnvenomAura.Duration = time.Second * time.Duration(1+comboPoints)
+			rogue.EnvenomAura.Activate(sim)
 		},
 	})
 }
