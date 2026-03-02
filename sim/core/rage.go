@@ -125,7 +125,8 @@ func (rb *rageBar) AddRage(sim *Simulation, amount float64, metrics *ResourceMet
 
 	rb.currentRage = newRage
 	if !sim.Options.Interactive {
-		rb.unit.Rotation.DoNextAction(sim)
+		//rb.unit.Rotation.DoNextAction(sim)
+		rb.unit.ReactToEvent(sim) // RotationTimer
 	}
 }
 

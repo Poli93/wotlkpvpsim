@@ -217,6 +217,10 @@ func (apl *APLRotation) DoNextAction(sim *Simulation) {
 		return
 	}
 
+	if !apl.unit.RotationTimer.IsReady(sim) {
+		return
+	}
+
 	i := 0
 	apl.inLoop = true
 
@@ -236,7 +240,8 @@ func (apl *APLRotation) DoNextAction(sim *Simulation) {
 	gcdReady := apl.unit.GCD.IsReady(sim)
 	if gcdReady {
 		//apl.unit.WaitUntil(sim, sim.CurrentTime+time.Millisecond*50)
-		apl.unit.WaitUntil(sim, sim.CurrentTime+apl.unit.ReactionTime) // spellQueueWindow sys
+		//apl.unit.WaitUntil(sim, sim.CurrentTime+apl.unit.ReactionTime) // spellQueueWindow sys
+		apl.unit.SetRotationTimer(sim, sim.CurrentTime+apl.unit.ReactionTime) // SQW + RotationTimer
 	}
 }
 
