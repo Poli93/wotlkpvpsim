@@ -26,7 +26,7 @@ func (rot *APLRotation) newActionCastSpell(config *proto.APLActionCastSpell) APL
 	}
 }
 func (action *APLActionCastSpell) IsReady(sim *Simulation) bool {
-	return action.spell.CanCast(sim, action.target.Get()) && (!action.spell.Flags.Matches(SpellFlagMCD) || action.spell.Unit.GCD.IsReady(sim))
+	return action.spell.CanCast(sim, action.target.Get()) && (!action.spell.Flags.Matches(SpellFlagMCD) || action.spell.Flags.Matches(SpellFlagReactive) || action.spell.Unit.GCD.IsReady(sim))
 }
 func (action *APLActionCastSpell) Execute(sim *Simulation) {
 	action.spell.Cast(sim, action.target.Get())
@@ -244,8 +244,12 @@ func (action *APLActionAutocastOtherCooldowns) IsReady(sim *Simulation) bool {
 
 	// Explicitly check for GCD because MCDs are usually desired to be cast immediately
 	// before the next spell, rather than immediately after the previous spell. This is
-	// true even for MCDs which do not require the GCD.
-	return action.nextReadyMCD != nil && action.character.GCD.IsReady(sim)
+	// true even for MCDs which do not require the GCD. The one exception to this rule
+	// is Engineering explosives, which should instead be cast right *after* incurring
+	// a GCD, since they are off-GCD but have small cast times.
+	//return (action.nextReadyMCD != nil) && ((action.character.GCD.IsReady(sim) != action.nextReadyMCD.Type.Matches(CooldownTypeExplosive)) || //action.nextReadyMCD.Spell.Flags.Matches(SpellFlagReactive))
+	// Explosives TBD
+	return (action.nextReadyMCD != nil) && (action.character.GCD.IsReady(sim) || action.nextReadyMCD.Spell.Flags.Matches(SpellFlagReactive))
 }
 func (action *APLActionAutocastOtherCooldowns) Execute(sim *Simulation) {
 	action.nextReadyMCD.tryActivateHelper(sim, action.character)

@@ -37,7 +37,8 @@ func (warrior *Warrior) registerBloodrageCD() {
 	})
 
 	warrior.AddMajorCooldown(core.MajorCooldown{
-		Spell: brSpell,
+		Spell:              brSpell,
+		AllowSpellQueueing: true,
 		ShouldActivate: func(sim *core.Simulation, character *core.Character) bool {
 			return warrior.CurrentRage() < 70
 		},
