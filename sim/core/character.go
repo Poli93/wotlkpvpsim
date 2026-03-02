@@ -103,7 +103,8 @@ func NewCharacter(party *Party, partyIndex int, player *proto.Player) Character 
 			StatDependencyManager: stats.NewStatDependencyManager(),
 
 			//ReactionTime:         max(0, time.Duration(player.ReactionTimeMs)*time.Millisecond),
-			ReactionTime:         time.Duration(max(player.ReactionTimeMs, 10)) * time.Millisecond, // spellQueueWindow
+			//ReactionTime:         time.Duration(max(player.ReactionTimeMs, 10)) * time.Millisecond, // spellQueueWindow
+			ReactionTime:         time.Duration(max(player.ReactionTimeMs, 0)) * time.Millisecond, // spellQueueWindow
 			ChannelClipDelay:     max(0, time.Duration(player.ChannelClipDelayMs)*time.Millisecond),
 			DistanceFromTarget:   player.DistanceFromTarget,
 			NibelungAverageCasts: player.NibelungAverageCasts,
