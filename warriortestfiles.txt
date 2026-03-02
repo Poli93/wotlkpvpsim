@@ -1,0 +1,181 @@
+go test --tags=with_db ./sim/...
+?   	github.com/wowsims/wotlk/sim/common	[no test files]
+ok  	github.com/wowsims/wotlk/sim	(cached)
+?   	github.com/wowsims/wotlk/sim/common/wotlk	[no test files]
+?   	github.com/wowsims/wotlk/sim/common/tbc	[no test files]
+?   	github.com/wowsims/wotlk/sim/core/proto	[no test files]
+ok  	github.com/wowsims/wotlk/sim/core	(cached)
+ok  	github.com/wowsims/wotlk/sim/core/stats	(cached)
+?   	github.com/wowsims/wotlk/sim/deathknight	[no test files]
+?   	github.com/wowsims/wotlk/sim/druid	[no test files]
+?   	github.com/wowsims/wotlk/sim/encounters	[no test files]
+?   	github.com/wowsims/wotlk/sim/encounters/icc	[no test files]
+?   	github.com/wowsims/wotlk/sim/encounters/naxxramas	[no test files]
+?   	github.com/wowsims/wotlk/sim/encounters/toc	[no test files]
+?   	github.com/wowsims/wotlk/sim/encounters/ulduar	[no test files]
+?   	github.com/wowsims/wotlk/sim/lib	[no test files]
+?   	github.com/wowsims/wotlk/sim/paladin	[no test files]
+?   	github.com/wowsims/wotlk/sim/priest	[no test files]
+?   	github.com/wowsims/wotlk/sim/shaman	[no test files]
+?   	github.com/wowsims/wotlk/sim/warrior	[no test files]
+ok  	github.com/wowsims/wotlk/sim/deathknight/dps	37.538s
+ok  	github.com/wowsims/wotlk/sim/deathknight/tank	5.497s
+ok  	github.com/wowsims/wotlk/sim/druid/balance	6.397s
+ok  	github.com/wowsims/wotlk/sim/druid/feral	8.261s
+ok  	github.com/wowsims/wotlk/sim/druid/restoration	1.697s
+ok  	github.com/wowsims/wotlk/sim/druid/tank	3.167s
+--- FAIL: TestBM (0.04s)
+    --- FAIL: TestBM/Settings-Dwarf-p1_sv-Basic-bm-NoBuffs-ShortSingleTarget (0.00s)
+panic: [USER_ERROR] Infinite loop detected, current action:
+	IF = Not(Dot Is Active({SpellID: 49067}))
+	ACTION = Cast Spell({SpellID: 49067, Tag: 1}) [recovered]
+	panic: [USER_ERROR] Infinite loop detected, current action:
+	IF = Not(Dot Is Active({SpellID: 49067}))
+	ACTION = Cast Spell({SpellID: 49067, Tag: 1})
+
+goroutine 34 [running]:
+testing.tRunner.func1.2({0x78af80, 0xc0014266a0})
+	/home/idan/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.23.4.linux-amd64/src/testing/testing.go:1632 +0x230
+testing.tRunner.func1()
+	/home/idan/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.23.4.linux-amd64/src/testing/testing.go:1635 +0x35e
+panic({0x78af80?, 0xc0014266a0?})
+	/home/idan/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.23.4.linux-amd64/src/runtime/panic.go:785 +0x132
+github.com/wowsims/wotlk/sim/core.(*APLRotation).DoNextAction(0xc0000ae790, 0xc0016599e0)
+	/home/idan/wotlk/sim/core/apl.go:229 +0x1e5
+github.com/wowsims/wotlk/sim/core.(*Unit).ReactToEvent(0xc000ca6000, 0xc0016599e0)
+	/home/idan/wotlk/sim/core/gcd.go:79 +0x29
+github.com/wowsims/wotlk/sim/core.(*WeaponAttack).swing(0xc000ca7bd0, 0xc0016599e0)
+	/home/idan/wotlk/sim/core/attack.go:289 +0xf5
+github.com/wowsims/wotlk/sim/core.(*WeaponAttack).trySwing(...)
+	/home/idan/wotlk/sim/core/attack.go:260
+github.com/wowsims/wotlk/sim/core.(*Simulation).advanceWeaponAttacks(0xc0016599e0)
+	/home/idan/wotlk/sim/core/sim.go:514 +0x9b
+github.com/wowsims/wotlk/sim/core.(*Simulation).Step(0xc0016599e0?)
+	/home/idan/wotlk/sim/core/sim.go:474 +0x7d
+github.com/wowsims/wotlk/sim/core.(*Simulation).runPendingActions(...)
+	/home/idan/wotlk/sim/core/sim.go:460
+github.com/wowsims/wotlk/sim/core.(*Simulation).runOnce(0xc0016599e0)
+	/home/idan/wotlk/sim/core/sim.go:351 +0x30
+github.com/wowsims/wotlk/sim/core.(*Simulation).run(0xc0016599e0)
+	/home/idan/wotlk/sim/core/sim.go:295 +0xed
+github.com/wowsims/wotlk/sim/core.runSim(0xc0000cd740, 0x0, 0x0)
+	/home/idan/wotlk/sim/core/sim.go:178 +0x2a9
+github.com/wowsims/wotlk/sim/core.RunSim(...)
+	/home/idan/wotlk/sim/core/sim.go:108
+github.com/wowsims/wotlk/sim/core.RunRaidSim(...)
+	/home/idan/wotlk/sim/core/api.go:49
+github.com/wowsims/wotlk/sim/core.(*IndividualTestSuite).TestDPS(0xc001604c60, {0xc00002a900, 0x3e}, 0xc0000cd740?)
+	/home/idan/wotlk/sim/core/test_suite.go:62 +0xf1
+github.com/wowsims/wotlk/sim/core.RunTestSuite.func2(0xc0000c0820)
+	/home/idan/wotlk/sim/core/test_suite.go:220 +0x32f
+testing.tRunner(0xc0000c0820, 0xc00167aa00)
+	/home/idan/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.23.4.linux-amd64/src/testing/testing.go:1690 +0xf4
+created by testing.(*T).Run in goroutine 3
+	/home/idan/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.23.4.linux-amd64/src/testing/testing.go:1743 +0x390
+FAIL	github.com/wowsims/wotlk/sim/hunter	0.099s
+ok  	github.com/wowsims/wotlk/sim/mage	9.881s
+--- FAIL: TestHoly (0.03s)
+    --- FAIL: TestHoly/Settings-Human-p1-Basic-Default-NoBuffs-ShortSingleTarget (0.00s)
+panic: runtime error: invalid memory address or nil pointer dereference [recovered]
+	panic: runtime error: invalid memory address or nil pointer dereference
+[signal SIGSEGV: segmentation violation code=0x1 addr=0x0 pc=0x6ab775]
+
+goroutine 21 [running]:
+testing.tRunner.func1.2({0x7a4e20, 0x1178200})
+	/home/idan/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.23.4.linux-amd64/src/testing/testing.go:1632 +0x230
+testing.tRunner.func1()
+	/home/idan/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.23.4.linux-amd64/src/testing/testing.go:1635 +0x35e
+panic({0x7a4e20?, 0x1178200?})
+	/home/idan/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.23.4.linux-amd64/src/runtime/panic.go:785 +0x132
+github.com/wowsims/wotlk/sim/core.(*Timer).Set(...)
+	/home/idan/wotlk/sim/core/cooldown.go:41
+github.com/wowsims/wotlk/sim/core.(*Unit).SetRotationTimer(0xc0019d4000?, 0xc0017edc20, 0x0?)
+	/home/idan/wotlk/sim/core/gcd.go:59 +0x35
+github.com/wowsims/wotlk/sim/core.(*Unit).SetGCDTimer(...)
+	/home/idan/wotlk/sim/core/gcd.go:51
+github.com/wowsims/wotlk/sim/core.(*Unit).startPull(0xc001a2e000, 0xc0017edc20)
+	/home/idan/wotlk/sim/core/unit.go:481 +0x65
+github.com/wowsims/wotlk/sim/core.(*Simulation).PrePull.func1(0xc0017edc20)
+	/home/idan/wotlk/sim/core/sim.go:427 +0x54
+github.com/wowsims/wotlk/sim/core.(*Simulation).Step(0xc0017edc20?)
+	/home/idan/wotlk/sim/core/sim.go:503 +0x144
+github.com/wowsims/wotlk/sim/core.(*Simulation).runPendingActions(...)
+	/home/idan/wotlk/sim/core/sim.go:460
+github.com/wowsims/wotlk/sim/core.(*Simulation).runOnce(0xc0017edc20)
+	/home/idan/wotlk/sim/core/sim.go:351 +0x30
+github.com/wowsims/wotlk/sim/core.(*Simulation).run(0xc0017edc20)
+	/home/idan/wotlk/sim/core/sim.go:295 +0xed
+github.com/wowsims/wotlk/sim/core.runSim(0xc00073f000, 0x0, 0x0)
+	/home/idan/wotlk/sim/core/sim.go:178 +0x2a9
+github.com/wowsims/wotlk/sim/core.RunSim(...)
+	/home/idan/wotlk/sim/core/sim.go:108
+github.com/wowsims/wotlk/sim/core.RunRaidSim(...)
+	/home/idan/wotlk/sim/core/api.go:49
+github.com/wowsims/wotlk/sim/core.(*IndividualTestSuite).TestDPS(0xc0018fda40, {0xc0000306e0, 0x42}, 0xc00073f000?)
+	/home/idan/wotlk/sim/core/test_suite.go:62 +0xf1
+github.com/wowsims/wotlk/sim/core.RunTestSuite.func2(0xc00180cb60)
+	/home/idan/wotlk/sim/core/test_suite.go:220 +0x32f
+testing.tRunner(0xc00180cb60, 0xc00197f400)
+	/home/idan/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.23.4.linux-amd64/src/testing/testing.go:1690 +0xf4
+created by testing.(*T).Run in goroutine 20
+	/home/idan/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.23.4.linux-amd64/src/testing/testing.go:1743 +0x390
+FAIL	github.com/wowsims/wotlk/sim/paladin/holy	0.120s
+ok  	github.com/wowsims/wotlk/sim/paladin/protection	3.042s
+ok  	github.com/wowsims/wotlk/sim/paladin/retribution	4.015s
+--- FAIL: TestDisc (0.04s)
+    --- FAIL: TestDisc/Settings-Undead-p1_disc-Disc-disc-NoBuffs-ShortSingleTarget (0.00s)
+panic: runtime error: invalid memory address or nil pointer dereference [recovered]
+	panic: runtime error: invalid memory address or nil pointer dereference
+[signal SIGSEGV: segmentation violation code=0x1 addr=0x0 pc=0x6ab9f5]
+
+goroutine 8 [running]:
+testing.tRunner.func1.2({0x7a0680, 0x117b340})
+	/home/idan/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.23.4.linux-amd64/src/testing/testing.go:1632 +0x230
+testing.tRunner.func1()
+	/home/idan/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.23.4.linux-amd64/src/testing/testing.go:1635 +0x35e
+panic({0x7a0680?, 0x117b340?})
+	/home/idan/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.23.4.linux-amd64/src/runtime/panic.go:785 +0x132
+github.com/wowsims/wotlk/sim/core.(*Timer).Set(...)
+	/home/idan/wotlk/sim/core/cooldown.go:41
+github.com/wowsims/wotlk/sim/core.(*Unit).SetRotationTimer(0xc0016e4000?, 0xc0009be5a0, 0x0?)
+	/home/idan/wotlk/sim/core/gcd.go:59 +0x35
+github.com/wowsims/wotlk/sim/core.(*Unit).SetGCDTimer(...)
+	/home/idan/wotlk/sim/core/gcd.go:51
+github.com/wowsims/wotlk/sim/core.(*Unit).startPull(0xc001708000, 0xc0009be5a0)
+	/home/idan/wotlk/sim/core/unit.go:481 +0x65
+github.com/wowsims/wotlk/sim/core.(*Simulation).PrePull.func1(0xc0009be5a0)
+	/home/idan/wotlk/sim/core/sim.go:427 +0x54
+github.com/wowsims/wotlk/sim/core.(*Simulation).Step(0xc0009be5a0?)
+	/home/idan/wotlk/sim/core/sim.go:503 +0x144
+github.com/wowsims/wotlk/sim/core.(*Simulation).runPendingActions(...)
+	/home/idan/wotlk/sim/core/sim.go:460
+github.com/wowsims/wotlk/sim/core.(*Simulation).runOnce(0xc0009be5a0)
+	/home/idan/wotlk/sim/core/sim.go:351 +0x30
+github.com/wowsims/wotlk/sim/core.(*Simulation).run(0xc0009be5a0)
+	/home/idan/wotlk/sim/core/sim.go:295 +0xed
+github.com/wowsims/wotlk/sim/core.runSim(0xc00099c180, 0x0, 0x0)
+	/home/idan/wotlk/sim/core/sim.go:178 +0x2a9
+github.com/wowsims/wotlk/sim/core.RunSim(...)
+	/home/idan/wotlk/sim/core/sim.go:108
+github.com/wowsims/wotlk/sim/core.RunRaidSim(...)
+	/home/idan/wotlk/sim/core/api.go:49
+github.com/wowsims/wotlk/sim/core.(*IndividualTestSuite).TestDPS(0xc00080c9f0, {0xc000030d70, 0x44}, 0xc00099c180?)
+	/home/idan/wotlk/sim/core/test_suite.go:62 +0xf1
+github.com/wowsims/wotlk/sim/core.RunTestSuite.func2(0xc00096f6c0)
+	/home/idan/wotlk/sim/core/test_suite.go:220 +0x32f
+testing.tRunner(0xc00096f6c0, 0xc0008e72c0)
+	/home/idan/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.23.4.linux-amd64/src/testing/testing.go:1690 +0xf4
+created by testing.(*T).Run in goroutine 6
+	/home/idan/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.23.4.linux-amd64/src/testing/testing.go:1743 +0x390
+FAIL	github.com/wowsims/wotlk/sim/priest/healing	0.107s
+ok  	github.com/wowsims/wotlk/sim/priest/shadow	3.181s
+ok  	github.com/wowsims/wotlk/sim/priest/smite	1.993s
+ok  	github.com/wowsims/wotlk/sim/rogue	26.391s
+ok  	github.com/wowsims/wotlk/sim/shaman/elemental	3.858s
+ok  	github.com/wowsims/wotlk/sim/shaman/enhancement	7.920s
+ok  	github.com/wowsims/wotlk/sim/shaman/restoration	1.353s
+ok  	github.com/wowsims/wotlk/sim/warlock	12.891s
+ok  	github.com/wowsims/wotlk/sim/warrior/dps	6.997s
+ok  	github.com/wowsims/wotlk/sim/warrior/protection	3.411s
+ok  	github.com/wowsims/wotlk/sim/web	(cached)
+FAIL
