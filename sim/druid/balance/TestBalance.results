@@ -104,8 +104,8 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-BlessedRegaliaofUndeadCleansing"
  value: {
-  dps: 4472.80928
-  tps: 4212.79836
+  dps: 4472.82711
+  tps: 4212.8162
  }
 }
 dps_results: {
@@ -245,8 +245,8 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-DreamwalkerGarb"
  value: {
-  dps: 6691.40661
-  tps: 6466.38177
+  dps: 6691.84756
+  tps: 6466.82273
  }
 }
 dps_results: {
@@ -560,8 +560,8 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-Malfurion'sBattlegear"
  value: {
-  dps: 3552.6498
-  tps: 3301.50331
+  dps: 3553.04315
+  tps: 3301.89665
  }
 }
 dps_results: {
@@ -910,8 +910,8 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-UndeadSlayer'sBlessedArmor"
  value: {
-  dps: 3713.04863
-  tps: 3451.33535
+  dps: 3713.06647
+  tps: 3451.35318
  }
 }
 dps_results: {
@@ -952,8 +952,8 @@ dps_results: {
 dps_results: {
  key: "TestBalance-Average-Default"
  value: {
-  dps: 8063.45503
-  tps: 7836.14548
+  dps: 8063.45174
+  tps: 7836.14219
  }
 }
 dps_results: {

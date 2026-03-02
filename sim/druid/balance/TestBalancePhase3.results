@@ -104,8 +104,8 @@ dps_results: {
 dps_results: {
  key: "TestBalancePhase3-AllItems-BlessedRegaliaofUndeadCleansing"
  value: {
-  dps: 8355.67543
-  tps: 8064.89264
+  dps: 8355.71271
+  tps: 8064.92991
  }
 }
 dps_results: {
@@ -245,8 +245,8 @@ dps_results: {
 dps_results: {
  key: "TestBalancePhase3-AllItems-DreamwalkerGarb"
  value: {
-  dps: 8872.93733
-  tps: 8606.25542
+  dps: 8872.968
+  tps: 8606.28608
  }
 }
 dps_results: {
@@ -518,8 +518,8 @@ dps_results: {
 dps_results: {
  key: "TestBalancePhase3-AllItems-LasherweaveBattlegear"
  value: {
-  dps: 5192.77409
-  tps: 4889.95805
+  dps: 5192.80976
+  tps: 4889.99372
  }
 }
 dps_results: {
@@ -560,8 +560,8 @@ dps_results: {
 dps_results: {
  key: "TestBalancePhase3-AllItems-Malfurion'sBattlegear"
  value: {
-  dps: 5697.04867
-  tps: 5398.98807
+  dps: 5697.08434
+  tps: 5399.02374
  }
 }
 dps_results: {
@@ -784,8 +784,8 @@ dps_results: {
 dps_results: {
  key: "TestBalancePhase3-AllItems-SphereofRedDragon'sBlood-37166"
  value: {
-  dps: 10907.27144
-  tps: 10626.69904
+  dps: 10907.42986
+  tps: 10626.85746
  }
 }
 dps_results: {
@@ -910,8 +910,8 @@ dps_results: {
 dps_results: {
  key: "TestBalancePhase3-AllItems-UndeadSlayer'sBlessedArmor"
  value: {
-  dps: 6728.0204
-  tps: 6423.05835
+  dps: 6728.05768
+  tps: 6423.09563
  }
 }
 dps_results: {
@@ -952,8 +952,8 @@ dps_results: {
 dps_results: {
  key: "TestBalancePhase3-Average-Default"
  value: {
-  dps: 11561.16672
-  tps: 11278.73649
+  dps: 11561.16738
+  tps: 11278.73716
  }
 }
 dps_results: {
