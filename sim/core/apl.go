@@ -245,8 +245,18 @@ func (apl *APLRotation) DoNextAction(sim *Simulation) {
 		apl.unit.WaitUntil(sim, sim.CurrentTime + apl.unit.ReactionTime)
 	} */
 	// Schedule the next rotation evaluation based on either the GCD or reaction time (spellQueueWindow system)
-	nextEvaluation := max(apl.unit.NextGCDAt(), sim.CurrentTime+apl.unit.ReactionTime)
-	apl.unit.WaitUntil(sim, nextEvaluation)
+	//nextEvaluation := max(apl.unit.NextGCDAt(), sim.CurrentTime+apl.unit.ReactionTime)
+	//apl.unit.WaitUntil(sim, nextEvaluation)
+	/*
+		Respect rotation delays caused by APL executions when scheduling the
+		next evaluation. This has very minor impacts on pet classes that use
+		WaitUntil() or ExtendGCDUntil() in pet rotations, but fixes Shadow
+		Priest output to be in line with expected values, since channel clip
+		delay is now properly respected. */
+	if apl.unit.RotationTimer.IsReady(sim) {
+		nextEvaluation := max(apl.unit.NextGCDAt(), sim.CurrentTime+apl.unit.ReactionTime)
+		apl.unit.WaitUntil(sim, nextEvaluation)
+	}
 }
 
 func (apl *APLRotation) getNextAction(sim *Simulation) *APLAction {

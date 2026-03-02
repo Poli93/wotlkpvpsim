@@ -225,8 +225,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralTank-AllItems-Deathbringer'sWill-50363"
  value: {
-  dps: 2800.78911
-  tps: 5916.35588
+  dps: 2801.34818
+  tps: 5917.56597
   dtps: 7.24371
  }
 }
@@ -313,8 +313,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralTank-AllItems-EphemeralSnowflake-50260"
  value: {
-  dps: 2645.61904
-  tps: 5599.96368
+  dps: 2645.46664
+  tps: 5599.73782
   dtps: 7.24371
  }
 }
@@ -337,8 +337,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralTank-AllItems-EyeoftheBroodmother-45308"
  value: {
-  dps: 2627.00624
-  tps: 5556.44926
+  dps: 2627.0796
+  tps: 5556.60347
   dtps: 7.24371
  }
 }
@@ -465,8 +465,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralTank-AllItems-Heartpierce-50641"
  value: {
-  dps: 2624.10903
-  tps: 5542.23745
+  dps: 2624.09533
+  tps: 5542.22305
   dtps: 7.24371
  }
 }
@@ -489,16 +489,16 @@ dps_results: {
 dps_results: {
  key: "TestFeralTank-AllItems-IdoloftheCorruptor-45509"
  value: {
-  dps: 2560.47134
-  tps: 5400.73157
+  dps: 2560.54034
+  tps: 5400.87662
   dtps: 7.24371
  }
 }
 dps_results: {
  key: "TestFeralTank-AllItems-IdoloftheCryingMoon-50456"
  value: {
-  dps: 2592.40866
-  tps: 5471.17455
+  dps: 2591.84809
+  tps: 5470.58537
   dtps: 7.24371
  }
 }
@@ -602,8 +602,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralTank-AllItems-LastWord-50179"
  value: {
-  dps: 2634.67814
-  tps: 5566.94938
+  dps: 2636.69888
+  tps: 5570.047
   dtps: 7.24371
  }
 }
@@ -634,16 +634,16 @@ dps_results: {
 dps_results: {
  key: "TestFeralTank-AllItems-Malfurion'sBattlegear"
  value: {
-  dps: 2641.65713
-  tps: 5594.63194
+  dps: 2639.59885
+  tps: 5589.64923
   dtps: 7.24371
  }
 }
 dps_results: {
  key: "TestFeralTank-AllItems-Malfurion'sRegalia"
  value: {
-  dps: 2149.05784
-  tps: 4604.1472
+  dps: 2148.63046
+  tps: 4603.69801
   dtps: 7.24371
  }
 }
@@ -690,8 +690,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralTank-AllItems-NightsongGarb"
  value: {
-  dps: 2088.41233
-  tps: 4490.82226
+  dps: 2087.92746
+  tps: 4489.19632
   dtps: 7.24371
  }
 }
@@ -954,8 +954,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralTank-AllItems-ThunderheartHarness"
  value: {
-  dps: 2082.42815
-  tps: 4554.00245
+  dps: 2082.25189
+  tps: 4553.41052
   dtps: 6.91733
  }
 }
@@ -1010,8 +1010,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralTank-AllItems-TomeofArcanePhenomena-36972"
  value: {
-  dps: 2578.06549
-  tps: 5471.22803
+  dps: 2580.85842
+  tps: 5478.61258
   dtps: 7.24371
  }
 }
@@ -1082,9 +1082,9 @@ dps_results: {
 dps_results: {
  key: "TestFeralTank-Average-Default"
  value: {
-  dps: 2677.7416
-  tps: 5707.20199
-  dtps: 58.75004
+  dps: 2677.64499
+  tps: 5707.00077
+  dtps: 58.76716
  }
 }
 dps_results: {
