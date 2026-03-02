@@ -431,7 +431,7 @@ dps_results: {
 dps_results: {
  key: "TestAffliction-AllItems-MaleficRaiment"
  value: {
-  dps: 8746.17095
+  dps: 8746.16686
   tps: 7768.18363
  }
 }
@@ -494,7 +494,7 @@ dps_results: {
 dps_results: {
  key: "TestAffliction-AllItems-PlagueheartGarb"
  value: {
-  dps: 10993.2811
+  dps: 10993.26042
   tps: 9928.33098
  }
 }

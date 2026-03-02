@@ -46,21 +46,21 @@ character_stats_results: {
 dps_results: {
  key: "TestDestruction-AllItems-Althor'sAbacus-50359"
  value: {
-  dps: 13374.30913
+  dps: 13374.20426
   tps: 11043.09875
  }
 }
 dps_results: {
  key: "TestDestruction-AllItems-Althor'sAbacus-50366"
  value: {
-  dps: 13420.17719
+  dps: 13420.07231
   tps: 11082.28221
  }
 }
 dps_results: {
  key: "TestDestruction-AllItems-AshtongueTalismanofShadows-32493"
  value: {
-  dps: 13001.10997
+  dps: 13001.0051
   tps: 10724.2928
  }
 }
@@ -74,14 +74,14 @@ dps_results: {
 dps_results: {
  key: "TestDestruction-AllItems-Bandit'sInsignia-40371"
  value: {
-  dps: 13001.10997
+  dps: 13001.0051
   tps: 10724.2928
  }
 }
 dps_results: {
  key: "TestDestruction-AllItems-BaubleofTrueBlood-50354"
  value: {
-  dps: 13006.27053
+  dps: 13006.15579
   tps: 10725.93072
   hps: 102.01591
  }
@@ -89,7 +89,7 @@ dps_results: {
 dps_results: {
  key: "TestDestruction-AllItems-BaubleofTrueBlood-50726"
  value: {
-  dps: 13006.27053
+  dps: 13006.15579
   tps: 10725.44921
   hps: 102.01591
  }
@@ -104,7 +104,7 @@ dps_results: {
 dps_results: {
  key: "TestDestruction-AllItems-BlessedRegaliaofUndeadCleansing"
  value: {
-  dps: 10026.07571
+  dps: 10026.0403
   tps: 8157.79198
  }
 }
@@ -125,21 +125,21 @@ dps_results: {
 dps_results: {
  key: "TestDestruction-AllItems-CorpseTongueCoin-50349"
  value: {
-  dps: 13001.10997
+  dps: 13001.0051
   tps: 10724.2928
  }
 }
 dps_results: {
  key: "TestDestruction-AllItems-CorpseTongueCoin-50352"
  value: {
-  dps: 13001.10997
+  dps: 13001.0051
   tps: 10724.2928
  }
 }
 dps_results: {
  key: "TestDestruction-AllItems-CorrodedSkeletonKey-50356"
  value: {
-  dps: 13001.10997
+  dps: 13001.0051
   tps: 10724.2928
   hps: 64
  }
@@ -154,63 +154,63 @@ dps_results: {
 dps_results: {
  key: "TestDestruction-AllItems-DarkmoonCard:Berserker!-42989"
  value: {
-  dps: 13152.86377
+  dps: 13152.7589
   tps: 10860.92915
  }
 }
 dps_results: {
  key: "TestDestruction-AllItems-DarkmoonCard:Death-42990"
  value: {
-  dps: 13218.87092
+  dps: 13218.76605
   tps: 10927.5383
  }
 }
 dps_results: {
  key: "TestDestruction-AllItems-DarkmoonCard:Greatness-44255"
  value: {
-  dps: 13092.41906
+  dps: 13092.31418
   tps: 10807.28328
  }
 }
 dps_results: {
  key: "TestDestruction-AllItems-Death'sChoice-47464"
  value: {
-  dps: 13001.10997
+  dps: 13001.0051
   tps: 10724.2928
  }
 }
 dps_results: {
  key: "TestDestruction-AllItems-DeathKnight'sAnguish-38212"
  value: {
-  dps: 13044.5711
+  dps: 13044.46622
   tps: 10763.43496
  }
 }
 dps_results: {
  key: "TestDestruction-AllItems-Deathbringer'sWill-50362"
  value: {
-  dps: 13001.10997
+  dps: 13001.0051
   tps: 10724.2928
  }
 }
 dps_results: {
  key: "TestDestruction-AllItems-Deathbringer'sWill-50363"
  value: {
-  dps: 13001.10997
+  dps: 13001.0051
   tps: 10724.2928
  }
 }
 dps_results: {
  key: "TestDestruction-AllItems-DeathbringerGarb"
  value: {
-  dps: 10787.51073
+  dps: 10787.42629
   tps: 8792.07994
  }
 }
 dps_results: {
  key: "TestDestruction-AllItems-Defender'sCode-40257"
  value: {
-  dps: 13001.10997
+  dps: 13001.0051
   tps: 10724.2928
  }
 }
@@ -224,7 +224,7 @@ dps_results: {
 dps_results: {
  key: "TestDestruction-AllItems-DislodgedForeignObject-50353"
  value: {
-  dps: 13654.73488
+  dps: 13654.63001
   tps: 11297.4949
  }
 }
@@ -259,14 +259,14 @@ dps_results: {
 dps_results: {
  key: "TestDestruction-AllItems-EphemeralSnowflake-50260"
  value: {
-  dps: 13132.736
+  dps: 13132.63113
   tps: 10844.65698
  }
 }
 dps_results: {
  key: "TestDestruction-AllItems-EssenceofGossamer-37220"
  value: {
-  dps: 13001.10997
+  dps: 13001.0051
   tps: 10724.2928
  }
 }
@@ -280,35 +280,35 @@ dps_results: {
 dps_results: {
  key: "TestDestruction-AllItems-ExtractofNecromanticPower-40373"
  value: {
-  dps: 13222.13838
+  dps: 13222.0335
   tps: 10929.99644
  }
 }
 dps_results: {
  key: "TestDestruction-AllItems-EyeoftheBroodmother-45308"
  value: {
-  dps: 13377.50921
+  dps: 13377.40434
   tps: 11051.14233
  }
 }
 dps_results: {
  key: "TestDestruction-AllItems-Figurine-SapphireOwl-42413"
  value: {
-  dps: 13022.78246
+  dps: 13022.67759
   tps: 10743.80693
  }
 }
 dps_results: {
  key: "TestDestruction-AllItems-ForethoughtTalisman-40258"
  value: {
-  dps: 13232.53515
+  dps: 13232.43028
   tps: 10921.98656
  }
 }
 dps_results: {
  key: "TestDestruction-AllItems-ForgeEmber-37660"
  value: {
-  dps: 13302.18234
+  dps: 13302.07747
   tps: 10986.29802
  }
 }
@@ -329,56 +329,56 @@ dps_results: {
 dps_results: {
  key: "TestDestruction-AllItems-FuryoftheFiveFlights-40431"
  value: {
-  dps: 13001.10997
+  dps: 13001.0051
   tps: 10724.2928
  }
 }
 dps_results: {
  key: "TestDestruction-AllItems-FuturesightRune-38763"
  value: {
-  dps: 13182.69009
+  dps: 13182.50838
   tps: 10879.44031
  }
 }
 dps_results: {
  key: "TestDestruction-AllItems-Gladiator'sFelshroud"
  value: {
-  dps: 10516.94628
+  dps: 10516.89457
   tps: 8558.61791
  }
 }
 dps_results: {
  key: "TestDestruction-AllItems-GlowingTwilightScale-54573"
  value: {
-  dps: 13397.24316
+  dps: 13397.13829
   tps: 11062.69048
  }
 }
 dps_results: {
  key: "TestDestruction-AllItems-GlowingTwilightScale-54589"
  value: {
-  dps: 13449.36595
+  dps: 13449.26107
   tps: 11107.21714
  }
 }
 dps_results: {
  key: "TestDestruction-AllItems-GnomishLightningGenerator-41121"
  value: {
-  dps: 13121.38068
+  dps: 13121.27581
   tps: 10834.462
  }
 }
 dps_results: {
  key: "TestDestruction-AllItems-Gul'dan'sRegalia"
  value: {
-  dps: 11198.3788
+  dps: 11198.36245
   tps: 9086.73071
  }
 }
 dps_results: {
  key: "TestDestruction-AllItems-IllustrationoftheDragonSoul-40432"
  value: {
-  dps: 13410.08227
+  dps: 13409.9774
   tps: 11073.3889
  }
 }
@@ -420,28 +420,28 @@ dps_results: {
 dps_results: {
  key: "TestDestruction-AllItems-Lavanthor'sTalisman-37872"
  value: {
-  dps: 13001.10997
+  dps: 13001.0051
   tps: 10724.2928
  }
 }
 dps_results: {
  key: "TestDestruction-AllItems-MajesticDragonFigurine-40430"
  value: {
-  dps: 13239.99069
+  dps: 13239.88582
   tps: 10928.18301
  }
 }
 dps_results: {
  key: "TestDestruction-AllItems-MaleficRaiment"
  value: {
-  dps: 8361.18911
+  dps: 8361.17277
   tps: 6690.08691
  }
 }
 dps_results: {
  key: "TestDestruction-AllItems-MeteoriteWhetstone-37390"
  value: {
-  dps: 13107.41563
+  dps: 13107.31076
   tps: 10819.99504
  }
 }
@@ -455,7 +455,7 @@ dps_results: {
 dps_results: {
  key: "TestDestruction-AllItems-OfferingofSacrifice-37638"
  value: {
-  dps: 13001.10997
+  dps: 13001.0051
   tps: 10724.2928
  }
 }
@@ -476,28 +476,28 @@ dps_results: {
 dps_results: {
  key: "TestDestruction-AllItems-PetrifiedScarab-21685"
  value: {
-  dps: 13001.10997
+  dps: 13001.0051
   tps: 10724.2928
  }
 }
 dps_results: {
  key: "TestDestruction-AllItems-PetrifiedTwilightScale-54571"
  value: {
-  dps: 13001.10997
+  dps: 13001.0051
   tps: 10724.2928
  }
 }
 dps_results: {
  key: "TestDestruction-AllItems-PetrifiedTwilightScale-54591"
  value: {
-  dps: 13001.10997
+  dps: 13001.0051
   tps: 10724.2928
  }
 }
 dps_results: {
  key: "TestDestruction-AllItems-PlagueheartGarb"
  value: {
-  dps: 10179.3632
+  dps: 10179.32778
   tps: 8249.53005
  }
 }
@@ -518,21 +518,21 @@ dps_results: {
 dps_results: {
  key: "TestDestruction-AllItems-PurifiedShardoftheGods"
  value: {
-  dps: 13001.10997
+  dps: 13001.0051
   tps: 10724.2928
  }
 }
 dps_results: {
  key: "TestDestruction-AllItems-ReignoftheDead-47316"
  value: {
-  dps: 13526.42335
+  dps: 13526.31847
   tps: 11210.1717
  }
 }
 dps_results: {
  key: "TestDestruction-AllItems-ReignoftheDead-47477"
  value: {
-  dps: 13597.19713
+  dps: 13597.09225
   tps: 11275.49505
  }
 }
@@ -553,63 +553,63 @@ dps_results: {
 dps_results: {
  key: "TestDestruction-AllItems-RuneofRepulsion-40372"
  value: {
-  dps: 13001.10997
+  dps: 13001.0051
   tps: 10724.2928
  }
 }
 dps_results: {
  key: "TestDestruction-AllItems-SealofthePantheon-36993"
  value: {
-  dps: 13001.10997
+  dps: 13001.0051
   tps: 10724.2928
  }
 }
 dps_results: {
  key: "TestDestruction-AllItems-ShinyShardoftheGods"
  value: {
-  dps: 13001.10997
+  dps: 13001.0051
   tps: 10719.88415
  }
 }
 dps_results: {
  key: "TestDestruction-AllItems-Sindragosa'sFlawlessFang-50361"
  value: {
-  dps: 13001.10997
+  dps: 13001.0051
   tps: 10724.2928
  }
 }
 dps_results: {
  key: "TestDestruction-AllItems-SliverofPureIce-50339"
  value: {
-  dps: 13330.52599
+  dps: 13330.42112
   tps: 11009.75074
  }
 }
 dps_results: {
  key: "TestDestruction-AllItems-SliverofPureIce-50346"
  value: {
-  dps: 13372.22422
+  dps: 13372.11935
   tps: 11045.77372
  }
 }
 dps_results: {
  key: "TestDestruction-AllItems-SoulPreserver-37111"
  value: {
-  dps: 13157.47834
+  dps: 13157.37346
   tps: 10857.86967
  }
 }
 dps_results: {
  key: "TestDestruction-AllItems-SouloftheDead-40382"
  value: {
-  dps: 13130.76656
+  dps: 13130.66168
   tps: 10845.04934
  }
 }
 dps_results: {
  key: "TestDestruction-AllItems-SparkofLife-37657"
  value: {
-  dps: 13051.27188
+  dps: 13051.16701
   tps: 10762.92813
  }
 }
@@ -644,21 +644,21 @@ dps_results: {
 dps_results: {
  key: "TestDestruction-AllItems-TalismanofTrollDivinity-37734"
  value: {
-  dps: 13099.88683
+  dps: 13099.78195
   tps: 10808.66639
  }
 }
 dps_results: {
  key: "TestDestruction-AllItems-TearsoftheVanquished-47215"
  value: {
-  dps: 13041.74502
+  dps: 13041.64014
   tps: 10760.38788
  }
 }
 dps_results: {
  key: "TestDestruction-AllItems-TheGeneral'sHeart-45507"
  value: {
-  dps: 13001.10997
+  dps: 13001.0051
   tps: 10724.2928
  }
 }
@@ -672,14 +672,14 @@ dps_results: {
 dps_results: {
  key: "TestDestruction-AllItems-TinyAbominationinaJar-50351"
  value: {
-  dps: 13009.45607
+  dps: 13009.34439
   tps: 10724.2928
  }
 }
 dps_results: {
  key: "TestDestruction-AllItems-TinyAbominationinaJar-50706"
  value: {
-  dps: 13009.45607
+  dps: 13009.34439
   tps: 10724.2928
  }
 }
@@ -756,14 +756,14 @@ dps_results: {
 dps_results: {
  key: "TestDestruction-Settings-Orc-p4_destro-Destruction Warlock-destro-NoBuffs-LongMultiTarget"
  value: {
-  dps: 8189.26019
+  dps: 8189.20498
   tps: 9196.04931
  }
 }
 dps_results: {
  key: "TestDestruction-Settings-Orc-p4_destro-Destruction Warlock-destro-NoBuffs-LongSingleTarget"
  value: {
-  dps: 8021.10143
+  dps: 8021.04622
   tps: 6846.63121
  }
 }
