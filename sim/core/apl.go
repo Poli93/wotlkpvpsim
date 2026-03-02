@@ -237,12 +237,16 @@ func (apl *APLRotation) DoNextAction(sim *Simulation) {
 		apl.unit.Log(sim, "No available actions!")
 	}
 
-	gcdReady := apl.unit.GCD.IsReady(sim)
+	/* gcdReady := apl.unit.GCD.IsReady(sim)
 	if gcdReady {
 		//apl.unit.WaitUntil(sim, sim.CurrentTime+time.Millisecond*50)
 		//apl.unit.WaitUntil(sim, sim.CurrentTime+apl.unit.ReactionTime) // spellQueueWindow sys
-		apl.unit.SetRotationTimer(sim, sim.CurrentTime+apl.unit.ReactionTime) // SQW + RotationTimer
-	}
+		//apl.unit.SetRotationTimer(sim, sim.CurrentTime+apl.unit.ReactionTime) // SQW + RotationTimer
+		apl.unit.WaitUntil(sim, sim.CurrentTime + apl.unit.ReactionTime)
+	} */
+	// Schedule the next rotation evaluation based on either the GCD or reaction time (spellQueueWindow system)
+	nextEvaluation := max(apl.unit.NextGCDAt(), sim.CurrentTime+apl.unit.ReactionTime)
+	apl.unit.WaitUntil(sim, nextEvaluation)
 }
 
 func (apl *APLRotation) getNextAction(sim *Simulation) *APLAction {
