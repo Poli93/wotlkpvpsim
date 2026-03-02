@@ -46,8 +46,8 @@ character_stats_results: {
 dps_results: {
  key: "TestShadow-AllItems-AbsolutionRegalia"
  value: {
-  dps: 5198.4049
-  tps: 5034.97983
+  dps: 5198.3994
+  tps: 5034.97434
  }
 }
 dps_results: {
@@ -784,8 +784,8 @@ dps_results: {
 dps_results: {
  key: "TestShadow-AllItems-VestmentsofAbsolution"
  value: {
-  dps: 5074.96799
-  tps: 4909.11238
+  dps: 5074.96494
+  tps: 4909.10933
  }
 }
 dps_results: {
@@ -812,8 +812,8 @@ dps_results: {
 dps_results: {
  key: "TestShadow-Average-Default"
  value: {
-  dps: 7330.38672
-  tps: 7129.19806
+  dps: 7330.38669
+  tps: 7129.19803
  }
 }
 dps_results: {
@@ -840,15 +840,15 @@ dps_results: {
 dps_results: {
  key: "TestShadow-Settings-Draenei-p1-Basic-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 3771.89001
-  tps: 4565.4913
+  dps: 3857.49971
+  tps: 4650.57757
  }
 }
 dps_results: {
  key: "TestShadow-Settings-Draenei-p1-Basic-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 3771.89001
-  tps: 3719.66919
+  dps: 3857.49971
+  tps: 3804.75546
  }
 }
 dps_results: {
@@ -882,15 +882,15 @@ dps_results: {
 dps_results: {
  key: "TestShadow-Settings-Draenei-p1-Clipping-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 3771.89001
-  tps: 4565.4913
+  dps: 3857.49971
+  tps: 4650.57757
  }
 }
 dps_results: {
  key: "TestShadow-Settings-Draenei-p1-Clipping-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 3771.89001
-  tps: 3719.66919
+  dps: 3857.49971
+  tps: 3804.75546
  }
 }
 dps_results: {
@@ -924,15 +924,15 @@ dps_results: {
 dps_results: {
  key: "TestShadow-Settings-Draenei-p1-Ideal-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 3771.89001
-  tps: 4565.4913
+  dps: 3857.49971
+  tps: 4650.57757
  }
 }
 dps_results: {
  key: "TestShadow-Settings-Draenei-p1-Ideal-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 3771.89001
-  tps: 3719.66919
+  dps: 3857.49971
+  tps: 3804.75546
  }
 }
 dps_results: {
@@ -966,15 +966,15 @@ dps_results: {
 dps_results: {
  key: "TestShadow-Settings-NightElf-p1-Basic-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 3762.42605
-  tps: 4556.25585
+  dps: 3850.96825
+  tps: 4644.45973
  }
 }
 dps_results: {
  key: "TestShadow-Settings-NightElf-p1-Basic-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 3762.42605
-  tps: 3710.10481
+  dps: 3850.96825
+  tps: 3798.30868
  }
 }
 dps_results: {
@@ -1008,15 +1008,15 @@ dps_results: {
 dps_results: {
  key: "TestShadow-Settings-NightElf-p1-Clipping-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 3762.42605
-  tps: 4556.25585
+  dps: 3850.96825
+  tps: 4644.45973
  }
 }
 dps_results: {
  key: "TestShadow-Settings-NightElf-p1-Clipping-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 3762.42605
-  tps: 3710.10481
+  dps: 3850.96825
+  tps: 3798.30868
  }
 }
 dps_results: {
@@ -1050,15 +1050,15 @@ dps_results: {
 dps_results: {
  key: "TestShadow-Settings-NightElf-p1-Ideal-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 3762.42605
-  tps: 4556.25585
+  dps: 3850.96825
+  tps: 4644.45973
  }
 }
 dps_results: {
  key: "TestShadow-Settings-NightElf-p1-Ideal-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 3762.42605
-  tps: 3710.10481
+  dps: 3850.96825
+  tps: 3798.30868
  }
 }
 dps_results: {
@@ -1092,15 +1092,15 @@ dps_results: {
 dps_results: {
  key: "TestShadow-Settings-Undead-p1-Basic-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 3767.38471
-  tps: 4559.83063
+  dps: 3853.93364
+  tps: 4646.13872
  }
 }
 dps_results: {
  key: "TestShadow-Settings-Undead-p1-Basic-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 3767.38471
-  tps: 3714.93156
+  dps: 3853.93364
+  tps: 3801.23964
  }
 }
 dps_results: {
@@ -1134,15 +1134,15 @@ dps_results: {
 dps_results: {
  key: "TestShadow-Settings-Undead-p1-Clipping-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 3767.38471
-  tps: 4559.83063
+  dps: 3853.93364
+  tps: 4646.13872
  }
 }
 dps_results: {
  key: "TestShadow-Settings-Undead-p1-Clipping-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 3767.38471
-  tps: 3714.93156
+  dps: 3853.93364
+  tps: 3801.23964
  }
 }
 dps_results: {
@@ -1176,15 +1176,15 @@ dps_results: {
 dps_results: {
  key: "TestShadow-Settings-Undead-p1-Ideal-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 3767.38471
-  tps: 4559.83063
+  dps: 3853.93364
+  tps: 4646.13872
  }
 }
 dps_results: {
  key: "TestShadow-Settings-Undead-p1-Ideal-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 3767.38471
-  tps: 3714.93156
+  dps: 3853.93364
+  tps: 3801.23964
  }
 }
 dps_results: {
