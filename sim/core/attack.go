@@ -266,7 +266,12 @@ func (wa *WeaponAttack) swing(sim *Simulation) time.Duration {
 	if wa.replaceSwing != nil {
 		// Need to check APL here to allow last-moment HS queue casts.
 		//wa.unit.Rotation.DoNextAction(sim)
-		wa.unit.ReactToEvent(sim) // RotationTimer
+		//wa.unit.ReactToEvent(sim) // RotationTimer
+		// need to fix Maul implementation too then
+		wa.unit.RotationTimer.Reset()
+		wa.unit.Rotation.DoNextAction(sim)
+
+		//wa.unit.RotationTimer.Set(oldTimer)
 
 		// Need to check this again in case the DoNextAction call swapped items.
 		if wa.replaceSwing != nil {

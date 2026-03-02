@@ -37,7 +37,7 @@ type Warrior struct {
 	Ymirjar4pcProcAura   *core.Aura
 
 	// Reaction time values
-	reactionTime       time.Duration
+	//reactionTime       time.Duration
 	lastBloodsurgeProc time.Duration
 	lastOverpowerProc  time.Duration
 	LastAMTick         time.Duration
