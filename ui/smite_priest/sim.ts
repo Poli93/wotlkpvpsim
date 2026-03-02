@@ -103,6 +103,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecSmitePriest, {
 	otherInputs: {
 		inputs: [
 			OtherInputs.TankAssignment,
+			OtherInputs.ReactionTime,
 		],
 	},
 	encounterPicker: {

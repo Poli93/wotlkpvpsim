@@ -64,6 +64,9 @@ func NewPet(name string, owner *Character, baseStats stats.Stats, statInheritanc
 				Metrics:     NewUnitMetrics(),
 
 				StatDependencyManager: stats.NewStatDependencyManager(),
+
+				// questionable (spellQueueWindow)
+				ReactionTime: owner.ReactionTime,
 			},
 			Name:       name,
 			Party:      owner.Party,

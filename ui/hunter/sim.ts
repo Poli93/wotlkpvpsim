@@ -239,6 +239,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecHunter, {
 			OtherInputs.TankAssignment,
 			OtherInputs.DistanceFromTarget,
 			OtherInputs.InFrontOfTarget,
+			OtherInputs.ReactionTime,
 		],
 	},
 	encounterPicker: {

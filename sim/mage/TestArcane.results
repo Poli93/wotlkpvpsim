@@ -104,8 +104,8 @@ dps_results: {
 dps_results: {
  key: "TestArcane-AllItems-Bloodmage'sRegalia"
  value: {
-  dps: 11111.83929
-  tps: 6813.12566
+  dps: 11094.61981
+  tps: 6802.12846
  }
 }
 dps_results: {
@@ -210,15 +210,15 @@ dps_results: {
 dps_results: {
  key: "TestArcane-AllItems-DislodgedForeignObject-50348"
  value: {
-  dps: 11226.12349
-  tps: 6874.55909
+  dps: 11212.52298
+  tps: 6865.70924
  }
 }
 dps_results: {
  key: "TestArcane-AllItems-DislodgedForeignObject-50353"
  value: {
-  dps: 11130.83002
-  tps: 6815.19874
+  dps: 11123.86376
+  tps: 6814.55141
  }
 }
 dps_results: {
@@ -679,8 +679,8 @@ dps_results: {
 dps_results: {
  key: "TestArcane-AllItems-TempestRegalia"
  value: {
-  dps: 6489.38829
-  tps: 4005.76891
+  dps: 6499.836
+  tps: 4012.27293
  }
 }
 dps_results: {
@@ -735,8 +735,8 @@ dps_results: {
 dps_results: {
  key: "TestArcane-AllItems-TomeofArcanePhenomena-36972"
  value: {
-  dps: 10703.8483
-  tps: 6554.95279
+  dps: 10702.96332
+  tps: 6554.42179
  }
 }
 dps_results: {
@@ -763,8 +763,8 @@ dps_results: {
 dps_results: {
  key: "TestArcane-Average-Default"
  value: {
-  dps: 10950.61842
-  tps: 6704.39209
+  dps: 10950.60021
+  tps: 6704.39283
  }
 }
 dps_results: {
@@ -791,15 +791,15 @@ dps_results: {
 dps_results: {
  key: "TestArcane-Settings-Troll-p3_arcane_alliance-Arcane-arcane-NoBuffs-LongMultiTarget"
  value: {
-  dps: 5725.29643
-  tps: 4879.1131
+  dps: 5723.26611
+  tps: 4878.23521
  }
 }
 dps_results: {
  key: "TestArcane-Settings-Troll-p3_arcane_alliance-Arcane-arcane-NoBuffs-LongSingleTarget"
  value: {
-  dps: 5725.29643
-  tps: 3519.10108
+  dps: 5723.26611
+  tps: 3518.11715
  }
 }
 dps_results: {
@@ -819,8 +819,8 @@ dps_results: {
 dps_results: {
  key: "TestArcane-Settings-Troll-p3_arcane_alliance-Arcane-arcane_aoe-FullBuffs-LongSingleTarget"
  value: {
-  dps: 2354.49343
-  tps: 1550.79371
+  dps: 2355.56439
+  tps: 1551.67525
  }
 }
 dps_results: {
@@ -840,8 +840,8 @@ dps_results: {
 dps_results: {
  key: "TestArcane-Settings-Troll-p3_arcane_alliance-Arcane-arcane_aoe-NoBuffs-LongSingleTarget"
  value: {
-  dps: 1158.36643
-  tps: 766.09678
+  dps: 1156.8262
+  tps: 765.13136
  }
 }
 dps_results: {

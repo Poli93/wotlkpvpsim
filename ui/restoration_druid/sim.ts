@@ -92,6 +92,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecRestorationDruid, {
 	otherInputs: {
 		inputs: [
 			OtherInputs.TankAssignment,
+			OtherInputs.ReactionTime
 		],
 	},
 	encounterPicker: {

@@ -270,6 +270,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecRogue, {
 			RogueInputs.HonorOfThievesCritRate,
 			OtherInputs.TankAssignment,
 			OtherInputs.InFrontOfTarget,
+			OtherInputs.ReactionTime,
 		],
 	},
 	encounterPicker: {

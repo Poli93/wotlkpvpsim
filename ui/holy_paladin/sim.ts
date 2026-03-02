@@ -131,6 +131,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecHolyPaladin, {
 		inputs: [
 			OtherInputs.TankAssignment,
 			OtherInputs.InspirationUptime,
+			OtherInputs.ReactionTime,
 			HolyPaladinInputs.AuraSelection,
 			HolyPaladinInputs.JudgementSelection,
 		],
