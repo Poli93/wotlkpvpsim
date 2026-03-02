@@ -82,7 +82,6 @@ func (warrior *Warrior) RegisterRecklessnessCD() {
 
 			reckAura.Activate(sim)
 			reckAura.SetStacks(sim, 3)
-			warrior.WaitUntil(sim, sim.CurrentTime+core.GCDDefault)
 		},
 	})
 
