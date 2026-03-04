@@ -598,9 +598,7 @@ export class IndividualWarmaneImporter<SpecType extends Spec> extends Importer {
 			throw new Error("Please enter a character name.");
 		}
 
-		//const apiUrl = `https://wotlkpvpsim.great-site.net/api.php?character=${charName}&server=${realm}`;
-		//const apiUrl = `https://wotlkpvpsim.great-site.net/api.php?character=${charName}&server=${realm}`;
-		const apiUrl = `view-source:https://armory.warmane.com/character/${charName}&/${realm}&/summary`;
+		const apiUrl = `https://wotlkpvpsim.great-site.net/api.php?character=${charName}&server=${realm}`;
 
 		this.importButton.disabled = true;
 		this.importButton.innerText = 'Fetching...';
