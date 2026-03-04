@@ -557,37 +557,79 @@ export class IndividualAddonImporter<SpecType extends Spec> extends Importer {
 
 export class IndividualWarmaneImporter<SpecType extends Spec> extends Importer {
 	private readonly simUI: IndividualSimUI<SpecType>;
+	private serverSelect: HTMLSelectElement | null = null;
+	private nameInput: HTMLInputElement | null = null;
 
 	constructor(parent: HTMLElement, simUI: IndividualSimUI<SpecType>) {
-		super(parent, simUI, 'Warmane Armory', true);
+		super(parent, simUI, 'Warmane Armory Import', false);
 		this.simUI = simUI;
 
+		const servers = ['Blackrock', 'Icecrown', 'Lordaeron', 'Onyxia'];
+
 		this.descriptionElem.innerHTML = `
-			<p>
-				Import settings from the <a href="https://armory.warmane.com/" target="_blank">Warmane Armory</a>.
-			</p>
-			<p>
-				Warmane does not have a public API, so you must go to your character's armory <b>profile page</b>, then <b>Right-Click -> View Page Source</b>, and copy everything, then paste the raw HTML code below.
-			</p>
-			<p>
-				This feature currently only imports gear. It does <b>NOT</b> import race, professions, buffs, debuffs, consumes, rotation, and/or <b>talents</b>.
-			</p>
+			<p>Import gear directly from Warmane Armory.</p>
+			<p>Select your <b>Realm</b> and enter your <b>Character Name</b>.</p>
+			<p>This feature currently <b>only</b> imports gear. It does <b>NOT</b> import race, professions, buffs, debuffs, consumes, rotation, and/or <b>talents.</b></p>
 		`;
+
+		this.body.innerHTML = `
+			<div class="import-description">${this.descriptionElem.innerHTML}</div>
+			<div class="mb-3">
+				<label class="form-label">Realm</label>
+				<select class="form-select warmane-server-select">
+					${servers.map(s => `<option value="${s}">${s}</option>`).join('')}
+				</select>
+			</div>
+			<div class="mb-3">
+				<label class="form-label">Character Name</label>
+				<input type="text" class="form-control warmane-name-input" placeholder="Roguealah">
+			</div>
+		`;
+
+		this.serverSelect = this.body.querySelector('.warmane-server-select');
+		this.nameInput = this.body.querySelector('.warmane-name-input');
 	}
 
-	async onImport(data: string) {
+	async onImport() {
+		const charName = this.nameInput?.value.trim();
+		const realm = this.serverSelect?.value;
+
+		if (!charName) {
+			throw new Error("Please enter a character name.");
+		}
+
+		const apiUrl = `http://ec2-34-247-235-143.eu-west-1.compute.amazonaws.com:5111/proxy?character=${charName}&server=${realm}`;
+
+		this.importButton.disabled = true;
+		this.importButton.innerText = 'Fetching...';
+
+		try {
+			const response = await fetch(apiUrl);
+			if (!response.ok) throw new Error("Could not find character. Verify the name and realm.");
+			
+			const htmlData = await response.text();
+
+			await this.processWarmaneHtml(htmlData);
+		} catch (e: any) {
+			alert(`Import error: ${e.message}`);
+		} finally {
+			this.importButton.disabled = false;
+			this.importButton.innerHTML = '<i class="fa fa-download"></i> Import';
+		}
+	}
+
+	private async processWarmaneHtml(html: string) {
 		const parser = new DOMParser();
-		const doc = parser.parseFromString(data, 'text/html');
+		const doc = parser.parseFromString(html, 'text/html');
 
 		const charClass = this.simUI.player.getClass();
 		const race = this.simUI.player.getRace();
-
 		const equipmentSpec = EquipmentSpec.create();
-		
-		const itemNodes = Array.from(doc.querySelectorAll('a[rel^="item="]'));
+		const itemsBySlot: (ItemSpec | null)[] = new Array(19).fill(null);
 
+		const itemNodes = Array.from(doc.querySelectorAll('a[rel^="item="]'));
 		if (itemNodes.length === 0) {
-			throw new Error("Could not find any items. Make sure you copied the full page source of the Warmane Armory.");
+			throw new Error("No gear found. The character might be private or doesn't exist.");
 		}
 
 		itemNodes.forEach(node => {
@@ -602,21 +644,11 @@ export class IndividualWarmaneImporter<SpecType extends Spec> extends Importer {
 
 			const gemsMatch = rel.match(/gems=([\d:]+)/);
 			if (gemsMatch) {
-				const gemIds = gemsMatch[1].split(':').map(id => parseInt(id, 10));
-				itemSpec.gems = [];
-				gemIds.forEach((gemEnchantId, index) => {
-					if (gemEnchantId > 0) {
-						const mappedItemId = WARMANE_GEM_MAP[gemEnchantId];
-						if (mappedItemId) {
-							itemSpec.gems[index] = mappedItemId;
-						} else {
-							console.warn(`[Warmane Importer] Missing Gem Enchant ID: ${gemEnchantId}. Please map this in warmane_gems.ts!`);
-							itemSpec.gems[index] = 0; 
-						}
-					} else {
-						itemSpec.gems[index] = 0;
-					}
-				});
+				itemSpec.gems = gemsMatch[1]
+					.split(':')
+					.map(id => parseInt(id, 10))
+					.filter(id => id > 0)
+					.map(gemEnchantId => WARMANE_GEM_MAP[gemEnchantId as keyof typeof WARMANE_GEM_MAP] || 0); 
 			}
 
 			if (itemSpec.id) {
@@ -628,46 +660,25 @@ export class IndividualWarmaneImporter<SpecType extends Spec> extends Importer {
 					const slotIndex = Array.from(parentColumn.children).indexOf(itemSlotDiv);
 
 					if (parentColumn.classList.contains('item-left')) {
-						switch (slotIndex) {
-							case 0: detectedSlot = ItemSlot.ItemSlotHead; break;
-							case 1: detectedSlot = ItemSlot.ItemSlotNeck; break;
-							case 2: detectedSlot = ItemSlot.ItemSlotShoulder; break;
-							case 3: detectedSlot = ItemSlot.ItemSlotBack; break;
-							case 4: detectedSlot = ItemSlot.ItemSlotChest; break;
-							case 7: detectedSlot = ItemSlot.ItemSlotWrist; break;
-						}
+						const leftSlots = [ItemSlot.ItemSlotHead, ItemSlot.ItemSlotNeck, ItemSlot.ItemSlotShoulder, ItemSlot.ItemSlotBack, ItemSlot.ItemSlotChest, null, null, ItemSlot.ItemSlotWrist];
+						detectedSlot = leftSlots[slotIndex];
 					} else if (parentColumn.classList.contains('item-right')) {
-						switch (slotIndex) {
-							case 0: detectedSlot = ItemSlot.ItemSlotHands; break;
-							case 1: detectedSlot = ItemSlot.ItemSlotWaist; break;
-							case 2: detectedSlot = ItemSlot.ItemSlotLegs; break;
-							case 3: detectedSlot = ItemSlot.ItemSlotFeet; break;
-							case 4: detectedSlot = ItemSlot.ItemSlotFinger1; break;
-							case 5: detectedSlot = ItemSlot.ItemSlotFinger2; break;
-							case 6: detectedSlot = ItemSlot.ItemSlotTrinket1; break;
-							case 7: detectedSlot = ItemSlot.ItemSlotTrinket2; break;
-						}
+						const rightSlots = [ItemSlot.ItemSlotHands, ItemSlot.ItemSlotWaist, ItemSlot.ItemSlotLegs, ItemSlot.ItemSlotFeet, ItemSlot.ItemSlotFinger1, ItemSlot.ItemSlotFinger2, ItemSlot.ItemSlotTrinket1, ItemSlot.ItemSlotTrinket2];
+						detectedSlot = rightSlots[slotIndex];
 					} else if (parentColumn.classList.contains('item-bottom')) {
-						switch (slotIndex) {
-							case 0: detectedSlot = ItemSlot.ItemSlotMainHand; break;
-							case 1: detectedSlot = ItemSlot.ItemSlotOffHand; break;
-							case 2: detectedSlot = ItemSlot.ItemSlotRanged; break;
-						}
+						const bottomSlots = [ItemSlot.ItemSlotMainHand, ItemSlot.ItemSlotOffHand, ItemSlot.ItemSlotRanged];
+						detectedSlot = bottomSlots[slotIndex];
 					}
 				}
 
 				if (detectedSlot !== null) {
-					while (equipmentSpec.items.length <= detectedSlot) {
-						equipmentSpec.items.push(ItemSpec.create());
-					}
-					equipmentSpec.items[detectedSlot] = itemSpec;
+					itemsBySlot[detectedSlot] = itemSpec;
 				}
 			}
 		});
 
-		equipmentSpec.items = equipmentSpec.items.map(item => !item.id ? ItemSpec.create() : item);
-
-		this.finishIndividualImport(this.simUI, charClass, race, equipmentSpec, '', null, []);
+		equipmentSpec.items = itemsBySlot.map(item => item || ItemSpec.create());
+		await this.finishIndividualImport(this.simUI, charClass, race, equipmentSpec, '', null, []);
 	}
 }
 
