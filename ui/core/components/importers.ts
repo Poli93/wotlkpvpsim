@@ -570,7 +570,7 @@ export class IndividualWarmaneImporter<SpecType extends Spec> extends Importer {
 				Warmane does not have a public API, so you must go to your character's armory <b>profile page</b>, then <b>Right-Click -> View Page Source</b>, and copy everything, then paste the raw HTML code below.
 			</p>
 			<p>
-				This feature currently only imports gear. It does NOT import buffs, debuffs, consumes, rotation, or <b>talents</b>.
+				This feature currently only imports gear. It does <b>NOT</b> import race, professions, buffs, debuffs, consumes, rotation, and/or <b>talents</b>.
 			</p>
 		`;
 	}
