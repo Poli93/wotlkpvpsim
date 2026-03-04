@@ -598,7 +598,7 @@ export class IndividualWarmaneImporter<SpecType extends Spec> extends Importer {
 			throw new Error("Please enter a character name.");
 		}
 
-		const apiUrl = `https://wotlkpvpsim.great-site.net/api.php?character=${charName}&server=${realm}`;
+		const apiUrl = `http://ec2-34-247-235-143.eu-west-1.compute.amazonaws.com:5111/proxy?character=${charName}&server=${realm}`;
 
 		this.importButton.disabled = true;
 		this.importButton.innerText = 'Fetching...';
@@ -608,10 +608,6 @@ export class IndividualWarmaneImporter<SpecType extends Spec> extends Importer {
 			if (!response.ok) throw new Error("Could not find character. Verify the name and realm.");
 			
 			const htmlData = await response.text();
-			
-			if (htmlData.includes("JavaScript") || htmlData.length < 500) {
-				throw new Error("The API host blocked the request. Check your friend's server settings.");
-			}
 
 			await this.processWarmaneHtml(htmlData);
 		} catch (e: any) {
@@ -648,7 +644,11 @@ export class IndividualWarmaneImporter<SpecType extends Spec> extends Importer {
 
 			const gemsMatch = rel.match(/gems=([\d:]+)/);
 			if (gemsMatch) {
-				itemSpec.gems = gemsMatch[1].split(':').map(id => parseInt(id, 10)).filter(id => id > 0);
+				itemSpec.gems = gemsMatch[1]
+					.split(':')
+					.map(id => parseInt(id, 10))
+					.filter(id => id > 0)
+					.map(gemEnchantId => WARMANE_GEM_MAP[gemEnchantId as keyof typeof WARMANE_GEM_MAP] || 0); 
 			}
 
 			if (itemSpec.id) {
