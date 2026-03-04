@@ -22,6 +22,7 @@ import { GlyphConfig } from '../talents/glyphs_picker';
 import { TypedEvent } from '../typed_event';
 import { buf2hex, getEnumValues } from '../utils';
 import { BaseModal } from './base_modal';
+import { WARMANE_GEM_MAP } from '../constants/warmane_gems.js';
 
 export abstract class Importer extends BaseModal {
 	protected readonly textElem: HTMLTextAreaElement;
@@ -551,6 +552,122 @@ export class IndividualAddonImporter<SpecType extends Spec> extends Importer {
 		const equipmentSpec = EquipmentSpec.fromJson(gearJson);
 
 		this.finishIndividualImport(this.simUI, charClass, race, equipmentSpec, talentsStr, glyphs, professions);
+	}
+}
+
+export class IndividualWarmaneImporter<SpecType extends Spec> extends Importer {
+	private readonly simUI: IndividualSimUI<SpecType>;
+
+	constructor(parent: HTMLElement, simUI: IndividualSimUI<SpecType>) {
+		super(parent, simUI, 'Warmane Armory', true);
+		this.simUI = simUI;
+
+		this.descriptionElem.innerHTML = `
+			<p>
+				Import settings from the <a href="https://armory.warmane.com/" target="_blank">Warmane Armory</a>.
+			</p>
+			<p>
+				Warmane does not have a public API, so you must go to your character's armory <b>profile page</b>, then <b>Right-Click -> View Page Source</b>, and copy everything, then paste the raw HTML code below.
+			</p>
+			<p>
+				This feature currently only imports gear. It does NOT import buffs, debuffs, consumes, rotation, or <b>talents</b>.
+			</p>
+		`;
+	}
+
+	async onImport(data: string) {
+		const parser = new DOMParser();
+		const doc = parser.parseFromString(data, 'text/html');
+
+		const charClass = this.simUI.player.getClass();
+		const race = this.simUI.player.getRace();
+
+		const equipmentSpec = EquipmentSpec.create();
+		
+		const itemNodes = Array.from(doc.querySelectorAll('a[rel^="item="]'));
+
+		if (itemNodes.length === 0) {
+			throw new Error("Could not find any items. Make sure you copied the full page source of the Warmane Armory.");
+		}
+
+		itemNodes.forEach(node => {
+			const rel = node.getAttribute('rel') || '';
+			const itemSpec = ItemSpec.create();
+
+			const itemMatch = rel.match(/item=(\d+)/);
+			if (itemMatch) itemSpec.id = parseInt(itemMatch[1], 10);
+
+			const enchMatch = rel.match(/ench=(\d+)/);
+			if (enchMatch) itemSpec.enchant = parseInt(enchMatch[1], 10);
+
+			const gemsMatch = rel.match(/gems=([\d:]+)/);
+			if (gemsMatch) {
+				const gemIds = gemsMatch[1].split(':').map(id => parseInt(id, 10));
+				itemSpec.gems = [];
+				gemIds.forEach((gemEnchantId, index) => {
+					if (gemEnchantId > 0) {
+						const mappedItemId = WARMANE_GEM_MAP[gemEnchantId];
+						if (mappedItemId) {
+							itemSpec.gems[index] = mappedItemId;
+						} else {
+							console.warn(`[Warmane Importer] Missing Gem Enchant ID: ${gemEnchantId}. Please map this in warmane_gems.ts!`);
+							itemSpec.gems[index] = 0; 
+						}
+					} else {
+						itemSpec.gems[index] = 0;
+					}
+				});
+			}
+
+			if (itemSpec.id) {
+				const itemSlotDiv = node.closest('.item-slot');
+				const parentColumn = itemSlotDiv?.parentElement;
+				let detectedSlot: ItemSlot | null = null;
+
+				if (itemSlotDiv && parentColumn) {
+					const slotIndex = Array.from(parentColumn.children).indexOf(itemSlotDiv);
+
+					if (parentColumn.classList.contains('item-left')) {
+						switch (slotIndex) {
+							case 0: detectedSlot = ItemSlot.ItemSlotHead; break;
+							case 1: detectedSlot = ItemSlot.ItemSlotNeck; break;
+							case 2: detectedSlot = ItemSlot.ItemSlotShoulder; break;
+							case 3: detectedSlot = ItemSlot.ItemSlotBack; break;
+							case 4: detectedSlot = ItemSlot.ItemSlotChest; break;
+							case 7: detectedSlot = ItemSlot.ItemSlotWrist; break;
+						}
+					} else if (parentColumn.classList.contains('item-right')) {
+						switch (slotIndex) {
+							case 0: detectedSlot = ItemSlot.ItemSlotHands; break;
+							case 1: detectedSlot = ItemSlot.ItemSlotWaist; break;
+							case 2: detectedSlot = ItemSlot.ItemSlotLegs; break;
+							case 3: detectedSlot = ItemSlot.ItemSlotFeet; break;
+							case 4: detectedSlot = ItemSlot.ItemSlotFinger1; break;
+							case 5: detectedSlot = ItemSlot.ItemSlotFinger2; break;
+							case 6: detectedSlot = ItemSlot.ItemSlotTrinket1; break;
+							case 7: detectedSlot = ItemSlot.ItemSlotTrinket2; break;
+						}
+					} else if (parentColumn.classList.contains('item-bottom')) {
+						switch (slotIndex) {
+							case 0: detectedSlot = ItemSlot.ItemSlotMainHand; break;
+							case 1: detectedSlot = ItemSlot.ItemSlotOffHand; break;
+							case 2: detectedSlot = ItemSlot.ItemSlotRanged; break;
+						}
+					}
+				}
+
+				if (detectedSlot !== null) {
+					while (equipmentSpec.items.length <= detectedSlot) {
+						equipmentSpec.items.push(ItemSpec.create());
+					}
+					equipmentSpec.items[detectedSlot] = itemSpec;
+				}
+			}
+		});
+
+		equipmentSpec.items = equipmentSpec.items.map(item => !item.id ? ItemSpec.create() : item);
+
+		this.finishIndividualImport(this.simUI, charClass, race, equipmentSpec, '', null, []);
 	}
 }
 
