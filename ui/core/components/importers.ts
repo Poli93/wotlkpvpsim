@@ -555,13 +555,227 @@ export class IndividualAddonImporter<SpecType extends Spec> extends Importer {
 	}
 }
 
+export class IndividualWowheadTalentImporter<SpecType extends Spec> extends Importer {
+	private readonly simUI: IndividualSimUI<SpecType>;
+
+	constructor(parent: HTMLElement, simUI: IndividualSimUI<SpecType>) {
+		super(parent, simUI, 'Wowhead Talent Import', false);
+		this.simUI = simUI;
+
+		this.descriptionElem.innerHTML = `
+			<p>Import talents and glyphs directly from a <a href="https://www.wowhead.com/wotlk/talent-calc" target="_blank">Wowhead Talent Calculator</a> link.</p>
+			<p>Paste the full URL below and click 'Import'.</p>
+		`;
+
+		this.textElem.classList.remove('importer-textarea');
+		this.textElem.classList.add('form-control');
+		this.textElem.setAttribute('placeholder', 'https://www.wowhead.com/wotlk/talent-calc/rogue/005320...1251_001xrr...');
+		this.textElem.style.height = '40px';
+	}
+
+	async onImport(url: string) {
+		const isCataUrl = url.includes('wowhead.com/cata');
+		if (isCataUrl) {
+			throwCataError();
+		}
+
+		const match = url.match(/wowhead\.com\/wotlk\/talent-calc\/([a-z\-]+)\/([0-9\-]+)(?:_([a-zA-Z0-9]+))?/);
+		if (!match) {
+			throw new Error(`Invalid WowHead Talent URL. Must look like:\n"https://www.wowhead.com/wotlk/talent-calc/CLASS/XXXXXXXXXX"`);
+		}
+
+		const parsedClassName = match[1].replaceAll('-', '');
+		const charClass = nameToClass(parsedClassName);
+		if (charClass == Class.ClassUnknown) {
+			throw new Error('Could not parse Class from URL: ' + match[1]);
+		}
+
+		const playerClass = this.simUI.player.getClass();
+		if (charClass != playerClass) {
+			throw new Error(`Wrong Class! Expected ${classNames.get(playerClass)} but found ${classNames.get(charClass)}!`);
+		}
+
+		const talentsStr = match[2];
+		const glyphStr = match[3];
+
+		let glyphs: Glyphs | null = null;
+
+		if (glyphStr) {
+			const d = '0123456789abcdefghjkmnpqrstvwxyz';
+			const glyphIds = [0, 0, 0, 0, 0, 0];
+			let hasGlyphs = false;
+			
+			let cur = 1; 
+
+			while (cur + 4 <= glyphStr.length) {
+				const glyphPosition = d.indexOf(glyphStr[cur]);
+				cur++;
+
+				const spellId =
+					(d.indexOf(glyphStr[cur + 0]) << 15) +
+					(d.indexOf(glyphStr[cur + 1]) << 10) +
+					(d.indexOf(glyphStr[cur + 2]) << 5) +
+					(d.indexOf(glyphStr[cur + 3]) << 0);
+				
+				const itemId = this.simUI.sim.db.glyphSpellToItemId(spellId);
+				
+				if (glyphPosition >= 0 && glyphPosition < 6) {
+					glyphIds[glyphPosition] = itemId;
+					hasGlyphs = true;
+				}
+				
+				cur += 4;
+			}
+
+			if (hasGlyphs) {
+				glyphs = Glyphs.create({
+					major1: glyphIds[0],
+					major2: glyphIds[1],
+					major3: glyphIds[2],
+					minor1: glyphIds[3],
+					minor2: glyphIds[4],
+					minor3: glyphIds[5],
+				});
+			}
+		}
+
+		const eventID = TypedEvent.nextEventID();
+		TypedEvent.freezeAllAndDo(() => {
+			if (talentsStr && talentsStr != '--') {
+				this.simUI.player.setTalentsString(eventID, talentsStr);
+			}
+			if (glyphs) {
+				this.simUI.player.setGlyphs(eventID, glyphs);
+			}
+		});
+
+		this.close();
+		alert('Talents and Glyphs imported successfully!');
+	}
+}
+
 export class IndividualWarmaneImporter<SpecType extends Spec> extends Importer {
+	private readonly simUI: IndividualSimUI<SpecType>;
+
+	constructor(parent: HTMLElement, simUI: IndividualSimUI<SpecType>) {
+		super(parent, simUI, 'Warmane Armory Import', true);
+		this.simUI = simUI;
+
+		this.descriptionElem.innerHTML = `
+			<p>
+				Import settings from the <a href="https://armory.warmane.com/" target="_blank">Warmane Armory</a>.
+			</p>
+			<p>
+				Warmane does not have a public API, so you must go to your character's armory <b>profile page</b>, then <b>Right-Click -> View Page Source</b>, and copy everything, then paste the raw HTML code below.
+			</p>
+			<p>
+				This feature currently only imports gear. It does <b>NOT</b> import race, professions, buffs, debuffs, consumes, rotation, and/or <b>talents</b>.
+			</p>
+		`;
+	}
+
+	async onImport(data: string) {
+		const parser = new DOMParser();
+		const doc = parser.parseFromString(data, 'text/html');
+
+		const charClass = this.simUI.player.getClass();
+		const race = this.simUI.player.getRace();
+
+		const equipmentSpec = EquipmentSpec.create();
+		const itemNodes = Array.from(doc.querySelectorAll('a[rel^="item="]'));
+
+		if (itemNodes.length === 0) {
+			throw new Error("Could not find any items. Make sure you copied the full page source of the Warmane Armory.");
+		}
+
+		itemNodes.forEach(node => {
+			const rel = node.getAttribute('rel') || '';
+			const itemSpec = ItemSpec.create();
+
+			const itemMatch = rel.match(/item=(\d+)/);
+			if (itemMatch) itemSpec.id = parseInt(itemMatch[1], 10);
+
+			const enchMatch = rel.match(/ench=(\d+)/);
+			if (enchMatch) itemSpec.enchant = parseInt(enchMatch[1], 10);
+
+			const gemsMatch = rel.match(/gems=([\d:]+)/);
+			if (gemsMatch) {
+				const gemIds = gemsMatch[1].split(':').map(id => parseInt(id, 10));
+				itemSpec.gems = [];
+				gemIds.forEach((gemEnchantId, index) => {
+					if (gemEnchantId > 0) {
+						const mappedItemId = WARMANE_GEM_MAP[gemEnchantId];
+						if (mappedItemId) {
+							itemSpec.gems[index] = mappedItemId;
+						} else {
+							console.warn(`[Warmane Importer] Missing Gem Enchant ID: ${gemEnchantId}. Please map this in warmane_gems.ts!`);
+							itemSpec.gems[index] = 0; 
+						}
+					} else {
+						itemSpec.gems[index] = 0;
+					}
+				});
+			}
+
+			if (itemSpec.id) {
+				const itemSlotDiv = node.closest('.item-slot');
+				const parentColumn = itemSlotDiv?.parentElement;
+				let detectedSlot: ItemSlot | null = null;
+
+				if (itemSlotDiv && parentColumn) {
+					const slotIndex = Array.from(parentColumn.children).indexOf(itemSlotDiv);
+
+					if (parentColumn.classList.contains('item-left')) {
+						switch (slotIndex) {
+							case 0: detectedSlot = ItemSlot.ItemSlotHead; break;
+							case 1: detectedSlot = ItemSlot.ItemSlotNeck; break;
+							case 2: detectedSlot = ItemSlot.ItemSlotShoulder; break;
+							case 3: detectedSlot = ItemSlot.ItemSlotBack; break;
+							case 4: detectedSlot = ItemSlot.ItemSlotChest; break;
+							case 7: detectedSlot = ItemSlot.ItemSlotWrist; break;
+						}
+					} else if (parentColumn.classList.contains('item-right')) {
+						switch (slotIndex) {
+							case 0: detectedSlot = ItemSlot.ItemSlotHands; break;
+							case 1: detectedSlot = ItemSlot.ItemSlotWaist; break;
+							case 2: detectedSlot = ItemSlot.ItemSlotLegs; break;
+							case 3: detectedSlot = ItemSlot.ItemSlotFeet; break;
+							case 4: detectedSlot = ItemSlot.ItemSlotFinger1; break;
+							case 5: detectedSlot = ItemSlot.ItemSlotFinger2; break;
+							case 6: detectedSlot = ItemSlot.ItemSlotTrinket1; break;
+							case 7: detectedSlot = ItemSlot.ItemSlotTrinket2; break;
+						}
+					} else if (parentColumn.classList.contains('item-bottom')) {
+						switch (slotIndex) {
+							case 0: detectedSlot = ItemSlot.ItemSlotMainHand; break;
+							case 1: detectedSlot = ItemSlot.ItemSlotOffHand; break;
+							case 2: detectedSlot = ItemSlot.ItemSlotRanged; break;
+						}
+					}
+				}
+
+				if (detectedSlot !== null) {
+					while (equipmentSpec.items.length <= detectedSlot) {
+						equipmentSpec.items.push(ItemSpec.create());
+					}
+					equipmentSpec.items[detectedSlot] = itemSpec;
+				}
+			}
+		});
+
+		equipmentSpec.items = equipmentSpec.items.map(item => !item.id ? ItemSpec.create() : item);
+
+		this.finishIndividualImport(this.simUI, charClass, race, equipmentSpec, '', null, []);
+	}
+}
+
+export class IndividualWarmaneAutoImporter<SpecType extends Spec> extends Importer {
 	private readonly simUI: IndividualSimUI<SpecType>;
 	private serverSelect: HTMLSelectElement | null = null;
 	private nameInput: HTMLInputElement | null = null;
 
 	constructor(parent: HTMLElement, simUI: IndividualSimUI<SpecType>) {
-		super(parent, simUI, 'Warmane Armory Import', false);
+		super(parent, simUI, 'Auto Warmane Armory Import', false);
 		this.simUI = simUI;
 
 		const servers = ['Blackrock', 'Icecrown', 'Lordaeron', 'Onyxia'];
@@ -598,7 +812,7 @@ export class IndividualWarmaneImporter<SpecType extends Spec> extends Importer {
 			throw new Error("Please enter a character name.");
 		}
 
-		const apiUrl = `http://ec2-34-247-235-143.eu-west-1.compute.amazonaws.com:5111/proxy?character=${charName}&server=${realm}`;
+		const apiUrl = `https://ec2-34-247-235-143.eu-west-1.compute.amazonaws.com:5111/proxy?character=${charName}&server=${realm}`;
 
 		this.importButton.disabled = true;
 		this.importButton.innerText = 'Fetching...';
