@@ -812,7 +812,9 @@ export class IndividualWarmaneAutoImporter<SpecType extends Spec> extends Import
 			throw new Error("Please enter a character name.");
 		}
 
-		const apiUrl = `https://ec2-34-247-235-143.eu-west-1.compute.amazonaws.com:5111/proxy?character=${charName}&server=${realm}`;
+		const targetUrl = `http://ec2-34-247-235-143.eu-west-1.compute.amazonaws.com:5111/proxy?character=${charName}&server=${realm}`;
+		
+		const apiUrl = `http://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`;
 
 		this.importButton.disabled = true;
 		this.importButton.innerText = 'Fetching...';
@@ -895,6 +897,7 @@ export class IndividualWarmaneAutoImporter<SpecType extends Spec> extends Import
 		await this.finishIndividualImport(this.simUI, charClass, race, equipmentSpec, '', null, []);
 	}
 }
+
 
 const throwCataError = () => {
 	throw new Error(`WowSims does not support the Cata Pre-patch.
