@@ -814,7 +814,7 @@ export class IndividualWarmaneAutoImporter<SpecType extends Spec> extends Import
 
 		const targetUrl = `http://ec2-34-247-235-143.eu-west-1.compute.amazonaws.com:5111/proxy?character=${charName}&server=${realm}`;
 		
-		const apiUrl = `http://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`;
+		const apiUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`;
 
 		this.importButton.disabled = true;
 		this.importButton.innerText = 'Fetching...';
