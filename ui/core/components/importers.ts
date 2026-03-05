@@ -860,7 +860,7 @@ export class IndividualWarmaneAutoImporter<SpecType extends Spec> extends Import
 
 		const itemNodes = Array.from(doc.querySelectorAll('a[rel^="item="]'));
 		if (itemNodes.length === 0) {
-			throw new Error("No gear found. The character might be private or doesn't exist.");
+			throw new Error("No gear found. The character doesn't exist(?) (case sensitive)");
 		}
 
 		itemNodes.forEach(node => {
@@ -966,138 +966,6 @@ export class IndividualWarmaneAutoImporter<SpecType extends Spec> extends Import
 		return { talentsStr, glyphs };
 	}
 }
-
-/*
-export class IndividualWarmaneAutoImporter<SpecType extends Spec> extends Importer {
-	private readonly simUI: IndividualSimUI<SpecType>;
-	private serverSelect: HTMLSelectElement | null = null;
-	private nameInput: HTMLInputElement | null = null;
-
-	constructor(parent: HTMLElement, simUI: IndividualSimUI<SpecType>) {
-		super(parent, simUI, 'Auto Warmane Armory Import', false);
-		this.simUI = simUI;
-
-		const servers = ['Blackrock', 'Icecrown', 'Lordaeron', 'Onyxia'];
-
-		this.descriptionElem.innerHTML = `
-			<p>Import gear directly from Warmane Armory.</p>
-			<p>Select your <b>Realm</b> and enter your <b>Character Name</b>.</p>
-			<p>This feature currently <b>only</b> imports gear. It does <b>NOT</b> import race, professions, buffs, debuffs, consumes, rotation, and/or <b>talents.</b></p>
-		`;
-
-		this.body.innerHTML = `
-			<div class="import-description">${this.descriptionElem.innerHTML}</div>
-			<div class="mb-3">
-				<label class="form-label">Realm</label>
-				<select class="form-select warmane-server-select">
-					${servers.map(s => `<option value="${s}">${s}</option>`).join('')}
-				</select>
-			</div>
-			<div class="mb-3">
-				<label class="form-label">Character Name</label>
-				<input type="text" class="form-control warmane-name-input" placeholder="Roguealah">
-			</div>
-		`;
-
-		this.serverSelect = this.body.querySelector('.warmane-server-select');
-		this.nameInput = this.body.querySelector('.warmane-name-input');
-	}
-
-	async onImport() {
-		const charName = this.nameInput?.value.trim();
-		const realm = this.serverSelect?.value;
-
-		if (!charName) {
-			throw new Error("Please enter a character name.");
-		}
-
-		const targetUrl = `http://ec2-34-247-235-143.eu-west-1.compute.amazonaws.com:5111/proxy?character=${charName}&server=${realm}`;
-		//const targetUrl = `https://wotlkpvpsim.great-site.net/api.php?character=${charName}&server=${realm}`;
-		
-		const apiUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`;
-
-		this.importButton.disabled = true;
-		this.importButton.innerText = 'Fetching...';
-
-		try {
-			const response = await fetch(apiUrl);
-			if (!response.ok) throw new Error("Could not find character. Verify the name and realm.");
-			
-			const htmlData = await response.text();
-
-			await this.processWarmaneHtml(htmlData);
-		} catch (e: any) {
-			alert(`Import error: ${e.message}`);
-		} finally {
-			this.importButton.disabled = false;
-			this.importButton.innerHTML = '<i class="fa fa-download"></i> Import';
-		}
-	}
-
-	private async processWarmaneHtml(html: string) {
-		const parser = new DOMParser();
-		const doc = parser.parseFromString(html, 'text/html');
-
-		const charClass = this.simUI.player.getClass();
-		const race = this.simUI.player.getRace();
-		const equipmentSpec = EquipmentSpec.create();
-		const itemsBySlot: (ItemSpec | null)[] = new Array(19).fill(null);
-
-		const itemNodes = Array.from(doc.querySelectorAll('a[rel^="item="]'));
-		if (itemNodes.length === 0) {
-			throw new Error("No gear found. The character might be private or doesn't exist.");
-		}
-
-		itemNodes.forEach(node => {
-			const rel = node.getAttribute('rel') || '';
-			const itemSpec = ItemSpec.create();
-
-			const itemMatch = rel.match(/item=(\d+)/);
-			if (itemMatch) itemSpec.id = parseInt(itemMatch[1], 10);
-
-			const enchMatch = rel.match(/ench=(\d+)/);
-			if (enchMatch) itemSpec.enchant = parseInt(enchMatch[1], 10);
-
-			const gemsMatch = rel.match(/gems=([\d:]+)/);
-			if (gemsMatch) {
-				itemSpec.gems = gemsMatch[1]
-					.split(':')
-					.map(id => parseInt(id, 10))
-					.filter(id => id > 0)
-					.map(gemEnchantId => WARMANE_GEM_MAP[gemEnchantId as keyof typeof WARMANE_GEM_MAP] || 0); 
-			}
-
-			if (itemSpec.id) {
-				const itemSlotDiv = node.closest('.item-slot');
-				const parentColumn = itemSlotDiv?.parentElement;
-				let detectedSlot: ItemSlot | null = null;
-
-				if (itemSlotDiv && parentColumn) {
-					const slotIndex = Array.from(parentColumn.children).indexOf(itemSlotDiv);
-
-					if (parentColumn.classList.contains('item-left')) {
-						const leftSlots = [ItemSlot.ItemSlotHead, ItemSlot.ItemSlotNeck, ItemSlot.ItemSlotShoulder, ItemSlot.ItemSlotBack, ItemSlot.ItemSlotChest, null, null, ItemSlot.ItemSlotWrist];
-						detectedSlot = leftSlots[slotIndex];
-					} else if (parentColumn.classList.contains('item-right')) {
-						const rightSlots = [ItemSlot.ItemSlotHands, ItemSlot.ItemSlotWaist, ItemSlot.ItemSlotLegs, ItemSlot.ItemSlotFeet, ItemSlot.ItemSlotFinger1, ItemSlot.ItemSlotFinger2, ItemSlot.ItemSlotTrinket1, ItemSlot.ItemSlotTrinket2];
-						detectedSlot = rightSlots[slotIndex];
-					} else if (parentColumn.classList.contains('item-bottom')) {
-						const bottomSlots = [ItemSlot.ItemSlotMainHand, ItemSlot.ItemSlotOffHand, ItemSlot.ItemSlotRanged];
-						detectedSlot = bottomSlots[slotIndex];
-					}
-				}
-
-				if (detectedSlot !== null) {
-					itemsBySlot[detectedSlot] = itemSpec;
-				}
-			}
-		});
-
-		equipmentSpec.items = itemsBySlot.map(item => item || ItemSpec.create());
-		await this.finishIndividualImport(this.simUI, charClass, race, equipmentSpec, '', null, []);
- 	}
-} */
-
 
 const throwCataError = () => {
 	throw new Error(`WowSims does not support the Cata Pre-patch.
