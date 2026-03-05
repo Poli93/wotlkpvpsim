@@ -781,6 +781,205 @@ export class IndividualWarmaneAutoImporter<SpecType extends Spec> extends Import
 		const servers = ['Blackrock', 'Icecrown', 'Lordaeron', 'Onyxia'];
 
 		this.descriptionElem.innerHTML = `
+			<p>Import gear, talents, and glyphs directly from Warmane Armory.</p>
+			<p>Select your <b>Realm</b> and enter your <b>Character Name</b>.</p>
+			<p>This feature does <b>NOT</b> import race, professions, buffs, debuffs, consumes, or rotation.</p>
+		`;
+
+		this.body.innerHTML = `
+			<div class="import-description">${this.descriptionElem.innerHTML}</div>
+			<div class="mb-3">
+				<label class="form-label">Realm</label>
+				<select class="form-select warmane-server-select">
+					${servers.map(s => `<option value="${s}">${s}</option>`).join('')}
+				</select>
+			</div>
+			<div class="mb-3">
+				<label class="form-label">Character Name</label>
+				<input type="text" class="form-control warmane-name-input" placeholder="Roguealah">
+			</div>
+		`;
+
+		this.serverSelect = this.body.querySelector('.warmane-server-select');
+		this.nameInput = this.body.querySelector('.warmane-name-input');
+	}
+
+	async onImport() {
+		const charName = this.nameInput?.value.trim();
+		const realm = this.serverSelect?.value;
+
+		if (!charName) {
+			alert("Please enter a character name.");
+			return;
+		}
+
+		const apiGearUrl = `https://idansim.tjyeee.workers.dev/?character=${charName}&server=${realm}&page=profile`;
+		const apiTalentsUrl = `https://idansim.tjyeee.workers.dev/?character=${charName}&server=${realm}&page=talents`;
+
+		this.importButton.disabled = true;
+		this.importButton.innerText = 'Fetching...';
+
+		try {
+			const [gearResponse, talentsResponse] = await Promise.all([
+				fetch(apiGearUrl),
+				fetch(apiTalentsUrl)
+			]);
+
+			if (!gearResponse.ok || !talentsResponse.ok) {
+				throw new Error("Could not fetch data from Warmane.");
+			}
+			
+			const gearHtml = await gearResponse.text();
+			const talentsHtml = await talentsResponse.text();
+
+			if (!gearHtml || gearHtml.length < 100) {
+				throw new Error("Could not find character. Verify the name and realm.");
+			}
+
+			const equipmentSpec = this.parseWarmaneGearHtml(gearHtml);
+			
+			const { talentsStr, glyphs } = this.parseWarmaneTalentsHtml(talentsHtml);
+
+			const charClass = this.simUI.player.getClass();
+			const race = this.simUI.player.getRace();
+
+			await this.finishIndividualImport(this.simUI, charClass, race, equipmentSpec, talentsStr, glyphs, []);
+		} catch (e: any) {
+			alert(`Import error: ${e.message}`);
+		} finally {
+			this.importButton.disabled = false;
+			this.importButton.innerHTML = '<i class="fa fa-download"></i> Import';
+		}
+	}
+
+	private parseWarmaneGearHtml(html: string): EquipmentSpec {
+		const parser = new DOMParser();
+		const doc = parser.parseFromString(html, 'text/html');
+		const equipmentSpec = EquipmentSpec.create();
+		const itemsBySlot: (ItemSpec | null)[] = new Array(19).fill(null);
+
+		const itemNodes = Array.from(doc.querySelectorAll('a[rel^="item="]'));
+		if (itemNodes.length === 0) {
+			throw new Error("No gear found. The character might be private or doesn't exist.");
+		}
+
+		itemNodes.forEach(node => {
+			const rel = node.getAttribute('rel') || '';
+			const itemSpec = ItemSpec.create();
+
+			const itemMatch = rel.match(/item=(\d+)/);
+			if (itemMatch) itemSpec.id = parseInt(itemMatch[1], 10);
+
+			const enchMatch = rel.match(/ench=(\d+)/);
+			if (enchMatch) itemSpec.enchant = parseInt(enchMatch[1], 10);
+
+			const gemsMatch = rel.match(/gems=([\d:]+)/);
+			if (gemsMatch) {
+				itemSpec.gems = gemsMatch[1]
+					.split(':')
+					.map(id => parseInt(id, 10))
+					.filter(id => id > 0)
+					.map(gemEnchantId => WARMANE_GEM_MAP[gemEnchantId as keyof typeof WARMANE_GEM_MAP] || 0); 
+			}
+
+			if (itemSpec.id) {
+				const itemSlotDiv = node.closest('.item-slot');
+				const parentColumn = itemSlotDiv?.parentElement;
+				let detectedSlot: ItemSlot | null = null;
+
+				if (itemSlotDiv && parentColumn) {
+					const slotIndex = Array.from(parentColumn.children).indexOf(itemSlotDiv);
+
+					if (parentColumn.classList.contains('item-left')) {
+						const leftSlots = [ItemSlot.ItemSlotHead, ItemSlot.ItemSlotNeck, ItemSlot.ItemSlotShoulder, ItemSlot.ItemSlotBack, ItemSlot.ItemSlotChest, null, null, ItemSlot.ItemSlotWrist];
+						detectedSlot = leftSlots[slotIndex];
+					} else if (parentColumn.classList.contains('item-right')) {
+						const rightSlots = [ItemSlot.ItemSlotHands, ItemSlot.ItemSlotWaist, ItemSlot.ItemSlotLegs, ItemSlot.ItemSlotFeet, ItemSlot.ItemSlotFinger1, ItemSlot.ItemSlotFinger2, ItemSlot.ItemSlotTrinket1, ItemSlot.ItemSlotTrinket2];
+						detectedSlot = rightSlots[slotIndex];
+					} else if (parentColumn.classList.contains('item-bottom')) {
+						const bottomSlots = [ItemSlot.ItemSlotMainHand, ItemSlot.ItemSlotOffHand, ItemSlot.ItemSlotRanged];
+						detectedSlot = bottomSlots[slotIndex];
+					}
+				}
+
+				if (detectedSlot !== null) {
+					itemsBySlot[detectedSlot] = itemSpec;
+				}
+			}
+		});
+
+		equipmentSpec.items = itemsBySlot.map(item => item || ItemSpec.create());
+		return equipmentSpec;
+	}
+
+	private parseWarmaneTalentsHtml(html: string): { talentsStr: string, glyphs: Glyphs | null } {
+		const parser = new DOMParser();
+		const doc = parser.parseFromString(html, 'text/html');
+		
+		let talentsStr = '';
+		let glyphs: Glyphs | null = null;
+
+		const activeSpecTd = doc.querySelector('td.selected[data-spec]');
+		if (!activeSpecTd) return { talentsStr, glyphs };
+		
+		const activeSpecId = activeSpecTd.getAttribute('data-spec');
+
+		const activeTalentContainer = doc.querySelector(`#spec-${activeSpecId}`);
+		if (activeTalentContainer) {
+			const trees = Array.from(activeTalentContainer.querySelectorAll('.talent-frame'));
+			
+			talentsStr = trees.map(tree => {
+				const points = Array.from(tree.querySelectorAll('.talent-points'))
+					.map(pt => pt.textContent?.trim().charAt(0) || '0');
+				
+				let treeStr = points.join('');
+				while (treeStr.endsWith('0')) {
+					treeStr = treeStr.slice(0, -1);
+				}
+				return treeStr;
+			}).join('-');
+		}
+
+		const activeGlyphsContainer = doc.querySelector(`div[data-glyphs="${activeSpecId}"]`);
+		if (activeGlyphsContainer) {
+			const getSpellId = (node: Element) => {
+				const match = (node as HTMLAnchorElement).href.match(/spell=(\d+)/);
+				return match ? parseInt(match[1], 10) : 0;
+			};
+
+			const majorNodes = Array.from(activeGlyphsContainer.querySelectorAll('.glyph.major a'));
+			const minorNodes = Array.from(activeGlyphsContainer.querySelectorAll('.glyph.minor a'));
+
+			const majorIds = majorNodes.map(getSpellId);
+			const minorIds = minorNodes.map(getSpellId);
+
+			glyphs = Glyphs.create({
+				major1: majorIds[0] ? this.simUI.sim.db.glyphSpellToItemId(majorIds[0]) : 0,
+				major2: majorIds[1] ? this.simUI.sim.db.glyphSpellToItemId(majorIds[1]) : 0,
+				major3: majorIds[2] ? this.simUI.sim.db.glyphSpellToItemId(majorIds[2]) : 0,
+				minor1: minorIds[0] ? this.simUI.sim.db.glyphSpellToItemId(minorIds[0]) : 0,
+				minor2: minorIds[1] ? this.simUI.sim.db.glyphSpellToItemId(minorIds[1]) : 0,
+				minor3: minorIds[2] ? this.simUI.sim.db.glyphSpellToItemId(minorIds[2]) : 0,
+			});
+		}
+
+		return { talentsStr, glyphs };
+	}
+}
+
+/*
+export class IndividualWarmaneAutoImporter<SpecType extends Spec> extends Importer {
+	private readonly simUI: IndividualSimUI<SpecType>;
+	private serverSelect: HTMLSelectElement | null = null;
+	private nameInput: HTMLInputElement | null = null;
+
+	constructor(parent: HTMLElement, simUI: IndividualSimUI<SpecType>) {
+		super(parent, simUI, 'Auto Warmane Armory Import', false);
+		this.simUI = simUI;
+
+		const servers = ['Blackrock', 'Icecrown', 'Lordaeron', 'Onyxia'];
+
+		this.descriptionElem.innerHTML = `
 			<p>Import gear directly from Warmane Armory.</p>
 			<p>Select your <b>Realm</b> and enter your <b>Character Name</b>.</p>
 			<p>This feature currently <b>only</b> imports gear. It does <b>NOT</b> import race, professions, buffs, debuffs, consumes, rotation, and/or <b>talents.</b></p>
@@ -813,6 +1012,7 @@ export class IndividualWarmaneAutoImporter<SpecType extends Spec> extends Import
 		}
 
 		const targetUrl = `http://ec2-34-247-235-143.eu-west-1.compute.amazonaws.com:5111/proxy?character=${charName}&server=${realm}`;
+		//const targetUrl = `https://wotlkpvpsim.great-site.net/api.php?character=${charName}&server=${realm}`;
 		
 		const apiUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`;
 
@@ -895,8 +1095,8 @@ export class IndividualWarmaneAutoImporter<SpecType extends Spec> extends Import
 
 		equipmentSpec.items = itemsBySlot.map(item => item || ItemSpec.create());
 		await this.finishIndividualImport(this.simUI, charClass, race, equipmentSpec, '', null, []);
-	}
-}
+ 	}
+} */
 
 
 const throwCataError = () => {
