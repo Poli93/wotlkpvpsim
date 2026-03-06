@@ -781,9 +781,9 @@ export class IndividualWarmaneAutoImporter<SpecType extends Spec> extends Import
 		const servers = ['Blackrock', 'Icecrown', 'Lordaeron', 'Onyxia'];
 
 		this.descriptionElem.innerHTML = `
-			<p>Import gear, talents, and glyphs directly from Warmane Armory.</p>
+			<p>Import gear, talents, glyphs, race, and professions directly from Warmane Armory.</p>
 			<p>Select your <b>Realm</b> and enter your <b>Character Name</b>.</p>
-			<p>This feature does <b>NOT</b> import race, professions, buffs, debuffs, consumes, or rotation.</p>
+			<p>This feature does <b>NOT</b> import buffs, debuffs, consumes, or rotation.</p>
 		`;
 
 		this.body.innerHTML = `
@@ -836,14 +836,14 @@ export class IndividualWarmaneAutoImporter<SpecType extends Spec> extends Import
 				throw new Error("Could not find character. Verify the name and realm.");
 			}
 
-			const equipmentSpec = this.parseWarmaneGearHtml(gearHtml);
+			const { equipmentSpec, parsedRace, parsedProfessions } = this.parseWarmaneProfileHtml(gearHtml);
 			
 			const { talentsStr, glyphs } = this.parseWarmaneTalentsHtml(talentsHtml);
 
 			const charClass = this.simUI.player.getClass();
-			const race = this.simUI.player.getRace();
+			const finalRace = parsedRace ? parsedRace : this.simUI.player.getRace();
 
-			await this.finishIndividualImport(this.simUI, charClass, race, equipmentSpec, talentsStr, glyphs, []);
+			await this.finishIndividualImport(this.simUI, charClass, finalRace, equipmentSpec, talentsStr, glyphs, parsedProfessions);
 		} catch (e: any) {
 			alert(`Import error: ${e.message}`);
 		} finally {
@@ -852,9 +852,49 @@ export class IndividualWarmaneAutoImporter<SpecType extends Spec> extends Import
 		}
 	}
 
-	private parseWarmaneGearHtml(html: string): EquipmentSpec {
+	private parseWarmaneProfileHtml(html: string): { equipmentSpec: EquipmentSpec, parsedRace: Race | null, parsedProfessions: Profession[] } {
 		const parser = new DOMParser();
 		const doc = parser.parseFromString(html, 'text/html');
+
+		let parsedRace: Race | null = null;
+		const levelRaceClassText = doc.querySelector('.level-race-class')?.textContent?.trim() || '';
+		
+		const possibleRaces = ['Blood Elf', 'Draenei', 'Dwarf', 'Gnome', 'Human', 'Night Elf', 'Orc', 'Tauren', 'Troll', 'Undead'];
+		for (const pr of possibleRaces) {
+			if (levelRaceClassText.includes(pr)) {
+				parsedRace = nameToRace(pr.replace(/\s+/g, ''));
+				break;
+			}
+		}
+
+		const parsedProfessions: Profession[] = [];
+		const profStubs = Array.from(doc.querySelectorAll('.profskills .stub'));
+
+		for (const stub of profStubs) {
+			const textDiv = stub.querySelector('.text');
+			if (!textDiv) continue;
+
+			const textClone = textDiv.cloneNode(true) as HTMLElement;
+			const span = textClone.querySelector('.value');
+			if (span) span.remove();
+
+			const profNameRaw = textClone.textContent?.trim() || '';
+
+			const valSpan = textDiv.querySelector('.value');
+			const valText = valSpan?.textContent?.trim() || '';
+			const match = valText.match(/(\d+)\s*\//);
+			const level = match ? parseInt(match[1], 10) : 0;
+
+			if (level >= 400) {
+				const profEnum = nameToProfession(profNameRaw);
+				if (profEnum !== Profession.ProfessionUnknown) {
+					parsedProfessions.push(profEnum);
+				}
+			}
+		}
+
+		const finalProfessions = parsedProfessions.slice(0, 2);
+
 		const equipmentSpec = EquipmentSpec.create();
 		const itemsBySlot: (ItemSpec | null)[] = new Array(19).fill(null);
 
@@ -909,7 +949,8 @@ export class IndividualWarmaneAutoImporter<SpecType extends Spec> extends Import
 		});
 
 		equipmentSpec.items = itemsBySlot.map(item => item || ItemSpec.create());
-		return equipmentSpec;
+		
+		return { equipmentSpec, parsedRace, parsedProfessions: finalProfessions };
 	}
 
 	private parseWarmaneTalentsHtml(html: string): { talentsStr: string, glyphs: Glyphs | null } {
