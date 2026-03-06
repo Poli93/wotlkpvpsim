@@ -778,7 +778,7 @@ export class IndividualWarmaneAutoImporter<SpecType extends Spec> extends Import
 		super(parent, simUI, 'Warmane Armory Import', false);
 		this.simUI = simUI;
 
-		const servers = ['Blackrock', 'Icecrown', 'Lordaeron', 'Onyxia'];
+		const servers = ['Onyxia', 'Icecrown', 'Lordaeron', 'Blackrock']; 
 
 		this.descriptionElem.innerHTML = `
 			<p>Import gear, talents, glyphs, race, and professions directly from Warmane Armory.</p>
