@@ -775,7 +775,7 @@ export class IndividualWarmaneAutoImporter<SpecType extends Spec> extends Import
 	private nameInput: HTMLInputElement | null = null;
 
 	constructor(parent: HTMLElement, simUI: IndividualSimUI<SpecType>) {
-		super(parent, simUI, 'Auto Warmane Armory Import', false);
+		super(parent, simUI, 'Warmane Armory Import', false);
 		this.simUI = simUI;
 
 		const servers = ['Blackrock', 'Icecrown', 'Lordaeron', 'Onyxia'];

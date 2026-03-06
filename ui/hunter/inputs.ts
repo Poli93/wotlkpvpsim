@@ -62,7 +62,7 @@ export const TimeToTrapWeaveMs = InputHelpers.makeSpecOptionsNumberInput<Spec.Sp
 export const TimeToMeleeWeaveMs = InputHelpers.makeSpecOptionsNumberInput<Spec.SpecHunter>({
 	fieldName: 'timeToMeleeWeaveMs',
 	label: 'Melee Weave Time',
-	labelTooltip: 'Amount of time for Melee Weaving, in milliseconds, between when you start moving towards the boss and when you re-engage your ranged autos.',
+	labelTooltip: 'Amount of time for Melee Weaving, in milliseconds, between when you start moving towards the boss and when you engage your melee autos.',
 });
 
 export const HunterRotationConfig = {
