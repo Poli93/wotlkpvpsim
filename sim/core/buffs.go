@@ -339,7 +339,14 @@ func applyBuffEffects(agent Agent, raidBuffs *proto.RaidBuffs, partyBuffs *proto
 // Applies buffs to pets.
 func applyPetBuffEffects(petAgent PetAgent, raidBuffs *proto.RaidBuffs, partyBuffs *proto.PartyBuffs, individualBuffs *proto.IndividualBuffs) {
 	// Summoned pets, like Mage Water Elemental, aren't around to receive raid buffs.
+	// However, they DO inherit the global Icecrown Citadel zone buff in warmane.
 	if petAgent.GetPet().IsGuardian() {
+		if raidBuffs.StrengthOfWrynn {
+			character := petAgent.GetCharacter()
+			character.MultiplyStat(stats.Health, 1.30)
+			character.PseudoStats.DamageDealtMultiplier *= 1.30
+			character.PseudoStats.HealingTakenMultiplier *= 1.30
+		}
 		return
 	}
 
