@@ -131,6 +131,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecHolyPaladin, {
 		inputs: [
 			OtherInputs.TankAssignment,
 			OtherInputs.InspirationUptime,
+			OtherInputs.DistanceFromTarget,
 			HolyPaladinInputs.AuraSelection,
 			HolyPaladinInputs.JudgementSelection,
 		],
@@ -146,6 +147,8 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecHolyPaladin, {
 			Presets.StandardTalents,
 		],
 		rotations: [
+			Presets.ROTATION_DEFAULT,
+			Presets.ROTATION_AOEDEFAULT,
 		],
 		// Preset gear configurations that the user can quickly select.
 		gear: [
@@ -158,7 +161,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecHolyPaladin, {
 	},
 
 	autoRotation: (_player: Player<Spec.SpecHolyPaladin>): APLRotation => {
-		return APLRotation.create();
+		return Presets.ROTATION_DEFAULT.rotation.rotation!;
 	},
 
 	raidSimPresets: [
