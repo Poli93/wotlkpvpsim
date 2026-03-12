@@ -690,7 +690,11 @@ func registerPowerInfusionCD(agent Agent, numPowerInfusions int32) {
 			Type:             CooldownTypeDPS,
 
 			ShouldActivate: func(sim *Simulation, character *Character) bool {
-				// Haste portion doesn't stack with Bloodlust, so prefer to wait.
+				// Death Knights want PI to overlap with Bloodlust for maximum burst
+				if character.HasRunicPowerBar() {
+					return true
+				}
+				// For mana users we don't stack, as the haste portion doesn't stack with Bloodlust, so we prefer to wait.
 				return !character.HasActiveAura("Bloodlust-" + BloodlustActionID.WithTag(-1).String())
 			},
 			AddAura: func(sim *Simulation, character *Character) { piAura.Activate(sim) },
@@ -709,10 +713,32 @@ func PowerInfusionAura(character *Unit, actionTag int32) *Aura {
 			if character.HasManaBar() {
 				character.PseudoStats.CostMultiplier -= 0.2
 			}
+			if character.HasRunicPowerBar() { // added runic power bar to apply the cost reduction for DK spells as well
+				if dc := character.GetSpell(ActionID{SpellID: 49895}); dc != nil {
+					dc.CostMultiplier -= 0.2
+				}
+				if fs := character.GetSpell(ActionID{SpellID: 55268}); fs != nil {
+					fs.CostMultiplier -= 0.2
+				}
+				if garg := character.GetSpell(ActionID{SpellID: 49206}); garg != nil {
+					garg.CostMultiplier -= 0.2
+				}
+			}
 		},
 		OnExpire: func(aura *Aura, sim *Simulation) {
-			if character.HasManaBar() {
+			if character.HasManaBar() || character.HasRunicPowerBar() {
 				character.PseudoStats.CostMultiplier += 0.2
+			}
+			if character.HasRunicPowerBar() {
+				if dc := character.GetSpell(ActionID{SpellID: 49895}); dc != nil {
+					dc.CostMultiplier += 0.2
+				}
+				if fs := character.GetSpell(ActionID{SpellID: 55268}); fs != nil {
+					fs.CostMultiplier += 0.2
+				}
+				if garg := character.GetSpell(ActionID{SpellID: 49206}); garg != nil {
+					garg.CostMultiplier += 0.2
+				}
 			}
 		},
 	})

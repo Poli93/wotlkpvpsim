@@ -454,7 +454,7 @@ export const RAID_BUFFS_MISC_CONFIG = [
   {
     config: PowerInfusion,
     picker: IconPicker,
-    stats: [Stat.StatMP5, Stat.StatSpellPower],
+    stats: [Stat.StatMP5, Stat.StatSpellPower, Stat.StatSpellHaste],
   },
   {
     config: TricksOfTheTrade,
