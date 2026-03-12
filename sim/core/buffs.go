@@ -717,8 +717,13 @@ func PowerInfusionAura(character *Unit, actionTag int32) *Aura {
 				if dc := character.GetSpell(ActionID{SpellID: 49895}); dc != nil {
 					dc.CostMultiplier -= 0.2
 				}
-				if fs := character.GetSpell(ActionID{SpellID: 55268}); fs != nil {
-					fs.CostMultiplier -= 0.2
+				if fs := character.GetSpell(ActionID{SpellID: 55268, Tag: 1}); fs != nil {
+					c := RuneCost(fs.DefaultCast.Cost)
+					if c.RunicPower() == 32 {
+						fs.DefaultCast.Cost = float64(NewRuneCost(26, c.Blood(), c.Frost(), c.Unholy(), c.Death()))
+					} else if c.RunicPower() == 40 {
+						fs.DefaultCast.Cost = float64(NewRuneCost(32, c.Blood(), c.Frost(), c.Unholy(), c.Death()))
+					}
 				}
 				if garg := character.GetSpell(ActionID{SpellID: 49206}); garg != nil {
 					garg.CostMultiplier -= 0.2
@@ -726,15 +731,20 @@ func PowerInfusionAura(character *Unit, actionTag int32) *Aura {
 			}
 		},
 		OnExpire: func(aura *Aura, sim *Simulation) {
-			if character.HasManaBar() || character.HasRunicPowerBar() {
+			if character.HasManaBar() {
 				character.PseudoStats.CostMultiplier += 0.2
 			}
 			if character.HasRunicPowerBar() {
 				if dc := character.GetSpell(ActionID{SpellID: 49895}); dc != nil {
 					dc.CostMultiplier += 0.2
 				}
-				if fs := character.GetSpell(ActionID{SpellID: 55268}); fs != nil {
-					fs.CostMultiplier += 0.2
+				if fs := character.GetSpell(ActionID{SpellID: 55268, Tag: 1}); fs != nil {
+					c := RuneCost(fs.DefaultCast.Cost)
+					if c.RunicPower() == 32 {
+						fs.DefaultCast.Cost = float64(NewRuneCost(26, c.Blood(), c.Frost(), c.Unholy(), c.Death()))
+					} else if c.RunicPower() == 40 {
+						fs.DefaultCast.Cost = float64(NewRuneCost(32, c.Blood(), c.Frost(), c.Unholy(), c.Death()))
+					}
 				}
 				if garg := character.GetSpell(ActionID{SpellID: 49206}); garg != nil {
 					garg.CostMultiplier += 0.2
