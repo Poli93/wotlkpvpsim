@@ -18,40 +18,85 @@ export class SpellMetricsTable extends MetricsTable<ActionMetrics> {
 		// Helper to render the diffs
 		const renderDiffCell = (metric: ActionMetrics, cellElem: HTMLElement, getValue: (m: ActionMetrics) => number, precision: number, isPercent: boolean = false, lowerIsBetter: boolean = false) => {
 			const val = getValue(metric);
-			cellElem.textContent = val.toFixed(precision) + (isPercent ? '%' : '');
+			
+			// Clear the cell first
+			cellElem.innerHTML = '';
+			const baseSpan = document.createElement('span');
+			baseSpan.textContent = val.toFixed(precision) + (isPercent ? '%' : '');
 
 			if (lastSimResult && lastSimResult.referenceResult) {
 				const refPlayers = lastSimResult.referenceResult.getPlayers(lastSimResult.filter);
-				if (refPlayers.length === 1) {
+				const curPlayers = lastSimResult.result.getPlayers(lastSimResult.filter);
+				
+				if (refPlayers.length === 1 && curPlayers.length === 1) {
 					const refPlayer = refPlayers[0];
-					// Flatten out player and pet SPELL actions
-					const allRefActions = refPlayer.getSpellActions().map(a => a.forTarget(lastSimResult!.filter))
-						.concat(refPlayer.pets.flatMap(pet => pet.getSpellActions().map(a => a.forTarget(lastSimResult!.filter))));
+					const curPlayer = curPlayers[0];
+					
+					let refRawActions: ActionMetrics[] = [];
+					let curRawActions: ActionMetrics[] = [];
+					
+					// 1. Gather the raw actions for both current and reference runs
+					if (metric.unit?.isPet) {
+						const refPet = refPlayer.pets.find(p => p.name === metric.unit?.name);
+						if (refPet) refRawActions = refPet.getSpellActions().map(a => a.forTarget(lastSimResult!.filter));
+						
+						const curPet = curPlayer.pets.find(p => p.name === metric.unit?.name);
+						if (curPet) curRawActions = curPet.getSpellActions().map(a => a.forTarget(lastSimResult!.filter));
+					} else {
+						refRawActions = refPlayer.getSpellActions().map(a => a.forTarget(lastSimResult!.filter));
+						curRawActions = curPlayer.getSpellActions().map(a => a.forTarget(lastSimResult!.filter));
+					}
 
-					const refAction = allRefActions.find(a => a.actionId.equals(metric.actionId));
-					if (refAction) {
-						const refVal = getValue(refAction);
-						if (val !== refVal) {
+					// 2. Find the group this specific metric belongs to
+					const curGroups = ActionMetrics.groupById(curRawActions);
+					const matchingGroup = curGroups.find(g => g.some(a => a.actionId.equals(metric.actionId)));
+
+					if (matchingGroup) {
+						// 3. Heuristic to detect if this metric is the Merged Parent Row
+						const groupDamage = matchingGroup.reduce((sum, a) => sum + a.damage, 0);
+						const groupCasts = matchingGroup.reduce((sum, a) => sum + a.casts, 0);
+						const isParent = Math.abs(metric.damage - groupDamage) < 0.1 && Math.abs(metric.casts - groupCasts) < 0.1;
+
+						let refVal: number | null = null;
+
+						if (isParent) {
+							// If it's a parent, find the matching group in the reference run and merge it!
+							const refGroups = ActionMetrics.groupById(refRawActions);
+							const matchingRefGroup = refGroups.find(g => g.some(a => a.actionId.equals(metric.actionId)));
+							if (matchingRefGroup) {
+								const mergedRef = ActionMetrics.merge(matchingRefGroup, true, metric.unit?.petActionId || undefined);
+								refVal = getValue(mergedRef);
+							}
+						} else {
+							// If it's a child, just find the exact matching child action
+							const refAction = refRawActions.find(a => a.actionId.equals(metric.actionId));
+							if (refAction) {
+								refVal = getValue(refAction);
+							}
+						}
+
+						// 4. Render the diff if we have a valid reference comparison
+						if (refVal !== null && val !== refVal) {
 							const deltaSpan = document.createElement('span');
 							formatDeltaTextElem(deltaSpan, refVal, val, precision, lowerIsBetter, false, false);
-							
 							if (isPercent) {
 								deltaSpan.textContent += '%';
 							}
 							
-							// Wrap in brackets instead of parentheses
 							deltaSpan.textContent = `(${deltaSpan.textContent})`;
-							
-							// Styling for spacing and a smaller font
-							deltaSpan.style.marginLeft = '6px';
-							deltaSpan.style.fontSize = '0.60em'; // Dropped down from 0.85em
-							deltaSpan.style.whiteSpace = 'nowrap'; // Prevents awkward line breaks
+							deltaSpan.style.marginRight = '6px';
+							deltaSpan.style.fontSize = '0.65em';
+							deltaSpan.style.opacity = '0.85'; 
+							deltaSpan.style.whiteSpace = 'nowrap'; 
 							
 							cellElem.appendChild(deltaSpan);
 						}
 					}
 				}
 			}
+			
+			// Append the base value last so it stays anchored to the right side
+			cellElem.appendChild(baseSpan);
 		};
 		
 		super(config, [

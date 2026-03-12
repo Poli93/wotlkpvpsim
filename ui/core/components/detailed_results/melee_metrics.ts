@@ -17,15 +17,18 @@ export class MeleeMetricsTable extends MetricsTable<ActionMetrics> {
 
 		const renderDiffCell = (metric: ActionMetrics, cellElem: HTMLElement, getValue: (m: ActionMetrics) => number, precision: number, isPercent: boolean = false, lowerIsBetter: boolean = false) => {
 			const val = getValue(metric);
-			// Wrap the base value in a span so it's clean
-			cellElem.innerHTML = `<span>${val.toFixed(precision)}${isPercent ? '%' : ''}</span>`;
+			
+			// Clear the cell first
+			cellElem.innerHTML = '';
+
+			const baseSpan = document.createElement('span');
+			baseSpan.textContent = val.toFixed(precision) + (isPercent ? '%' : '');
 
 			if (lastSimResult && lastSimResult.referenceResult) {
 				const refPlayers = lastSimResult.referenceResult.getPlayers(lastSimResult.filter);
 				if (refPlayers.length === 1) {
 					const refPlayer = refPlayers[0];
 					
-					// BUG FIX: Fetch actions strictly from the matching unit (Player vs specific Pet)
 					let refActions: ActionMetrics[] = [];
 					if (metric.unit?.isPet) {
 						const refPet = refPlayer.pets.find(p => p.name === metric.unit?.name);
@@ -42,24 +45,26 @@ export class MeleeMetricsTable extends MetricsTable<ActionMetrics> {
 						if (val !== refVal) {
 							const deltaSpan = document.createElement('span');
 							formatDeltaTextElem(deltaSpan, refVal, val, precision, lowerIsBetter, false, false);
-							
 							if (isPercent) {
 								deltaSpan.textContent += '%';
 							}
 							
-							// Wrap in brackets instead of parentheses
 							deltaSpan.textContent = `(${deltaSpan.textContent})`;
 							
-							// Styling for spacing and a smaller font
-							deltaSpan.style.marginLeft = '6px';
-							deltaSpan.style.fontSize = '0.60em'; // Dropped down from 0.85em
-							deltaSpan.style.whiteSpace = 'nowrap'; // Prevents awkward line breaks
+							// CHANGED: Margin on the right, appended first
+							deltaSpan.style.marginRight = '6px';
+							deltaSpan.style.fontSize = '0.65em';
+							deltaSpan.style.opacity = '0.85'; 
+							deltaSpan.style.whiteSpace = 'nowrap'; 
 							
 							cellElem.appendChild(deltaSpan);
 						}
 					}
 				}
 			}
+			
+			// Append the base value last so it stays anchored to the right side of the cell
+			cellElem.appendChild(baseSpan);
 		};
 		
 		super(config, [
