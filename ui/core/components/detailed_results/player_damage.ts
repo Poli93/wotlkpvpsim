@@ -1,5 +1,6 @@
 import { UnitMetrics, SimResult, SimResultFilter } from '../../proto_utils/sim_result.js';
 import { maxIndex } from '../../utils.js';
+import { formatDeltaTextElem } from '../../utils.js';
 
 import { ColumnSortType, MetricsTable } from './metrics_table.js';
 import { ResultComponent, ResultComponentConfig, SimResultData } from './result_component.js';
@@ -16,6 +17,34 @@ export class PlayerDamageMetricsTable extends MetricsTable<UnitMetrics> {
 
 	constructor(config: ResultComponentConfig, resultsFilter: ResultsFilter) {
 		config.rootCssClass = 'player-damage-metrics-root';
+		
+		// Capture the latest result data in a closure so we can access it inside super()
+		let lastSimResult: SimResultData | null = null;
+		config.resultsEmitter.on((eventID, resultData) => {
+			lastSimResult = resultData;
+		});
+
+		// Helper to render the base value and the diff span
+		const renderDiffCell = (player: UnitMetrics, cellElem: HTMLElement, getValue: (m: UnitMetrics) => number, precision: number) => {
+			const val = getValue(player);
+			cellElem.textContent = val.toFixed(precision);
+
+			if (lastSimResult && lastSimResult.referenceResult) {
+				const refPlayers = lastSimResult.referenceResult.getPlayers(lastSimResult.filter);
+				const refPlayer = refPlayers.find(p => p.unitIndex === player.unitIndex);
+				if (refPlayer) {
+					const refVal = getValue(refPlayer);
+					if (val !== refVal) {
+						const deltaSpan = document.createElement('span');
+						formatDeltaTextElem(deltaSpan, refVal, val, precision, false, false, false);
+						deltaSpan.style.marginLeft = '4px';
+						deltaSpan.style.fontSize = '0.9em'; // Keeps the diff visually distinct
+						cellElem.appendChild(deltaSpan);
+					}
+				}
+			}
+		};
+		
 		super(config, [
 			MetricsTable.playerNameCellConfig(),
 			{
@@ -63,7 +92,10 @@ export class PlayerDamageMetricsTable extends MetricsTable<UnitMetrics> {
 				tooltip: 'Damage / Encounter Duration',
 				sort: ColumnSortType.Descending,
 				getValue: (metric: UnitMetrics) => metric.dps.avg,
-				getDisplayString: (metric: UnitMetrics) => metric.dps.avg.toFixed(1),
+				//getDisplayString: (metric: UnitMetrics) => metric.dps.avg.toFixed(1),
+				fillCell: (metric: UnitMetrics, cellElem: HTMLElement, rowElem: HTMLElement) => {
+					renderDiffCell(metric, cellElem, m => m.dps.avg, 1);
+				},
 			},
 		]);
 		this.resultsFilter = resultsFilter;

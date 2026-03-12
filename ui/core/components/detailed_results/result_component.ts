@@ -5,6 +5,7 @@ import { EventID, TypedEvent } from '../../typed_event.js';
 export interface SimResultData {
 	eventID: EventID,
 	result: SimResult,
+	referenceResult?: SimResult | null, 
 	filter: SimResultFilter,
 };
 

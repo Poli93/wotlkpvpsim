@@ -1,5 +1,6 @@
 import { ActionMetrics, SimResult, SimResultFilter } from '../../proto_utils/sim_result.js';
 import { bucket } from '../../utils.js';
+import { formatDeltaTextElem } from '../../utils.js'; 
 
 import { ColumnSortType, MetricsTable } from './metrics_table.js';
 import { ResultComponent, ResultComponentConfig, SimResultData } from './result_component.js';
@@ -7,6 +8,60 @@ import { ResultComponent, ResultComponentConfig, SimResultData } from './result_
 export class MeleeMetricsTable extends MetricsTable<ActionMetrics> {
 	constructor(config: ResultComponentConfig) {
 		config.rootCssClass = 'melee-metrics-root';
+		
+		// Closure to hold the data
+		let lastSimResult: SimResultData | null = null;
+		config.resultsEmitter.on((eventID, resultData) => {
+			lastSimResult = resultData;
+		});
+
+		const renderDiffCell = (metric: ActionMetrics, cellElem: HTMLElement, getValue: (m: ActionMetrics) => number, precision: number, isPercent: boolean = false, lowerIsBetter: boolean = false) => {
+			const val = getValue(metric);
+			// Wrap the base value in a span so it's clean
+			cellElem.innerHTML = `<span>${val.toFixed(precision)}${isPercent ? '%' : ''}</span>`;
+
+			if (lastSimResult && lastSimResult.referenceResult) {
+				const refPlayers = lastSimResult.referenceResult.getPlayers(lastSimResult.filter);
+				if (refPlayers.length === 1) {
+					const refPlayer = refPlayers[0];
+					
+					// BUG FIX: Fetch actions strictly from the matching unit (Player vs specific Pet)
+					let refActions: ActionMetrics[] = [];
+					if (metric.unit?.isPet) {
+						const refPet = refPlayer.pets.find(p => p.name === metric.unit?.name);
+						if (refPet) {
+							refActions = refPet.getMeleeActions().map(a => a.forTarget(lastSimResult!.filter));
+						}
+					} else {
+						refActions = refPlayer.getMeleeActions().map(a => a.forTarget(lastSimResult!.filter));
+					}
+
+					const refAction = refActions.find(a => a.actionId.equals(metric.actionId));
+					if (refAction) {
+						const refVal = getValue(refAction);
+						if (val !== refVal) {
+							const deltaSpan = document.createElement('span');
+							formatDeltaTextElem(deltaSpan, refVal, val, precision, lowerIsBetter, false, false);
+							
+							if (isPercent) {
+								deltaSpan.textContent += '%';
+							}
+							
+							// Wrap in brackets instead of parentheses
+							deltaSpan.textContent = `(${deltaSpan.textContent})`;
+							
+							// Styling for spacing and a smaller font
+							deltaSpan.style.marginLeft = '6px';
+							deltaSpan.style.fontSize = '0.60em'; // Dropped down from 0.85em
+							deltaSpan.style.whiteSpace = 'nowrap'; // Prevents awkward line breaks
+							
+							cellElem.appendChild(deltaSpan);
+						}
+					}
+				}
+			}
+		};
+		
 		super(config, [
 			MetricsTable.nameCellConfig((metric: ActionMetrics) => {
 				return {
@@ -18,109 +73,127 @@ export class MeleeMetricsTable extends MetricsTable<ActionMetrics> {
 				name: 'Damage',
 				tooltip: 'Damage',
 				getValue: (metric: ActionMetrics) => metric.damage,
-				getDisplayString: (metric: ActionMetrics) => metric.damage.toFixed(1),
+				//getDisplayString: (metric: ActionMetrics) => metric.damage.toFixed(1),
+				fillCell: (metric: ActionMetrics, cellElem: HTMLElement) => renderDiffCell(metric, cellElem, m => m.damage, 1),
 			},
 			{
 				name: 'DPS',
 				tooltip: 'Damage / Encounter Duration',
 				sort: ColumnSortType.Descending,
 				getValue: (metric: ActionMetrics) => metric.dps,
-				getDisplayString: (metric: ActionMetrics) => metric.dps.toFixed(1),
+				//getDisplayString: (metric: ActionMetrics) => metric.dps.toFixed(1),
+				fillCell: (metric: ActionMetrics, cellElem: HTMLElement) => renderDiffCell(metric, cellElem, m => m.dps, 1),
 			},
 			{
 				name: 'Avg Cast',
 				tooltip: 'Damage / Casts',
 				getValue: (metric: ActionMetrics) => metric.avgCast,
-				getDisplayString: (metric: ActionMetrics) => metric.avgCast.toFixed(1),
+				//getDisplayString: (metric: ActionMetrics) => metric.avgCast.toFixed(1),
+				fillCell: (metric: ActionMetrics, cellElem: HTMLElement) => renderDiffCell(metric, cellElem, m => m.avgCast, 1),
+				
 			},
 			{
 				name: 'Avg Hit',
 				tooltip: 'Damage / (Hits + Crits + Glances + Blocks)',
 				getValue: (metric: ActionMetrics) => metric.avgHit,
-				getDisplayString: (metric: ActionMetrics) => metric.avgHit.toFixed(1),
+				//getDisplayString: (metric: ActionMetrics) => metric.avgHit.toFixed(1),
+				fillCell: (metric: ActionMetrics, cellElem: HTMLElement) => renderDiffCell(metric, cellElem, m => m.avgHit, 1),
 			},
 			{
 				name: 'DPET',
 				tooltip: 'Damage / Avg Cast Time',
 				getValue: (metric: ActionMetrics) => metric.dpet,
-				getDisplayString: (metric: ActionMetrics) => metric.dpet.toFixed(1),
+				//getDisplayString: (metric: ActionMetrics) => metric.dpet.toFixed(1),
+				fillCell: (metric: ActionMetrics, cellElem: HTMLElement) => renderDiffCell(metric, cellElem, m => m.dpet, 1),
 			},
 			{
 				name: 'DPR',
 				tooltip: 'Damage / Avg Resource Cost',
 				getValue: (metric: ActionMetrics) => metric.dpr,
-				getDisplayString: (metric: ActionMetrics) => metric.dpr.toFixed(1)
+				//getDisplayString: (metric: ActionMetrics) => metric.dpr.toFixed(1)
+				fillCell: (metric: ActionMetrics, cellElem: HTMLElement) => renderDiffCell(metric, cellElem, m => m.dpr, 1),
 			},
 			{
 				name: 'TPS',
 				tooltip: 'Threat / Encounter Duration',
 				columnClass: 'threat-metrics',
 				getValue: (metric: ActionMetrics) => metric.tps,
-				getDisplayString: (metric: ActionMetrics) => metric.tps.toFixed(1),
+				//getDisplayString: (metric: ActionMetrics) => metric.tps.toFixed(1),
+				fillCell: (metric: ActionMetrics, cellElem: HTMLElement) => renderDiffCell(metric, cellElem, m => m.tps, 1),
 			},
 			{
 				name: 'Avg Cast',
 				tooltip: 'Threat / Casts',
 				columnClass: 'threat-metrics',
 				getValue: (metric: ActionMetrics) => metric.avgCastThreat,
-				getDisplayString: (metric: ActionMetrics) => metric.avgCastThreat.toFixed(1),
+				//getDisplayString: (metric: ActionMetrics) => metric.avgCastThreat.toFixed(1),
+				fillCell: (metric: ActionMetrics, cellElem: HTMLElement) => renderDiffCell(metric, cellElem, m => m.avgCastThreat, 1),
 			},
 			{
 				name: 'Avg Hit',
 				tooltip: 'Threat / (Hits + Crits + Glances + Blocks)',
 				columnClass: 'threat-metrics',
 				getValue: (metric: ActionMetrics) => metric.avgHitThreat,
-				getDisplayString: (metric: ActionMetrics) => metric.avgHitThreat.toFixed(1),
+				//getDisplayString: (metric: ActionMetrics) => metric.avgHitThreat.toFixed(1),
+				fillCell: (metric: ActionMetrics, cellElem: HTMLElement) => renderDiffCell(metric, cellElem, m => m.avgHitThreat, 1),
 			},
 			{
 				name: 'Casts',
 				tooltip: 'Casts',
 				getValue: (metric: ActionMetrics) => metric.casts,
-				getDisplayString: (metric: ActionMetrics) => metric.casts.toFixed(1),
+				//getDisplayString: (metric: ActionMetrics) => metric.casts.toFixed(1),
+				fillCell: (metric: ActionMetrics, cellElem: HTMLElement) => renderDiffCell(metric, cellElem, m => m.casts, 1),
 			},
 			{
 				name: 'Hits',
 				tooltip: 'Hits + Crits + Glances + Blocks',
 				getValue: (metric: ActionMetrics) => metric.landedHits,
-				getDisplayString: (metric: ActionMetrics) => metric.landedHits.toFixed(1),
+				//getDisplayString: (metric: ActionMetrics) => metric.landedHits.toFixed(1),
+				fillCell: (metric: ActionMetrics, cellElem: HTMLElement) => renderDiffCell(metric, cellElem, m => m.landedHits, 1),
 			},
 			{
 				name: 'Miss %',
 				tooltip: 'Misses / Swings',
 				getValue: (metric: ActionMetrics) => metric.missPercent,
-				getDisplayString: (metric: ActionMetrics) => metric.missPercent.toFixed(2) + '%',
+				//getDisplayString: (metric: ActionMetrics) => metric.missPercent.toFixed(2) + '%',
+				fillCell: (metric: ActionMetrics, cellElem: HTMLElement) => renderDiffCell(metric, cellElem, m => m.missPercent, 1),
 			},
 			{
 				name: 'Dodge %',
 				tooltip: 'Dodges / Swings',
 				getValue: (metric: ActionMetrics) => metric.dodgePercent,
-				getDisplayString: (metric: ActionMetrics) => metric.dodgePercent.toFixed(2) + '%',
+				//getDisplayString: (metric: ActionMetrics) => metric.dodgePercent.toFixed(2) + '%',
+				fillCell: (metric: ActionMetrics, cellElem: HTMLElement) => renderDiffCell(metric, cellElem, m => m.dodgePercent, 1),
 			},
 			{
 				name: 'Parry %',
 				tooltip: 'Parries / Swings',
 				columnClass: 'in-front-of-target',
 				getValue: (metric: ActionMetrics) => metric.parryPercent,
-				getDisplayString: (metric: ActionMetrics) => metric.parryPercent.toFixed(2) + '%',
+				//getDisplayString: (metric: ActionMetrics) => metric.parryPercent.toFixed(2) + '%',
+				fillCell: (metric: ActionMetrics, cellElem: HTMLElement) => renderDiffCell(metric, cellElem, m => m.parryPercent, 1),
 			},
 			{
 				name: 'Block %',
 				tooltip: 'Blocks / Swings',
 				columnClass: 'in-front-of-target',
 				getValue: (metric: ActionMetrics) => metric.blockPercent,
-				getDisplayString: (metric: ActionMetrics) => metric.blockPercent.toFixed(2) + '%',
+				//getDisplayString: (metric: ActionMetrics) => metric.blockPercent.toFixed(2) + '%',
+				fillCell: (metric: ActionMetrics, cellElem: HTMLElement) => renderDiffCell(metric, cellElem, m => m.blockPercent, 1),
 			},
 			{
 				name: 'Glance %',
 				tooltip: 'Glances / Swings',
 				getValue: (metric: ActionMetrics) => metric.glancePercent,
-				getDisplayString: (metric: ActionMetrics) => metric.glancePercent.toFixed(2) + '%',
+				//getDisplayString: (metric: ActionMetrics) => metric.glancePercent.toFixed(2) + '%',
+				fillCell: (metric: ActionMetrics, cellElem: HTMLElement) => renderDiffCell(metric, cellElem, m => m.glancePercent, 1),
 			},
 			{
 				name: 'Crit %',
 				tooltip: 'Crits / Swings',
 				getValue: (metric: ActionMetrics) => metric.critPercent,
-				getDisplayString: (metric: ActionMetrics) => metric.critPercent.toFixed(2) + '%',
+				//getDisplayString: (metric: ActionMetrics) => metric.critPercent.toFixed(2) + '%',
+				fillCell: (metric: ActionMetrics, cellElem: HTMLElement) => renderDiffCell(metric, cellElem, m => m.critPercent, 1),
 			},
 		]);
 	}
