@@ -740,10 +740,10 @@ func PowerInfusionAura(character *Unit, actionTag int32) *Aura {
 				}
 				if fs := character.GetSpell(ActionID{SpellID: 55268, Tag: 1}); fs != nil {
 					c := RuneCost(fs.DefaultCast.Cost)
-					if c.RunicPower() == 32 {
-						fs.DefaultCast.Cost = float64(NewRuneCost(26, c.Blood(), c.Frost(), c.Unholy(), c.Death()))
-					} else if c.RunicPower() == 40 {
+					if c.RunicPower() == 26 {
 						fs.DefaultCast.Cost = float64(NewRuneCost(32, c.Blood(), c.Frost(), c.Unholy(), c.Death()))
+					} else if c.RunicPower() == 32 {
+						fs.DefaultCast.Cost = float64(NewRuneCost(40, c.Blood(), c.Frost(), c.Unholy(), c.Death()))
 					}
 				}
 				if garg := character.GetSpell(ActionID{SpellID: 49206}); garg != nil {
