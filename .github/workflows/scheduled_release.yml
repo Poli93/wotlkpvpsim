@@ -1,48 +1,67 @@
-name: Scheduled Release
+name: Scheduled Build and Release
 
 on:
   workflow_dispatch:
   schedule:
-      - cron: '0 10 * * 1'
+    - cron: '0 10 * * 1'
 
 jobs:
-  schedule:
+  build-and-release:
     permissions: write-all
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
       
-      - name: 'Get Previous tag'
+      - name: Get Previous tag
         id: previoustag
-        uses: "WyriHaximus/github-action-get-previous-tag@v1"
+        uses: WyriHaximus/github-action-get-previous-tag@v1
         env:
-          GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           
-      - name: 'Get Commit Hashes'
+      - name: Get Commit Hashes
         id: getcommithashes
         run: |
-          git rev-parse HEAD
-          git rev-parse ${{ steps.previoustag.outputs.tag }}
           echo "current=$(git rev-parse HEAD)" >> $GITHUB_OUTPUT
           echo "last=$(git rev-parse ${{ steps.previoustag.outputs.tag }})" >> $GITHUB_OUTPUT
           
-      - name: 'Get next version'
+      - name: Get next version
         if: steps.getcommithashes.outputs.current != steps.getcommithashes.outputs.last
         id: semvers
-        uses: "WyriHaximus/github-action-next-semvers@v1"
+        uses: WyriHaximus/github-action-next-semvers@v1
         with:
           version: ${{ steps.previoustag.outputs.tag }}
           
-      - name: 'Print version'
+      - name: Setup Go
         if: steps.getcommithashes.outputs.current != steps.getcommithashes.outputs.last
-        id: printversion
-        run: echo ${{ steps.semvers.outputs.v_patch }}
-        
-      - name: Trigger Release
-        if: steps.getcommithashes.outputs.current != steps.getcommithashes.outputs.last
-        uses: benc-uk/workflow-dispatch@v1
+        uses: actions/setup-go@v5
         with:
-          workflow: Release
-          inputs: '{ "ref": "master", "tag": "${{ steps.semvers.outputs.v_patch }}" }'
+          go-version: '>=1.21' # Adjust if you use a specific older version
+          
+      - name: Setup Node.js
+        if: steps.getcommithashes.outputs.current != steps.getcommithashes.outputs.last
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          
+      - name: Build wotlkpvpsim
+        if: steps.getcommithashes.outputs.current != steps.getcommithashes.outputs.last
+        run: |
+          # WoWSims relies on makefiles. These are the standard build commands.
+          npm install
+          make clean
+          make 
+          
+      - name: Create Release
+        if: steps.getcommithashes.outputs.current != steps.getcommithashes.outputs.last
+        uses: softprops/action-gh-release@v1
+        with:
+          tag_name: ${{ steps.semvers.outputs.v_patch }}
+          name: Release ${{ steps.semvers.outputs.v_patch }}
+          # Update this file name to match exactly what your makefile spits out
+          # WoWSims usually outputs something like 'wowsims-main' or 'wowsims-wotlk'
+          files: |
+            wowsims-main 
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
