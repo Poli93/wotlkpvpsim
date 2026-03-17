@@ -37,21 +37,32 @@ jobs:
         if: steps.getcommithashes.outputs.current != steps.getcommithashes.outputs.last
         uses: actions/setup-go@v5
         with:
-          go-version: '>=1.21' # Adjust if you use a specific older version
+          go-version: '>=1.21'
           
       - name: Setup Node.js
         if: steps.getcommithashes.outputs.current != steps.getcommithashes.outputs.last
         uses: actions/setup-node@v4
         with:
           node-version: '20'
+
+      - name: Install Protoc
+        if: steps.getcommithashes.outputs.current != steps.getcommithashes.outputs.last
+        uses: arduino/setup-protoc@v3
+        with:
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install Go Protoc Plugins
+        if: steps.getcommithashes.outputs.current != steps.getcommithashes.outputs.last
+        run: |
+          go install google.golang.org/protobuf/cmd/protoc-gen-go@latest
+          go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@latest
           
       - name: Build wotlkpvpsim
         if: steps.getcommithashes.outputs.current != steps.getcommithashes.outputs.last
         run: |
-          # WoWSims relies on makefiles. These are the standard build commands.
           npm install
           make clean
-          make 
+          make
           
       - name: Create Release
         if: steps.getcommithashes.outputs.current != steps.getcommithashes.outputs.last
@@ -59,9 +70,8 @@ jobs:
         with:
           tag_name: ${{ steps.semvers.outputs.v_patch }}
           name: Release ${{ steps.semvers.outputs.v_patch }}
-          # Update this file name to match exactly what your makefile spits out
-          # WoWSims usually outputs something like 'wowsims-main' or 'wowsims-wotlk'
           files: |
-            wowsims-main 
+            wowsimwotlk
+            wowsimwotlk-amd64-linux
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
