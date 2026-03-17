@@ -62,6 +62,14 @@ jobs:
         run: |
           npm install
           make clean
+          
+          # ---> NEW FIX: Download the missing wasm_exec.js file manually <---
+          # We extract the path the makefile is complaining about:
+          TARGET_DIR="/home/runner/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.23.4.linux-amd64/misc/wasm"
+          mkdir -p "$TARGET_DIR"
+          wget -qO "$TARGET_DIR/wasm_exec.js" https://raw.githubusercontent.com/golang/go/go1.23.4/misc/wasm/wasm_exec.js
+          
+          # Now run make, and it will find the file!
           make
           
       - name: Create Release
