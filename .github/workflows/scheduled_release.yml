@@ -57,17 +57,19 @@ jobs:
           go install google.golang.org/protobuf/cmd/protoc-gen-go@latest
           go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@latest
           
-      - name: Build wotlkpvpsim
+        - name: Build wotlkpvpsim
         if: steps.getcommithashes.outputs.current != steps.getcommithashes.outputs.last
         run: |
           npm install
           make clean
           
+          # Bypass Go's read-only module cache restriction
           TARGET_DIR="/home/runner/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.23.4.linux-amd64/misc/wasm"
           sudo mkdir -p "$TARGET_DIR"
           sudo wget -qO "$TARGET_DIR/wasm_exec.js" https://raw.githubusercontent.com/golang/go/go1.23.4/misc/wasm/wasm_exec.js
           
-          make
+          # Compile the standalone server binary!
+          make wowsimwotlk
           
       - name: Create Release
         if: steps.getcommithashes.outputs.current != steps.getcommithashes.outputs.last
@@ -75,8 +77,8 @@ jobs:
         with:
           tag_name: ${{ steps.semvers.outputs.v_patch }}
           name: Release ${{ steps.semvers.outputs.v_patch }}
+          # Use a wildcard to catch the binary no matter what suffix it gets
           files: |
-            wowsimwotlk
-            wowsimwotlk-amd64-linux
+            wowsimwotlk*
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
