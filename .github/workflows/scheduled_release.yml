@@ -37,7 +37,7 @@ jobs:
         if: steps.getcommithashes.outputs.current != steps.getcommithashes.outputs.last
         uses: actions/setup-go@v5
         with:
-          go-version: '>=1.21'
+          go-version: '1.21.x'
           
       - name: Setup Node.js
         if: steps.getcommithashes.outputs.current != steps.getcommithashes.outputs.last
