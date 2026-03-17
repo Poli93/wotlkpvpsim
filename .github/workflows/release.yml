@@ -6,11 +6,11 @@ on:
     inputs:
       ref:
         description: 'Commit Reference'
-        default: 'master'
+        default: 'main'
         required: true
       tag:
         description: 'Version Tag'
-        default: 'v0.0.0'
+        default: 'v0.1.92'
         required: true
 
 jobs:
