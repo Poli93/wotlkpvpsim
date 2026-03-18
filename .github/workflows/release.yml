@@ -9,7 +9,7 @@ on:
         required: true
       tag:
         description: 'Version Tag'
-        default: 'v0.1.93'
+        default: 'v0.1.92'
         required: true
 
 jobs:
