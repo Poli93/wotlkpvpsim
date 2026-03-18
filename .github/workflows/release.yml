@@ -2,7 +2,6 @@ name: Release
 
 on:
   workflow_dispatch:
-    # Inputs the workflow accepts.
     inputs:
       ref:
         description: 'Commit Reference'
@@ -19,53 +18,47 @@ jobs:
     permissions:
       contents: write
     steps:
-      # 1. Upgraded to v4 (Fixes the Git fetch crash)
       - name: Checkout
         uses: actions/checkout@v4
         with:
           ref: ${{ github.event.inputs.ref }}
 
-      # 2. Upgraded to v5 and pinned Go version
       - name: Install Go
         uses: actions/setup-go@v5
         with:
           go-version: '1.23.4'
 
-      # 3. Upgraded to v3
       - name: Install Protoc
         uses: arduino/setup-protoc@v3
         with:
           repo-token: ${{ secrets.GITHUB_TOKEN }}
 
-      # 4. Added the missing GRPC plugin for Protoc
       - name: Install Protoc Go plugin
         run: |
           go install google.golang.org/protobuf/cmd/protoc-gen-go@latest
           go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@latest
 
-      # 5. Upgraded to v4 and Node 20
       - name: Install Node
         uses: actions/setup-node@v4
         with:
           node-version: '20'
 
-      # 6. Added npm install before running the tests
       - name: Test
         run: |
           npm install
           make test
 
-      # 7. Applied our Wasm fix right before compiling
       - name: Build 🔧
         run: |
-          # Bypass Go's read-only module cache restriction
           TARGET_DIR="/home/runner/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.23.4.linux-amd64/misc/wasm"
           sudo mkdir -p "$TARGET_DIR"
           sudo wget -qO "$TARGET_DIR/wasm_exec.js" https://raw.githubusercontent.com/golang/go/go1.23.4/misc/wasm/wasm_exec.js
           
           make clean && VERSION=${{ github.event.inputs.tag }} make release
 
-      # 8. Upload the artifacts
+      - name: Zip dist folder
+        run: zip -r dist.zip dist/
+
       - name: Release
         uses: ncipollo/release-action@v1
         with:
@@ -81,3 +74,10 @@ jobs:
             wowsimwotlk-arm64-darwin.zip
             wowsimwotlk-amd64-linux.zip
             wowsimwotlk-windows.exe.zip
+            dist.zip
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
