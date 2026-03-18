@@ -76,8 +76,11 @@ jobs:
             wowsimwotlk-windows.exe.zip
             dist.zip
 
-      - name: Deploy to GitHub Pages
+      - name: Deploy to external GitHub Pages repo
         uses: peaceiris/actions-gh-pages@v4
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
+          personal_token: ${{ secrets.GH_PAT }}
+          # The destination repository
+          external_repository: Poli93/poli93.github.io
+          publish_branch: main 
           publish_dir: ./dist
