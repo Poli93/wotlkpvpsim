@@ -9,7 +9,7 @@ on:
         required: true
       tag:
         description: 'Version Tag'
-        default: 'v0.1.92'
+        default: 'v0.1.93'
         required: true
 
 jobs:
@@ -59,13 +59,14 @@ jobs:
       - name: Zip dist folder
         run: zip -r dist.zip dist/
 
-      - name: Release
+      - name: Release locally
         uses: ncipollo/release-action@v1
         with:
           commit: ${{ github.event.inputs.ref }}
           tag: ${{ github.event.inputs.tag }}
           generateReleaseNotes: true
           makeLatest: true
+          allowUpdates: true
           artifactErrorsFailBuild: true
           artifacts: |
             wowsimcli-amd64-linux.zip
@@ -80,7 +81,27 @@ jobs:
         uses: peaceiris/actions-gh-pages@v4
         with:
           personal_token: ${{ secrets.GH_PAT }}
-          # The destination repository
           external_repository: Poli93/poli93.github.io
           publish_branch: main 
           publish_dir: ./dist
+          keep_files: false
+
+      - name: Release to external github.io repo
+        uses: ncipollo/release-action@v1
+        with:
+          owner: Poli93
+          repo: poli93.github.io
+          token: ${{ secrets.GH_PAT }}
+          tag: ${{ github.event.inputs.tag }}
+          name: Release ${{ github.event.inputs.tag }}
+          body: "Automated simulator build released via wotlkpvpsim."
+          commit: main # Pointing to the github.io's main branch
+          makeLatest: true
+          allowUpdates: true
+          artifacts: |
+            wowsimcli-amd64-linux.zip
+            wowsimcli-windows.exe.zip
+            wowsimwotlk-amd64-darwin.zip
+            wowsimwotlk-arm64-darwin.zip
+            wowsimwotlk-amd64-linux.zip
+            wowsimwotlk-windows.exe.zip
