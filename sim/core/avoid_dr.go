@@ -40,116 +40,22 @@ func (unit *Unit) GetDiminishedDodgeChance() float64 {
 }
 */
 
-// a whim at fixing dodge order of operations
-// refactor DR formula to support undiminished base stats
 /*
 func (unit *Unit) GetDiminishedDodgeChance() float64 {
-
-	// undiminished Dodge % = D
-	// diminished Dodge % = (D * Cd)/((k*Cd) + D)
-
-	totalRating := unit.stats[stats.Dodge]
-
-	// subtract the exempt rating no subject to DR, hackfix to handle it here so UI still gets default stats.Dodge
-	diminishableRating := totalRating - unit.PseudoStatsDodgeRatingExempt
-
-	if diminishableRating < 0 {
-		diminishableRating = 0
-	}
-
-	dodgeChance := diminishableRating/DodgeRatingPerDodgeChance/100 +
-		unit.stats[stats.Defense]*DefenseRatingToChanceReduction
-
-	if unit.PseudoStats.CanParry {
-		return (dodgeChance * Diminish_Cd_Nondruid) / (Diminish_kCd_Nondruid + dodgeChance)
-	} else {
-		return (dodgeChance * Diminish_Cd_Druid) / (Diminish_kCd_Druid + dodgeChance)
-	}
-}
-*/
-
-/*
-func (unit *Unit) GetDiminishedDodgeChance() float64 {
-	// 1. Calculate undiminished dodge from raw Gear/Enchant Rating
-	// Since we removed AddStatDependency, this pool is now mathematically pure
-	gearDodgeChance := unit.stats[stats.Dodge] / DodgeRatingPerDodgeChance / 100
-
-	// 2. Floor the Total Agility to perfectly mirror the WoW Client's integer truncation
-	flooredAgi := math.Floor(unit.stats[stats.Agility])
-
-	// 3. Isolate the Bonus Agility (from Kings, totems, etc.) and convert directly to %
-	bonusAgi := math.Max(0, flooredAgi-unit.PseudoStats.BaseAgility)
-	bonusAgiDodgeChance := bonusAgi * unit.PseudoStats.DodgePerAgility
-
-	// 4. Calculate Defense contribution
-	defenseDodgeChance := unit.stats[stats.Defense] * DefenseRatingToChanceReduction
-
-	// 5. Total Diminishable Dodge Chance (D)
-	dodgeChance := gearDodgeChance + bonusAgiDodgeChance + defenseDodgeChance
-
-	fmt.Printf("DEBUG AVOIDANCE: Diminished: %.6f | \n", ((unit.PseudoStats.BaseDodge + (dodgeChance*Diminish_Cd_Druid)/(Diminish_kCd_Druid+dodgeChance)) * 100))
-	// 6. Apply Diminishing Returns formula
-	if unit.PseudoStats.CanParry {
-		return (dodgeChance * Diminish_Cd_Nondruid) / (Diminish_kCd_Nondruid + dodgeChance)
-	} else {
-		return (dodgeChance * Diminish_Cd_Druid) / (Diminish_kCd_Druid + dodgeChance)
-	}
-} */
-
-/*
-func (unit *Unit) GetDiminishedDodgeChance() float64 {
-	// 1. Calculate undiminished dodge from raw Gear/Enchant Rating (Xdr)
-	// Text: Xdr = Gdr / Cr (Rating Constant = 45.25)
-	gearDodgeChance := (unit.stats[stats.Dodge] / 45.25) / 100.0
-
-	// 2. Isolate the Green Agility (Xga)
-	// Using Floor to mirror client integer truncation for stats
-	flooredAgi := math.Floor(unit.stats[stats.Agility])
-	greenAgi := math.Max(0, flooredAgi-unit.PseudoStats.BaseAgility)
-
-	// Text: Xga = Ga / Cpa
-	bonusAgiDodgeChance := greenAgi * unit.PseudoStats.DodgePerAgility
-
-	// 3. Calculate Defense contribution (Xdef)
-	// Text emphasizes: "Dividing your defense rating by the defense constant is ALWAYS rounded"
-	// Cdef = 4.92, Cdefm = 0.04
-	defenseRating := unit.stats[stats.Defense]
-	defenseDodgeChance := (math.Round(defenseRating / 4.92) * 0.04) / 100.0
-
-	// 4. Total Diminishable Dodge Chance (D)
-	dodgeChance := gearDodgeChance + bonusAgiDodgeChance + defenseDodgeChance
-
-	// 5. Apply Diminishing Returns formula (Xd)
-	// Note: Assumes Diminish_Cd_Nondruid and Diminish_kCd_Nondruid in your core package
-	// are already scaled correctly for decimal math (e.g. 0.88129021).
-	if unit.PseudoStats.CanParry {
-		return (dodgeChance * Diminish_Cd_Nondruid) / (Diminish_kCd_Nondruid + dodgeChance)
-	} else {
-		return (dodgeChance * Diminish_Cd_Druid) / (Diminish_kCd_Druid + dodgeChance)
-	}
-} */
-
-func (unit *Unit) GetDiminishedDodgeChance() float64 {
-	// 1. Force 32-bit float math and strip fractional rating bugs
 	dodgeRating := float32(math.Floor(unit.stats[stats.Dodge]))
 	gearDodgeChance := dodgeRating / float32(45.25)
 
-	// 2. Isolate Green Agility (Xga)
 	flooredAgi := float32(math.Floor(unit.stats[stats.Agility]))
 	baseAgi := float32(unit.PseudoStats.BaseAgility)
 	greenAgi := float32(math.Max(0, float64(flooredAgi-baseAgi)))
 
-	// Cpa = 59.88023952
 	bonusAgiDodgeChance := greenAgi / float32(59.88023952)
 
-	// 3. Calculate Defense contribution (Xdef)
 	defenseRating := float64(math.Floor(unit.stats[stats.Defense]))
 	defenseDodgeChance := float32(math.Round(defenseRating/4.92)) * float32(0.04)
 
-	// 4. Total Diminishable Dodge Percentage (Working in whole numbers e.g., 3.75)
 	dodgeChanceWhole := gearDodgeChance + bonusAgiDodgeChance + defenseDodgeChance
 
-	// 5. Apply Diminishing Returns formula using explicit 32-bit constants
 	var diminishedDodgeWhole float32
 
 	if unit.PseudoStats.CanParry {
@@ -164,8 +70,39 @@ func (unit *Unit) GetDiminishedDodgeChance() float64 {
 		diminishedDodgeWhole = (dodgeChanceWhole * Cd) / (dodgeChanceWhole + (Ck * Cd))
 	}
 
-	// Convert back to standard decimal float64 for the simulator's core loop
 	return float64(diminishedDodgeWhole) / 100.0
+}
+*/
+
+func (unit *Unit) GetDiminishedDodgeChance() float64 {
+	dodgeRating := unit.stats[stats.Dodge]
+	gearDodgeChance := dodgeRating / 45.25018692
+
+	flooredAgi := math.Floor(unit.stats[stats.Agility])
+	baseAgi := unit.PseudoStats.BaseAgility
+	greenAgi := math.Max(0, flooredAgi-baseAgi)
+	bonusAgiDodgeChance := greenAgi / 59.88023952
+
+	defenseRating := unit.stats[stats.Defense]
+	defenseDodgeChance := math.Floor(defenseRating/4.918498039) * 0.04
+
+	dodgeChanceWhole := gearDodgeChance + bonusAgiDodgeChance + defenseDodgeChance
+
+	var diminishedDodgeWhole float64
+
+	if dodgeChanceWhole > 0 {
+		if unit.PseudoStats.CanParry {
+			Cd := 88.129021
+			Ck := 0.956
+			diminishedDodgeWhole = 1.0 / ((1.0 / Cd) + (Ck / dodgeChanceWhole))
+		} else {
+			Cd := 116.890707
+			Ck := 0.972
+			diminishedDodgeWhole = 1.0 / ((1.0 / Cd) + (Ck / dodgeChanceWhole))
+		}
+	}
+
+	return diminishedDodgeWhole / 100.0
 }
 
 /*
