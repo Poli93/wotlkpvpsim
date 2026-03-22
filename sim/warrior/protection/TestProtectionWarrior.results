@@ -46,7 +46,7 @@ character_stats_results: {
 stat_weights_results: {
  key: "TestProtectionWarrior-StatWeights-Default"
  value: {
-  weights: 0.84679
+  weights: 0.79223
   weights: 0
   weights: 0
   weights: 0
@@ -57,7 +57,7 @@ stat_weights_results: {
   weights: 0
   weights: 0
   weights: 0
-  weights: 0.39258
+  weights: 0.28545
   weights: 0
   weights: 0
   weights: 0
@@ -66,12 +66,12 @@ stat_weights_results: {
   weights: 0
   weights: 0
   weights: 0
-  weights: -0.00158
+  weights: 0.00297
   weights: 0
   weights: 0
   weights: 0
-  weights: 0.42995
-  weights: -0.12968
+  weights: 0.42477
+  weights: -0.11556
   weights: 0
   weights: 0
   weights: 0
@@ -928,9 +928,9 @@ dps_results: {
 dps_results: {
  key: "TestProtectionWarrior-Average-Default"
  value: {
-  dps: 2767.04504
-  tps: 6722.03263
-  dtps: 126.11036
+  dps: 2768.26276
+  tps: 6725.24035
+  dtps: 96.35257
  }
 }
 dps_results: {
@@ -1020,8 +1020,8 @@ dps_results: {
 dps_results: {
  key: "TestProtectionWarrior-SwitchInFrontOfTarget-Default"
  value: {
-  dps: 2893.17088
-  tps: 7020.93764
-  dtps: 117.56246
+  dps: 2877.93555
+  tps: 6995.83205
+  dtps: 93.704
  }
 }

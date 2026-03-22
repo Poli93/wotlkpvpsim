@@ -26,7 +26,7 @@ character_stats_results: {
   final_stats: 682
   final_stats: 171
   final_stats: 1692.0025
-  final_stats: 441.54847
+  final_stats: 129
   final_stats: 180
   final_stats: 15
   final_stats: 38776.2344
@@ -911,9 +911,9 @@ dps_results: {
 dps_results: {
  key: "TestProtection-Average-Default"
  value: {
-  dps: 3636.59422
-  tps: 8717.7446
-  dtps: 5.12981
+  dps: 3637.12687
+  tps: 8719.0139
+  dtps: 5.14522
  }
 }
 dps_results: {
