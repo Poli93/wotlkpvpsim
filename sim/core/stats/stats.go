@@ -381,6 +381,9 @@ type PseudoStats struct {
 
 	HealingTakenMultiplier float64
 	HealingDealtMultiplier float64
+
+	BaseAgility     float64
+	DodgePerAgility float64
 }
 
 func NewPseudoStats() PseudoStats {
