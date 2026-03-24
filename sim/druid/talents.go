@@ -612,6 +612,7 @@ func (druid *Druid) applyPredatoryInstincts() {
 
 	druid.PredatoryInstinctsAura = druid.RegisterAura(core.Aura{
 		Label:    "Predatory Instincts",
+		ActionID: core.ActionID{SpellID: 33867},
 		Duration: core.NeverExpires,
 		OnGain: func(aura *core.Aura, sim *core.Simulation) {
 			druid.Lacerate.CritMultiplier = onGainMod

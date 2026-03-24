@@ -219,6 +219,7 @@ export abstract class DetailedResults extends Component {
 	protected latestRun: SimRunData | null = null;
 
 	private currentSimResult: SimResult | null = null;
+	private referenceSimResult: SimResult | null = null;
 	private resultsEmitter: TypedEvent<SimResultData | null> = new TypedEvent<SimResultData | null>();
 	private resultsFilter: ResultsFilter;
 
@@ -375,6 +376,7 @@ export abstract class DetailedResults extends Component {
 			this.resultsEmitter.emit(eventID, {
 				eventID: eventID,
 				result: this.currentSimResult,
+				referenceResult: this.referenceSimResult,
 				filter: this.resultsFilter.getFilter(),
 			});
 		}
@@ -385,6 +387,7 @@ export abstract class DetailedResults extends Component {
 			case 'runData':
 				const runData = data.data.runData;
 				this.currentSimResult = await SimResult.fromProto(runData.run || SimRun.create());
+				this.referenceSimResult = runData.referenceRun ? await SimResult.fromProto(runData.referenceRun) : null;
 				this.updateResults();
 				break;
 			case 'settings':

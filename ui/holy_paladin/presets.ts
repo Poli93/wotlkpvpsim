@@ -31,6 +31,11 @@ export const P3_PRESET = PresetUtils.makePresetGear('P3 Preset', P3Gear);
 import P4Gear from './gear_sets/p4.gear.json';
 export const P4_PRESET = PresetUtils.makePresetGear('P4 Preset', P4Gear);
 
+import DefaultApl from './apls/default.apl.json';
+export const ROTATION_DEFAULT = PresetUtils.makePresetAPLRotation('Default', DefaultApl);
+import AoEDefaultApl from './apls/aoedefault.apl.json';
+export const ROTATION_AOEDEFAULT = PresetUtils.makePresetAPLRotation('Default (AoE)', AoEDefaultApl);
+
 // Default talents. Uses the wowhead calculator format, make the talents on
 // https://wowhead.com/wotlk/talent-calc and copy the numbers in the url.
 

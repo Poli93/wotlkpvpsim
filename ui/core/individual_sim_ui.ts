@@ -436,8 +436,13 @@ export abstract class IndividualSimUI<SpecType extends Spec> extends SimUI {
 			true,
 		);
 		this.simHeader.addImportLink(
-			'WoWHead',
+			'WoWHead (Gear planner)',
 			_parent => new Importers.IndividualWowheadGearPlannerImporter(this.rootElem, this),
+			false,
+		);
+		this.simHeader.addImportLink(
+			'WoWHead (Talent calc)',
+			_parent => new Importers.IndividualWowheadTalentImporter(this.rootElem, this),
 			false,
 		);
 		this.simHeader.addImportLink(
@@ -445,6 +450,16 @@ export abstract class IndividualSimUI<SpecType extends Spec> extends SimUI {
 			_parent => new Importers.IndividualAddonImporter(this.rootElem, this),
 			true,
 		);
+		this.simHeader.addImportLink(
+			'Warmane Armory',
+			_parent => new Importers.IndividualWarmaneAutoImporter(this.rootElem, this),
+			false, 
+		);
+		/*this.simHeader.addImportLink(
+			'Warmane Armory (Manually)',
+			_parent => new Importers.IndividualWarmaneImporter(this.rootElem, this),
+			false, 
+		); */
 
 		this.simHeader.addExportLink(
 			'Link',

@@ -217,18 +217,32 @@ func NewPaladin(character *core.Character, talentsStr string) *Paladin {
 	paladin.AddStatDependency(stats.Strength, stats.AttackPower, 2.0)
 	paladin.AddStatDependency(stats.Agility, stats.MeleeCrit, core.CritPerAgiMaxLevel[character.Class]*core.CritRatingPerCritChance)
 
-	// Paladins get 0.0167 dodge per agi. ~1% per 59.88
-	const dodgePerAgility = (1.0 / 59.88023952) / 100.0
-	const agiToRating = (1.0 / 59.88023952) * core.DodgeRatingPerDodgeChance
-
+	// NEW SHIT
 	baseAgi := paladin.GetBaseStats()[stats.Agility]
+	paladin.PseudoStats.BaseAgility = baseAgi
 
+	// Paladins get 1% dodge per 59.88023952 Agility
+	const dodgePerAgility = (1.0 / 59.88023952) / 100.0
+	paladin.PseudoStats.DodgePerAgility = dodgePerAgility
+
+	// Add Base Agility's undiminished dodge directly to BaseDodge
 	paladin.PseudoStats.BaseDodge += baseAgi * dodgePerAgility
 
-	// how much Rating to exempt from DR
-	paladin.Unit.PseudoStatsDodgeRatingExempt = baseAgi * agiToRating
+	// OLD SHIT
 
-	paladin.AddStatDependency(stats.Agility, stats.Dodge, agiToRating)
+	// Paladins get 0.0167 dodge per agi. ~1% per 59.88
+	//const dodgePerAgility = (1.0 / 59.88023952) / 100.0 // 0.000167
+	//const BaseAgility = 0
+	//const agiToRating = (1.0 / 59.88023952) * core.DodgeRatingPerDodgeChance
+
+	//baseAgi := paladin.GetBaseStats()[stats.Agility]
+
+	//paladin.PseudoStats.BaseDodge += baseAgi * dodgePerAgility
+
+	// how much Rating to exempt from DR
+	//paladin.Unit.PseudoStatsDodgeRatingExempt = baseAgi * agiToRating
+
+	//paladin.AddStatDependency(stats.Agility, stats.Dodge, agiToRating)
 
 	// Paladins get more melee haste from haste than other classes
 	paladin.PseudoStats.MeleeHasteRatingPerHastePercent /= 1.3
@@ -238,26 +252,35 @@ func NewPaladin(character *core.Character, talentsStr string) *Paladin {
 	// hackfix in the meantime to force (-20/2) reduction in block value for Humans
 	paladin.AddStatDependency(stats.Strength, stats.BlockValue, 0.5)
 	baseStr := 20.0
+	//RaceAgi := 90.0
 	switch paladin.Race {
 	case proto.Race_RaceHuman:
 		baseStr = 20
 	case proto.Race_RaceDwarf:
 		baseStr = 22
+		//RaceAgi -= 4
 	case proto.Race_RaceNightElf:
 		baseStr = 17
+		//RaceAgi += 4
 	case proto.Race_RaceGnome:
 		baseStr = 15
+		//RaceAgi += 2
 	case proto.Race_RaceOrc:
 		baseStr = 23
+		//RaceAgi -= 3
 	case proto.Race_RaceUndead:
 		baseStr = 19
+		//RaceAgi -= 2
 	case proto.Race_RaceTauren:
 		baseStr = 25
+		//RaceAgi -= 4
 	case proto.Race_RaceTroll:
 		baseStr = 21
+		//RaceAgi += 2
 	}
 
 	paladin.AddStat(stats.BlockValue, -0.5*baseStr)
+	//paladin.PseudoStatsDodgeRatingExempt = RaceAgi * (1.0/59.88) * core.DodgeRatingPerDodgeChance
 
 	// Bonus Armor and Armor are treated identically for Paladins
 	paladin.AddStatDependency(stats.BonusArmor, stats.Armor, 1)

@@ -339,7 +339,14 @@ func applyBuffEffects(agent Agent, raidBuffs *proto.RaidBuffs, partyBuffs *proto
 // Applies buffs to pets.
 func applyPetBuffEffects(petAgent PetAgent, raidBuffs *proto.RaidBuffs, partyBuffs *proto.PartyBuffs, individualBuffs *proto.IndividualBuffs) {
 	// Summoned pets, like Mage Water Elemental, aren't around to receive raid buffs.
+	// However, they DO inherit the global Icecrown Citadel zone buff in warmane.
 	if petAgent.GetPet().IsGuardian() {
+		if raidBuffs.StrengthOfWrynn {
+			character := petAgent.GetCharacter()
+			character.MultiplyStat(stats.Health, 1.30)
+			character.PseudoStats.DamageDealtMultiplier *= 1.30
+			character.PseudoStats.HealingTakenMultiplier *= 1.30
+		}
 		return
 	}
 
@@ -683,7 +690,11 @@ func registerPowerInfusionCD(agent Agent, numPowerInfusions int32) {
 			Type:             CooldownTypeDPS,
 
 			ShouldActivate: func(sim *Simulation, character *Character) bool {
-				// Haste portion doesn't stack with Bloodlust, so prefer to wait.
+				// Death Knights want PI to overlap with Bloodlust for maximum burst
+				if character.HasRunicPowerBar() {
+					return true
+				}
+				// For mana users we don't stack, as the haste portion doesn't stack with Bloodlust, so we prefer to wait.
 				return !character.HasActiveAura("Bloodlust-" + BloodlustActionID.WithTag(-1).String())
 			},
 			AddAura: func(sim *Simulation, character *Character) { piAura.Activate(sim) },
@@ -702,10 +713,42 @@ func PowerInfusionAura(character *Unit, actionTag int32) *Aura {
 			if character.HasManaBar() {
 				character.PseudoStats.CostMultiplier -= 0.2
 			}
+			if character.HasRunicPowerBar() { // added runic power bar to apply the cost reduction for DK spells as well
+				if dc := character.GetSpell(ActionID{SpellID: 49895}); dc != nil {
+					dc.CostMultiplier -= 0.2
+				}
+				if fs := character.GetSpell(ActionID{SpellID: 55268, Tag: 1}); fs != nil {
+					c := RuneCost(fs.DefaultCast.Cost)
+					if c.RunicPower() == 32 {
+						fs.DefaultCast.Cost = float64(NewRuneCost(26, c.Blood(), c.Frost(), c.Unholy(), c.Death()))
+					} else if c.RunicPower() == 40 {
+						fs.DefaultCast.Cost = float64(NewRuneCost(32, c.Blood(), c.Frost(), c.Unholy(), c.Death()))
+					}
+				}
+				if garg := character.GetSpell(ActionID{SpellID: 49206}); garg != nil {
+					garg.CostMultiplier -= 0.2
+				}
+			}
 		},
 		OnExpire: func(aura *Aura, sim *Simulation) {
 			if character.HasManaBar() {
 				character.PseudoStats.CostMultiplier += 0.2
+			}
+			if character.HasRunicPowerBar() {
+				if dc := character.GetSpell(ActionID{SpellID: 49895}); dc != nil {
+					dc.CostMultiplier += 0.2
+				}
+				if fs := character.GetSpell(ActionID{SpellID: 55268, Tag: 1}); fs != nil {
+					c := RuneCost(fs.DefaultCast.Cost)
+					if c.RunicPower() == 26 {
+						fs.DefaultCast.Cost = float64(NewRuneCost(32, c.Blood(), c.Frost(), c.Unholy(), c.Death()))
+					} else if c.RunicPower() == 32 {
+						fs.DefaultCast.Cost = float64(NewRuneCost(40, c.Blood(), c.Frost(), c.Unholy(), c.Death()))
+					}
+				}
+				if garg := character.GetSpell(ActionID{SpellID: 49206}); garg != nil {
+					garg.CostMultiplier += 0.2
+				}
 			}
 		},
 	})

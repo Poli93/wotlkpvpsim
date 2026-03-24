@@ -1,0 +1,14 @@
+{
+      "type": "TypeAPL",
+      "prepullActions": [
+        {"action":{"castSpell":{"spellId":{"spellId":20166}}},"doAtValue":{"const":{"val":"-3s"}}},
+        {"action":{"castSpell":{"spellId":{"spellId":48782}}},"doAtValue":{"const":{"val":"-1s"}},"hide":true}
+      ],
+      "priorityList": [
+        {"action":{"condition":{"cmp":{"op":"OpLe","lhs":{"auraRemainingTime":{"sourceUnit":{"type":"CurrentTarget"},"auraId":{"spellId":53563}}},"rhs":{"const":{"val":"2500ms"}}}},"castSpell":{"spellId":{"spellId":53563}}}},
+        {"action":{"condition":{"and":{"vals":[{"cmp":{"op":"OpLe","lhs":{"currentManaPercent":{}},"rhs":{"const":{"val":"75%"}}}}]}},"castSpell":{"spellId":{"spellId":54428}}}},
+        {"action":{"condition":{"auraIsActive":{"auraId":{"spellId":54428}}},"castSpell":{"spellId":{"spellId":54758}}}},
+        {"action":{"condition":{"not":{"val":{"auraIsActive":{"auraId":{"spellId":54155}}}}},"castSpell":{"spellId":{"spellId":53408},"target":{"type":"Target"}}}},
+        {"action":{"condition":{"cmp":{"op":"OpLe","lhs":{"spellCpm":{"spellId":{"spellId":48782}}},"rhs":{"const":{"val":"40"}}}},"castSpell":{"spellId":{"spellId":48782}}}}
+      ]
+    }

@@ -67,6 +67,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecDeathknight, {
 		Stat.StatMeleeHit,
 		Stat.StatMeleeCrit,
 		Stat.StatMeleeHaste,
+		Stat.StatSpellHaste,
 		Stat.StatArmorPenetration,
 		Stat.StatExpertise,
 		Stat.StatResilience,

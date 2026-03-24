@@ -17,6 +17,7 @@ var EnchantOverrides = []*proto.UIEnchant{
 	// Head
 	{EffectId: 3795, ItemId: 44069, SpellId: 59777, Name: "Arcanum of Triumph", Quality: proto.ItemQuality_ItemQualityRare, Stats: stats.Stats{stats.AttackPower: 50, stats.RangedAttackPower: 50, stats.Resilience: 20}.ToFloatArray(), Type: proto.ItemType_ItemTypeHead},
 	{EffectId: 3796, ItemId: 44075, SpellId: 59784, Name: "Arcanum of Dominance", Quality: proto.ItemQuality_ItemQualityRare, Stats: stats.Stats{stats.SpellPower: 29, stats.Resilience: 20}.ToFloatArray(), Type: proto.ItemType_ItemTypeHead},
+	{EffectId: 3797, ItemId: 44075, SpellId: 59784, Name: "Arcanum of Dominance", Quality: proto.ItemQuality_ItemQualityRare, Stats: stats.Stats{stats.SpellPower: 29, stats.Resilience: 20}.ToFloatArray(), Type: proto.ItemType_ItemTypeHead},
 	{EffectId: 3842, ItemId: 44875, SpellId: 61271, Name: "Arcanum of the Savage Gladiator", Quality: proto.ItemQuality_ItemQualityRare, Stats: stats.Stats{stats.Stamina: 30, stats.Resilience: 25}.ToFloatArray(), Type: proto.ItemType_ItemTypeHead},
 	{EffectId: 3812, ItemId: 44137, SpellId: 59944, Name: "Arcanum of the Frosty Soul", Quality: proto.ItemQuality_ItemQualityRare, Stats: stats.Stats{stats.Stamina: 30, stats.FrostResistance: 25}.ToFloatArray(), Type: proto.ItemType_ItemTypeHead},
 	{EffectId: 3813, ItemId: 44138, SpellId: 59945, Name: "Arcanum of Toxic Warding", Quality: proto.ItemQuality_ItemQualityRare, Stats: stats.Stats{stats.Stamina: 30, stats.NatureResistance: 25}.ToFloatArray(), Type: proto.ItemType_ItemTypeHead},

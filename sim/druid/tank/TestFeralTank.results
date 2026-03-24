@@ -1082,9 +1082,9 @@ dps_results: {
 dps_results: {
  key: "TestFeralTank-Average-Default"
  value: {
-  dps: 2684.7571
-  tps: 5717.66425
-  dtps: 58.55064
+  dps: 2682.84747
+  tps: 5712.80763
+  dtps: 37.73186
  }
 }
 dps_results: {
@@ -1135,8 +1135,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralTank-SwitchInFrontOfTarget-Default"
  value: {
-  dps: 2784.85835
-  tps: 5921.14646
-  dtps: 52.61467
+  dps: 2809.57334
+  tps: 5992.86856
+  dtps: 36.54746
  }
 }
