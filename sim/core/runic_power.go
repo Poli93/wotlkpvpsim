@@ -459,6 +459,11 @@ func (rp *runicPowerBar) BloodTapConversion(sim *Simulation) {
 	rp.launchPA(sim, sim.CurrentTime+20.0*time.Second)
 
 	rp.maybeFireChange(sim, changeType)
+
+	// Query APL if a change occurred
+	if changeType != None {
+		rp.unit.ReactToEvent(sim)
+	}
 }
 
 func (rp *runicPowerBar) LeftBloodRuneReady() bool {
