@@ -109,29 +109,3 @@ func (unit *Unit) ExtendGCDUntil(sim *Simulation, readyTime time.Duration) {
 		unit.Log(sim, "Extending GCD for %s due to rotation / CDs.", readyTime-sim.CurrentTime)
 	}
 }
-
-// Added despite /cqs non-existent on legacy servers and warmane.
-// Models the use of /cqs macros to change which spell should be cast at the last minute
-func (unit *Unit) CancelQueuedSpell(sim *Simulation) {
-	if unit.spellQueueAction != nil {
-		unit.spellQueueAction.Cancel(sim)
-	}
-}
-
-func (unit *Unit) QueueSpell(sim *Simulation, spell *Spell, target *Unit, queueAt time.Duration) {
-	unit.CancelQueuedSpell(sim)
-	unit.spellQueueAction = &PendingAction{
-		NextActionAt: queueAt,
-		//Priority:     ActionPriorityRegen, // execute before any rotation calls
-		Priority: ActionPriorityGCD, // SQW
-
-		OnAction: func(sim *Simulation) {
-			spell.Cast(sim, target)
-		},
-	}
-	sim.AddPendingAction(unit.spellQueueAction)
-
-	if sim.Log != nil {
-		unit.Log(sim, "Queueing up %s to cast at %s.", spell.ActionID, queueAt)
-	}
-}

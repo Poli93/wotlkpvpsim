@@ -27,9 +27,6 @@ func (rot *APLRotation) newActionCastSpell(config *proto.APLActionCastSpell) APL
 }
 
 // spell queue window additions
-func (action *APLActionCastSpell) Reset(*Simulation) {
-	action.spell.LastQueueCheck = -NeverExpires
-}
 func (action *APLActionCastSpell) IsReady(sim *Simulation) bool {
 	//return action.spell.CanCast(sim, action.target.Get()) && (!action.spell.Flags.Matches(SpellFlagMCD) || action.spell.Flags.Matches(SpellFlagReactive) || action.spell.Unit.GCD.IsReady(sim))
 	return action.spell.CanCastOrQueue(sim, action.target.Get()) && (!action.spell.Flags.Matches(SpellFlagMCD) || action.spell.Flags.Matches(SpellFlagReactive) || action.spell.Unit.GCD.IsReady(sim))
@@ -85,9 +82,6 @@ func (action *APLActionChannelSpell) GetAPLValues() []APLValue {
 }
 
 // spell queue window additions
-func (action *APLActionChannelSpell) Reset(*Simulation) {
-	action.spell.LastQueueCheck = -NeverExpires
-}
 func (action *APLActionChannelSpell) IsReady(sim *Simulation) bool {
 	//return action.spell.CanCast(sim, action.target.Get())
 	return action.spell.CanCastOrQueue(sim, action.target.Get())
@@ -145,7 +139,6 @@ func (action *APLActionMultidot) GetAPLValues() []APLValue {
 }
 func (action *APLActionMultidot) Reset(*Simulation) {
 	action.nextTarget = nil
-	action.spell.LastQueueCheck = -NeverExpires // SQW
 }
 func (action *APLActionMultidot) IsReady(sim *Simulation) bool {
 	maxOverlap := action.maxOverlap.GetDuration(sim)
@@ -218,7 +211,6 @@ func (action *APLActionMultishield) GetAPLValues() []APLValue {
 }
 func (action *APLActionMultishield) Reset(*Simulation) {
 	action.nextTarget = nil
-	action.spell.LastQueueCheck = -NeverExpires // SQW
 }
 func (action *APLActionMultishield) IsReady(sim *Simulation) bool {
 	maxOverlap := action.maxOverlap.GetDuration(sim)
