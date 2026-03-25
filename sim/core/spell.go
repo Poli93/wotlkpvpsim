@@ -510,6 +510,9 @@ func (spell *Spell) CanCast(sim *Simulation, target *Unit) bool {
 }
 
 func (spell *Spell) Cast(sim *Simulation, target *Unit) bool {
+	if spell.DefaultCast.EffectiveTime() > 0 {
+		spell.Unit.CancelQueuedSpell(sim) // despite non-existent in old 3.3.5 legacy clients, leaving it here for functionality SQW
+	}
 	if target == nil {
 		target = spell.Unit.CurrentTarget
 	}

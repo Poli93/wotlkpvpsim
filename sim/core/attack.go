@@ -265,7 +265,14 @@ func (wa *WeaponAttack) swing(sim *Simulation) time.Duration {
 
 	if wa.replaceSwing != nil {
 		// Need to check APL here to allow last-moment HS queue casts.
-		wa.unit.Rotation.DoNextAction(sim)
+		//wa.unit.Rotation.DoNextAction(sim)
+		//wa.unit.ReactToEvent(sim) // RotationTimer
+		// need to fix Maul implementation too then(?)
+		//wa.unit.RotationTimer.Reset() // temporarily removed hackfix for Heroic Strike
+		//wa.unit.Rotation.DoNextAction(sim) // temporarily removed hackfix for Heroic Strike
+		wa.unit.ReactToEvent(sim) // enabled RotationTimer back, need to resolve Heroic Strike usage on APL level
+
+		//wa.unit.RotationTimer.Set(oldTimer)
 
 		// Need to check this again in case the DoNextAction call swapped items.
 		if wa.replaceSwing != nil {
@@ -284,7 +291,8 @@ func (wa *WeaponAttack) swing(sim *Simulation) time.Duration {
 	attackSpell.Cast(sim, target)
 
 	if !sim.Options.Interactive && wa.unit.Rotation != nil {
-		wa.unit.Rotation.DoNextAction(sim)
+		//wa.unit.Rotation.DoNextAction(sim)
+		wa.unit.ReactToEvent(sim) // RotationTimer
 	}
 
 	return wa.swingAt

@@ -161,9 +161,11 @@ func (spell *Spell) makeCastFunc(config CastConfig) CastSuccessFunc {
 				Target: target,
 			}
 
-			if spell.Unit.Hardcast.Expires != spell.Unit.NextGCDAt() {
-				spell.Unit.newHardcastAction(sim)
-			}
+			// spellQueueWindow system
+			// Always schedule hardcast pending action, since rotation timers are no longer set in stone at the time of cast.
+			//if spell.Unit.Hardcast.Expires != spell.Unit.NextGCDAt() {
+			spell.Unit.newHardcastAction(sim)
+			//}
 
 			return true
 		}

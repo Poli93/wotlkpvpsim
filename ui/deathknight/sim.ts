@@ -196,6 +196,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecDeathknight, {
 
 			OtherInputs.TankAssignment,
 			OtherInputs.InFrontOfTarget,
+			OtherInputs.ReactionTime,
 		],
 	},
 	itemSwapSlots: [ItemSlot.ItemSlotMainHand, ItemSlot.ItemSlotOffHand],

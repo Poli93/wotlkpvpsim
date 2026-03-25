@@ -139,13 +139,16 @@ type Unit struct {
 
 	GCD *Timer
 
+	// Separate from GCD timer to support spell queueing and off-GCD actions
+	RotationTimer *Timer
+
 	// Used for applying the effect of a hardcast spell when casting finishes.
 	//  For channeled spells, only Expires is set.
 	// No more than one cast may be active at any given time.
 	Hardcast Hardcast
 
-	// GCD-related PendingActions.
-	gcdAction      *PendingAction
+	// Rotation-related PendingActions.
+	rotationAction *PendingAction
 	hardcastAction *PendingAction
 
 	// Cached mana return values per tick.
@@ -159,6 +162,9 @@ type Unit struct {
 
 	// The currently-channeled DOT spell, otherwise nil.
 	ChanneledDot *Dot
+
+	// Data about the most recently queued spell, otherwise nil.
+	QueuedSpell *QueuedSpell
 }
 
 // Units can be disabled for several reasons:
@@ -437,6 +443,7 @@ func (unit *Unit) reset(sim *Simulation, _ Agent) {
 	unit.resetCDs(sim)
 	unit.Hardcast.Expires = startingCDTime
 	unit.ChanneledDot = nil
+	unit.QueuedSpell = nil
 	unit.Metrics.reset()
 	unit.ResetStatDeps()
 	unit.statsWithoutDeps = unit.initialStatsWithoutDeps

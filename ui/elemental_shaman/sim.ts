@@ -144,6 +144,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecElementalShaman, {
 			OtherInputs.DistanceFromTarget,
 			OtherInputs.TankAssignment,
 			OtherInputs.nibelungAverageCasts,
+			OtherInputs.ReactionTime,
 		],
 	},
 	customSections: [

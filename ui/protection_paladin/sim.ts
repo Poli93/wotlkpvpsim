@@ -210,6 +210,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecProtectionPaladin, {
 			ProtectionPaladinInputs.JudgementSelection,
 			ProtectionPaladinInputs.StartingSealSelection,
 			OtherInputs.InFrontOfTarget,
+			OtherInputs.ReactionTime,
 		],
 	},
 	encounterPicker: {

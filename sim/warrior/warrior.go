@@ -37,7 +37,7 @@ type Warrior struct {
 	Ymirjar4pcProcAura   *core.Aura
 
 	// Reaction time values
-	reactionTime       time.Duration
+	//reactionTime       time.Duration
 	lastBloodsurgeProc time.Duration
 	lastOverpowerProc  time.Duration
 	LastAMTick         time.Duration
@@ -119,7 +119,8 @@ func (warrior *Warrior) Initialize() {
 	primaryTimer := warrior.NewTimer()
 	overpowerRevengeTimer := warrior.NewTimer()
 
-	warrior.reactionTime = time.Millisecond * 500
+	// removed in place of spellQueueWindow system
+	//warrior.reactionTime = time.Millisecond * 500
 
 	warrior.registerShouts()
 	warrior.registerStances()

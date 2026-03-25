@@ -117,6 +117,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecShadowPriest, {
 			OtherInputs.TankAssignment,
 			OtherInputs.ChannelClipDelay,
 			OtherInputs.nibelungAverageCasts,
+			OtherInputs.ReactionTime,
 		],
 	},
 	encounterPicker: {

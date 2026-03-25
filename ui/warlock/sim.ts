@@ -124,6 +124,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecWarlock, {
 			OtherInputs.TankAssignment,
 			OtherInputs.ChannelClipDelay,
 			OtherInputs.nibelungAverageCasts,
+			OtherInputs.ReactionTime,
 		],
 	},
 	itemSwapSlots: [ItemSlot.ItemSlotMainHand, ItemSlot.ItemSlotOffHand, ItemSlot.ItemSlotRanged],

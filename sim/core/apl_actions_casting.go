@@ -25,11 +25,16 @@ func (rot *APLRotation) newActionCastSpell(config *proto.APLActionCastSpell) APL
 		target: target,
 	}
 }
+
+// spell queue window additions
 func (action *APLActionCastSpell) IsReady(sim *Simulation) bool {
-	return action.spell.CanCast(sim, action.target.Get()) && (!action.spell.Flags.Matches(SpellFlagMCD) || action.spell.Unit.GCD.IsReady(sim))
+	//return action.spell.CanCast(sim, action.target.Get()) && (!action.spell.Flags.Matches(SpellFlagMCD) || action.spell.Flags.Matches(SpellFlagReactive) || action.spell.Unit.GCD.IsReady(sim))
+	return action.spell.CanCastOrQueue(sim, action.target.Get()) && (!action.spell.Flags.Matches(SpellFlagMCD) || action.spell.Flags.Matches(SpellFlagReactive) || action.spell.Unit.GCD.IsReady(sim))
+
 }
 func (action *APLActionCastSpell) Execute(sim *Simulation) {
-	action.spell.Cast(sim, action.target.Get())
+	//action.spell.Cast(sim, action.target.Get())
+	action.spell.CastOrQueue(sim, action.target.Get())
 }
 func (action *APLActionCastSpell) String() string {
 	return fmt.Sprintf("Cast Spell(%s)", action.spell.ActionID)
@@ -75,11 +80,15 @@ func (rot *APLRotation) newActionChannelSpell(config *proto.APLActionChannelSpel
 func (action *APLActionChannelSpell) GetAPLValues() []APLValue {
 	return []APLValue{action.interruptIf}
 }
+
+// spell queue window additions
 func (action *APLActionChannelSpell) IsReady(sim *Simulation) bool {
-	return action.spell.CanCast(sim, action.target.Get())
+	//return action.spell.CanCast(sim, action.target.Get())
+	return action.spell.CanCastOrQueue(sim, action.target.Get())
 }
 func (action *APLActionChannelSpell) Execute(sim *Simulation) {
-	action.spell.Cast(sim, action.target.Get())
+	//action.spell.Cast(sim, action.target.Get())
+	action.spell.CastOrQueue(sim, action.target.Get())
 	action.spell.Unit.Rotation.interruptChannelIf = action.interruptIf
 	action.spell.Unit.Rotation.allowChannelRecastOnInterrupt = action.allowRecast
 }
@@ -138,7 +147,7 @@ func (action *APLActionMultidot) IsReady(sim *Simulation) bool {
 		for i := int32(0); i < action.maxDots; i++ {
 			target := sim.Raid.AllPlayerUnits[i]
 			dot := action.spell.Dot(target)
-			if (!dot.IsActive() || dot.RemainingDuration(sim) < maxOverlap) && action.spell.CanCast(sim, target) {
+			if (!dot.IsActive() || dot.RemainingDuration(sim) < maxOverlap) && action.spell.CanCastOrQueue(sim, target) { // SQW
 				action.nextTarget = target
 				return true
 			}
@@ -147,7 +156,7 @@ func (action *APLActionMultidot) IsReady(sim *Simulation) bool {
 		for i := int32(0); i < action.maxDots; i++ {
 			target := sim.Encounter.TargetUnits[i]
 			dot := action.spell.Dot(target)
-			if (!dot.IsActive() || dot.RemainingDuration(sim) < maxOverlap) && action.spell.CanCast(sim, target) {
+			if (!dot.IsActive() || dot.RemainingDuration(sim) < maxOverlap) && action.spell.CanCastOrQueue(sim, target) { // SQW
 				action.nextTarget = target
 				return true
 			}
@@ -156,7 +165,7 @@ func (action *APLActionMultidot) IsReady(sim *Simulation) bool {
 	return false
 }
 func (action *APLActionMultidot) Execute(sim *Simulation) {
-	action.spell.Cast(sim, action.nextTarget)
+	action.spell.CastOrQueue(sim, action.nextTarget) // sQW
 }
 func (action *APLActionMultidot) String() string {
 	return fmt.Sprintf("Multidot(%s)", action.spell.ActionID)
@@ -209,7 +218,7 @@ func (action *APLActionMultishield) IsReady(sim *Simulation) bool {
 	for i := int32(0); i < action.maxShields; i++ {
 		target := sim.Raid.AllPlayerUnits[i]
 		shield := action.spell.Shield(target)
-		if (!shield.IsActive() || shield.RemainingDuration(sim) < maxOverlap) && action.spell.CanCast(sim, target) {
+		if (!shield.IsActive() || shield.RemainingDuration(sim) < maxOverlap) && action.spell.CanCastOrQueue(sim, target) { // SQW
 			action.nextTarget = target
 			return true
 		}
@@ -217,7 +226,7 @@ func (action *APLActionMultishield) IsReady(sim *Simulation) bool {
 	return false
 }
 func (action *APLActionMultishield) Execute(sim *Simulation) {
-	action.spell.Cast(sim, action.nextTarget)
+	action.spell.CastOrQueue(sim, action.nextTarget) // SQW
 }
 func (action *APLActionMultishield) String() string {
 	return fmt.Sprintf("Multishield(%s)", action.spell.ActionID)
@@ -244,8 +253,12 @@ func (action *APLActionAutocastOtherCooldowns) IsReady(sim *Simulation) bool {
 
 	// Explicitly check for GCD because MCDs are usually desired to be cast immediately
 	// before the next spell, rather than immediately after the previous spell. This is
-	// true even for MCDs which do not require the GCD.
-	return action.nextReadyMCD != nil && action.character.GCD.IsReady(sim)
+	// true even for MCDs which do not require the GCD. The one exception to this rule
+	// is Engineering explosives, which should instead be cast right *after* incurring
+	// a GCD, since they are off-GCD but have small cast times.
+	//return (action.nextReadyMCD != nil) && ((action.character.GCD.IsReady(sim) != action.nextReadyMCD.Type.Matches(CooldownTypeExplosive)) || //action.nextReadyMCD.Spell.Flags.Matches(SpellFlagReactive))
+	// Explosives TBD
+	return (action.nextReadyMCD != nil) && (action.character.GCD.IsReady(sim) || action.nextReadyMCD.Spell.Flags.Matches(SpellFlagReactive))
 }
 func (action *APLActionAutocastOtherCooldowns) Execute(sim *Simulation) {
 	action.nextReadyMCD.tryActivateHelper(sim, action.character)

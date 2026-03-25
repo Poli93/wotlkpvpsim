@@ -142,11 +142,12 @@ func (action *APLActionCatOptimalRotationAction) Execute(sim *core.Simulation) {
 	if cat.Talents.OmenOfClarity && cat.ClearcastingAura.RemainingDuration(sim) == cat.ClearcastingAura.Duration {
 		// Kick gcd loop, also need to account for any gcd 'left'
 		// otherwise it breaks gcd logic
-		kickTime := max(cat.NextGCDAt(), sim.CurrentTime+cat.latency)
+		//kickTime := max(cat.NextGCDAt(), sim.CurrentTime+cat.latency)
+		kickTime := max(cat.NextRotationActionAt(), sim.CurrentTime+cat.ReactionTime) // spellQueueWindow
 		cat.NextRotationAction(sim, kickTime)
 	}
 
-	if cat.GCD.IsReady(sim) && (cat.rotationAction == nil || sim.CurrentTime >= cat.rotationAction.NextActionAt) {
+	if cat.GCD.IsReady(sim) && (cat.customRotationAction == nil || sim.CurrentTime >= cat.customRotationAction.NextActionAt) {
 		cat.OnGCDReady(sim)
 	}
 

@@ -93,14 +93,15 @@ func BenchmarkSimulate(b *testing.B) {
 	rsr := &proto.RaidSimRequest{
 		Raid: core.SinglePlayerRaidProto(
 			&proto.Player{
-				Race:          proto.Race_RaceOrc,
-				Class:         proto.Class_ClassHunter,
-				Equipment:     core.GetGearSet("../../ui/hunter/gear_sets", "p1_sv").GearSet,
-				Consumes:      FullConsumes,
-				Spec:          PlayerOptionsBasic,
-				Glyphs:        MMGlyphs,
-				TalentsString: MMTalents,
-				Buffs:         core.FullIndividualBuffs,
+				Race:           proto.Race_RaceOrc,
+				Class:          proto.Class_ClassHunter,
+				Equipment:      core.GetGearSet("../../ui/hunter/gear_sets", "p1_sv").GearSet,
+				Consumes:       FullConsumes,
+				Spec:           PlayerOptionsBasic,
+				Glyphs:         MMGlyphs,
+				TalentsString:  MMTalents,
+				Buffs:          core.FullIndividualBuffs,
+				ReactionTimeMs: 100,
 			},
 			core.FullPartyBuffs,
 			core.FullRaidBuffs,

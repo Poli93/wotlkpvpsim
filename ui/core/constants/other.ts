@@ -1,7 +1,7 @@
 export const CURRENT_PHASE = 5;
 
 // Github pages serves our site under the /wotlk directory (because the repo name is wotlk)
-export const REPO_NAME = 'wotlk';
+export const REPO_NAME = 'spellqueue';
 
 // Get 'elemental_shaman', the pathname part after the repo name
 const pathnameParts = window.location.pathname.split('/');
