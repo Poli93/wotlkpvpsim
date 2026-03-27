@@ -1,0 +1,478 @@
+go test --tags=with_db ./sim/...
+?   	github.com/wowsims/wotlk/sim/common	[no test files]
+?   	github.com/wowsims/wotlk/sim/common/tbc	[no test files]
+?   	github.com/wowsims/wotlk/sim/common/wotlk	[no test files]
+ok  	github.com/wowsims/wotlk/sim	0.089s
+ok  	github.com/wowsims/wotlk/sim/core	(cached)
+?   	github.com/wowsims/wotlk/sim/core/proto	[no test files]
+?   	github.com/wowsims/wotlk/sim/deathknight	[no test files]
+ok  	github.com/wowsims/wotlk/sim/core/stats	(cached)
+?   	github.com/wowsims/wotlk/sim/druid	[no test files]
+?   	github.com/wowsims/wotlk/sim/encounters	[no test files]
+?   	github.com/wowsims/wotlk/sim/encounters/icc	[no test files]
+?   	github.com/wowsims/wotlk/sim/encounters/naxxramas	[no test files]
+?   	github.com/wowsims/wotlk/sim/encounters/toc	[no test files]
+?   	github.com/wowsims/wotlk/sim/encounters/ulduar	[no test files]
+?   	github.com/wowsims/wotlk/sim/lib	[no test files]
+?   	github.com/wowsims/wotlk/sim/paladin	[no test files]
+?   	github.com/wowsims/wotlk/sim/priest	[no test files]
+?   	github.com/wowsims/wotlk/sim/shaman	[no test files]
+?   	github.com/wowsims/wotlk/sim/warrior	[no test files]
+ok  	github.com/wowsims/wotlk/sim/deathknight/dps	56.268s
+ok  	github.com/wowsims/wotlk/sim/deathknight/tank	9.510s
+ok  	github.com/wowsims/wotlk/sim/druid/balance	8.912s
+ok  	github.com/wowsims/wotlk/sim/druid/feral	16.150s
+ok  	github.com/wowsims/wotlk/sim/druid/restoration	3.563s
+ok  	github.com/wowsims/wotlk/sim/druid/tank	3.585s
+ok  	github.com/wowsims/wotlk/sim/hunter	12.579s
+ok  	github.com/wowsims/wotlk/sim/mage	10.370s
+ok  	github.com/wowsims/wotlk/sim/paladin/holy	2.123s
+ok  	github.com/wowsims/wotlk/sim/paladin/protection	3.311s
+ok  	github.com/wowsims/wotlk/sim/paladin/retribution	4.784s
+ok  	github.com/wowsims/wotlk/sim/priest/healing	8.182s
+ok  	github.com/wowsims/wotlk/sim/priest/shadow	3.789s
+ok  	github.com/wowsims/wotlk/sim/priest/smite	3.597s
+--- FAIL: TestCombat (22.31s)
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Instant_OH_Deadly-combat_cleave_snd-NoBuffs-ShortSingleTarget (0.01s)
+        test_suite.go:231: DPS expected 3214.190 but was 3214.224!.
+        test_suite.go:242: TPS expected 2282.075 but was 2282.099!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Instant_OH_Deadly-combat_cleave_snd-NoBuffs-ShortSingleTarget (0.01s)
+        test_suite.go:231: DPS expected 3156.500 but was 3160.008!.
+        test_suite.go:242: TPS expected 2241.115 but was 2243.606!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Instant_OH_Instant-combat_cleave_snd-NoBuffs-ShortSingleTarget (0.01s)
+        test_suite.go:231: DPS expected 2678.412 but was 2684.892!.
+        test_suite.go:242: TPS expected 1901.673 but was 1906.273!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Instant_OH_Instant-combat_cleave_snd-NoBuffs-ShortSingleTarget (0.01s)
+        test_suite.go:231: DPS expected 2627.597 but was 2638.776!.
+        test_suite.go:242: TPS expected 1865.594 but was 1873.531!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Deadly_OH_Deadly-combat_cleave_snd-NoBuffs-ShortSingleTarget (0.01s)
+        test_suite.go:231: DPS expected 2312.991 but was 2311.064!.
+        test_suite.go:242: TPS expected 1642.224 but was 1640.855!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Deadly_OH_Deadly-combat_cleave_snd-NoBuffs-ShortSingleTarget (0.01s)
+        test_suite.go:231: DPS expected 2267.964 but was 2268.102!.
+        test_suite.go:242: TPS expected 1610.254 but was 1610.353!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Deadly_OH_Instant-combat_cleave_snd-NoBuffs-ShortSingleTarget (0.01s)
+        test_suite.go:231: DPS expected 2963.187 but was 2961.076!.
+        test_suite.go:242: TPS expected 2103.863 but was 2102.364!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Deadly_OH_Instant-combat_cleave_snd-NoBuffs-ShortSingleTarget (0.01s)
+        test_suite.go:231: DPS expected 2910.222 but was 2911.484!.
+        test_suite.go:242: TPS expected 2066.258 but was 2067.154!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Instant_OH_Deadly-combat_cleave_snd_expose-NoBuffs-ShortSingleTarget (0.01s)
+        test_suite.go:231: DPS expected 3270.999 but was 3269.974!.
+        test_suite.go:242: TPS expected 2322.409 but was 2321.682!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Instant_OH_Deadly-combat_cleave_snd_expose-NoBuffs-ShortSingleTarget (0.01s)
+        test_suite.go:231: DPS expected 3221.669 but was 3220.363!.
+        test_suite.go:242: TPS expected 2287.385 but was 2286.458!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Instant_OH_Instant-combat_cleave_snd_expose-NoBuffs-ShortSingleTarget (0.01s)
+        test_suite.go:231: DPS expected 2770.652 but was 2774.427!.
+        test_suite.go:242: TPS expected 1967.163 but was 1969.843!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Instant_OH_Instant-combat_cleave_snd_expose-NoBuffs-ShortSingleTarget (0.01s)
+        test_suite.go:231: DPS expected 2724.650 but was 2728.767!.
+        test_suite.go:242: TPS expected 1934.501 but was 1937.425!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Deadly_OH_Deadly-combat_cleave_snd_expose-NoBuffs-ShortSingleTarget (0.01s)
+        test_suite.go:231: DPS expected 2392.280 but was 2390.859!.
+        test_suite.go:242: TPS expected 1698.519 but was 1697.510!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Deadly_OH_Deadly-combat_cleave_snd_expose-NoBuffs-ShortSingleTarget (0.01s)
+        test_suite.go:231: DPS expected 2353.966 but was 2352.266!.
+        test_suite.go:242: TPS expected 1671.316 but was 1670.109!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Deadly_OH_Instant-combat_cleave_snd_expose-NoBuffs-ShortSingleTarget (0.01s)
+        test_suite.go:231: DPS expected 3025.857 but was 3024.585!.
+        test_suite.go:242: TPS expected 2148.359 but was 2147.455!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Deadly_OH_Instant-combat_cleave_snd_expose-NoBuffs-ShortSingleTarget (0.01s)
+        test_suite.go:231: DPS expected 2979.695 but was 2978.143!.
+        test_suite.go:242: TPS expected 2115.583 but was 2114.482!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Instant_OH_Deadly-fan_aoe-NoBuffs-ShortSingleTarget (0.01s)
+        test_suite.go:231: DPS expected 2635.711 but was 2645.537!.
+        test_suite.go:242: TPS expected 1871.355 but was 1878.331!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Instant_OH_Deadly-fan_aoe-NoBuffs-ShortSingleTarget (0.01s)
+        test_suite.go:231: DPS expected 2588.006 but was 2601.535!.
+        test_suite.go:242: TPS expected 1837.484 but was 1847.090!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Instant_OH_Instant-fan_aoe-NoBuffs-ShortSingleTarget (0.00s)
+        test_suite.go:231: DPS expected 2147.905 but was 2156.859!.
+        test_suite.go:242: TPS expected 1525.013 but was 1531.370!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Instant_OH_Instant-fan_aoe-NoBuffs-ShortSingleTarget (0.01s)
+        test_suite.go:231: DPS expected 2101.371 but was 2111.489!.
+        test_suite.go:242: TPS expected 1491.973 but was 1499.157!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Deadly_OH_Deadly-fan_aoe-NoBuffs-ShortSingleTarget (0.01s)
+        test_suite.go:231: DPS expected 1900.399 but was 1907.998!.
+        test_suite.go:242: TPS expected 1349.284 but was 1354.679!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Deadly_OH_Deadly-fan_aoe-NoBuffs-ShortSingleTarget (0.01s)
+        test_suite.go:231: DPS expected 1863.434 but was 1873.416!.
+        test_suite.go:242: TPS expected 1323.038 but was 1330.125!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Deadly_OH_Instant-fan_aoe-NoBuffs-ShortSingleTarget (0.00s)
+        test_suite.go:231: DPS expected 2383.739 but was 2391.803!.
+        test_suite.go:242: TPS expected 1692.455 but was 1698.180!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Deadly_OH_Instant-fan_aoe-NoBuffs-ShortSingleTarget (0.00s)
+        test_suite.go:231: DPS expected 2337.444 but was 2348.544!.
+        test_suite.go:242: TPS expected 1659.585 but was 1667.466!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Instant_OH_Deadly-combat_cleave_snd-FullBuffs-ShortSingleTarget (0.01s)
+        test_suite.go:231: DPS expected 7612.469 but was 7614.618!.
+        test_suite.go:242: TPS expected 5404.853 but was 5406.379!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Instant_OH_Deadly-combat_cleave_snd-FullBuffs-ShortSingleTarget (0.01s)
+        test_suite.go:231: DPS expected 7505.871 but was 7504.867!.
+        test_suite.go:242: TPS expected 5329.169 but was 5328.456!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Instant_OH_Instant-combat_cleave_snd-FullBuffs-ShortSingleTarget (0.01s)
+        test_suite.go:231: DPS expected 6693.851 but was 6680.725!.
+        test_suite.go:242: TPS expected 4752.635 but was 4743.314!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Instant_OH_Instant-combat_cleave_snd-FullBuffs-ShortSingleTarget (0.01s)
+        test_suite.go:231: DPS expected 6599.993 but was 6577.080!.
+        test_suite.go:242: TPS expected 4685.995 but was 4669.727!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Deadly_OH_Deadly-combat_cleave_snd-FullBuffs-ShortSingleTarget (0.01s)
+        test_suite.go:231: DPS expected 5383.336 but was 5382.639!.
+        test_suite.go:242: TPS expected 3822.169 but was 3821.674!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Deadly_OH_Deadly-combat_cleave_snd-FullBuffs-ShortSingleTarget (0.02s)
+        test_suite.go:231: DPS expected 5302.406 but was 5298.972!.
+        test_suite.go:242: TPS expected 3764.708 but was 3762.270!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Deadly_OH_Instant-combat_cleave_snd-FullBuffs-ShortSingleTarget (0.02s)
+        test_suite.go:231: DPS expected 6977.683 but was 6978.132!.
+        test_suite.go:242: TPS expected 4954.155 but was 4954.474!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Deadly_OH_Instant-combat_cleave_snd-FullBuffs-ShortSingleTarget (0.01s)
+        test_suite.go:231: DPS expected 6879.063 but was 6876.848!.
+        test_suite.go:242: TPS expected 4884.135 but was 4882.562!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Instant_OH_Deadly-combat_cleave_snd_expose-FullBuffs-ShortSingleTarget (0.01s)
+        test_suite.go:231: DPS expected 7366.773 but was 7350.604!.
+        test_suite.go:242: TPS expected 5230.409 but was 5218.929!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Instant_OH_Deadly-combat_cleave_snd_expose-FullBuffs-ShortSingleTarget (0.02s)
+        test_suite.go:231: DPS expected 7249.685 but was 7230.331!.
+        test_suite.go:242: TPS expected 5147.276 but was 5133.535!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Instant_OH_Instant-combat_cleave_snd_expose-FullBuffs-ShortSingleTarget (0.01s)
+        test_suite.go:231: DPS expected 6426.378 but was 6417.934!.
+        test_suite.go:242: TPS expected 4562.728 but was 4556.733!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Instant_OH_Instant-combat_cleave_snd_expose-FullBuffs-ShortSingleTarget (0.01s)
+        test_suite.go:231: DPS expected 6317.771 but was 6312.262!.
+        test_suite.go:242: TPS expected 4485.617 but was 4481.706!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Deadly_OH_Deadly-combat_cleave_snd_expose-FullBuffs-ShortSingleTarget (0.02s)
+        test_suite.go:231: DPS expected 5182.503 but was 5172.763!.
+        test_suite.go:242: TPS expected 3679.577 but was 3672.662!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Deadly_OH_Deadly-combat_cleave_snd_expose-FullBuffs-ShortSingleTarget (0.01s)
+        test_suite.go:231: DPS expected 5094.395 but was 5080.866!.
+        test_suite.go:242: TPS expected 3617.020 but was 3607.415!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Deadly_OH_Instant-combat_cleave_snd_expose-FullBuffs-ShortSingleTarget (0.01s)
+        test_suite.go:231: DPS expected 6736.280 but was 6722.988!.
+        test_suite.go:242: TPS expected 4782.759 but was 4773.321!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Deadly_OH_Instant-combat_cleave_snd_expose-FullBuffs-ShortSingleTarget (0.02s)
+        test_suite.go:231: DPS expected 6627.525 but was 6612.770!.
+        test_suite.go:242: TPS expected 4705.543 but was 4695.066!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Instant_OH_Deadly-fan_aoe-FullBuffs-ShortSingleTarget (0.01s)
+        test_suite.go:231: DPS expected 5894.331 but was 5905.483!.
+        test_suite.go:242: TPS expected 4184.975 but was 4192.893!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Instant_OH_Deadly-fan_aoe-FullBuffs-ShortSingleTarget (0.01s)
+        test_suite.go:231: DPS expected 5809.232 but was 5821.898!.
+        test_suite.go:242: TPS expected 4124.555 but was 4133.548!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Instant_OH_Instant-fan_aoe-FullBuffs-ShortSingleTarget (0.01s)
+        test_suite.go:231: DPS expected 5084.052 but was 5095.183!.
+        test_suite.go:242: TPS expected 3609.677 but was 3617.580!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Instant_OH_Instant-fan_aoe-FullBuffs-ShortSingleTarget (0.01s)
+        test_suite.go:231: DPS expected 5004.610 but was 5020.886!.
+        test_suite.go:242: TPS expected 3553.273 but was 3564.829!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Deadly_OH_Deadly-fan_aoe-FullBuffs-ShortSingleTarget (0.01s)
+        test_suite.go:231: DPS expected 4172.477 but was 4180.033!.
+        test_suite.go:242: TPS expected 2962.458 but was 2967.823!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Deadly_OH_Deadly-fan_aoe-FullBuffs-ShortSingleTarget (0.03s)
+        test_suite.go:231: DPS expected 4109.757 but was 4119.570!.
+        test_suite.go:242: TPS expected 2917.928 but was 2924.895!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Deadly_OH_Instant-fan_aoe-FullBuffs-ShortSingleTarget (0.01s)
+        test_suite.go:231: DPS expected 5384.152 but was 5391.048!.
+        test_suite.go:242: TPS expected 3822.748 but was 3827.644!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Deadly_OH_Instant-fan_aoe-FullBuffs-ShortSingleTarget (0.02s)
+        test_suite.go:231: DPS expected 5306.854 but was 5316.918!.
+        test_suite.go:242: TPS expected 3767.866 but was 3775.012!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Instant_OH_Deadly-combat_cleave_snd-NoBuffs-LongSingleTarget (0.04s)
+        test_suite.go:231: DPS expected 3071.974 but was 3068.936!.
+        test_suite.go:242: TPS expected 2181.102 but was 2178.945!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Instant_OH_Deadly-combat_cleave_snd-NoBuffs-LongSingleTarget (0.07s)
+        test_suite.go:231: DPS expected 3043.648 but was 3043.928!.
+        test_suite.go:242: TPS expected 2160.990 but was 2161.189!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Instant_OH_Instant-combat_cleave_snd-NoBuffs-LongSingleTarget (0.04s)
+        test_suite.go:231: DPS expected 2476.317 but was 2476.443!.
+        test_suite.go:242: TPS expected 1758.185 but was 1758.275!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Instant_OH_Instant-combat_cleave_snd-NoBuffs-LongSingleTarget (0.04s)
+        test_suite.go:231: DPS expected 2453.106 but was 2453.693!.
+        test_suite.go:242: TPS expected 1741.705 but was 1742.122!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Deadly_OH_Deadly-combat_cleave_snd-NoBuffs-LongSingleTarget (0.05s)
+        test_suite.go:231: DPS expected 2164.916 but was 2161.539!.
+        test_suite.go:242: TPS expected 1537.090 but was 1534.692!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Deadly_OH_Deadly-combat_cleave_snd-NoBuffs-LongSingleTarget (0.04s)
+        test_suite.go:231: DPS expected 2142.244 but was 2142.021!.
+        test_suite.go:242: TPS expected 1520.993 but was 1520.835!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Deadly_OH_Instant-combat_cleave_snd-NoBuffs-LongSingleTarget (0.06s)
+        test_suite.go:231: DPS expected 2821.573 but was 2819.647!.
+        test_suite.go:242: TPS expected 2003.317 but was 2001.950!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Deadly_OH_Instant-combat_cleave_snd-NoBuffs-LongSingleTarget (0.08s)
+        test_suite.go:231: DPS expected 2794.377 but was 2796.300!.
+        test_suite.go:242: TPS expected 1984.008 but was 1985.373!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Instant_OH_Deadly-combat_cleave_snd_expose-NoBuffs-LongSingleTarget (0.06s)
+        test_suite.go:231: DPS expected 3110.337 but was 3108.587!.
+        test_suite.go:242: TPS expected 2208.339 but was 2207.097!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Instant_OH_Deadly-combat_cleave_snd_expose-NoBuffs-LongSingleTarget (0.04s)
+        test_suite.go:231: DPS expected 3088.566 but was 3086.486!.
+        test_suite.go:242: TPS expected 2192.882 but was 2191.405!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Instant_OH_Instant-combat_cleave_snd_expose-NoBuffs-LongSingleTarget (0.06s)
+        test_suite.go:231: DPS expected 2534.668 but was 2534.500!.
+        test_suite.go:242: TPS expected 1799.614 but was 1799.495!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Instant_OH_Instant-combat_cleave_snd_expose-NoBuffs-LongSingleTarget (0.04s)
+        test_suite.go:231: DPS expected 2514.326 but was 2513.145!.
+        test_suite.go:242: TPS expected 1785.171 but was 1784.333!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Deadly_OH_Deadly-combat_cleave_snd_expose-NoBuffs-LongSingleTarget (0.06s)
+        test_suite.go:231: DPS expected 2219.997 but was 2217.203!.
+        test_suite.go:242: TPS expected 1576.198 but was 1574.214!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Deadly_OH_Deadly-combat_cleave_snd_expose-NoBuffs-LongSingleTarget (0.07s)
+        test_suite.go:231: DPS expected 2202.062 but was 2201.234!.
+        test_suite.go:242: TPS expected 1563.464 but was 1562.876!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Deadly_OH_Instant-combat_cleave_snd_expose-NoBuffs-LongSingleTarget (0.07s)
+        test_suite.go:231: DPS expected 2877.696 but was 2874.624!.
+        test_suite.go:242: TPS expected 2043.164 but was 2040.983!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Deadly_OH_Instant-combat_cleave_snd_expose-NoBuffs-LongSingleTarget (0.11s)
+        test_suite.go:231: DPS expected 2854.876 but was 2854.267!.
+        test_suite.go:242: TPS expected 2026.962 but was 2026.530!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Instant_OH_Deadly-fan_aoe-NoBuffs-LongSingleTarget (0.03s)
+        test_suite.go:231: DPS expected 2539.176 but was 2538.558!.
+        test_suite.go:242: TPS expected 1802.815 but was 1802.377!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Instant_OH_Deadly-fan_aoe-NoBuffs-LongSingleTarget (0.02s)
+        test_suite.go:231: DPS expected 2519.147 but was 2517.781!.
+        test_suite.go:242: TPS expected 1788.595 but was 1787.625!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Instant_OH_Instant-fan_aoe-NoBuffs-LongSingleTarget (0.02s)
+        test_suite.go:231: DPS expected 1997.510 but was 1997.780!.
+        test_suite.go:242: TPS expected 1418.232 but was 1418.424!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Instant_OH_Instant-fan_aoe-NoBuffs-LongSingleTarget (0.02s)
+        test_suite.go:231: DPS expected 1983.710 but was 1981.027!.
+        test_suite.go:242: TPS expected 1408.434 but was 1406.529!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Deadly_OH_Deadly-fan_aoe-NoBuffs-LongSingleTarget (0.02s)
+        test_suite.go:231: DPS expected 1793.270 but was 1792.626!.
+        test_suite.go:242: TPS expected 1273.222 but was 1272.765!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Deadly_OH_Deadly-fan_aoe-NoBuffs-LongSingleTarget (0.03s)
+        test_suite.go:231: DPS expected 1778.527 but was 1777.652!.
+        test_suite.go:242: TPS expected 1262.754 but was 1262.133!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Deadly_OH_Instant-fan_aoe-NoBuffs-LongSingleTarget (0.04s)
+        test_suite.go:231: DPS expected 2322.075 but was 2319.556!.
+        test_suite.go:242: TPS expected 1648.673 but was 1646.885!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Deadly_OH_Instant-fan_aoe-NoBuffs-LongSingleTarget (0.03s)
+        test_suite.go:231: DPS expected 2301.873 but was 2300.323!.
+        test_suite.go:242: TPS expected 1634.330 but was 1633.229!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Instant_OH_Deadly-combat_cleave_snd-FullBuffs-LongSingleTarget (0.07s)
+        test_suite.go:231: DPS expected 6270.215 but was 6273.760!.
+        test_suite.go:242: TPS expected 4451.852 but was 4454.370!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Instant_OH_Deadly-combat_cleave_snd-FullBuffs-LongSingleTarget (0.08s)
+        test_suite.go:231: DPS expected 6217.734 but was 6224.798!.
+        test_suite.go:242: TPS expected 4414.591 but was 4419.606!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Instant_OH_Instant-combat_cleave_snd-FullBuffs-LongSingleTarget (0.06s)
+        test_suite.go:231: DPS expected 5352.991 but was 5350.117!.
+        test_suite.go:242: TPS expected 3800.624 but was 3798.583!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Instant_OH_Instant-combat_cleave_snd-FullBuffs-LongSingleTarget (0.06s)
+        test_suite.go:231: DPS expected 5301.567 but was 5307.034!.
+        test_suite.go:242: TPS expected 3764.113 but was 3767.994!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Deadly_OH_Deadly-combat_cleave_snd-FullBuffs-LongSingleTarget (0.06s)
+        test_suite.go:231: DPS expected 4389.790 but was 4392.154!.
+        test_suite.go:242: TPS expected 3116.751 but was 3118.429!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Deadly_OH_Deadly-combat_cleave_snd-FullBuffs-LongSingleTarget (0.07s)
+        test_suite.go:231: DPS expected 4350.794 but was 4356.321!.
+        test_suite.go:242: TPS expected 3089.064 but was 3092.988!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Deadly_OH_Instant-combat_cleave_snd-FullBuffs-LongSingleTarget (0.05s)
+        test_suite.go:231: DPS expected 5753.088 but was 5754.957!.
+        test_suite.go:242: TPS expected 4084.693 but was 4086.020!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Deadly_OH_Instant-combat_cleave_snd-FullBuffs-LongSingleTarget (0.05s)
+        test_suite.go:231: DPS expected 5704.949 but was 5711.002!.
+        test_suite.go:242: TPS expected 4050.514 but was 4054.812!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Instant_OH_Deadly-combat_cleave_snd_expose-FullBuffs-LongSingleTarget (0.06s)
+        test_suite.go:231: DPS expected 6049.245 but was 6045.054!.
+        test_suite.go:242: TPS expected 4294.964 but was 4291.988!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Instant_OH_Deadly-combat_cleave_snd_expose-FullBuffs-LongSingleTarget (0.06s)
+        test_suite.go:231: DPS expected 6006.107 but was 5997.618!.
+        test_suite.go:242: TPS expected 4264.336 but was 4258.309!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Instant_OH_Instant-combat_cleave_snd_expose-FullBuffs-LongSingleTarget (0.05s)
+        test_suite.go:231: DPS expected 5135.805 but was 5133.799!.
+        test_suite.go:242: TPS expected 3646.422 but was 3644.998!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Instant_OH_Instant-combat_cleave_snd_expose-FullBuffs-LongSingleTarget (0.04s)
+        test_suite.go:231: DPS expected 5102.425 but was 5095.863!.
+        test_suite.go:242: TPS expected 3622.722 but was 3618.062!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Deadly_OH_Deadly-combat_cleave_snd_expose-FullBuffs-LongSingleTarget (0.04s)
+        test_suite.go:231: DPS expected 4210.662 but was 4206.978!.
+        test_suite.go:242: TPS expected 2989.570 but was 2986.954!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Deadly_OH_Deadly-combat_cleave_snd_expose-FullBuffs-LongSingleTarget (0.05s)
+        test_suite.go:231: DPS expected 4182.843 but was 4177.149!.
+        test_suite.go:242: TPS expected 2969.818 but was 2965.776!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Deadly_OH_Instant-combat_cleave_snd_expose-FullBuffs-LongSingleTarget (0.05s)
+        test_suite.go:231: DPS expected 5556.950 but was 5554.495!.
+        test_suite.go:242: TPS expected 3945.434 but was 3943.692!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Deadly_OH_Instant-combat_cleave_snd_expose-FullBuffs-LongSingleTarget (0.05s)
+        test_suite.go:231: DPS expected 5520.817 but was 5514.774!.
+        test_suite.go:242: TPS expected 3919.780 but was 3915.490!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Instant_OH_Deadly-fan_aoe-FullBuffs-LongSingleTarget (0.02s)
+        test_suite.go:231: DPS expected 5052.035 but was 5054.531!.
+        test_suite.go:242: TPS expected 3586.945 but was 3588.717!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Instant_OH_Deadly-fan_aoe-FullBuffs-LongSingleTarget (0.02s)
+        test_suite.go:231: DPS expected 5018.346 but was 5012.538!.
+        test_suite.go:242: TPS expected 3563.026 but was 3558.902!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Instant_OH_Instant-fan_aoe-FullBuffs-LongSingleTarget (0.03s)
+        test_suite.go:231: DPS expected 4220.375 but was 4225.806!.
+        test_suite.go:242: TPS expected 2996.466 but was 3000.322!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Instant_OH_Instant-fan_aoe-FullBuffs-LongSingleTarget (0.02s)
+        test_suite.go:231: DPS expected 4189.473 but was 4188.383!.
+        test_suite.go:242: TPS expected 2974.526 but was 2973.752!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Deadly_OH_Deadly-fan_aoe-FullBuffs-LongSingleTarget (0.04s)
+        test_suite.go:231: DPS expected 3540.609 but was 3543.473!.
+        test_suite.go:242: TPS expected 2513.832 but was 2515.866!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Deadly_OH_Deadly-fan_aoe-FullBuffs-LongSingleTarget (0.03s)
+        test_suite.go:231: DPS expected 3516.896 but was 3512.111!.
+        test_suite.go:242: TPS expected 2496.996 but was 2493.598!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Deadly_OH_Instant-fan_aoe-FullBuffs-LongSingleTarget (0.03s)
+        test_suite.go:231: DPS expected 4631.686 but was 4633.504!.
+        test_suite.go:242: TPS expected 3288.497 but was 3289.788!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Deadly_OH_Instant-fan_aoe-FullBuffs-LongSingleTarget (0.02s)
+        test_suite.go:231: DPS expected 4601.625 but was 4593.725!.
+        test_suite.go:242: TPS expected 3267.154 but was 3261.545!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Instant_OH_Deadly-combat_cleave_snd-NoBuffs-LongMultiTarget (0.09s)
+        test_suite.go:231: DPS expected 12999.590 but was 12954.150!.
+        test_suite.go:242: TPS expected 9229.709 but was 9197.446!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Instant_OH_Deadly-combat_cleave_snd-NoBuffs-LongMultiTarget (0.09s)
+        test_suite.go:231: DPS expected 12894.225 but was 12875.068!.
+        test_suite.go:242: TPS expected 9154.900 but was 9141.298!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Instant_OH_Instant-combat_cleave_snd-NoBuffs-LongMultiTarget (0.09s)
+        test_suite.go:231: DPS expected 10001.217 but was 10005.918!.
+        test_suite.go:242: TPS expected 7100.864 but was 7104.202!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Instant_OH_Instant-combat_cleave_snd-NoBuffs-LongMultiTarget (0.08s)
+        test_suite.go:231: DPS expected 9924.434 but was 9912.178!.
+        test_suite.go:242: TPS expected 7046.348 but was 7037.646!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Deadly_OH_Deadly-combat_cleave_snd-NoBuffs-LongMultiTarget (0.15s)
+        test_suite.go:231: DPS expected 12056.421 but was 12039.770!.
+        test_suite.go:242: TPS expected 8560.059 but was 8548.237!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Deadly_OH_Deadly-combat_cleave_snd-NoBuffs-LongMultiTarget (0.11s)
+        test_suite.go:231: DPS expected 11970.594 but was 11943.483!.
+        test_suite.go:242: TPS expected 8499.122 but was 8479.873!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Deadly_OH_Instant-combat_cleave_snd-NoBuffs-LongMultiTarget (0.08s)
+        test_suite.go:231: DPS expected 11751.201 but was 11714.567!.
+        test_suite.go:242: TPS expected 8343.353 but was 8317.343!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Deadly_OH_Instant-combat_cleave_snd-NoBuffs-LongMultiTarget (0.08s)
+        test_suite.go:231: DPS expected 11638.582 but was 11595.188!.
+        test_suite.go:242: TPS expected 8263.393 but was 8232.584!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Instant_OH_Deadly-combat_cleave_snd_expose-NoBuffs-LongMultiTarget (0.07s)
+        test_suite.go:231: DPS expected 7276.145 but was 7265.006!.
+        test_suite.go:242: TPS expected 5166.063 but was 5158.154!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Instant_OH_Deadly-combat_cleave_snd_expose-NoBuffs-LongMultiTarget (0.06s)
+        test_suite.go:231: DPS expected 7189.409 but was 7187.415!.
+        test_suite.go:242: TPS expected 5104.481 but was 5103.065!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Instant_OH_Instant-combat_cleave_snd_expose-NoBuffs-LongMultiTarget (0.06s)
+        test_suite.go:231: DPS expected 6105.965 but was 6099.304!.
+        test_suite.go:242: TPS expected 4335.235 but was 4330.506!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Instant_OH_Instant-combat_cleave_snd_expose-NoBuffs-LongMultiTarget (0.06s)
+        test_suite.go:231: DPS expected 6036.056 but was 6033.650!.
+        test_suite.go:242: TPS expected 4285.600 but was 4283.891!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Deadly_OH_Deadly-combat_cleave_snd_expose-NoBuffs-LongMultiTarget (0.08s)
+        test_suite.go:231: DPS expected 6701.236 but was 6691.091!.
+        test_suite.go:242: TPS expected 4757.878 but was 4750.675!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Deadly_OH_Deadly-combat_cleave_snd_expose-NoBuffs-LongMultiTarget (0.06s)
+        test_suite.go:231: DPS expected 6612.972 but was 6609.156!.
+        test_suite.go:242: TPS expected 4695.210 but was 4692.501!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Deadly_OH_Instant-combat_cleave_snd_expose-NoBuffs-LongMultiTarget (0.06s)
+        test_suite.go:231: DPS expected 6562.812 but was 6560.055!.
+        test_suite.go:242: TPS expected 4659.597 but was 4657.639!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Deadly_OH_Instant-combat_cleave_snd_expose-NoBuffs-LongMultiTarget (0.06s)
+        test_suite.go:231: DPS expected 6502.175 but was 6498.580!.
+        test_suite.go:242: TPS expected 4616.544 but was 4613.992!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Instant_OH_Deadly-fan_aoe-NoBuffs-LongMultiTarget (0.07s)
+        test_suite.go:231: DPS expected 14939.326 but was 14924.277!.
+        test_suite.go:242: TPS expected 10606.921 but was 10596.237!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Instant_OH_Deadly-fan_aoe-NoBuffs-LongMultiTarget (0.07s)
+        test_suite.go:231: DPS expected 14807.071 but was 14782.749!.
+        test_suite.go:242: TPS expected 10513.021 but was 10495.752!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Instant_OH_Instant-fan_aoe-NoBuffs-LongMultiTarget (0.07s)
+        test_suite.go:231: DPS expected 10943.429 but was 10917.726!.
+        test_suite.go:242: TPS expected 7769.834 but was 7751.586!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Instant_OH_Instant-fan_aoe-NoBuffs-LongMultiTarget (0.05s)
+        test_suite.go:231: DPS expected 10831.816 but was 10810.920!.
+        test_suite.go:242: TPS expected 7690.589 but was 7675.753!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Deadly_OH_Deadly-fan_aoe-NoBuffs-LongMultiTarget (0.07s)
+        test_suite.go:231: DPS expected 13113.076 but was 13094.755!.
+        test_suite.go:242: TPS expected 9310.284 but was 9297.276!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Deadly_OH_Deadly-fan_aoe-NoBuffs-LongMultiTarget (0.05s)
+        test_suite.go:231: DPS expected 13003.588 but was 12987.805!.
+        test_suite.go:242: TPS expected 9232.547 but was 9221.342!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Deadly_OH_Instant-fan_aoe-NoBuffs-LongMultiTarget (0.07s)
+        test_suite.go:231: DPS expected 13404.072 but was 13361.502!.
+        test_suite.go:242: TPS expected 9516.891 but was 9486.666!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Deadly_OH_Instant-fan_aoe-NoBuffs-LongMultiTarget (0.05s)
+        test_suite.go:231: DPS expected 13260.844 but was 13224.983!.
+        test_suite.go:242: TPS expected 9415.199 but was 9389.738!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Instant_OH_Deadly-combat_cleave_snd-FullBuffs-LongMultiTarget (0.10s)
+        test_suite.go:231: DPS expected 23245.242 but was 23230.880!.
+        test_suite.go:242: TPS expected 16504.122 but was 16493.925!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Instant_OH_Deadly-combat_cleave_snd-FullBuffs-LongMultiTarget (0.09s)
+        test_suite.go:231: DPS expected 23060.402 but was 23066.034!.
+        test_suite.go:242: TPS expected 16372.885 but was 16376.884!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Instant_OH_Instant-combat_cleave_snd-FullBuffs-LongMultiTarget (0.08s)
+        test_suite.go:231: DPS expected 18199.263 but was 18192.142!.
+        test_suite.go:242: TPS expected 12921.477 but was 12916.421!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Instant_OH_Instant-combat_cleave_snd-FullBuffs-LongMultiTarget (0.08s)
+        test_suite.go:231: DPS expected 18028.597 but was 18037.692!.
+        test_suite.go:242: TPS expected 12800.304 but was 12806.761!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Deadly_OH_Deadly-combat_cleave_snd-FullBuffs-LongMultiTarget (0.08s)
+        test_suite.go:231: DPS expected 20420.091 but was 20429.197!.
+        test_suite.go:242: TPS expected 14498.265 but was 14504.730!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Deadly_OH_Deadly-combat_cleave_snd-FullBuffs-LongMultiTarget (0.08s)
+        test_suite.go:231: DPS expected 20234.578 but was 20238.026!.
+        test_suite.go:242: TPS expected 14366.550 but was 14368.999!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Deadly_OH_Instant-combat_cleave_snd-FullBuffs-LongMultiTarget (0.08s)
+        test_suite.go:231: DPS expected 20922.372 but was 20916.385!.
+        test_suite.go:242: TPS expected 14854.884 but was 14850.633!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Deadly_OH_Instant-combat_cleave_snd-FullBuffs-LongMultiTarget (0.09s)
+        test_suite.go:231: DPS expected 20795.951 but was 20750.228!.
+        test_suite.go:242: TPS expected 14765.125 but was 14732.662!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Instant_OH_Deadly-combat_cleave_snd_expose-FullBuffs-LongMultiTarget (0.07s)
+        test_suite.go:231: DPS expected 14013.600 but was 13992.463!.
+        test_suite.go:242: TPS expected 9949.656 but was 9934.649!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Instant_OH_Deadly-combat_cleave_snd_expose-FullBuffs-LongMultiTarget (0.08s)
+        test_suite.go:231: DPS expected 13912.406 but was 13877.368!.
+        test_suite.go:242: TPS expected 9877.808 but was 9852.932!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Instant_OH_Instant-combat_cleave_snd_expose-FullBuffs-LongMultiTarget (0.07s)
+        test_suite.go:231: DPS expected 12039.607 but was 12044.991!.
+        test_suite.go:242: TPS expected 8548.121 but was 8551.944!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Instant_OH_Instant-combat_cleave_snd_expose-FullBuffs-LongMultiTarget (0.06s)
+        test_suite.go:231: DPS expected 11942.524 but was 11935.062!.
+        test_suite.go:242: TPS expected 8479.192 but was 8473.894!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Deadly_OH_Deadly-combat_cleave_snd_expose-FullBuffs-LongMultiTarget (0.07s)
+        test_suite.go:231: DPS expected 12600.088 but was 12574.447!.
+        test_suite.go:242: TPS expected 8946.063 but was 8927.857!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Deadly_OH_Deadly-combat_cleave_snd_expose-FullBuffs-LongMultiTarget (0.08s)
+        test_suite.go:231: DPS expected 12490.575 but was 12485.549!.
+        test_suite.go:242: TPS expected 8868.308 but was 8864.740!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Deadly_OH_Instant-combat_cleave_snd_expose-FullBuffs-LongMultiTarget (0.08s)
+        test_suite.go:231: DPS expected 12705.195 but was 12691.732!.
+        test_suite.go:242: TPS expected 9020.689 but was 9011.130!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Deadly_OH_Instant-combat_cleave_snd_expose-FullBuffs-LongMultiTarget (0.06s)
+        test_suite.go:231: DPS expected 12593.509 but was 12582.176!.
+        test_suite.go:242: TPS expected 8941.392 but was 8933.345!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Instant_OH_Deadly-fan_aoe-FullBuffs-LongMultiTarget (0.08s)
+        test_suite.go:231: DPS expected 25439.186 but was 25438.594!.
+        test_suite.go:242: TPS expected 18061.822 but was 18061.402!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Instant_OH_Deadly-fan_aoe-FullBuffs-LongMultiTarget (0.07s)
+        test_suite.go:231: DPS expected 25256.980 but was 25263.914!.
+        test_suite.go:242: TPS expected 17932.456 but was 17937.379!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Instant_OH_Instant-fan_aoe-FullBuffs-LongMultiTarget (0.07s)
+        test_suite.go:231: DPS expected 18971.679 but was 18935.193!.
+        test_suite.go:242: TPS expected 13469.892 but was 13443.987!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Instant_OH_Instant-fan_aoe-FullBuffs-LongMultiTarget (0.05s)
+        test_suite.go:231: DPS expected 18824.302 but was 18796.803!.
+        test_suite.go:242: TPS expected 13365.255 but was 13345.730!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Deadly_OH_Deadly-fan_aoe-FullBuffs-LongMultiTarget (0.06s)
+        test_suite.go:231: DPS expected 21290.635 but was 21267.666!.
+        test_suite.go:242: TPS expected 15116.351 but was 15100.043!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Deadly_OH_Deadly-fan_aoe-FullBuffs-LongMultiTarget (0.07s)
+        test_suite.go:231: DPS expected 21132.210 but was 21105.061!.
+        test_suite.go:242: TPS expected 15003.869 but was 14984.593!.
+    --- FAIL: TestCombat/Settings-Orc-p1_combat-MH_Deadly_OH_Instant-fan_aoe-FullBuffs-LongMultiTarget (0.07s)
+        test_suite.go:231: DPS expected 22855.232 but was 22814.072!.
+        test_suite.go:242: TPS expected 16227.215 but was 16197.991!.
+    --- FAIL: TestCombat/Settings-Human-p1_combat-MH_Deadly_OH_Instant-fan_aoe-FullBuffs-LongMultiTarget (0.06s)
+        test_suite.go:231: DPS expected 22695.821 but was 22639.029!.
+        test_suite.go:242: TPS expected 16114.033 but was 16073.710!.
+    test_suite.go:284: One or more tests failed! If the changes are intentional, update the expected results with 'make test && make update-tests'. Otherwise go fix your bugs!
+FAIL
+FAIL	github.com/wowsims/wotlk/sim/rogue	62.011s
+ok  	github.com/wowsims/wotlk/sim/shaman/elemental	4.993s
+ok  	github.com/wowsims/wotlk/sim/shaman/enhancement	9.720s
+ok  	github.com/wowsims/wotlk/sim/shaman/restoration	2.433s
+ok  	github.com/wowsims/wotlk/sim/warlock	22.149s
+ok  	github.com/wowsims/wotlk/sim/warrior/dps	10.044s
+ok  	github.com/wowsims/wotlk/sim/warrior/protection	9.184s
+ok  	github.com/wowsims/wotlk/sim/web	1.210s
+FAIL
