@@ -356,20 +356,20 @@ func init() {
 		procMask := character.GetProcMaskForItem(12590)
 		ppmm := character.AutoAttacks.NewPPMManager(1.0, procMask)
 
-		effectAura := character.NewTemporaryStatsAura("Felstriker Proc", core.ActionID{SpellID: 16551}, stats.Stats{stats.MeleeCrit: 100 * core.CritRatingPerCritChance}, time.Second*3)
+		//effectAura := character.NewTemporaryStatsAura("Felstriker Proc", core.ActionID{SpellID: 16551}, stats.Stats{stats.MeleeCrit: 100 * core.CritRatingPerCritChance}, time.Second*3)
 		// fixed Felstriker buff missing 100% spell crit and hit rating to addition to melee crit
-		/*
-			effectAura := character.NewTemporaryStatsAura(
-				"Felstriker Proc",
-				core.ActionID{SpellID: 16551},
-				stats.Stats{
-					stats.MeleeCrit: 100 * core.CritRatingPerCritChance,
-					stats.SpellCrit: 100 * core.CritRatingPerCritChance,
-					stats.MeleeHit:  100 * core.MeleeHitRatingPerHitChance,
-					stats.SpellHit:  100 * core.SpellHitRatingPerHitChance,
-				},
-				time.Second*3,
-			) */
+
+		effectAura := character.NewTemporaryStatsAura(
+			"Felstriker Proc",
+			core.ActionID{SpellID: 16551},
+			stats.Stats{
+				stats.MeleeCrit: 100 * core.CritRatingPerCritChance,
+				stats.SpellCrit: 100 * core.CritRatingPerCritChance,
+				stats.MeleeHit:  100 * core.MeleeHitRatingPerHitChance,
+				stats.SpellHit:  100 * core.SpellHitRatingPerHitChance,
+			},
+			time.Second*3,
+		)
 
 		character.GetOrRegisterAura(core.Aura{
 			Label:    "Felstriker",
