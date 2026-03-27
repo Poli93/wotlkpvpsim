@@ -61,15 +61,7 @@ func (rogue *Rogue) registerFanOfKnives() {
 		ApplyEffects: func(sim *core.Simulation, unit *core.Unit, spell *core.Spell) {
 			rogue.BreakStealth(sim)
 			// Calc and apply all OH hits first, because MH hits can benefit from an OH felstriker proc.
-			for i, aoeTarget := range sim.Encounter.TargetUnits {
-				baseDamage := ohSpell.Unit.OHWeaponDamage(sim, ohSpell.MeleeAttackPower())
-				baseDamage *= sim.Encounter.AOECapMultiplier()
-				results[i] = ohSpell.CalcDamage(sim, aoeTarget, baseDamage, ohSpell.OutcomeMeleeWeaponSpecialHitAndCrit)
-			}
-			for i := range sim.Encounter.TargetUnits {
-				ohSpell.DealDamage(sim, results[i])
-			}
-
+			// Reversed to have MH calc and applied first to resemble Warmane's core, all dual weapon abilities fire MH first on Warmane.
 			for i, aoeTarget := range sim.Encounter.TargetUnits {
 				baseDamage := mhSpell.Unit.MHWeaponDamage(sim, mhSpell.MeleeAttackPower())
 				baseDamage *= sim.Encounter.AOECapMultiplier()
@@ -77,6 +69,15 @@ func (rogue *Rogue) registerFanOfKnives() {
 			}
 			for i := range sim.Encounter.TargetUnits {
 				mhSpell.DealDamage(sim, results[i])
+			}
+
+			for i, aoeTarget := range sim.Encounter.TargetUnits {
+				baseDamage := ohSpell.Unit.OHWeaponDamage(sim, ohSpell.MeleeAttackPower())
+				baseDamage *= sim.Encounter.AOECapMultiplier()
+				results[i] = ohSpell.CalcDamage(sim, aoeTarget, baseDamage, ohSpell.OutcomeMeleeWeaponSpecialHitAndCrit)
+			}
+			for i := range sim.Encounter.TargetUnits {
+				ohSpell.DealDamage(sim, results[i])
 			}
 		},
 	})
