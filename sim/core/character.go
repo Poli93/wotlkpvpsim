@@ -167,6 +167,7 @@ func NewCharacter(party *Party, partyIndex int, player *proto.Player) Character 
 			character.PseudoStats.BonusMHDps += character.bonusMHDps
 			character.PseudoStats.BonusOHDps += character.bonusOHDps
 			character.PseudoStats.BonusRangedDps += character.bonusRangedDps
+			character.PseudoStats.DamageDealtMultiplier += ps[proto.PseudoStat_PseudoStatDamageDealtMultiplier]
 		}
 	}
 
@@ -627,8 +628,9 @@ func (character *Character) GetPseudoStatsProto() []float64 {
 		proto.PseudoStat_PseudoStatRangedDps:            character.AutoAttacks.Ranged().DPS(),
 		proto.PseudoStat_PseudoStatBlockValueMultiplier: character.PseudoStats.BlockValueMultiplier,
 		// Base values are modified by Enemy attackTables, but we display for LVL 80 enemy as paperdoll default
-		proto.PseudoStat_PseudoStatDodge: character.PseudoStats.BaseDodge + character.GetDiminishedDodgeChance(),
-		proto.PseudoStat_PseudoStatParry: character.PseudoStats.BaseParry + character.GetDiminishedParryChance(),
+		proto.PseudoStat_PseudoStatDodge:                 character.PseudoStats.BaseDodge + character.GetDiminishedDodgeChance(),
+		proto.PseudoStat_PseudoStatParry:                 character.PseudoStats.BaseParry + character.GetDiminishedParryChance(),
+		proto.PseudoStat_PseudoStatDamageDealtMultiplier: character.PseudoStats.DamageDealtMultiplier,
 	}
 }
 
