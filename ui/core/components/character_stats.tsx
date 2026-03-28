@@ -21,6 +21,7 @@ export class CharacterStats extends Component {
 	readonly valueElems: Array<HTMLTableCellElement>;
 	readonly meleeCritCapValueElem: HTMLTableCellElement | undefined;
 	readonly avoidanceCapValueElem: HTMLTableCellElement | undefined;
+	readonly damageModValueElem: HTMLTableCellElement | undefined; 
 	
 	private readonly player: Player<any>;
 	private readonly modifyDisplayStats?: (player: Player<any>) => StatMods;
@@ -88,6 +89,15 @@ export class CharacterStats extends Component {
 		} else {
 			this.avoidanceCapValueElem = undefined;
 		}
+		
+		const dmgModRow = (
+			<tr className='character-stats-table-row'>
+				<td className="character-stats-table-label">Damage Multiplier</td>
+				<td className="character-stats-table-value"></td>
+			</tr>
+		);
+		table.appendChild(dmgModRow);
+		this.damageModValueElem = dmgModRow.getElementsByClassName('character-stats-table-value')[0] as HTMLTableCellElement;
 
 		this.updateStats(player);
 		TypedEvent.onAny([player.currentStatsEmitter, player.sim.changeEmitter, player.talentsChangeEmitter]).on(() => {
@@ -315,6 +325,22 @@ export class CharacterStats extends Component {
 				html: true,
 			});
 		}
+		
+		if (this.damageModValueElem) {
+			const dmgStatEnum = PseudoStat.PseudoStatDamageDealtMultiplier;
+			
+			let rawValue = finalStats.getPseudoStat(dmgStatEnum) || 1.0; 
+			
+			const valueElem = (
+				<div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
+					{/* Display as 105.00% */}
+					<span>{`${(rawValue * 100).toFixed(2)}%`}</span>
+					{this.bonusPseudoStatsLink(dmgStatEnum, 'Damage Multiplier')}
+				</div>
+			);
+			this.damageModValueElem.innerHTML = '';
+			this.damageModValueElem.appendChild(valueElem);
+		}
 	}
 
 	private statDisplayString(stats: Stats, deltaStats: Stats, stat: Stat): string {
@@ -418,6 +444,43 @@ export class CharacterStats extends Component {
 			fallbackPlacement: ['left'],
 			sanitize: false,
 			html:true,
+			content: picker.rootElem,
+		});
+
+		return link as HTMLElement;
+	}
+
+	private bonusPseudoStatsLink(pseudoStat: PseudoStat, statName: string): HTMLElement {
+		let link = (
+			<a
+				href="javascript:void(0)"
+				className='add-bonus-stats text-white ms-2'
+				dataset={{bsToggle: 'popover'}}
+				attributes={{role:'button'}}
+			>
+				<i className="fas fa-plus-minus"></i>
+			</a>
+		);
+
+		let popover: Popover | null = null;
+
+		let picker = new NumberPicker(null, this.player, {
+				label: `Bonus ${statName} %`, 
+				extraCssClasses: ['mb-0'],
+				changedEvent: (player: Player<any>) => player.bonusStatsChangeEmitter,
+				getValue: (player: Player<any>) => (player.getBonusStats().getPseudoStat(pseudoStat) || 0) * 100,
+				setValue: (eventID: EventID, player: Player<any>, newValue: number) => {
+					const bonusStats = player.getBonusStats().withPseudoStat(pseudoStat, newValue / 100);
+					player.setBonusStats(eventID, bonusStats);
+					popover?.hide();
+				},
+			});
+		popover = new Popover(link, {
+			customClass: 'bonus-stats-popover',
+			placement: 'right',
+			fallbackPlacement: ['left'],
+			sanitize: false,
+			html: true,
 			content: picker.rootElem,
 		});
 
