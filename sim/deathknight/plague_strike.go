@@ -50,6 +50,9 @@ func (dk *Deathknight) newPlagueStrikeSpell(isMH bool) *core.Spell {
 
 			result := spell.CalcDamage(sim, target, baseDamage, dk.threatOfThassarianOutcomeApplier(spell))
 
+			// changed to fire before OH to fit Warmane core
+			spell.DealDamage(sim, result)
+
 			if isMH {
 				spell.SpendRefundableCost(sim, result)
 				dk.threatOfThassarianProc(sim, result, dk.PlagueStrikeOhHit)
@@ -58,8 +61,6 @@ func (dk *Deathknight) newPlagueStrikeSpell(isMH bool) *core.Spell {
 					dk.BloodPlagueSpell.Cast(sim, target)
 				}
 			}
-
-			spell.DealDamage(sim, result)
 		},
 	}
 	if !isMH { // only MH has cost & gcd
