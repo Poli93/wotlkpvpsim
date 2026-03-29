@@ -196,7 +196,9 @@ func (dk *Deathknight) applyKillingMachine() {
 		Label: "Killing Machine",
 		OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			// KM is consumed even if it's a miss
-			if dk.KillingMachineAura.IsActive() && (spell == dk.IcyTouch || spell == dk.FrostStrike) {
+			// hackfix: Removed dk.FrostStrike from this check so it doesn't strip the buff early
+			//if dk.KillingMachineAura.IsActive() && (spell == dk.IcyTouch || spell == dk.FrostStrike) {
+			if dk.KillingMachineAura.IsActive() && (spell == dk.IcyTouch) {
 				dk.KillingMachineAura.Deactivate(sim)
 			}
 
