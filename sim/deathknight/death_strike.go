@@ -65,10 +65,13 @@ func (dk *Deathknight) newDeathStrikeSpell(isMH bool) *core.Spell {
 			result := spell.CalcDamage(sim, target, baseDamage, dk.threatOfThassarianOutcomeApplier(spell))
 
 			// changed to fire before OH to fit Warmane core
+			if isMH {
+				spell.SpendRefundableCostAndConvertFrostOrUnholyRune(sim, result, deathConvertChance)
+			}
+
 			spell.DealDamage(sim, result)
 
 			if isMH {
-				spell.SpendRefundableCostAndConvertFrostOrUnholyRune(sim, result, deathConvertChance)
 
 				if result.Landed() {
 					healingAmount := 0.05 * dk.dkCountActiveDiseases(target) * dk.MaxHealth() * (1.0 + 0.5*float64(dk.Talents.ImprovedDeathStrike))

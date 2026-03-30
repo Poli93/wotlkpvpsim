@@ -62,10 +62,13 @@ func (dk *Deathknight) newObliterateHitSpell(isMH bool) *core.Spell {
 			result := spell.CalcDamage(sim, target, baseDamage, dk.threatOfThassarianOutcomeApplier(spell))
 
 			// changed to fire before OH to fit Warmane core
+			if isMH {
+				spell.SpendRefundableCostAndConvertFrostOrUnholyRune(sim, result, deathConvertChance)
+			}
+
 			spell.DealDamage(sim, result)
 
 			if isMH {
-				spell.SpendRefundableCostAndConvertFrostOrUnholyRune(sim, result, deathConvertChance)
 				dk.threatOfThassarianProc(sim, result, dk.ObliterateOhHit)
 
 				if sim.RandomFloat("Annihilation") < diseaseConsumptionChance {
