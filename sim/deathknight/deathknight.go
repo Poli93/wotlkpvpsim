@@ -237,7 +237,8 @@ func (dk *Deathknight) AddRaidBuffs(raidBuffs *proto.RaidBuffs) {
 		raidBuffs.IcyTalons = true
 	}
 
-	raidBuffs.HornOfWinter = true
+	// disabled being 100% on, have to be manually used by the Agent
+	//raidBuffs.HornOfWinter = true
 }
 
 func (dk *Deathknight) ApplyTalents() {
