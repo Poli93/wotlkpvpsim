@@ -73,6 +73,9 @@ type Character struct {
 	// Provides major cooldown management behavior.
 	majorCooldownManager
 
+	// 70 degree angle
+	DisableAutoAttacks bool
+
 	// Up reference to this Character's Party.
 	Party *Party
 
@@ -112,6 +115,8 @@ func NewCharacter(party *Party, partyIndex int, player *proto.Player) Character 
 		Race:  player.Race,
 		Class: player.Class,
 		Spec:  PlayerProtoToSpec(player),
+
+		DisableAutoAttacks: player.DisableAutoAttacks,
 
 		Equipment: ProtoToEquipment(player.Equipment),
 

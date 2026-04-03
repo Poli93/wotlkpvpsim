@@ -263,6 +263,7 @@ export class Player<SpecType extends Spec> {
 	private distanceFromTarget: number = 0;
 	private nibelungAverageCasts: number = 11;
 	private nibelungAverageCastsSet: boolean = false;
+	private disableAutoAttacks: boolean = false;
 	private healingModel: HealingModel = HealingModel.create();
 	private healingEnabled: boolean = false;
 
@@ -965,6 +966,18 @@ export class Player<SpecType extends Spec> {
 		this.specOptionsChangeEmitter.emit(eventID);
 	}
 
+	getDisableAutoAttacks(): boolean {
+		return this.disableAutoAttacks;
+	}
+
+	setDisableAutoAttacks(eventID: EventID, newDisableAutoAttacks: boolean) {
+		if (newDisableAutoAttacks == this.disableAutoAttacks)
+			return;
+
+		this.disableAutoAttacks = newDisableAutoAttacks;
+		this.miscOptionsChangeEmitter.emit(eventID);
+	}
+
 	getReactionTime(): number {
 		return this.reactionTime;
 	}
@@ -1432,6 +1445,7 @@ export class Player<SpecType extends Spec> {
 				healingModel: this.getHealingModel(),
 				nibelungAverageCasts: this.getNibelungAverageCasts(),
 				nibelungAverageCastsSet: this.nibelungAverageCastsSet,
+				disableAutoAttacks: this.getDisableAutoAttacks(),
 			});
 			player = withSpecProto(this.spec, player, this.getSpecOptions());
 		}
@@ -1493,6 +1507,7 @@ export class Player<SpecType extends Spec> {
 					this.setNibelungAverageCasts(eventID, proto.nibelungAverageCasts);
 				}
 				this.setHealingModel(eventID, proto.healingModel || HealingModel.create());
+				this.setDisableAutoAttacks(eventID, proto.disableAutoAttacks || false); 
 			}
 			if (loadCategory(SimSettingCategories.External)) {
 				this.setBuffs(eventID, proto.buffs || IndividualBuffs.create());

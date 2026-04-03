@@ -7,6 +7,7 @@ import { EnumPicker } from '../components/enum_picker.js';
 import { NumberPicker } from '../components/number_picker.js';
 import { BaseModal } from './base_modal.js';
 import { Tooltip } from 'bootstrap';
+import { Player } from '../player.js'; 
 
 export class SettingsMenu extends BaseModal {
 	private readonly simUI: SimUI;
@@ -27,6 +28,7 @@ export class SettingsMenu extends BaseModal {
 			</div>
 			<div class="show-threat-metrics-picker w-50 pe-2"></div>
 			<div class="show-experimental-picker w-50 pe-2"></div>
+			<div class="disable-auto-attacks-picker w-50 pe-2"></div>
 		`;
 		this.footer!.innerHTML = `
 			<button
@@ -105,5 +107,20 @@ export class SettingsMenu extends BaseModal {
 				sim.setShowExperimental(eventID, newValue);
 			},
 		});
+				const players = this.simUI.sim.raid.getPlayers();
+		if (players.length > 0 && players[0] != null) {
+			const player = players[0];
+			const disableAutoAttacks = this.rootElem.getElementsByClassName('disable-auto-attacks-picker')[0] as HTMLElement;
+			new BooleanPicker(disableAutoAttacks, player, {
+				label: '70-Degree Angle (No Auto-Attacks)',
+				labelTooltip: 'Simulates attacking from a 70-degree angle. Disables melee auto-attacks, allowing you to isolate proc testing from abilities only.',
+				inline: true,
+				changedEvent: (player: Player<any>) => player.miscOptionsChangeEmitter,
+				getValue: (player: Player<any>) => player.getDisableAutoAttacks(),
+				setValue: (eventID: EventID, player: Player<any>, newValue: boolean) => {
+					player.setDisableAutoAttacks(eventID, newValue);
+				},
+			});
+		}
 	}
 }
