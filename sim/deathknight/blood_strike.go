@@ -58,13 +58,11 @@ func (dk *Deathknight) newBloodStrikeSpell(isMH bool) *core.Spell {
 			result := spell.CalcDamage(sim, target, baseDamage, dk.threatOfThassarianOutcomeApplier(spell))
 
 			// changed to fire before OH to fit Warmane core
-			if isMH {
-				spell.SpendRefundableCostAndConvertBloodRune(sim, result, deathConvertChance)
-			}
 
 			spell.DealDamage(sim, result)
 
 			if isMH {
+				spell.SpendRefundableCostAndConvertBloodRune(sim, result, deathConvertChance)
 				dk.threatOfThassarianProc(sim, result, dk.BloodStrikeOhHit)
 
 				if result.Landed() {
