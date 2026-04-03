@@ -325,6 +325,12 @@ type AutoAttackOptions struct {
 }
 
 func (unit *Unit) EnableAutoAttacks(agent Agent, options AutoAttackOptions) {
+	if character := agent.GetCharacter(); character != nil {
+		if character.DisableAutoAttacks {
+			options.AutoSwingMelee = false
+		}
+	}
+
 	if options.MainHand.AttackPowerPerDPS == 0 {
 		options.MainHand.AttackPowerPerDPS = DefaultAttackPowerPerDPS
 	}

@@ -82,7 +82,8 @@ message Player {
 	// hack to set a proper default value
 	bool nibelung_average_casts_set = 44;
 	bool pvp_mode = 47;
-}
+	bool disable_auto_attacks = 48;
+}	
 
 message Party {
 	repeated Player players = 1;
