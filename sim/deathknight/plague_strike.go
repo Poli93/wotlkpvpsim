@@ -51,13 +51,11 @@ func (dk *Deathknight) newPlagueStrikeSpell(isMH bool) *core.Spell {
 			result := spell.CalcDamage(sim, target, baseDamage, dk.threatOfThassarianOutcomeApplier(spell))
 
 			// changed to fire before OH to fit Warmane core
-			if isMH {
-				spell.SpendRefundableCost(sim, result)
-			}
 
 			spell.DealDamage(sim, result)
 
 			if isMH {
+				spell.SpendRefundableCost(sim, result)
 				dk.threatOfThassarianProc(sim, result, dk.PlagueStrikeOhHit)
 				if result.Landed() {
 					dk.BloodPlagueExtended[target.Index] = 0
