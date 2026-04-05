@@ -167,6 +167,10 @@ func (rogue *Rogue) applyDeadlyPoison() {
 			aura.Activate(sim)
 		},
 		OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
+			// hackfix to not proc on mutilate childspells
+			if spell.ActionID.SpellID == 48665 || spell.ActionID.SpellID == 48664 {
+				return
+			}
 			if !result.Landed() || !spell.ProcMask.Matches(procMask) {
 				return
 			}
