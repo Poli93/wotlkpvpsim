@@ -330,8 +330,8 @@ class TargetPicker extends Input<Encounter, TargetProto> {
 			},
 		});
 		this.pvpModePicker = new BooleanPicker(section1, null, {
-			label: 'PvP',
-			labelTooltip: 'Whether this enemy will be able to dodge from behind.',
+			label: 'PvP Player',
+			labelTooltip: 'Whether this enemy will be able a PvP player (I.E not able to dodge from behind)',
 			inline: true,
 			reverse: true,
 			changedEvent: () => encounter.targetsChangeEmitter,
