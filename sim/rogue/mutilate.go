@@ -20,8 +20,10 @@ func (rogue *Rogue) newMutilateHitSpell(isMH bool) *core.Spell {
 	return rogue.RegisterSpell(core.SpellConfig{
 		ActionID:    actionID,
 		SpellSchool: core.SpellSchoolPhysical,
-		ProcMask:    procMask,
-		Flags:       core.SpellFlagMeleeMetrics | SpellFlagBuilder | SpellFlagColdBlooded,
+		//ProcMask:    procMask,
+		// Remove ProcMask so child spells do not double-dip procs
+		ProcMask: procMask,
+		Flags:    core.SpellFlagMeleeMetrics | SpellFlagBuilder | SpellFlagColdBlooded,
 
 		BonusCritRating: core.TernaryFloat64(rogue.HasSetBonus(Tier9, 4), 5*core.CritRatingPerCritChance, 0) +
 			[]float64{0, 2, 4, 6}[rogue.Talents.TurnTheTables]*core.CritRatingPerCritChance +
@@ -44,7 +46,7 @@ func (rogue *Rogue) newMutilateHitSpell(isMH bool) *core.Spell {
 				baseDamage = 181 + spell.Unit.OHNormalizedWeaponDamage(sim, spell.MeleeAttackPower())
 			}
 			// TODO: Add support for all poison effects
-			if rogue.DeadlyPoison.Dot(target).IsActive() || rogue.woundPoisonDebuffAuras.Get(target).IsActive() {
+			if rogue.DeadlyPoison.Dot(target).IsActive() || rogue.woundPoisonDebuffAuras.Get(target).IsActive() || rogue.mutilatePoisonPreRoll {
 				baseDamage *= 1.2
 			}
 
@@ -84,8 +86,23 @@ func (rogue *Rogue) registerMutilateSpell() {
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			rogue.BreakStealth(sim)
 			result := spell.CalcOutcome(sim, target, spell.OutcomeMeleeSpecialHit) // Miss/Dodge/Parry/Hit
+
 			if result.Landed() {
 				rogue.AddComboPoints(sim, 2, spell.ComboPointMetrics())
+				// asdadladkla
+				rogue.mutilatePoisonPreRoll = false
+
+				if rogue.Options.MhImbue == proto.Rogue_Options_DeadlyPoison {
+					if sim.RandomFloat("Deadly Poison MH") < rogue.GetDeadlyPoisonProcChance() {
+						rogue.procDeadlyPoison(sim, rogue.MutilateMH, result)
+					}
+				}
+				if rogue.Options.OhImbue == proto.Rogue_Options_DeadlyPoison {
+					if sim.RandomFloat("Deadly Poison OH") < rogue.GetDeadlyPoisonProcChance() {
+						rogue.procDeadlyPoison(sim, rogue.MutilateOH, result)
+					}
+				}
+
 				rogue.MutilateMH.Cast(sim, target)
 				rogue.MutilateOH.Cast(sim, target)
 			} else {

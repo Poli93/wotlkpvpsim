@@ -43,7 +43,8 @@ type Rogue struct {
 
 	bleedCategory *core.ExclusiveCategory
 
-	AssumeBleedActive bool
+	AssumeBleedActive     bool
+	mutilatePoisonPreRoll bool
 
 	sliceAndDiceDurations [6]time.Duration
 	exposeArmorDurations  [6]time.Duration
