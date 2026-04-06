@@ -696,9 +696,10 @@ func (ppmm *PPMManager) Chance(procMask ProcMask) float64 {
 }
 
 func (aa *AutoAttacks) NewPPMManager(ppm float64, procMask ProcMask) PPMManager {
-	if !aa.AutoSwingMelee && !aa.AutoSwingRanged {
-		return PPMManager{}
-	}
+	// removed so ppm calculates even for the 70 degree angle mode
+	//if !aa.AutoSwingMelee && !aa.AutoSwingRanged {
+	//	return PPMManager{}
+	//}
 
 	ppmm := PPMManager{procMasks: make([]ProcMask, 0, 2), procChances: make([]float64, 0, 2)}
 
@@ -732,9 +733,10 @@ func (aa *AutoAttacks) NewPPMManager(ppm float64, procMask ProcMask) PPMManager 
 // the attacker is not known at initialization time.
 func (aa *AutoAttacks) PPMProc(sim *Simulation, ppm float64, procMask ProcMask, label string, spell *Spell) bool {
 
-	if !aa.AutoSwingMelee && !aa.AutoSwingRanged {
-		return false
-	}
+	// removed so ppm calculates even for the 70 degree angle mode
+	//if !aa.AutoSwingMelee && !aa.AutoSwingRanged {
+	//	return false
+	//}
 
 	switch {
 	case spell.ProcMask.Matches(procMask &^ ProcMaskMeleeOH &^ ProcMaskRanged):
