@@ -49,7 +49,8 @@ func (druid *Druid) registerHurricaneSpell() {
 			TickLength:          time.Second * 1,
 			AffectedByCastSpeed: true,
 			OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
-				druid.HurricaneTickSpell.Cast(sim, target)
+				//druid.HurricaneTickSpell.Cast(sim, target)
+				druid.HurricaneTickSpell.Cast(sim, druid.CurrentTarget)
 			},
 		},
 
