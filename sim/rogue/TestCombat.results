@@ -855,85 +855,85 @@ dps_results: {
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Deadly OH Deadly-combat_cleave_snd-FullBuffs-LongMultiTarget"
  value: {
-  dps: 20238.0261
-  tps: 14368.99853
+  dps: 20219.67384
+  tps: 14355.96842
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Deadly OH Deadly-combat_cleave_snd-FullBuffs-LongSingleTarget"
  value: {
-  dps: 4356.32102
-  tps: 3092.98793
+  dps: 4355.77965
+  tps: 3092.60355
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Deadly OH Deadly-combat_cleave_snd-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 5298.97165
-  tps: 3762.26987
+  dps: 5298.41372
+  tps: 3761.87374
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Deadly OH Deadly-combat_cleave_snd-NoBuffs-LongMultiTarget"
  value: {
-  dps: 11943.48306
-  tps: 8479.87297
+  dps: 11927.17167
+  tps: 8468.29189
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Deadly OH Deadly-combat_cleave_snd-NoBuffs-LongSingleTarget"
  value: {
-  dps: 2142.02116
-  tps: 1520.83503
+  dps: 2141.64893
+  tps: 1520.57074
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Deadly OH Deadly-combat_cleave_snd-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 2268.10249
-  tps: 1610.35277
+  dps: 2267.80497
+  tps: 1610.14153
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Deadly OH Deadly-combat_cleave_snd_expose-FullBuffs-LongMultiTarget"
  value: {
-  dps: 12485.54868
-  tps: 8864.73956
+  dps: 12468.59675
+  tps: 8852.7037
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Deadly OH Deadly-combat_cleave_snd_expose-FullBuffs-LongSingleTarget"
  value: {
-  dps: 4177.14871
-  tps: 2965.77558
+  dps: 4176.96944
+  tps: 2965.6483
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Deadly OH Deadly-combat_cleave_snd_expose-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 5080.8657
-  tps: 3607.41465
+  dps: 5080.67975
+  tps: 3607.28262
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Deadly OH Deadly-combat_cleave_snd_expose-NoBuffs-LongMultiTarget"
  value: {
-  dps: 6609.15591
-  tps: 4692.50069
+  dps: 6595.73364
+  tps: 4682.97089
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Deadly OH Deadly-combat_cleave_snd_expose-NoBuffs-LongSingleTarget"
  value: {
-  dps: 2201.23356
-  tps: 1562.87583
+  dps: 2200.8953
+  tps: 1562.63566
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Deadly OH Deadly-combat_cleave_snd_expose-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 2352.26616
-  tps: 1670.10898
+  dps: 2352.16177
+  tps: 1670.03485
  }
 }
 dps_results: {
@@ -981,127 +981,127 @@ dps_results: {
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Deadly OH Deadly-fan_aoe-FullBuffs-LongMultiTarget"
  value: {
-  dps: 21105.06099
-  tps: 14984.5933
+  dps: 21081.8516
+  tps: 14968.11464
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Deadly OH Deadly-fan_aoe-FullBuffs-LongSingleTarget"
  value: {
-  dps: 3512.11051
-  tps: 2493.59846
+  dps: 3511.43176
+  tps: 2493.11655
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Deadly OH Deadly-fan_aoe-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 4119.57045
-  tps: 2924.89502
+  dps: 4118.21409
+  tps: 2923.932
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Deadly OH Deadly-fan_aoe-NoBuffs-LongMultiTarget"
  value: {
-  dps: 12987.80528
-  tps: 9221.34175
+  dps: 12970.69507
+  tps: 9209.1935
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Deadly OH Deadly-fan_aoe-NoBuffs-LongSingleTarget"
  value: {
-  dps: 1777.65237
-  tps: 1262.13318
+  dps: 1777.16013
+  tps: 1261.7837
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Deadly OH Deadly-fan_aoe-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 1873.41566
-  tps: 1330.12512
+  dps: 1871.77085
+  tps: 1328.9573
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Deadly OH Instant-combat_cleave_snd-FullBuffs-LongMultiTarget"
  value: {
-  dps: 20750.22846
-  tps: 14732.66221
+  dps: 20726.00371
+  tps: 14715.46263
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Deadly OH Instant-combat_cleave_snd-FullBuffs-LongSingleTarget"
  value: {
-  dps: 5711.00236
-  tps: 4054.81168
+  dps: 5710.42948
+  tps: 4054.40493
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Deadly OH Instant-combat_cleave_snd-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 6876.84784
-  tps: 4882.56196
+  dps: 6876.2899
+  tps: 4882.16583
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Deadly OH Instant-combat_cleave_snd-NoBuffs-LongMultiTarget"
  value: {
-  dps: 11595.18844
-  tps: 8232.5838
+  dps: 11575.76895
+  tps: 8218.79596
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Deadly OH Instant-combat_cleave_snd-NoBuffs-LongSingleTarget"
  value: {
-  dps: 2796.29971
-  tps: 1985.37279
+  dps: 2795.92111
+  tps: 1985.10399
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Deadly OH Instant-combat_cleave_snd-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 2911.4843
-  tps: 2067.15385
+  dps: 2911.17734
+  tps: 2066.93591
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Deadly OH Instant-combat_cleave_snd_expose-FullBuffs-LongMultiTarget"
  value: {
-  dps: 12582.17578
-  tps: 8933.34481
+  dps: 12561.96644
+  tps: 8918.99617
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Deadly OH Instant-combat_cleave_snd_expose-FullBuffs-LongSingleTarget"
  value: {
-  dps: 5514.77425
-  tps: 3915.48972
+  dps: 5514.60504
+  tps: 3915.36958
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Deadly OH Instant-combat_cleave_snd_expose-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 6612.76966
-  tps: 4695.06646
+  dps: 6612.58371
+  tps: 4694.93443
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Deadly OH Instant-combat_cleave_snd_expose-NoBuffs-LongMultiTarget"
  value: {
-  dps: 6498.57964
-  tps: 4613.99154
+  dps: 6483.1695
+  tps: 4603.05035
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Deadly OH Instant-combat_cleave_snd_expose-NoBuffs-LongSingleTarget"
  value: {
-  dps: 2854.26717
-  tps: 2026.52969
+  dps: 2853.93223
+  tps: 2026.29188
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Deadly OH Instant-combat_cleave_snd_expose-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 2978.14334
-  tps: 2114.48177
+  dps: 2978.03894
+  tps: 2114.40765
  }
 }
 dps_results: {
@@ -1149,127 +1149,127 @@ dps_results: {
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Deadly OH Instant-fan_aoe-FullBuffs-LongMultiTarget"
  value: {
-  dps: 22639.02879
-  tps: 16073.71044
+  dps: 22610.47275
+  tps: 16053.43565
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Deadly OH Instant-fan_aoe-FullBuffs-LongSingleTarget"
  value: {
-  dps: 4593.72513
-  tps: 3261.54484
+  dps: 4593.05056
+  tps: 3261.0659
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Deadly OH Instant-fan_aoe-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 5316.91797
-  tps: 3775.01176
+  dps: 5315.56161
+  tps: 3774.04874
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Deadly OH Instant-fan_aoe-NoBuffs-LongMultiTarget"
  value: {
-  dps: 13224.98265
-  tps: 9389.73768
+  dps: 13204.05919
+  tps: 9374.88203
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Deadly OH Instant-fan_aoe-NoBuffs-LongSingleTarget"
  value: {
-  dps: 2300.32292
-  tps: 1633.22927
+  dps: 2299.80033
+  tps: 1632.85823
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Deadly OH Instant-fan_aoe-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 2348.54351
-  tps: 1667.46589
+  dps: 2346.74558
+  tps: 1666.18936
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Instant OH Deadly-combat_cleave_snd-FullBuffs-LongMultiTarget"
  value: {
-  dps: 23066.03372
-  tps: 16376.88394
+  dps: 23049.917
+  tps: 16365.44107
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Instant OH Deadly-combat_cleave_snd-FullBuffs-LongSingleTarget"
  value: {
-  dps: 6224.79775
-  tps: 4419.6064
+  dps: 6224.25434
+  tps: 4419.22058
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Instant OH Deadly-combat_cleave_snd-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 7504.86712
-  tps: 5328.45566
+  dps: 7504.30919
+  tps: 5328.05952
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Instant OH Deadly-combat_cleave_snd-NoBuffs-LongMultiTarget"
  value: {
-  dps: 12875.06813
-  tps: 9141.29837
+  dps: 12861.20531
+  tps: 9131.45577
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Instant OH Deadly-combat_cleave_snd-NoBuffs-LongSingleTarget"
  value: {
-  dps: 3043.92796
-  tps: 2161.18885
+  dps: 3043.5675
+  tps: 2160.93293
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Instant OH Deadly-combat_cleave_snd-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 3160.00832
-  tps: 2243.60591
+  dps: 3159.7108
+  tps: 2243.39467
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Instant OH Deadly-combat_cleave_snd_expose-FullBuffs-LongMultiTarget"
  value: {
-  dps: 13877.36848
-  tps: 9852.93162
+  dps: 13865.68336
+  tps: 9844.63519
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Instant OH Deadly-combat_cleave_snd_expose-FullBuffs-LongSingleTarget"
  value: {
-  dps: 5997.61798
-  tps: 4258.30876
+  dps: 5997.43162
+  tps: 4258.17645
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Instant OH Deadly-combat_cleave_snd_expose-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 7230.33136
-  tps: 5133.53527
+  dps: 7230.14541
+  tps: 5133.40324
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Instant OH Deadly-combat_cleave_snd_expose-NoBuffs-LongMultiTarget"
  value: {
-  dps: 7187.41489
-  tps: 5103.06457
+  dps: 7177.40498
+  tps: 5095.95754
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Instant OH Deadly-combat_cleave_snd_expose-NoBuffs-LongSingleTarget"
  value: {
-  dps: 3086.48569
-  tps: 2191.40484
+  dps: 3086.17791
+  tps: 2191.18632
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Instant OH Deadly-combat_cleave_snd_expose-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 3220.36269
-  tps: 2286.45751
+  dps: 3220.25829
+  tps: 2286.38339
  }
 }
 dps_results: {
@@ -1317,127 +1317,127 @@ dps_results: {
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Instant OH Deadly-fan_aoe-FullBuffs-LongMultiTarget"
  value: {
-  dps: 25263.91393
-  tps: 17937.37889
+  dps: 25242.96447
+  tps: 17922.50477
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Instant OH Deadly-fan_aoe-FullBuffs-LongSingleTarget"
  value: {
-  dps: 5012.53796
-  tps: 3558.90195
+  dps: 5011.85921
+  tps: 3558.42004
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Instant OH Deadly-fan_aoe-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 5821.89821
-  tps: 4133.54773
+  dps: 5820.54185
+  tps: 4132.58471
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Instant OH Deadly-fan_aoe-NoBuffs-LongMultiTarget"
  value: {
-  dps: 14782.74939
-  tps: 10495.75207
+  dps: 14767.10624
+  tps: 10484.64543
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Instant OH Deadly-fan_aoe-NoBuffs-LongSingleTarget"
  value: {
-  dps: 2517.78111
-  tps: 1787.62459
+  dps: 2517.29776
+  tps: 1787.28141
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Instant OH Deadly-fan_aoe-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 2601.53477
-  tps: 1847.08968
+  dps: 2599.96344
+  tps: 1845.97404
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Instant OH Instant-combat_cleave_snd-FullBuffs-LongMultiTarget"
  value: {
-  dps: 18037.69156
-  tps: 12806.761
+  dps: 18023.02204
+  tps: 12796.34565
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Instant OH Instant-combat_cleave_snd-FullBuffs-LongSingleTarget"
  value: {
-  dps: 5307.03393
-  tps: 3767.99409
+  dps: 5306.47107
+  tps: 3767.59446
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Instant OH Instant-combat_cleave_snd-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 6577.07994
-  tps: 4669.72676
+  dps: 6576.52201
+  tps: 4669.33063
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Instant OH Instant-combat_cleave_snd-NoBuffs-LongMultiTarget"
  value: {
-  dps: 9912.178
-  tps: 7037.64638
+  dps: 9898.94025
+  tps: 7028.24758
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Instant OH Instant-combat_cleave_snd-NoBuffs-LongSingleTarget"
  value: {
-  dps: 2453.69305
-  tps: 1742.12206
+  dps: 2453.35457
+  tps: 1741.88175
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Instant OH Instant-combat_cleave_snd-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 2638.77605
-  tps: 1873.531
+  dps: 2638.48998
+  tps: 1873.32788
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Instant OH Instant-combat_cleave_snd_expose-FullBuffs-LongMultiTarget"
  value: {
-  dps: 11935.06215
-  tps: 8473.89413
+  dps: 11922.81585
+  tps: 8465.19925
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Instant OH Instant-combat_cleave_snd_expose-FullBuffs-LongSingleTarget"
  value: {
-  dps: 5095.86252
-  tps: 3618.06239
+  dps: 5095.69109
+  tps: 3617.94068
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Instant OH Instant-combat_cleave_snd_expose-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 6312.26229
-  tps: 4481.70623
+  dps: 6312.07634
+  tps: 4481.5742
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Instant OH Instant-combat_cleave_snd_expose-NoBuffs-LongMultiTarget"
  value: {
-  dps: 6033.64994
-  tps: 4283.89146
+  dps: 6024.56019
+  tps: 4277.43773
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Instant OH Instant-combat_cleave_snd_expose-NoBuffs-LongSingleTarget"
  value: {
-  dps: 2513.14461
-  tps: 1784.33267
+  dps: 2512.82025
+  tps: 1784.10238
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Instant OH Instant-combat_cleave_snd_expose-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 2728.76698
-  tps: 1937.42455
+  dps: 2728.66659
+  tps: 1937.35328
  }
 }
 dps_results: {
@@ -1485,127 +1485,127 @@ dps_results: {
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Instant OH Instant-fan_aoe-FullBuffs-LongMultiTarget"
  value: {
-  dps: 18796.80304
-  tps: 13345.73016
+  dps: 18776.25256
+  tps: 13331.13932
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Instant OH Instant-fan_aoe-FullBuffs-LongSingleTarget"
  value: {
-  dps: 4188.38308
-  tps: 2973.75199
+  dps: 4187.70433
+  tps: 2973.27008
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Instant OH Instant-fan_aoe-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 5020.88642
-  tps: 3564.82936
+  dps: 5019.53006
+  tps: 3563.86634
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Instant OH Instant-fan_aoe-NoBuffs-LongMultiTarget"
  value: {
-  dps: 10810.91965
-  tps: 7675.75295
+  dps: 10795.68894
+  tps: 7664.93915
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Instant OH Instant-fan_aoe-NoBuffs-LongSingleTarget"
  value: {
-  dps: 1981.02745
-  tps: 1406.52949
+  dps: 1980.56236
+  tps: 1406.19927
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Instant OH Instant-fan_aoe-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 2111.48889
-  tps: 1499.15711
+  dps: 2109.97305
+  tps: 1498.08087
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Deadly OH Deadly-combat_cleave_snd-FullBuffs-LongMultiTarget"
  value: {
-  dps: 20429.1972
-  tps: 14504.73001
+  dps: 20410.16271
+  tps: 14491.21552
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Deadly OH Deadly-combat_cleave_snd-FullBuffs-LongSingleTarget"
  value: {
-  dps: 4392.15368
-  tps: 3118.42911
+  dps: 4391.59535
+  tps: 3118.0327
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Deadly OH Deadly-combat_cleave_snd-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 5382.63923
-  tps: 3821.67386
+  dps: 5382.0813
+  tps: 3821.27772
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Deadly OH Deadly-combat_cleave_snd-NoBuffs-LongMultiTarget"
  value: {
-  dps: 12039.77009
-  tps: 8548.23677
+  dps: 12023.48803
+  tps: 8536.6765
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Deadly OH Deadly-combat_cleave_snd-NoBuffs-LongSingleTarget"
  value: {
-  dps: 2161.5385
-  tps: 1534.69234
+  dps: 2161.20273
+  tps: 1534.45394
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Deadly OH Deadly-combat_cleave_snd-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 2311.06384
-  tps: 1640.85532
+  dps: 2310.76632
+  tps: 1640.64409
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Deadly OH Deadly-combat_cleave_snd_expose-FullBuffs-LongMultiTarget"
  value: {
-  dps: 12574.44668
-  tps: 8927.85714
+  dps: 12557.44477
+  tps: 8915.78578
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Deadly OH Deadly-combat_cleave_snd_expose-FullBuffs-LongSingleTarget"
  value: {
-  dps: 4206.97755
-  tps: 2986.95406
+  dps: 4206.79398
+  tps: 2986.82372
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Deadly OH Deadly-combat_cleave_snd_expose-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 5172.76317
-  tps: 3672.66185
+  dps: 5172.57721
+  tps: 3672.52982
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Deadly OH Deadly-combat_cleave_snd_expose-NoBuffs-LongMultiTarget"
  value: {
-  dps: 6691.09147
-  tps: 4750.67494
+  dps: 6677.23629
+  tps: 4740.83777
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Deadly OH Deadly-combat_cleave_snd_expose-NoBuffs-LongSingleTarget"
  value: {
-  dps: 2217.20261
-  tps: 1574.21386
+  dps: 2216.86436
+  tps: 1573.97369
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Deadly OH Deadly-combat_cleave_snd_expose-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 2390.85894
-  tps: 1697.50985
+  dps: 2390.75454
+  tps: 1697.43572
  }
 }
 dps_results: {
@@ -1653,127 +1653,127 @@ dps_results: {
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Deadly OH Deadly-fan_aoe-FullBuffs-LongMultiTarget"
  value: {
-  dps: 21267.66584
-  tps: 15100.04275
+  dps: 21245.21847
+  tps: 15084.10511
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Deadly OH Deadly-fan_aoe-FullBuffs-LongSingleTarget"
  value: {
-  dps: 3543.4733
-  tps: 2515.86605
+  dps: 3542.72788
+  tps: 2515.33679
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Deadly OH Deadly-fan_aoe-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 4180.03259
-  tps: 2967.82314
+  dps: 4178.5434
+  tps: 2966.76582
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Deadly OH Deadly-fan_aoe-NoBuffs-LongMultiTarget"
  value: {
-  dps: 13094.75541
-  tps: 9297.27634
+  dps: 13077.37409
+  tps: 9284.9356
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Deadly OH Deadly-fan_aoe-NoBuffs-LongSingleTarget"
  value: {
-  dps: 1792.62621
-  tps: 1272.76461
+  dps: 1792.12002
+  tps: 1272.40521
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Deadly OH Deadly-fan_aoe-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 1907.99845
-  tps: 1354.6789
+  dps: 1906.37168
+  tps: 1353.5239
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Deadly OH Instant-combat_cleave_snd-FullBuffs-LongMultiTarget"
  value: {
-  dps: 20916.38499
-  tps: 14850.63334
+  dps: 20891.86248
+  tps: 14833.22236
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Deadly OH Instant-combat_cleave_snd-FullBuffs-LongSingleTarget"
  value: {
-  dps: 5754.9571
-  tps: 4086.01954
+  dps: 5754.36296
+  tps: 4085.5977
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Deadly OH Instant-combat_cleave_snd-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 6978.13229
-  tps: 4954.47393
+  dps: 6977.57436
+  tps: 4954.0778
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Deadly OH Instant-combat_cleave_snd-NoBuffs-LongMultiTarget"
  value: {
-  dps: 11714.56742
-  tps: 8317.34287
+  dps: 11694.97502
+  tps: 8303.43226
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Deadly OH Instant-combat_cleave_snd-NoBuffs-LongSingleTarget"
  value: {
-  dps: 2819.64733
-  tps: 2001.9496
+  dps: 2819.30509
+  tps: 2001.70662
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Deadly OH Instant-combat_cleave_snd-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 2961.07582
-  tps: 2102.36383
+  dps: 2960.76832
+  tps: 2102.14551
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Deadly OH Instant-combat_cleave_snd_expose-FullBuffs-LongMultiTarget"
  value: {
-  dps: 12691.73193
-  tps: 9011.12967
+  dps: 12671.36418
+  tps: 8996.66857
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Deadly OH Instant-combat_cleave_snd_expose-FullBuffs-LongSingleTarget"
  value: {
-  dps: 5554.49514
-  tps: 3943.69155
+  dps: 5554.32163
+  tps: 3943.56836
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Deadly OH Instant-combat_cleave_snd_expose-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 6722.98785
-  tps: 4773.32137
+  dps: 6722.8019
+  tps: 4773.18935
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Deadly OH Instant-combat_cleave_snd_expose-NoBuffs-LongMultiTarget"
  value: {
-  dps: 6560.0546
-  tps: 4657.63877
+  dps: 6544.70669
+  tps: 4646.74175
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Deadly OH Instant-combat_cleave_snd_expose-NoBuffs-LongSingleTarget"
  value: {
-  dps: 2874.62449
-  tps: 2040.98339
+  dps: 2874.28955
+  tps: 2040.74558
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Deadly OH Instant-combat_cleave_snd_expose-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 3024.58457
-  tps: 2147.45505
+  dps: 3024.48017
+  tps: 2147.38092
  }
 }
 dps_results: {
@@ -1821,127 +1821,127 @@ dps_results: {
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Deadly OH Instant-fan_aoe-FullBuffs-LongMultiTarget"
  value: {
-  dps: 22814.07177
-  tps: 16197.99096
+  dps: 22785.9978
+  tps: 16178.05844
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Deadly OH Instant-fan_aoe-FullBuffs-LongSingleTarget"
  value: {
-  dps: 4633.50407
-  tps: 3289.78789
+  dps: 4632.75973
+  tps: 3289.25941
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Deadly OH Instant-fan_aoe-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 5391.04792
-  tps: 3827.64402
+  dps: 5389.55874
+  tps: 3826.5867
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Deadly OH Instant-fan_aoe-NoBuffs-LongMultiTarget"
  value: {
-  dps: 13361.50156
-  tps: 9486.66611
+  dps: 13340.30597
+  tps: 9471.61724
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Deadly OH Instant-fan_aoe-NoBuffs-LongSingleTarget"
  value: {
-  dps: 2319.55633
-  tps: 1646.885
+  dps: 2319.02077
+  tps: 1646.50475
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Deadly OH Instant-fan_aoe-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 2391.80289
-  tps: 1698.18005
+  dps: 2390.01749
+  tps: 1696.91242
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Instant OH Deadly-combat_cleave_snd-FullBuffs-LongMultiTarget"
  value: {
-  dps: 23230.88004
-  tps: 16493.92483
+  dps: 23214.57361
+  tps: 16482.34726
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Instant OH Deadly-combat_cleave_snd-FullBuffs-LongSingleTarget"
  value: {
-  dps: 6273.76011
-  tps: 4454.36968
+  dps: 6273.18471
+  tps: 4453.96114
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Instant OH Deadly-combat_cleave_snd-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 7614.61818
-  tps: 5406.37891
+  dps: 7614.06024
+  tps: 5405.98277
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Instant OH Deadly-combat_cleave_snd-NoBuffs-LongMultiTarget"
  value: {
-  dps: 12954.14995
-  tps: 9197.44646
+  dps: 12940.29041
+  tps: 9187.60619
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Instant OH Deadly-combat_cleave_snd-NoBuffs-LongSingleTarget"
  value: {
-  dps: 3068.93598
-  tps: 2178.94454
+  dps: 3068.57979
+  tps: 2178.69165
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Instant OH Deadly-combat_cleave_snd-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 3214.22361
-  tps: 2282.09876
+  dps: 3213.92609
+  tps: 2281.88752
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Instant OH Deadly-combat_cleave_snd_expose-FullBuffs-LongMultiTarget"
  value: {
-  dps: 13992.46343
-  tps: 9934.64904
+  dps: 13980.50028
+  tps: 9926.1552
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Instant OH Deadly-combat_cleave_snd_expose-FullBuffs-LongSingleTarget"
  value: {
-  dps: 6045.05394
-  tps: 4291.9883
+  dps: 6044.86961
+  tps: 4291.85743
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Instant OH Deadly-combat_cleave_snd_expose-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 7350.60386
-  tps: 5218.92874
+  dps: 7350.41791
+  tps: 5218.79672
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Instant OH Deadly-combat_cleave_snd_expose-NoBuffs-LongMultiTarget"
  value: {
-  dps: 7265.00608
-  tps: 5158.15432
+  dps: 7255.54522
+  tps: 5151.4371
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Instant OH Deadly-combat_cleave_snd_expose-NoBuffs-LongSingleTarget"
  value: {
-  dps: 3108.58714
-  tps: 2207.09687
+  dps: 3108.26735
+  tps: 2206.86982
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Instant OH Deadly-combat_cleave_snd_expose-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 3269.97422
-  tps: 2321.68169
+  dps: 3269.86982
+  tps: 2321.60757
  }
 }
 dps_results: {
@@ -1989,127 +1989,127 @@ dps_results: {
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Instant OH Deadly-fan_aoe-FullBuffs-LongMultiTarget"
  value: {
-  dps: 25438.5944
-  tps: 18061.40203
+  dps: 25418.20822
+  tps: 18046.92784
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Instant OH Deadly-fan_aoe-FullBuffs-LongSingleTarget"
  value: {
-  dps: 5054.53051
-  tps: 3588.71667
+  dps: 5053.78939
+  tps: 3588.19046
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Instant OH Deadly-fan_aoe-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 5905.48349
-  tps: 4192.89328
+  dps: 5903.99431
+  tps: 4191.83596
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Instant OH Deadly-fan_aoe-NoBuffs-LongMultiTarget"
  value: {
-  dps: 14924.27684
-  tps: 10596.23656
+  dps: 14908.44131
+  tps: 10584.99333
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Instant OH Deadly-fan_aoe-NoBuffs-LongSingleTarget"
  value: {
-  dps: 2538.55846
-  tps: 1802.3765
+  dps: 2538.06162
+  tps: 1802.02375
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Instant OH Deadly-fan_aoe-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 2645.53663
-  tps: 1878.33101
+  dps: 2643.98731
+  tps: 1877.23099
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Instant OH Instant-combat_cleave_snd-FullBuffs-LongMultiTarget"
  value: {
-  dps: 18192.1417
-  tps: 12916.42061
+  dps: 18177.13176
+  tps: 12905.76355
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Instant OH Instant-combat_cleave_snd-FullBuffs-LongSingleTarget"
  value: {
-  dps: 5350.11711
-  tps: 3798.58315
+  dps: 5349.51162
+  tps: 3798.15325
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Instant OH Instant-combat_cleave_snd-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 6680.72459
-  tps: 4743.31446
+  dps: 6680.16666
+  tps: 4742.91833
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Instant OH Instant-combat_cleave_snd-NoBuffs-LongMultiTarget"
  value: {
-  dps: 10005.91825
-  tps: 7104.20196
+  dps: 9992.55676
+  tps: 7094.7153
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Instant OH Instant-combat_cleave_snd-NoBuffs-LongSingleTarget"
  value: {
-  dps: 2476.44301
-  tps: 1758.27454
+  dps: 2476.10865
+  tps: 1758.03714
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Instant OH Instant-combat_cleave_snd-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 2684.89205
-  tps: 1906.27336
+  dps: 2684.60597
+  tps: 1906.07024
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Instant OH Instant-combat_cleave_snd_expose-FullBuffs-LongMultiTarget"
  value: {
-  dps: 12044.99147
-  tps: 8551.94394
+  dps: 12032.64676
+  tps: 8543.1792
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Instant OH Instant-combat_cleave_snd_expose-FullBuffs-LongSingleTarget"
  value: {
-  dps: 5133.79947
-  tps: 3644.99763
+  dps: 5133.62375
+  tps: 3644.87286
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Instant OH Instant-combat_cleave_snd_expose-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 6417.93402
-  tps: 4556.73315
+  dps: 6417.74807
+  tps: 4556.60113
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Instant OH Instant-combat_cleave_snd_expose-NoBuffs-LongMultiTarget"
  value: {
-  dps: 6099.30355
-  tps: 4330.50552
+  dps: 6090.35308
+  tps: 4324.15069
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Instant OH Instant-combat_cleave_snd_expose-NoBuffs-LongSingleTarget"
  value: {
-  dps: 2534.5001
-  tps: 1799.49507
+  dps: 2534.17306
+  tps: 1799.26287
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Instant OH Instant-combat_cleave_snd_expose-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 2774.42679
-  tps: 1969.84302
+  dps: 2774.32641
+  tps: 1969.77175
  }
 }
 dps_results: {
@@ -2157,43 +2157,43 @@ dps_results: {
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Instant OH Instant-fan_aoe-FullBuffs-LongMultiTarget"
  value: {
-  dps: 18935.19256
-  tps: 13443.98672
+  dps: 18915.22045
+  tps: 13429.80652
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Instant OH Instant-fan_aoe-FullBuffs-LongSingleTarget"
  value: {
-  dps: 4225.80557
-  tps: 3000.32195
+  dps: 4225.06444
+  tps: 2999.79575
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Instant OH Instant-fan_aoe-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 5095.18268
-  tps: 3617.57971
+  dps: 5093.6935
+  tps: 3616.52238
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Instant OH Instant-fan_aoe-NoBuffs-LongMultiTarget"
  value: {
-  dps: 10917.72611
-  tps: 7751.58554
+  dps: 10902.25698
+  tps: 7740.60246
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Instant OH Instant-fan_aoe-NoBuffs-LongSingleTarget"
  value: {
-  dps: 1997.78035
-  tps: 1418.42405
+  dps: 1997.30229
+  tps: 1418.08463
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Instant OH Instant-fan_aoe-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 2156.85935
-  tps: 1531.37014
+  dps: 2155.36467
+  tps: 1530.30892
  }
 }
 dps_results: {
