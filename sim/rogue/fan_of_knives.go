@@ -41,7 +41,11 @@ func (rogue *Rogue) makeFanOfKnivesWeaponHitSpell(isMH bool) *core.Spell {
 func (rogue *Rogue) registerFanOfKnives() {
 	mhSpell := rogue.makeFanOfKnivesWeaponHitSpell(true)
 	ohSpell := rogue.makeFanOfKnivesWeaponHitSpell(false)
-	results := make([]*core.SpellResult, len(rogue.Env.Encounter.TargetUnits))
+	//results := make([]*core.SpellResult, len(rogue.Env.Encounter.TargetUnits))
+
+	// separate slices to hold MH and OH results independently, prevents them from overwriting each other before we call DealDamage.
+	mhResults := make([]*core.SpellResult, len(rogue.Env.Encounter.TargetUnits))
+	ohResults := make([]*core.SpellResult, len(rogue.Env.Encounter.TargetUnits))
 
 	rogue.FanOfKnives = rogue.RegisterSpell(core.SpellConfig{
 		ActionID:    core.ActionID{SpellID: FanOfKnivesSpellID},
@@ -60,24 +64,27 @@ func (rogue *Rogue) registerFanOfKnives() {
 
 		ApplyEffects: func(sim *core.Simulation, unit *core.Unit, spell *core.Spell) {
 			rogue.BreakStealth(sim)
-			// Calc and apply all OH hits first, because MH hits can benefit from an OH felstriker proc.
-			// Reversed to have MH calc and applied first to resemble Warmane's core, all dual weapon abilities fire MH first on Warmane.
+
 			for i, aoeTarget := range sim.Encounter.TargetUnits {
 				baseDamage := mhSpell.Unit.MHWeaponDamage(sim, mhSpell.MeleeAttackPower())
 				baseDamage *= sim.Encounter.AOECapMultiplier()
-				results[i] = mhSpell.CalcDamage(sim, aoeTarget, baseDamage, mhSpell.OutcomeMeleeWeaponSpecialHitAndCrit)
-			}
-			for i := range sim.Encounter.TargetUnits {
-				mhSpell.DealDamage(sim, results[i])
+				mhResults[i] = mhSpell.CalcDamage(sim, aoeTarget, baseDamage, mhSpell.OutcomeMeleeWeaponSpecialHitAndCrit)
 			}
 
+			// 2. Calculate all OH hits BEFORE dealing any MH damage (reverted)
+			// This snapshots the target's debuff state before MH procs can trigger
 			for i, aoeTarget := range sim.Encounter.TargetUnits {
 				baseDamage := ohSpell.Unit.OHWeaponDamage(sim, ohSpell.MeleeAttackPower())
 				baseDamage *= sim.Encounter.AOECapMultiplier()
-				results[i] = ohSpell.CalcDamage(sim, aoeTarget, baseDamage, ohSpell.OutcomeMeleeWeaponSpecialHitAndCrit)
+				ohResults[i] = ohSpell.CalcDamage(sim, aoeTarget, baseDamage, ohSpell.OutcomeMeleeWeaponSpecialHitAndCrit)
 			}
+
 			for i := range sim.Encounter.TargetUnits {
-				ohSpell.DealDamage(sim, results[i])
+				mhSpell.DealDamage(sim, mhResults[i])
+			}
+
+			for i := range sim.Encounter.TargetUnits {
+				ohSpell.DealDamage(sim, ohResults[i])
 			}
 		},
 	})
