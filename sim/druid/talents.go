@@ -457,7 +457,7 @@ func (druid *Druid) applyEclipse() {
 
 	// Delay between eclipses
 	eclipseDuration := time.Millisecond * 15000
-	interEclipseDelay := eclipseDuration - time.Millisecond*500
+	interEclipseDelay := eclipseDuration - time.Millisecond*500 // not necessary currently
 
 	// Solar
 	solarProcChance := (1.0 / 3.0) * float64(druid.Talents.Eclipse)
@@ -492,7 +492,13 @@ func (druid *Druid) applyEclipse() {
 			if !druid.SolarICD.Timer.IsReady(sim) {
 				return
 			}
-			if druid.LunarICD.Timer.TimeToReady(sim) > interEclipseDelay {
+			// Fixed the mutual Eclipse exclusivity check to look at aura states rather than a static timers
+			//if druid.LunarICD.Timer.TimeToReady(sim) > interEclipseDelay {
+			if druid.LunarEclipseProcAura.IsActive() {
+				return
+			}
+			lunarTimeToReady := druid.LunarICD.Timer.TimeToReady(sim)
+			if lunarTimeToReady <= eclipseDuration && lunarTimeToReady > interEclipseDelay {
 				return
 			}
 			if sim.RandomFloat("Eclipse (Solar)") < solarProcChance {
@@ -534,7 +540,13 @@ func (druid *Druid) applyEclipse() {
 			if !druid.LunarICD.Timer.IsReady(sim) {
 				return
 			}
-			if druid.SolarICD.Timer.TimeToReady(sim) > interEclipseDelay {
+			// Fixed the mutual Eclipse exclusivity check to look at aura states rather than a static timers
+			//if druid.SolarICD.Timer.TimeToReady(sim) > interEclipseDelay {
+			if druid.SolarEclipseProcAura.IsActive() {
+				return
+			}
+			solarTimeToReady := druid.SolarICD.Timer.TimeToReady(sim)
+			if solarTimeToReady <= eclipseDuration && solarTimeToReady > interEclipseDelay {
 				return
 			}
 			if sim.RandomFloat("Eclipse (Lunar)") < lunarProcChance {
