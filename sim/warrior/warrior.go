@@ -30,11 +30,15 @@ type Warrior struct {
 	WarriorInputs
 
 	// Current state
-	Stance               Stance
-	RendValidUntil       time.Duration
-	BloodsurgeValidUntil time.Duration
-	revengeProcAura      *core.Aura
-	Ymirjar4pcProcAura   *core.Aura
+	Stance                      Stance
+	RendValidUntil              time.Duration
+	BloodsurgeValidUntil        time.Duration
+	revengeProcAura             *core.Aura
+	Ymirjar4pcProcAura          *core.Aura
+	Ymirjar4pcBloodsurgeAura    *core.Aura
+	Ymirjar4pcSuddenDeathAura   *core.Aura
+	Ymirjar4pcSlamHiddenAura    *core.Aura
+	Ymirjar4pcExecuteHiddenAura *core.Aura
 
 	// Reaction time values
 	reactionTime       time.Duration
