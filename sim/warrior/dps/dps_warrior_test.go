@@ -39,6 +39,21 @@ func TestFury(t *testing.T) {
 	}))
 }
 
+func TestFuryPhase4(t *testing.T) {
+	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
+		Class:      proto.Class_ClassWarrior,
+		Race:       proto.Race_RaceOrc,
+		OtherRaces: []proto.Race{proto.Race_RaceHuman},
+
+		Talents:     FuryTalents,
+		Glyphs:      FuryGlyphs,
+		GearSet:     core.GetGearSet("../../../ui/warrior/gear_sets", "p4_fury_horde"),
+		Consumes:    FullConsumes,
+		SpecOptions: core.SpecOptionsCombo{Label: "Basic", SpecOptions: PlayerOptionsFury},
+		Rotation:    core.GetAplRotation("../../../ui/warrior/apls", "fury"),
+	}))
+}
+
 func TestArms(t *testing.T) {
 	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
 		Class:      proto.Class_ClassWarrior,
