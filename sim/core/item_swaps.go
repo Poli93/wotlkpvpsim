@@ -189,6 +189,8 @@ func (swap *ItemSwap) SwapItems(sim *Simulation, slots []proto.ItemSlot) {
 		sim.Log("Item Swap Stats: %v", newStats)
 	}
 
+	swap.swapped = !swap.swapped
+
 	for _, onSwap := range swap.onSwapCallbacks {
 		onSwap(sim)
 	}
@@ -203,7 +205,6 @@ func (swap *ItemSwap) SwapItems(sim *Simulation, slots []proto.ItemSlot) {
 		character.SetGCDTimer(sim, newGCD)
 	}
 
-	swap.swapped = !swap.swapped
 }
 
 func (swap *ItemSwap) swapItem(slot proto.ItemSlot, has2H bool) (bool, stats.Stats) {

@@ -134,6 +134,7 @@ export interface IndividualSimUIConfig<SpecType extends Spec> extends PlayerConf
 	// Currently, many classes don't support item swapping, and only in certain slots.
 	// So enable it only where it is supported.
 	itemSwapSlots?: Array<ItemSlot>;
+	itemSwapCustomInputs?: Array<IconInputs.IconInputConfig<Player<SpecType>, any>>;
 
 	// For when extra sections are needed (e.g. Shaman totems)
 	customSections?: Array<

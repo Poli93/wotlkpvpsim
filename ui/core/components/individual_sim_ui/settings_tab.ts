@@ -187,6 +187,7 @@ export class SettingsTab extends SimTab {
 			if (swapSlots.length > 0) {
 				const _itemSwapPicker = new ItemSwapPicker(contentBlock.bodyElement, this.simUI, this.simUI.player, {
 					itemSlots: swapSlots,
+					customIconInputs: this.simUI.individualConfig.itemSwapCustomInputs,
 				});
 			}
 		}

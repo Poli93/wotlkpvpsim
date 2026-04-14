@@ -40,6 +40,34 @@ export const OffHandImbue = InputHelpers.makeSpecOptionsEnumIconInput<Spec.SpecR
 	],
 });
 
+export const SwapMainHandImbue = InputHelpers.makeSpecOptionsEnumIconInput<Spec.SpecRogue, Poison>({
+	fieldName: 'swapMhImbue', 
+	numColumns: 1,
+	values: [
+		{ value: Poison.NoPoison, tooltip: 'No Swap Main Hand Poison' },
+		{ actionId: ActionId.fromItemId(43233), value: Poison.DeadlyPoison },
+		{ actionId: ActionId.fromItemId(43231), value: Poison.InstantPoison },
+		{ actionId: ActionId.fromItemId(43235), value: Poison.WoundPoison },
+		{ actionId: ActionId.fromItemId(43237), value: Poison.AnestheticPoison },
+		{ actionId: ActionId.fromItemId(5237), value: Poison.MindNumbingPoison },
+		{ actionId: ActionId.fromItemId(3775), value: Poison.CripplingPoison },
+	],
+});
+
+export const SwapOffHandImbue = InputHelpers.makeSpecOptionsEnumIconInput<Spec.SpecRogue, Poison>({
+	fieldName: 'swapOhImbue',
+	numColumns: 1,
+	values: [
+		{ value: Poison.NoPoison, tooltip: 'No Swap Off Hand Poison' },
+		{ actionId: ActionId.fromItemId(43233), value: Poison.DeadlyPoison },
+		{ actionId: ActionId.fromItemId(43231), value: Poison.InstantPoison },
+		{ actionId: ActionId.fromItemId(43235), value: Poison.WoundPoison },
+		{ actionId: ActionId.fromItemId(43237), value: Poison.AnestheticPoison },
+		{ actionId: ActionId.fromItemId(5237), value: Poison.MindNumbingPoison },
+		{ actionId: ActionId.fromItemId(3775), value: Poison.CripplingPoison },
+	],
+});
+
 export const StartingOverkillDuration = InputHelpers.makeSpecOptionsNumberInput<Spec.SpecRogue>({
 	fieldName: 'startingOverkillDuration',
 	label: 'Starting Overkill duration',

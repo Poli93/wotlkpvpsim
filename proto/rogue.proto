@@ -156,6 +156,8 @@ message Rogue {
 		}
 		PoisonImbue mh_imbue = 2;
 		PoisonImbue oh_imbue = 3;
+		PoisonImbue swap_mh_imbue = 9;
+		PoisonImbue swap_oh_imbue = 10;
 		int32 starting_overkill_duration = 4;
 		bool apply_poisons_manually = 5;
 		int32 honor_of_thieves_crit_rate = 6;

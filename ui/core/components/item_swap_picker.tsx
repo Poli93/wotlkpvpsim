@@ -10,17 +10,20 @@ import { BooleanPicker } from './boolean_picker.js';
 import { Component } from './component.js';
 import { IconItemSwapPicker } from './gear_picker.js';
 import { Input } from './input.js';
+import * as IconInputs from './icon_inputs.js';
 
-export interface ItemSwapConfig {
+export interface ItemSwapConfig<SpecType extends Spec> {
 	itemSlots: Array<ItemSlot>;
 	note?: string;
+	customIconInputs?: Array<IconInputs.IconInputConfig<Player<SpecType>, any>>;
 }
 
 export class ItemSwapPicker<SpecType extends Spec> extends Component {
 	private readonly itemSlots: Array<ItemSlot>;
 	private readonly enableItemSwapPicker: BooleanPicker<Player<SpecType>>;
 
-	constructor(parentElem: HTMLElement, simUI: SimUI, player: Player<SpecType>, config: ItemSwapConfig) {
+	//constructor(parentElem: HTMLElement, simUI: SimUI, player: Player<SpecType>, config: ItemSwapConfig) {
+	constructor(parentElem: HTMLElement, simUI: SimUI, player: Player<SpecType>, config: ItemSwapConfig<SpecType>) { 
 		super(parentElem, 'item-swap-picker-root');
 		this.itemSlots = config.itemSlots;
 
@@ -87,6 +90,11 @@ export class ItemSwapPicker<SpecType extends Spec> extends Component {
 		this.itemSlots.forEach(itemSlot => {
 			new IconItemSwapPicker(itemSwapContainer, simUI, player, itemSlot);
 		});
+		if (config.customIconInputs) {
+			config.customIconInputs.forEach(inputConfig => {
+				IconInputs.buildIconInput(itemSwapContainer, player, inputConfig);
+			});
+		}
 	}
 
 	swapWithGear(eventID: EventID, player: Player<SpecType>) {
