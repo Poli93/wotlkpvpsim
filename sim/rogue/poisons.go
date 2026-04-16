@@ -169,10 +169,15 @@ func (rogue *Rogue) procAnestheticPoison(sim *core.Simulation, spell *core.Spell
 }
 
 func (rogue *Rogue) applyDeadlyPoison() {
-	procMask := rogue.getPoisonProcMask(proto.Rogue_Options_DeadlyPoison)
-	if procMask == core.ProcMaskUnknown && !rogue.ItemSwap.IsEnabled() {
-		return
-	}
+
+	rogue.RegisterOnItemSwap(func(sim *core.Simulation) {
+		if sim.Log != nil {
+			rogue.Log(sim, "DEBUG SWAP FIRED! Swapped Boolean: %t", rogue.ItemSwap.IsSwapped())
+			rogue.Log(sim, "DEBUG OPTIONS -> Main: %s/%s | Swap: %s/%s",
+				rogue.Options.MhImbue, rogue.Options.OhImbue,
+				rogue.Options.SwapMhImbue, rogue.Options.SwapOhImbue)
+		}
+	})
 
 	aura := rogue.RegisterAura(core.Aura{
 		Label:    "Deadly Poison",
@@ -182,12 +187,18 @@ func (rogue *Rogue) applyDeadlyPoison() {
 		},
 		OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			mask := rogue.getPoisonProcMask(proto.Rogue_Options_DeadlyPoison)
-			// hackfix to not proc on mutilate childspells
 			if spell.ActionID.SpellID == 48665 || spell.ActionID.SpellID == 48664 {
 				return
 			}
 			if !result.Landed() || !spell.ProcMask.Matches(mask) {
 				return
+			}
+			if sim.Log != nil {
+				rogue.Log(sim, "DEADLY PROC! Swapped: %t | MH Imbue: %s | OH Imbue: %s | Mask: %d",
+					rogue.ItemSwap.IsSwapped(),
+					rogue.getMHWeaponImbue(),
+					rogue.getOHWeaponImbue(),
+					mask)
 			}
 			if sim.RandomFloat("Deadly Poison") < rogue.GetDeadlyPoisonProcChance() {
 				rogue.procDeadlyPoison(sim, spell, result)
@@ -195,24 +206,17 @@ func (rogue *Rogue) applyDeadlyPoison() {
 		},
 	})
 
-	if rogue.ItemSwap.IsEnabled() {
-		rogue.RegisterOnItemSwap(func(sim *core.Simulation) {
-			mask := rogue.getPoisonProcMask(proto.Rogue_Options_DeadlyPoison)
-			if mask == core.ProcMaskUnknown {
-				aura.Deactivate(sim)
-			} else {
-				aura.Activate(sim)
-			}
-		})
-	}
+	rogue.RegisterOnItemSwap(func(sim *core.Simulation) {
+		mask := rogue.getPoisonProcMask(proto.Rogue_Options_DeadlyPoison)
+		if mask == core.ProcMaskUnknown {
+			aura.Deactivate(sim)
+		} else {
+			aura.Activate(sim)
+		}
+	})
 }
 
 func (rogue *Rogue) applyAnestheticPoison() {
-	procMask := rogue.getPoisonProcMask(proto.Rogue_Options_AnestheticPoison)
-	if procMask == core.ProcMaskUnknown && !rogue.ItemSwap.IsEnabled() {
-		return
-	}
-
 	aura := rogue.RegisterAura(core.Aura{
 		Label:    "Anesthetic Poison",
 		Duration: core.NeverExpires,
@@ -230,26 +234,26 @@ func (rogue *Rogue) applyAnestheticPoison() {
 		},
 	})
 
-	if rogue.ItemSwap.IsEnabled() {
-		rogue.RegisterOnItemSwap(func(sim *core.Simulation) {
-			mask := rogue.getPoisonProcMask(proto.Rogue_Options_AnestheticPoison)
-			if mask == core.ProcMaskUnknown {
-				aura.Deactivate(sim)
-			} else {
-				aura.Activate(sim)
-			}
-		})
-	}
+	rogue.RegisterOnItemSwap(func(sim *core.Simulation) {
+		mask := rogue.getPoisonProcMask(proto.Rogue_Options_AnestheticPoison)
+		if mask == core.ProcMaskUnknown {
+			aura.Deactivate(sim)
+		} else {
+			aura.Activate(sim)
+		}
+	})
 }
 
 func (rogue *Rogue) applyWoundPoison() {
-	procMask := rogue.getPoisonProcMask(proto.Rogue_Options_WoundPoison)
-	if procMask == core.ProcMaskUnknown && !rogue.ItemSwap.IsEnabled() {
-		return
-	}
+	//procMask := rogue.getPoisonProcMask(proto.Rogue_Options_WoundPoison)
+	//if procMask == core.ProcMaskUnknown && !rogue.ItemSwap.IsEnabled() {
+	//	return
+	//}
 
 	const basePPM = 0.5 / (1.4 / 60) // ~21.43, the former 50% normalized to a 1.4 speed weapon
-	rogue.woundPoisonPPMM = rogue.AutoAttacks.NewPPMManager(basePPM, procMask)
+
+	mask := rogue.getPoisonProcMask(proto.Rogue_Options_WoundPoison)
+	rogue.woundPoisonPPMM = rogue.AutoAttacks.NewPPMManager(basePPM, mask)
 
 	aura := rogue.RegisterAura(core.Aura{
 		Label:    "Wound Poison",
@@ -269,18 +273,16 @@ func (rogue *Rogue) applyWoundPoison() {
 		},
 	})
 
-	if rogue.ItemSwap.IsEnabled() {
-		rogue.RegisterOnItemSwap(func(sim *core.Simulation) {
-			mask := rogue.getPoisonProcMask(proto.Rogue_Options_WoundPoison)
-			rogue.woundPoisonPPMM = rogue.AutoAttacks.NewPPMManager(basePPM, mask)
+	rogue.RegisterOnItemSwap(func(sim *core.Simulation) {
+		mask := rogue.getPoisonProcMask(proto.Rogue_Options_WoundPoison)
+		rogue.woundPoisonPPMM = rogue.AutoAttacks.NewPPMManager(basePPM, mask)
 
-			if mask == core.ProcMaskUnknown {
-				aura.Deactivate(sim)
-			} else {
-				aura.Activate(sim)
-			}
-		})
-	}
+		if mask == core.ProcMaskUnknown {
+			aura.Deactivate(sim)
+		} else {
+			aura.Activate(sim)
+		}
+	})
 }
 
 type PoisonProcSource int
@@ -422,23 +424,22 @@ func (rogue *Rogue) GetDeadlyPoisonProcChance() float64 {
 }
 
 func (rogue *Rogue) UpdateInstantPoisonPPM(bonusChance float64) {
-	procMask := rogue.getPoisonProcMask(proto.Rogue_Options_InstantPoison)
-	if procMask == core.ProcMaskUnknown && !rogue.ItemSwap.IsEnabled() {
-		return
-	}
+	//procMask := rogue.getPoisonProcMask(proto.Rogue_Options_InstantPoison)
+	//if procMask == core.ProcMaskUnknown && !rogue.ItemSwap.IsEnabled() {
+	//	return
+	//}
 
+	mask := rogue.getPoisonProcMask(proto.Rogue_Options_InstantPoison)
 	const basePPM = 0.2 / (1.4 / 60) // ~8.57, the former 20% normalized to a 1.4 speed weapon
-
 	ppm := basePPM * (1 + float64(rogue.Talents.ImprovedPoisons)*0.1 + bonusChance)
-	rogue.instantPoisonPPMM = rogue.AutoAttacks.NewPPMManager(ppm, procMask)
+	rogue.instantPoisonPPMM = rogue.AutoAttacks.NewPPMManager(ppm, mask)
 }
 
 func (rogue *Rogue) applyInstantPoison() {
-	procMask := rogue.getPoisonProcMask(proto.Rogue_Options_InstantPoison)
-	if procMask == core.ProcMaskUnknown && !rogue.ItemSwap.IsEnabled() {
-		return
-	}
-
+	//procMask := rogue.getPoisonProcMask(proto.Rogue_Options_InstantPoison)
+	//if procMask == core.ProcMaskUnknown && !rogue.ItemSwap.IsEnabled() {
+	//	return
+	//}
 	rogue.UpdateInstantPoisonPPM(0)
 
 	aura := rogue.RegisterAura(core.Aura{
@@ -459,16 +460,15 @@ func (rogue *Rogue) applyInstantPoison() {
 		},
 	})
 
-	if rogue.ItemSwap.IsEnabled() {
-		rogue.RegisterOnItemSwap(func(sim *core.Simulation) {
-			mask := rogue.getPoisonProcMask(proto.Rogue_Options_InstantPoison)
-			rogue.UpdateInstantPoisonPPM(0)
+	//if rogue.ItemSwap.IsEnabled() {
+	rogue.RegisterOnItemSwap(func(sim *core.Simulation) {
+		mask := rogue.getPoisonProcMask(proto.Rogue_Options_InstantPoison)
+		rogue.UpdateInstantPoisonPPM(0)
 
-			if mask == core.ProcMaskUnknown {
-				aura.Deactivate(sim)
-			} else {
-				aura.Activate(sim)
-			}
-		})
-	}
+		if mask == core.ProcMaskUnknown {
+			aura.Deactivate(sim)
+		} else {
+			aura.Activate(sim)
+		}
+	})
 }

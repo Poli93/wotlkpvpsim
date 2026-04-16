@@ -38,11 +38,12 @@ func (character *Character) enableItemSwap(itemSwap *proto.ItemSwap, mhCritMulti
 	hasOhSwap := itemSwap.OhItem != nil && itemSwap.OhItem.Id != 0
 	hasRangedSwap := itemSwap.RangedItem != nil && itemSwap.RangedItem.Id != 0
 
-	mainItems := [3]Item{
-		character.Equipment[proto.ItemSlot_ItemSlotMainHand],
-		character.Equipment[proto.ItemSlot_ItemSlotOffHand],
-		character.Equipment[proto.ItemSlot_ItemSlotRanged],
-	}
+	// no longer needed in the meantime
+	//mainItems := [3]Item{
+	//	character.Equipment[proto.ItemSlot_ItemSlotMainHand],
+	//	character.Equipment[proto.ItemSlot_ItemSlotOffHand],
+	//	character.Equipment[proto.ItemSlot_ItemSlotRanged],
+	//}
 	swapItems := [3]Item{
 		toItem(itemSwap.MhItem),
 		toItem(itemSwap.OhItem),
@@ -50,18 +51,29 @@ func (character *Character) enableItemSwap(itemSwap *proto.ItemSwap, mhCritMulti
 	}
 
 	// Handle MH and OH together, because present MH + empty OH --> swap MH and unequip OH
+	/*
+		if hasMhSwap || hasOhSwap {
+			if swapItems[0].ID != mainItems[0].ID {
+				slots = append(slots, proto.ItemSlot_ItemSlotMainHand)
+			}
+			if swapItems[1].ID != mainItems[1].ID {
+				slots = append(slots, proto.ItemSlot_ItemSlotOffHand)
+			}
+		}
+		if hasRangedSwap {
+			if swapItems[2].ID != mainItems[2].ID {
+				slots = append(slots, proto.ItemSlot_ItemSlotRanged)
+			}
+		} */
+
+	// changed the item swap widget to allow swapping weapons of the same name
+	// Handle MH and OH together, because present MH + empty OH --> swap MH and unequip OH
 	if hasMhSwap || hasOhSwap {
-		if swapItems[0].ID != mainItems[0].ID {
-			slots = append(slots, proto.ItemSlot_ItemSlotMainHand)
-		}
-		if swapItems[1].ID != mainItems[1].ID {
-			slots = append(slots, proto.ItemSlot_ItemSlotOffHand)
-		}
+		slots = append(slots, proto.ItemSlot_ItemSlotMainHand)
+		slots = append(slots, proto.ItemSlot_ItemSlotOffHand)
 	}
 	if hasRangedSwap {
-		if swapItems[2].ID != mainItems[2].ID {
-			slots = append(slots, proto.ItemSlot_ItemSlotRanged)
-		}
+		slots = append(slots, proto.ItemSlot_ItemSlotRanged)
 	}
 
 	if len(slots) == 0 {
