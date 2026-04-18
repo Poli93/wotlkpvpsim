@@ -183,7 +183,12 @@ func (rogue *Rogue) applyDeadlyPoison() {
 		Label:    "Deadly Poison",
 		Duration: core.NeverExpires,
 		OnReset: func(aura *core.Aura, sim *core.Simulation) {
-			aura.Activate(sim)
+			mask := rogue.getPoisonProcMask(proto.Rogue_Options_DeadlyPoison)
+			if mask == core.ProcMaskUnknown {
+				aura.Deactivate(sim)
+			} else {
+				aura.Activate(sim)
+			}
 		},
 		OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			mask := rogue.getPoisonProcMask(proto.Rogue_Options_DeadlyPoison)
@@ -193,13 +198,13 @@ func (rogue *Rogue) applyDeadlyPoison() {
 			if !result.Landed() || !spell.ProcMask.Matches(mask) {
 				return
 			}
-			if sim.Log != nil {
-				rogue.Log(sim, "DEADLY PROC! Swapped: %t | MH Imbue: %s | OH Imbue: %s | Mask: %d",
-					rogue.ItemSwap.IsSwapped(),
-					rogue.getMHWeaponImbue(),
-					rogue.getOHWeaponImbue(),
-					mask)
-			}
+			//if sim.Log != nil {
+			//	rogue.Log(sim, "DEADLY PROC! Swapped: %t | MH Imbue: %s | OH Imbue: %s | Mask: %d",
+			//		rogue.ItemSwap.IsSwapped(),
+			//		rogue.getMHWeaponImbue(),
+			//		rogue.getOHWeaponImbue(),
+			//		mask)
+			//}
 			if sim.RandomFloat("Deadly Poison") < rogue.GetDeadlyPoisonProcChance() {
 				rogue.procDeadlyPoison(sim, spell, result)
 			}
@@ -221,7 +226,12 @@ func (rogue *Rogue) applyAnestheticPoison() {
 		Label:    "Anesthetic Poison",
 		Duration: core.NeverExpires,
 		OnReset: func(aura *core.Aura, sim *core.Simulation) {
-			aura.Activate(sim)
+			mask := rogue.getPoisonProcMask(proto.Rogue_Options_AnestheticPoison)
+			if mask == core.ProcMaskUnknown {
+				aura.Deactivate(sim)
+			} else {
+				aura.Activate(sim)
+			}
 		},
 		OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			mask := rogue.getPoisonProcMask(proto.Rogue_Options_AnestheticPoison)
@@ -259,7 +269,14 @@ func (rogue *Rogue) applyWoundPoison() {
 		Label:    "Wound Poison",
 		Duration: core.NeverExpires,
 		OnReset: func(aura *core.Aura, sim *core.Simulation) {
-			aura.Activate(sim)
+			mask := rogue.getPoisonProcMask(proto.Rogue_Options_WoundPoison)
+			rogue.woundPoisonPPMM = rogue.AutoAttacks.NewPPMManager(basePPM, mask)
+
+			if mask == core.ProcMaskUnknown {
+				aura.Deactivate(sim)
+			} else {
+				aura.Activate(sim)
+			}
 		},
 		OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			mask := rogue.getPoisonProcMask(proto.Rogue_Options_WoundPoison)
@@ -446,7 +463,14 @@ func (rogue *Rogue) applyInstantPoison() {
 		Label:    "Instant Poison",
 		Duration: core.NeverExpires,
 		OnReset: func(aura *core.Aura, sim *core.Simulation) {
-			aura.Activate(sim)
+			rogue.UpdateInstantPoisonPPM(0)
+			mask := rogue.getPoisonProcMask(proto.Rogue_Options_InstantPoison)
+
+			if mask == core.ProcMaskUnknown {
+				aura.Deactivate(sim)
+			} else {
+				aura.Activate(sim)
+			}
 		},
 		OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			mask := rogue.getPoisonProcMask(proto.Rogue_Options_InstantPoison)
