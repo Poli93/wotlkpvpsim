@@ -414,6 +414,8 @@ func (druid *Druid) applyOmenOfClarity() {
 				// Heavily based on comment here
 				// https://github.com/JamminL/wotlk-classic-bugs/issues/66#issuecomment-1182017571
 				// Instants are treated as 1.5
+
+				// need to test on Warmane if uses current cast time or default cast time
 				// Uses current cast time rather than default cast time (PPM is constant with haste)
 				castTime := spell.CurCast.CastTime.Seconds()
 				if castTime == 0 {
@@ -421,18 +423,26 @@ func (druid *Druid) applyOmenOfClarity() {
 				}
 
 				chanceToProc := (castTime / 60) * 3.5
-				if druid.Typhoon.IsEqual(spell) { // Add Typhoon
-					chanceToProc *= 0.25
-				} else if druid.Moonfire.IsEqual(spell) { // Add Moonfire
-					chanceToProc *= 0.076
-				} else if druid.GiftOfTheWild.IsEqual(spell) { // Add Gift of the Wild
+				// removed to fit Warmane, warmane uses 3.5/60*CastTime for all spells and 1.5 for instants
+				// spells consumed by Predator's Swiftness use 3.5/60*10
+				// presumably spells consumbed by Nature's Swiftness use 3.5/60*180
+				/*
+					if druid.Typhoon.IsEqual(spell) { // Add Typhoon
+						chanceToProc *= 0.25
+					} else if druid.Moonfire.IsEqual(spell) { // Add Moonfire
+						chanceToProc *= 0.076
+				*/
+				/* } else */
+				if druid.GiftOfTheWild.IsEqual(spell) { // Add Gift of the Wild
 					// the above comment says it's 0.0875 * (1-0.924) which apparently is out-dated,
 					// there is no longer an instant suppression factor
 					// we assume 30 targets (25man + pets)
 					chanceToProc = 1 - math.Pow(1-chanceToProc, 30)
-				} else {
+
+				} /* else {
 					chanceToProc *= 0.666
 				}
+				*/
 				if sim.RandomFloat("Clearcasting") < chanceToProc {
 					druid.ProcOoc(sim)
 				}
