@@ -59,6 +59,7 @@ func (druid *Druid) registerSavageRoarSpell() {
 		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
 			druid.SavageRoarAura.Duration = druid.SavageRoarDurationTable[druid.ComboPoints()]
 			druid.SavageRoarAura.Activate(sim)
+			druid.ApplyFinisher(sim, spell)
 			druid.SpendComboPoints(sim, spell.ComboPointMetrics())
 		},
 	})

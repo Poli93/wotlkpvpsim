@@ -22,10 +22,11 @@ type Druid struct {
 
 	StartingForm DruidForm
 
-	RebirthUsed       bool
-	RebirthTiming     float64
-	BleedsActive      int
-	AssumeBleedActive bool
+	RebirthUsed             bool
+	RebirthTiming           float64
+	PredatoryStrikesApplier func(sim *core.Simulation, numPoints int32)
+	BleedsActive            int
+	AssumeBleedActive       bool
 
 	ReplaceBearMHFunc core.ReplaceMHSwing
 
@@ -82,6 +83,7 @@ type Druid struct {
 	MoonkinT84PCAura         *core.Aura
 	NaturesGraceProcAura     *core.Aura
 	PredatoryInstinctsAura   *core.Aura
+	PredatoryStrikesProcAura *core.Aura
 	SavageDefenseAura        *core.Aura
 	SurvivalInstinctsAura    *core.Aura
 	TigersFuryAura           *core.Aura
@@ -241,6 +243,7 @@ func (druid *Druid) RegisterFeralCatSpells() {
 	druid.registerPounceSpell()
 	druid.registerBarkskinCD()
 	druid.registerSurvivalInstinctsCD()
+	druid.registerWrathSpell()
 }
 
 func (druid *Druid) RegisterFeralTankSpells() {
@@ -325,6 +328,15 @@ func (ds *DruidSpell) IsEqual(s *core.Spell) bool {
 		return false
 	}
 	return ds.Spell == s
+}
+
+func (druid *Druid) ApplyFinisher(sim *core.Simulation, spell *core.Spell) {
+	numPoints := druid.ComboPoints()
+	druid.SpendComboPoints(sim, spell.ComboPointMetrics())
+
+	if druid.PredatoryStrikesApplier != nil {
+		druid.PredatoryStrikesApplier(sim, numPoints)
+	}
 }
 
 // Agent is a generic way to access underlying druid on any of the agents (for example balance druid.)

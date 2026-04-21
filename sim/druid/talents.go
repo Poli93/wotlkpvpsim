@@ -92,6 +92,7 @@ func (druid *Druid) ApplyTalents() {
 	druid.applyNaturalReaction()
 	druid.applyOwlkinFrenzy()
 	druid.applyInfectedWounds()
+	druid.applyPredatoryStrikes()
 }
 
 func (druid *Druid) setupNaturesGrace() {
@@ -706,4 +707,45 @@ func (druid *Druid) applyInfectedWounds() {
 			}
 		},
 	})
+}
+
+func (druid *Druid) applyPredatoryStrikes() {
+	if druid.Talents.PredatoryStrikes == 0 {
+		druid.PredatoryStrikesApplier = func(sim *core.Simulation, numPoints int32) {}
+		return
+	}
+
+	procChancePerCP := []float64{0, 0.07, 0.13, 0.20}[druid.Talents.PredatoryStrikes]
+
+	druid.PredatoryStrikesProcAura = druid.RegisterAura(core.Aura{
+		Label:    "Predatory Strikes Proc",
+		ActionID: core.ActionID{SpellID: 69369},
+		Duration: time.Second * 8,
+		OnGain: func(aura *core.Aura, sim *core.Simulation) {
+			if druid.Wrath != nil {
+				druid.Wrath.CastTimeMultiplier -= 1
+			}
+		},
+		OnExpire: func(aura *core.Aura, sim *core.Simulation) {
+			if druid.Wrath != nil {
+				druid.Wrath.CastTimeMultiplier += 1
+			}
+		},
+		OnCastComplete: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell) {
+			isAffectedSpell := (druid.Wrath != nil && druid.Wrath.IsEqual(spell))
+
+			if isAffectedSpell {
+				aura.Deactivate(sim)
+			}
+		},
+	})
+
+	druid.PredatoryStrikesApplier = func(sim *core.Simulation, numPoints int32) {
+		if numPoints > 0 {
+			procChance := float64(numPoints) * procChancePerCP
+			if sim.RandomFloat("Predatory Strikes") < procChance {
+				druid.PredatoryStrikesProcAura.Activate(sim)
+			}
+		}
+	}
 }
