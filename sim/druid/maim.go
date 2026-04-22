@@ -46,7 +46,7 @@ func (druid *Druid) registerMaimSpell() {
 
 			if result.Landed() {
 				druid.ApplyFinisher(sim, spell)
-				druid.SpendComboPoints(sim, spell.ComboPointMetrics())
+				//druid.SpendComboPoints(sim, spell.ComboPointMetrics())
 			} else {
 				spell.IssueRefund(sim)
 			}
