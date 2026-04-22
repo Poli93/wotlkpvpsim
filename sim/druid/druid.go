@@ -22,11 +22,12 @@ type Druid struct {
 
 	StartingForm DruidForm
 
-	RebirthUsed             bool
-	RebirthTiming           float64
-	PredatoryStrikesApplier func(sim *core.Simulation, numPoints int32)
-	BleedsActive            int
-	AssumeBleedActive       bool
+	RebirthUsed              bool
+	RebirthTiming            float64
+	InFlightPredatoryStrikes int32
+	PredatoryStrikesApplier  func(sim *core.Simulation, numPoints int32)
+	BleedsActive             int
+	AssumeBleedActive        bool
 
 	ReplaceBearMHFunc core.ReplaceMHSwing
 

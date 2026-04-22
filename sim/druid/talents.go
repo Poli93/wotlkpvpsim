@@ -395,6 +395,12 @@ func (druid *Druid) applyOmenOfClarity() {
 			aura.Activate(sim)
 		},
 		OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
+			isPS := false
+			if druid.InFlightPredatoryStrikes > 0 && druid.Wrath != nil && druid.Wrath.IsEqual(spell) {
+				isPS = true
+				druid.InFlightPredatoryStrikes--
+			}
+
 			if !result.Landed() {
 				return
 			}
@@ -434,6 +440,9 @@ func (druid *Druid) applyOmenOfClarity() {
 						chanceToProc *= 0.076
 				*/
 				/* } else */
+				if isPS {
+					chanceToProc = (10.0 / 60.0) * 3.5
+				}
 				if druid.GiftOfTheWild.IsEqual(spell) { // Add Gift of the Wild
 					// the above comment says it's 0.0875 * (1-0.924) which apparently is out-dated,
 					// there is no longer an instant suppression factor
@@ -735,6 +744,7 @@ func (druid *Druid) applyPredatoryStrikes() {
 			isAffectedSpell := (druid.Wrath != nil && druid.Wrath.IsEqual(spell))
 
 			if isAffectedSpell {
+				druid.InFlightPredatoryStrikes++
 				aura.Deactivate(sim)
 			}
 		},
