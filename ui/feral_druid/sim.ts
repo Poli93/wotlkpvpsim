@@ -171,6 +171,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecFeralDruid, {
 			Presets.SIMPLE_ROTATION_DEFAULT,
 			Presets.APL_ROTATION_DEFAULT,
 			Presets.APL_ROTATION_CUSTOM_EXAMPLE,
+			Presets.APL_ROTATION_LACERATEWEAVING,
 		],
 		// Preset gear configurations that the user can quickly select.
 		gear: [

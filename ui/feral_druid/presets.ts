@@ -38,6 +38,9 @@ export const P4_PRESET = PresetUtils.makePresetGear('P4 Preset', P4Gear);
 import DefaultApl from './apls/default.apl.json';
 export const APL_ROTATION_DEFAULT = PresetUtils.makePresetAPLRotation('APL Default', DefaultApl);
 
+import LacerateweavingApl from './apls/lacerateweaving.json';
+export const APL_ROTATION_LACERATEWEAVING = PresetUtils.makePresetAPLRotation('Lacerateweaving', LacerateweavingApl);
+
 import CustomExampleApl from './apls/custom_apl_example.apl.json';
 export const APL_ROTATION_CUSTOM_EXAMPLE = PresetUtils.makePresetAPLRotation('Custom APL Example', CustomExampleApl);
 
