@@ -144,7 +144,59 @@ func makeUndeadSet(setName string) *core.ItemSet {
 	})
 }
 
+/*
+	func makeMeleePvPSet(setName string) *core.ItemSet {
+		return core.NewItemSet(core.ItemSet{
+			Name: setName,
+			Bonuses: map[int32]core.ApplyEffect{
+				2: func(agent core.Agent) {
+					agent.GetCharacter().AddStats(stats.Stats{
+						stats.AttackPower:       50,
+						stats.RangedAttackPower: 50,
+					})
+				},
+				4: func(agent core.Agent) {
+					agent.GetCharacter().AddStats(stats.Stats{
+						stats.AttackPower:       150,
+						stats.RangedAttackPower: 150,
+					})
+				},
+			},
+		})
+	}
+
+	func makeCasterPvPSet(setName string) *core.ItemSet {
+		return core.NewItemSet(core.ItemSet{
+			Name: setName,
+			Bonuses: map[int32]core.ApplyEffect{
+				2: func(agent core.Agent) {
+					agent.GetCharacter().AddStats(stats.Stats{stats.SpellPower: 29})
+				},
+				4: func(agent core.Agent) {
+					agent.GetCharacter().AddStats(stats.Stats{stats.SpellPower: 88})
+				},
+			},
+		})
+	}
+*/
 var ItemSetBlessedBattlegearOfUndeadSlaying = makeUndeadSet("Blessed Battlegear of Undead Slaying")
 var ItemSetBlessedRegaliaOfUndeadCleansing = makeUndeadSet("Blessed Regalia of Undead Cleansing")
 var ItemSetBlessedGarbOfTheUndeadSlayer = makeUndeadSet("Blessed Garb of the Undead Slayer")
 var ItemSetUndeadSlayersBlessedArmor = makeUndeadSet("Undead Slayer's Blessed Armor")
+
+/*
+var ItemSetGladiatorsBattlegear = makeMeleePvPSet("Gladiator's Battlegear")
+var ItemSetGladiatorsVindication = makeMeleePvPSet("Gladiator's Vindication")
+var ItemSetGladiatorsRefuge = makeMeleePvPSet("Gladiator's Refuge")
+var ItemSetGladiatorsPursuit = makeMeleePvPSet("Gladiator's Pursuit")
+var ItemSetGladiatorsVestments = makeMeleePvPSet("Gladiator's Vestments")
+var ItemSetGladiatorsEarthshaker = makeMeleePvPSet("Gladiator's Earthshaker")
+var ItemSetGladiatorsDesecration = makeMeleePvPSet("Gladiator's Desecration")
+
+var ItemSetGladiatorsRegalia = makeCasterPvPSet("Gladiator's Regalia")
+var ItemSetGladiatorsFelshroud = makeCasterPvPSet("Gladiator's Felshroud")
+var ItemSetGladiatorsInvestiture = makeCasterPvPSet("Gladiator's Investiture")
+var ItemSetGladiatorsRedemption = makeCasterPvPSet("Gladiator's Redemption")
+var ItemSetGladiatorsSanctuary = makeCasterPvPSet("Gladiator's Sanctuary")
+var ItemSetGladiatorsWartide = makeCasterPvPSet("Gladiator's Wartide")
+*/

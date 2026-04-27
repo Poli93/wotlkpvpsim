@@ -45,7 +45,8 @@ func (druid *Druid) registerMaimSpell() {
 			result := spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMeleeSpecialHitAndCrit)
 
 			if result.Landed() {
-				druid.SpendComboPoints(sim, spell.ComboPointMetrics())
+				druid.ApplyFinisher(sim, spell)
+				//druid.SpendComboPoints(sim, spell.ComboPointMetrics())
 			} else {
 				spell.IssueRefund(sim)
 			}

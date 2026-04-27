@@ -92,6 +92,7 @@ func (druid *Druid) ApplyTalents() {
 	druid.applyNaturalReaction()
 	druid.applyOwlkinFrenzy()
 	druid.applyInfectedWounds()
+	druid.applyPredatoryStrikes()
 }
 
 func (druid *Druid) setupNaturesGrace() {
@@ -394,6 +395,12 @@ func (druid *Druid) applyOmenOfClarity() {
 			aura.Activate(sim)
 		},
 		OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
+			isPS := false
+			if druid.InFlightPredatoryStrikes > 0 && druid.Wrath != nil && druid.Wrath.IsEqual(spell) {
+				isPS = true
+				druid.InFlightPredatoryStrikes--
+			}
+
 			if !result.Landed() {
 				return
 			}
@@ -414,6 +421,8 @@ func (druid *Druid) applyOmenOfClarity() {
 				// Heavily based on comment here
 				// https://github.com/JamminL/wotlk-classic-bugs/issues/66#issuecomment-1182017571
 				// Instants are treated as 1.5
+
+				// need to test on Warmane if uses current cast time or default cast time
 				// Uses current cast time rather than default cast time (PPM is constant with haste)
 				castTime := spell.CurCast.CastTime.Seconds()
 				if castTime == 0 {
@@ -421,18 +430,29 @@ func (druid *Druid) applyOmenOfClarity() {
 				}
 
 				chanceToProc := (castTime / 60) * 3.5
-				if druid.Typhoon.IsEqual(spell) { // Add Typhoon
-					chanceToProc *= 0.25
-				} else if druid.Moonfire.IsEqual(spell) { // Add Moonfire
-					chanceToProc *= 0.076
-				} else if druid.GiftOfTheWild.IsEqual(spell) { // Add Gift of the Wild
+				// removed to fit Warmane, warmane uses 3.5/60*CastTime for all spells and 1.5 for instants
+				// spells consumed by Predator's Swiftness use 3.5/60*10
+				// presumably spells consumbed by Nature's Swiftness use 3.5/60*180
+				/*
+					if druid.Typhoon.IsEqual(spell) { // Add Typhoon
+						chanceToProc *= 0.25
+					} else if druid.Moonfire.IsEqual(spell) { // Add Moonfire
+						chanceToProc *= 0.076
+				*/
+				/* } else */
+				if isPS {
+					chanceToProc = (10.0 / 60.0) * 3.5
+				}
+				if druid.GiftOfTheWild.IsEqual(spell) { // Add Gift of the Wild
 					// the above comment says it's 0.0875 * (1-0.924) which apparently is out-dated,
 					// there is no longer an instant suppression factor
 					// we assume 30 targets (25man + pets)
 					chanceToProc = 1 - math.Pow(1-chanceToProc, 30)
-				} else {
+
+				} /* else {
 					chanceToProc *= 0.666
 				}
+				*/
 				if sim.RandomFloat("Clearcasting") < chanceToProc {
 					druid.ProcOoc(sim)
 				}
@@ -696,4 +716,46 @@ func (druid *Druid) applyInfectedWounds() {
 			}
 		},
 	})
+}
+
+func (druid *Druid) applyPredatoryStrikes() {
+	if druid.Talents.PredatoryStrikes == 0 {
+		druid.PredatoryStrikesApplier = func(sim *core.Simulation, numPoints int32) {}
+		return
+	}
+
+	procChancePerCP := []float64{0, 0.07, 0.13, 0.20}[druid.Talents.PredatoryStrikes]
+
+	druid.PredatoryStrikesProcAura = druid.RegisterAura(core.Aura{
+		Label:    "Predatory Strikes Proc",
+		ActionID: core.ActionID{SpellID: 69369},
+		Duration: time.Second * 8,
+		OnGain: func(aura *core.Aura, sim *core.Simulation) {
+			if druid.Wrath != nil {
+				druid.Wrath.CastTimeMultiplier -= 1
+			}
+		},
+		OnExpire: func(aura *core.Aura, sim *core.Simulation) {
+			if druid.Wrath != nil {
+				druid.Wrath.CastTimeMultiplier += 1
+			}
+		},
+		OnCastComplete: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell) {
+			isAffectedSpell := (druid.Wrath != nil && druid.Wrath.IsEqual(spell))
+
+			if isAffectedSpell {
+				druid.InFlightPredatoryStrikes++
+				aura.Deactivate(sim)
+			}
+		},
+	})
+
+	druid.PredatoryStrikesApplier = func(sim *core.Simulation, numPoints int32) {
+		if numPoints > 0 {
+			procChance := float64(numPoints) * procChancePerCP
+			if sim.RandomFloat("Predatory Strikes") < procChance {
+				druid.PredatoryStrikesProcAura.Activate(sim)
+			}
+		}
+	}
 }

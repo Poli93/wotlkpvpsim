@@ -53,7 +53,8 @@ func (druid *Druid) registerFerociousBiteSpell() {
 
 			if result.Landed() {
 				druid.SpendEnergy(sim, excessEnergy, spell.Cost.(*core.EnergyCost).ResourceMetrics)
-				druid.SpendComboPoints(sim, spell.ComboPointMetrics())
+				druid.ApplyFinisher(sim, spell)
+				//druid.SpendComboPoints(sim, spell.ComboPointMetrics())
 			} else {
 				spell.IssueRefund(sim)
 			}

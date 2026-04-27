@@ -80,7 +80,8 @@ func (druid *Druid) registerRipSpell() {
 				dot := spell.Dot(target)
 				dot.NumberOfTicks = ripBaseNumTicks
 				dot.Apply(sim)
-				druid.SpendComboPoints(sim, spell.ComboPointMetrics())
+				druid.ApplyFinisher(sim, spell)
+				//druid.SpendComboPoints(sim, spell.ComboPointMetrics())
 			} else {
 				spell.IssueRefund(sim)
 			}

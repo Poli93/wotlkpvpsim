@@ -405,6 +405,17 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) (bool, time.Duration) {
 	weaveEnd := time.Duration(float64(sim.CurrentTime) + (4.5+2*latencySecs)*float64(time.Second))
 	bearweaveNow := rotation.BearweaveType != proto.FeralDruid_Rotation_None && curEnergy <= weaveEnergy && !isClearcast && (!cat.ripRefreshPending || ripDot.ExpiresAt() >= weaveEnd) && !cat.BerserkAura.IsActive()
 
+	if sim.Log != nil {
+		sim.Log("--- BEARWEAVE DEBUG ---")
+		sim.Log("Type Valid?: %t", rotation.BearweaveType != proto.FeralDruid_Rotation_None)
+		sim.Log("Energy OK?: %t (Current: %.1f, Need <= %.1f)", curEnergy <= weaveEnergy, curEnergy, weaveEnergy)
+		sim.Log("Furor Talent Pts: %d", cat.Talents.Furor)
+		sim.Log("No Clearcast?: %t", !isClearcast)
+		sim.Log("Rip Safe?: %t", (!cat.ripRefreshPending || ripDot.ExpiresAt() >= weaveEnd))
+		sim.Log("No Berserk?: %t", !cat.BerserkAura.IsActive())
+		sim.Log("bearweaveNow Result: %t", bearweaveNow)
+	}
+
 	if bearweaveNow && rotation.BearweaveType != proto.FeralDruid_Rotation_Lacerate {
 		bearweaveNow = !cat.tfExpectedBefore(sim, weaveEnd)
 	}
@@ -477,6 +488,12 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) (bool, time.Duration) {
 			cat.readyToShift = true
 		}
 	} else if !cat.CatFormAura.IsActive() {
+		// Since the APL isn't running, we must manually trigger Maul
+		// queue aura so cat.TryMaul can consume it on the next swing.
+		mangleOnCD := !cat.MangleBear.IsReady(sim)
+		if (curRage >= 20 || (curRage >= 10 && mangleOnCD)) && cat.Maul.CanCast(sim, cat.CurrentTarget) {
+			cat.Maul.Cast(sim, cat.CurrentTarget)
+		}
 		// Shift back into Cat Form if (a) our first bear auto procced
 		// Clearcasting, or (b) our first bear auto didn't generate enough
 		// Rage to Mangle or Maul, or (c) we don't have enough time or
@@ -677,7 +694,19 @@ func (cat *FeralDruid) setupRotation(rotation *proto.FeralDruid_Rotation) {
 	// Force reset params that aren't customizable, or removed from ui
 	rotation.BerserkFfThresh = 15
 	rotation.BerserkBiteThresh = 25
-	rotation.BearWeaveType = proto.FeralDruid_Rotation_None
+	//rotation.BearWeaveType = proto.FeralDruid_Rotation_Lacerate
+
+	if cat.BearWeaveActive {
+		rotation.BearWeaveType = proto.FeralDruid_Rotation_Lacerate
+	} else {
+		rotation.BearWeaveType = proto.FeralDruid_Rotation_None
+	}
+
+	if cat.SnekWeaveActive {
+		rotation.SnekWeave = true
+	} else {
+		rotation.SnekWeave = false
+	}
 
 	equipedIdol := cat.Ranged().ID
 
@@ -699,8 +728,9 @@ func (cat *FeralDruid) setupRotation(rotation *proto.FeralDruid_Rotation) {
 		RipLeeway:          time.Duration(float64(rotation.RipLeeway) * float64(time.Second)),
 		RevitFreq:          15.0 / (8 * float64(rotation.HotUptime)),
 		LacerateTime:       8.0 * time.Second,
-		SnekWeave:          core.Ternary(rotation.BearWeaveType == proto.FeralDruid_Rotation_None, false, rotation.SnekWeave),
-		FlowerWeave:        core.Ternary(rotation.RotationType == proto.FeralDruid_Rotation_Aoe, rotation.FlowerWeave, false),
+		//SnekWeave:          core.Ternary(rotation.BearWeaveType == proto.FeralDruid_Rotation_None, false, rotation.SnekWeave),
+		SnekWeave:   rotation.SnekWeave,
+		FlowerWeave: core.Ternary(rotation.RotationType == proto.FeralDruid_Rotation_Aoe, rotation.FlowerWeave, false),
 		// Use mangle if idol of corruptor or mutilation equipped
 		AoeMangleBuilder: equipedIdol == 45509 || equipedIdol == 47668,
 		RakeDpeCheck:     equipedIdol != 50456,
