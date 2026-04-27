@@ -442,8 +442,10 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) (bool, time.Duration) {
 	flowershiftEnergy := min(furorCap, 75) - 10*cat.SpellGCD().Seconds() - 20*latencySecs
 
 	flowerEnd := time.Duration(float64(sim.CurrentTime) + float64(cat.SpellGCD()) + (2.5+2*latencySecs)*float64(time.Second))
-	flowerFfDelay := flowerEnd - cat.FaerieFire.ReadyAt()
-	flowershiftNow := rotation.FlowerWeave && (curEnergy <= flowershiftEnergy) && !isClearcast && (!cat.ripRefreshPending || ripDot.ExpiresAt() >= flowerEnd) && !cat.BerserkAura.IsActive() && !cat.tfExpectedBefore(sim, flowerEnd) && flowerFfDelay < rotation.MaxFfDelay
+	// removed to fit 3.3.5a, no glyph of omen of clarity
+	//flowerFfDelay := flowerEnd - cat.FaerieFire.ReadyAt()
+	//flowershiftNow := rotation.FlowerWeave && (curEnergy <= flowershiftEnergy) && !isClearcast && (!cat.ripRefreshPending || ripDot.ExpiresAt() >= flowerEnd) && !cat.BerserkAura.IsActive() && !cat.tfExpectedBefore(sim, flowerEnd) && flowerFfDelay < rotation.MaxFfDelay
+	flowershiftNow := rotation.FlowerWeave && (curEnergy <= flowershiftEnergy) && !isClearcast && (!cat.ripRefreshPending || ripDot.ExpiresAt() >= flowerEnd) && !cat.BerserkAura.IsActive() && !cat.tfExpectedBefore(sim, flowerEnd)
 
 	if bearweaveNow || emergencyBearweave {
 		// oom check, if we arent able to shift into bear and back
@@ -708,6 +710,12 @@ func (cat *FeralDruid) setupRotation(rotation *proto.FeralDruid_Rotation) {
 		rotation.SnekWeave = false
 	}
 
+	if cat.FlowerWeaveActive {
+		rotation.FlowerWeave = true
+	} else {
+		rotation.FlowerWeave = false
+	}
+
 	equipedIdol := cat.Ranged().ID
 
 	cat.Rotation = FeralDruidRotation{
@@ -729,8 +737,9 @@ func (cat *FeralDruid) setupRotation(rotation *proto.FeralDruid_Rotation) {
 		RevitFreq:          15.0 / (8 * float64(rotation.HotUptime)),
 		LacerateTime:       8.0 * time.Second,
 		//SnekWeave:          core.Ternary(rotation.BearWeaveType == proto.FeralDruid_Rotation_None, false, rotation.SnekWeave),
-		SnekWeave:   rotation.SnekWeave,
-		FlowerWeave: core.Ternary(rotation.RotationType == proto.FeralDruid_Rotation_Aoe, rotation.FlowerWeave, false),
+		SnekWeave: rotation.SnekWeave,
+		//FlowerWeave: core.Ternary(rotation.RotationType == proto.FeralDruid_Rotation_Aoe, rotation.FlowerWeave, false),
+		FlowerWeave: rotation.FlowerWeave,
 		// Use mangle if idol of corruptor or mutilation equipped
 		AoeMangleBuilder: equipedIdol == 45509 || equipedIdol == 47668,
 		RakeDpeCheck:     equipedIdol != 50456,

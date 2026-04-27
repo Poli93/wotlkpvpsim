@@ -203,6 +203,7 @@ message FeralDruid {
     bool assume_bleed_active = 4;
 	bool bear_weave_active = 5;
 	bool snek_weave_active = 6;
+	bool flower_weave_active = 7;
   }
   Options options = 3;
 }
