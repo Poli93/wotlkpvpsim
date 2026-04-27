@@ -49,13 +49,18 @@ func NewFeralDruid(character *core.Character, options *proto.Player) *FeralDruid
 
 	cat.EnableRageBar(core.RageBarOptions{RageMultiplier: 1, MHSwingSpeed: 2.5})
 
-	cat.ReplaceBearMHFunc = cat.TryMaul
+	//cat.ReplaceBearMHFunc = cat.TryMaul
+	//cat.ReplaceBearMHFunc = bear.TryMaul // test
 	cat.EnableAutoAttacks(cat, core.AutoAttackOptions{
 		// Base paw weapon.
 		MainHand:       cat.GetCatWeapon(),
 		AutoSwingMelee: true,
 		ReplaceMHSwing: cat.ReplaceBearMHFunc,
 	})
+
+	cat.ReplaceBearMHFunc = func(sim *core.Simulation, mhSwingSpell *core.Spell) *core.Spell {
+		return cat.checkReplaceMaul(sim, mhSwingSpell)
+	}
 
 	return cat
 }
