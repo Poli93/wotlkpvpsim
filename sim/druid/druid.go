@@ -30,6 +30,7 @@ type Druid struct {
 	AssumeBleedActive        bool
 	BearWeaveActive          bool
 	SnekWeaveActive          bool
+	FlowerWeaveActive        bool
 
 	ReplaceBearMHFunc core.ReplaceMHSwing
 

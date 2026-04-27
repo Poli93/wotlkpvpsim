@@ -42,19 +42,25 @@ func NewFeralDruid(character *core.Character, options *proto.Player) *FeralDruid
 	cat.AssumeBleedActive = feralOptions.Options.AssumeBleedActive
 	cat.BearWeaveActive = feralOptions.Options.BearWeaveActive
 	cat.SnekWeaveActive = feralOptions.Options.SnekWeaveActive
+	cat.FlowerWeaveActive = feralOptions.Options.FlowerWeaveActive
 	cat.maxRipTicks = cat.MaxRipTicks()
 
 	cat.EnableEnergyBar(100.0)
 
 	cat.EnableRageBar(core.RageBarOptions{RageMultiplier: 1, MHSwingSpeed: 2.5})
 
-	cat.ReplaceBearMHFunc = cat.TryMaul
+	//cat.ReplaceBearMHFunc = cat.TryMaul
+	//cat.ReplaceBearMHFunc = bear.TryMaul // test
 	cat.EnableAutoAttacks(cat, core.AutoAttackOptions{
 		// Base paw weapon.
 		MainHand:       cat.GetCatWeapon(),
 		AutoSwingMelee: true,
 		ReplaceMHSwing: cat.ReplaceBearMHFunc,
 	})
+
+	cat.ReplaceBearMHFunc = func(sim *core.Simulation, mhSwingSpell *core.Spell) *core.Spell {
+		return cat.checkReplaceMaul(sim, mhSwingSpell)
+	}
 
 	return cat
 }

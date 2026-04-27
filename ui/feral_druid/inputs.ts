@@ -55,7 +55,14 @@ export const BearWeaveActive = InputHelpers.makeSpecOptionsBooleanInput<Spec.Spe
 export const SnekWeaveActive = InputHelpers.makeSpecOptionsBooleanInput<Spec.SpecFeralDruid>({
 	fieldName: 'snekWeaveActive',
 	label: 'Enables Snakeweaving',
-	labelTooltip: 'Enables Snake/Idol/weapon weaving into bearweaving rotation.',
+	labelTooltip: 'Enables Snake/Idol/weapon weaving into the bearweaving rotation.',
+	extraCssClasses: ['within-raid-sim-hide'],
+})
+
+export const FlowerWeaveActive = InputHelpers.makeSpecOptionsBooleanInput<Spec.SpecFeralDruid>({
+	fieldName: 'flowerWeaveActive',
+	label: 'Enables Flowerweaving',
+	labelTooltip: 'Enables Gift of the Wild weaving into the monocat rotation.',
 	extraCssClasses: ['within-raid-sim-hide'],
 })
 
