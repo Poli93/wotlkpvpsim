@@ -95,7 +95,8 @@ func (swap *ItemSwap) initialize(character *Character) {
 }
 
 func (character *Character) RegisterOnItemSwap(callback OnSwapItem) {
-	if character == nil || !character.ItemSwap.IsEnabled() {
+	//if character == nil || !character.ItemSwap.IsEnabled() { // removed for rogue poison swaps
+	if character == nil {
 		return
 	}
 
