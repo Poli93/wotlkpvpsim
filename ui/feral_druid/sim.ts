@@ -149,6 +149,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecFeralDruid, {
 		inputs: [
 			DruidInputs.LatencyMs,
 			DruidInputs.AssumeBleedActive,
+			DruidInputs.BearWeaveActive,
 			OtherInputs.TankAssignment,
 			OtherInputs.InFrontOfTarget,
 		],

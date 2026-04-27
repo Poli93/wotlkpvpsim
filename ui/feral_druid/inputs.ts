@@ -45,6 +45,13 @@ export const AssumeBleedActive = InputHelpers.makeSpecOptionsBooleanInput<Spec.S
 	extraCssClasses: ['within-raid-sim-hide'],
 })
 
+export const BearWeaveActive = InputHelpers.makeSpecOptionsBooleanInput<Spec.SpecFeralDruid>({
+	fieldName: 'bearWeaveActive',
+	label: 'Enables Bearweaving',
+	labelTooltip: 'Enables Bearweaving rotation.',
+	extraCssClasses: ['within-raid-sim-hide'],
+})
+
 function ShouldShowAdvParamST(player: Player<Spec.SpecFeralDruid>): boolean {
 	let rot = player.getSimpleRotation();
 	return rot.manualParams && rot.rotationType == AplType.SingleTarget;

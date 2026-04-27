@@ -90,6 +90,7 @@ export const StandardTalents = {
 export const DefaultOptions = FeralDruidOptions.create({
 	latencyMs: 100,
 	assumeBleedActive: true,
+	bearWeaveActive: false,
 });
 
 export const DefaultConsumes = Consumes.create({

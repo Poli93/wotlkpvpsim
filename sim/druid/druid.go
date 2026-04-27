@@ -28,6 +28,7 @@ type Druid struct {
 	PredatoryStrikesApplier  func(sim *core.Simulation, numPoints int32)
 	BleedsActive             int
 	AssumeBleedActive        bool
+	BearWeaveActive          bool
 
 	ReplaceBearMHFunc core.ReplaceMHSwing
 

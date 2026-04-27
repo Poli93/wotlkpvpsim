@@ -201,6 +201,7 @@ message FeralDruid {
     UnitReference innervate_target = 1;
     int32 latency_ms = 2;
     bool assume_bleed_active = 4;
+	bool bear_weave_active = 5;
   }
   Options options = 3;
 }
