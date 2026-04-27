@@ -52,6 +52,13 @@ export const BearWeaveActive = InputHelpers.makeSpecOptionsBooleanInput<Spec.Spe
 	extraCssClasses: ['within-raid-sim-hide'],
 })
 
+export const SnekWeaveActive = InputHelpers.makeSpecOptionsBooleanInput<Spec.SpecFeralDruid>({
+	fieldName: 'snekWeaveActive',
+	label: 'Enables Snakeweaving',
+	labelTooltip: 'Enables Snake/Idol/weapon weaving into bearweaving rotation.',
+	extraCssClasses: ['within-raid-sim-hide'],
+})
+
 function ShouldShowAdvParamST(player: Player<Spec.SpecFeralDruid>): boolean {
 	let rot = player.getSimpleRotation();
 	return rot.manualParams && rot.rotationType == AplType.SingleTarget;

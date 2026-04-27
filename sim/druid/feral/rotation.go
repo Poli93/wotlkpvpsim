@@ -702,6 +702,12 @@ func (cat *FeralDruid) setupRotation(rotation *proto.FeralDruid_Rotation) {
 		rotation.BearWeaveType = proto.FeralDruid_Rotation_None
 	}
 
+	if cat.SnekWeaveActive {
+		rotation.SnekWeave = true
+	} else {
+		rotation.SnekWeave = false
+	}
+
 	equipedIdol := cat.Ranged().ID
 
 	cat.Rotation = FeralDruidRotation{
@@ -723,7 +729,7 @@ func (cat *FeralDruid) setupRotation(rotation *proto.FeralDruid_Rotation) {
 		RevitFreq:          15.0 / (8 * float64(rotation.HotUptime)),
 		LacerateTime:       8.0 * time.Second,
 		//SnekWeave:          core.Ternary(rotation.BearWeaveType == proto.FeralDruid_Rotation_None, false, rotation.SnekWeave),
-		SnekWeave:   true,
+		SnekWeave:   rotation.SnekWeave,
 		FlowerWeave: core.Ternary(rotation.RotationType == proto.FeralDruid_Rotation_Aoe, rotation.FlowerWeave, false),
 		// Use mangle if idol of corruptor or mutilation equipped
 		AoeMangleBuilder: equipedIdol == 45509 || equipedIdol == 47668,
