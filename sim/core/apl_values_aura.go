@@ -7,6 +7,14 @@ import (
 	"github.com/wowsims/wotlk/sim/core/proto"
 )
 
+func (rot *APLRotation) newValueAuraIsKnown(config *proto.APLValueAuraIsKnown) APLValue {
+	aura := rot.GetAPLAura(rot.GetSourceUnit(config.SourceUnit), config.AuraId)
+
+	return rot.newValueConst(&proto.APLValueConst{
+		Val: Ternary(aura.Get() != nil, "true", "false"),
+	})
+}
+
 type APLValueAuraIsActive struct {
 	DefaultAPLValueImpl
 	aura AuraReference
