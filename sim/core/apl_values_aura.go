@@ -8,6 +8,10 @@ import (
 )
 
 func (rot *APLRotation) newValueAuraIsKnown(config *proto.APLValueAuraIsKnown) APLValue {
+	if config.AuraId == nil {
+		return nil
+	}
+
 	aura := rot.GetAPLAura(rot.GetSourceUnit(config.SourceUnit), config.AuraId)
 
 	return rot.newValueConst(&proto.APLValueConst{
