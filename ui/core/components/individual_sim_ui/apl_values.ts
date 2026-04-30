@@ -55,7 +55,7 @@ import {
 	APLValueChannelClipDelay,
 	APLValueFrontOfTarget,
 	APLValueAuraIsActive,
-	APLValueAuraIsKnown,
+	APLValueTalentIsKnown,
 	APLValueAuraIsActiveWithReactionTime,
 	APLValueAuraRemainingTime,
 	APLValueAuraNumStacks,
@@ -759,6 +759,15 @@ const valueKindFactories: {[f in NonNullable<APLValueKind>]: ValueKindConfig<APL
 	}),
 
 	// Spells
+	'talentIsKnown': inputBuilder({
+		label: 'Talent Known',
+		submenu: ['Spell'],
+		shortDescription: '<b>True</b> if the talent is currently known, otherwise <b>False</b>.',
+		newValue: APLValueTalentIsKnown.create,
+		fields: [
+			AplHelpers.actionIdFieldConfig('talentId', 'all_spells', ''),
+		],
+	}),
 	'spellCurrentCost': inputBuilder({
 		label: 'Current Cost',
 		submenu: ['Spell'],
@@ -853,16 +862,6 @@ const valueKindFactories: {[f in NonNullable<APLValueKind>]: ValueKindConfig<APL
 	}),
 
 	// Auras
-	'auraIsKnown': inputBuilder({
-		label: 'Aura Known',
-		submenu: ['Aura'],
-		shortDescription: '<b>True</b> if the aura is currently known, otherwise <b>False</b>.',
-		newValue: APLValueAuraIsKnown.create,
-		fields: [
-			AplHelpers.unitFieldConfig('sourceUnit', 'aura_sources'),
-			AplHelpers.actionIdFieldConfig('auraId', 'auras', 'sourceUnit'),
-		],
-	}),
 	'auraIsActive': inputBuilder({
 		label: 'Aura Active',
 		submenu: ['Aura'],

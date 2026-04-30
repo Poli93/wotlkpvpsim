@@ -7,11 +7,25 @@ import (
 	"github.com/wowsims/wotlk/sim/core/proto"
 )
 
-func (rot *APLRotation) newValueAuraIsKnown(config *proto.APLValueAuraIsKnown) APLValue {
-	aura := rot.GetAPLAura(rot.GetSourceUnit(config.SourceUnit), config.AuraId)
+func (rot *APLRotation) newValueTalentIsKnown(config *proto.APLValueTalentIsKnown) APLValue {
+	if config.TalentId == nil {
+		return nil
+	}
+
+	// 1. Check if the unit knows it as a Spell
+	hasTalentAsSpell := rot.unit.GetSpell(ProtoToActionID(config.TalentId)) != nil
+
+	// 2. Safely get the UnitReference wrapper for the player by passing 'nil'
+	selfRef := rot.GetSourceUnit(nil)
+
+	// 3. Now GetAPLAura receives the exact UnitReference type it expects
+	auraRef := rot.GetAPLAura(selfRef, config.TalentId)
+	hasTalentAsAura := auraRef.Get() != nil
+
+	isKnown := hasTalentAsSpell || hasTalentAsAura
 
 	return rot.newValueConst(&proto.APLValueConst{
-		Val: Ternary(aura.Get() != nil, "true", "false"),
+		Val: Ternary(isKnown, "true", "false"),
 	})
 }
 

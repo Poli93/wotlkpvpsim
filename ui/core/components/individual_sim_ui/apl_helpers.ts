@@ -22,7 +22,8 @@ export type ACTION_ID_SET =
 	| 'channel_spells'
 	| 'dot_spells'
 	| 'shield_spells'
-	| 'non_instant_spells';
+	| 'non_instant_spells'
+	| 'all_spells';
 
 const actionIdSets: Record<
 	ACTION_ID_SET,
@@ -92,6 +93,17 @@ const actionIdSets: Record<
 						value: actionId.id,
 					};
 				});
+		},
+	},
+	all_spells: {
+		defaultLabel: 'Spell / Talent',
+		getActionIDs: async metadata => {
+			// Grabs all spells and auras without filtering out the passive talents!
+			const spells = metadata.getSpells().map(actionId => ({ value: actionId.id }));
+			const auras = metadata.getAuras().map(actionId => ({ value: actionId.id }));
+			
+			// Combine them so the user can find absolutely anything
+			return [...spells, ...auras];
 		},
 	},
 	castable_spells: {

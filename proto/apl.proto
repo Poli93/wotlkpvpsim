@@ -150,7 +150,7 @@ message APLValue {
         APLValueSpellCurrentCost spell_current_cost = 62;
 
         // Aura values
-        APLValueAuraIsKnown aura_is_known = 73;
+        APLValueTalentIsKnown talent_is_known = 73;
 		APLValueAuraIsActive aura_is_active = 22;
         APLValueAuraIsActiveWithReactionTime aura_is_active_with_reaction_time = 50;
         APLValueAuraRemainingTime aura_remaining_time = 23;
@@ -481,9 +481,8 @@ message APLValueSpellCurrentCost {
     ActionID spell_id = 1;
 }
 
-message APLValueAuraIsKnown {
-    UnitReference source_unit = 2;
-    ActionID aura_id = 1;
+message APLValueTalentIsKnown {
+    ActionID talent_id = 1;
 }
 message APLValueAuraIsActive {
     UnitReference source_unit = 2;

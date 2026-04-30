@@ -167,8 +167,8 @@ func (rot *APLRotation) newAPLValue(config *proto.APLValue) APLValue {
 		return rot.newValueSpellChanneledTicks(config.GetSpellChanneledTicks())
 
 	// Auras
-	case *proto.APLValue_AuraIsKnown:
-		return rot.newValueAuraIsKnown(config.GetAuraIsKnown())
+	case *proto.APLValue_TalentIsKnown:
+		return rot.newValueTalentIsKnown(config.GetTalentIsKnown())
 	case *proto.APLValue_AuraIsActive:
 		return rot.newValueAuraIsActive(config.GetAuraIsActive())
 	case *proto.APLValue_AuraIsActiveWithReactionTime:
