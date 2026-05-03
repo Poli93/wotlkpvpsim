@@ -81,6 +81,7 @@ func (character *Character) enableItemSwap(itemSwap *proto.ItemSwap, mhCritMulti
 	}
 
 	character.ItemSwap = ItemSwap{
+		character:            character,
 		mhCritMultiplier:     mhCritMultiplier,
 		ohCritMultiplier:     ohCritMultiplier,
 		rangedCritMultiplier: rangedCritMultiplier,
@@ -138,6 +139,21 @@ func (swap *ItemSwap) RegisterOnSwapItemForEnchantEffect(effectID int32, aura *A
 	character := swap.character
 	character.RegisterOnItemSwap(func(sim *Simulation) {
 		procMask := character.GetProcMaskForEnchant(effectID)
+
+		if procMask == ProcMaskUnknown {
+			aura.Deactivate(sim)
+		} else {
+			aura.Activate(sim)
+		}
+	})
+}
+
+// Helper for handling Items that use PPMManager to dynamically toggle the aura and update weapon speed
+func (swap *ItemSwap) RegisterOnSwapItemForItemEffectWithPPMManager(itemID int32, ppm float64, ppmm *PPMManager, aura *Aura) {
+	character := swap.character
+	character.RegisterOnItemSwap(func(sim *Simulation) {
+		procMask := character.GetProcMaskForItem(itemID)
+		*ppmm = character.AutoAttacks.NewPPMManager(ppm, procMask)
 
 		if procMask == ProcMaskUnknown {
 			aura.Deactivate(sim)

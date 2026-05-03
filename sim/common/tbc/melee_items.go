@@ -174,8 +174,9 @@ func init() {
 	core.NewItemEffect(29996, func(agent core.Agent) {
 		character := agent.GetCharacter()
 
-		procMask := character.GetProcMaskForItem(29996)
-		pppm := character.AutoAttacks.NewPPMManager(1.0, procMask)
+		// declared later to fix item swaps
+		//procMask := character.GetProcMaskForItem(29996)
+		//pppm := character.AutoAttacks.NewPPMManager(1.0, procMask)
 
 		actionID := core.ActionID{ItemID: 29996}
 
@@ -188,11 +189,22 @@ func init() {
 			resourceMetricsEnergy = character.NewEnergyMetrics(actionID)
 		}
 
-		character.GetOrRegisterAura(core.Aura{
+		// declare the swap PPM manager
+		var pppm core.PPMManager
+
+		//character.GetOrRegisterAura(core.Aura{
+		aura := character.GetOrRegisterAura(core.Aura{
 			Label:    "Rod of the Sun King",
 			Duration: core.NeverExpires,
 			OnReset: func(aura *core.Aura, sim *core.Simulation) {
-				aura.Activate(sim)
+				// init for swaps
+				mask := character.GetProcMaskForItem(29996)
+				pppm = character.AutoAttacks.NewPPMManager(1.0, mask)
+				if mask == core.ProcMaskUnknown {
+					aura.Deactivate(sim)
+				} else {
+					aura.Activate(sim)
+				}
 			},
 			OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 				if !result.Landed() {
@@ -209,6 +221,7 @@ func init() {
 				}
 			},
 		})
+		character.ItemSwap.RegisterOnSwapItemForItemEffectWithPPMManager(29996, 1.0, &pppm, aura)
 	})
 
 	core.NewItemEffect(31193, func(agent core.Agent) {

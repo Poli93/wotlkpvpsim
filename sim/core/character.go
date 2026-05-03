@@ -332,9 +332,35 @@ func (character *Character) applyItemEffects(agent Agent) {
 		}
 	}
 
+	/*
+		if character.ItemSwap.IsEnabled() {
+			offset := int(proto.ItemSlot_ItemSlotMainHand)
+			for i, item := range character.ItemSwap.unEquippedItems {
+				if applyEnchantEffect, ok := enchantEffects[item.Enchant.EffectID]; ok {
+					applyEnchantEffect(agent)
+				}
+
+				if applyWeaponEffect, ok := weaponEffects[item.Enchant.EffectID]; ok {
+					applyWeaponEffect(agent, proto.ItemSlot(offset+i))
+				}
+			}
+		} */
 	if character.ItemSwap.IsEnabled() {
 		offset := int(proto.ItemSlot_ItemSlotMainHand)
 		for i, item := range character.ItemSwap.unEquippedItems {
+
+			// initializes the actual item effects (I.E Rod of the Sun King)
+			if applyItemEffect, ok := itemEffects[item.ID]; ok {
+				applyItemEffect(agent)
+			}
+
+			// initializes unique Gem effects on the swapped gear
+			for _, g := range item.Gems {
+				if applyGemEffect, ok := itemEffects[g.ID]; ok {
+					applyGemEffect(agent)
+				}
+			}
+
 			if applyEnchantEffect, ok := enchantEffects[item.Enchant.EffectID]; ok {
 				applyEnchantEffect(agent)
 			}
