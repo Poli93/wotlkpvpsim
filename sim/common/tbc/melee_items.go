@@ -366,8 +366,9 @@ func init() {
 	core.NewItemEffect(12590, func(agent core.Agent) {
 		character := agent.GetCharacter()
 
-		procMask := character.GetProcMaskForItem(12590)
-		ppmm := character.AutoAttacks.NewPPMManager(1.0, procMask)
+		// declared later to fix item swaps
+		//procMask := character.GetProcMaskForItem(12590)
+		//ppmm := character.AutoAttacks.NewPPMManager(1.0, procMask)
 
 		//effectAura := character.NewTemporaryStatsAura("Felstriker Proc", core.ActionID{SpellID: 16551}, stats.Stats{stats.MeleeCrit: 100 * core.CritRatingPerCritChance}, time.Second*3)
 		// fixed Felstriker buff missing 100% hit rating to addition to melee crit
@@ -382,11 +383,22 @@ func init() {
 			time.Second*3,
 		)
 
-		character.GetOrRegisterAura(core.Aura{
+		// declare the swap PPM manager
+		var ppmm core.PPMManager
+
+		//character.GetOrRegisterAura(core.Aura{
+		aura := character.GetOrRegisterAura(core.Aura{
 			Label:    "Felstriker",
 			Duration: core.NeverExpires,
 			OnReset: func(aura *core.Aura, sim *core.Simulation) {
-				aura.Activate(sim)
+				// init for swaps
+				mask := character.GetProcMaskForItem(12590)
+				ppmm = character.AutoAttacks.NewPPMManager(1.0, mask)
+				if mask == core.ProcMaskUnknown {
+					aura.Deactivate(sim)
+				} else {
+					aura.Activate(sim)
+				}
 			},
 			OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 				if !result.Landed() {
@@ -398,6 +410,7 @@ func init() {
 				}
 			},
 		})
+		character.ItemSwap.RegisterOnSwapItemForItemEffectWithPPMManager(12590, 1.0, &ppmm, aura)
 	})
 
 	core.AddEffectsToTest = true
