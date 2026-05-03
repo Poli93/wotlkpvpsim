@@ -12,12 +12,14 @@ func init() {
 
 	// Proc effects. Keep these in order by item ID.
 
-	core.NewItemEffect(9449, func(agent core.Agent) {
-		character := agent.GetCharacter()
+	// Implemented as a trinket on-use bonus in stat_bonus_cds.go instead
+	/*
+		core.NewItemEffect(9449, func(agent core.Agent) {
+			character := agent.GetCharacter()
 
-		// Assumes that the user will swap pummelers to have the buff for the whole fight.
-		character.AddStat(stats.MeleeHaste, 500)
-	})
+			// Assumes that the user will swap pummelers to have the buff for the whole fight.
+			character.AddStat(stats.MeleeHaste, 500)
+		}) */
 
 	core.NewItemEffect(19019, func(agent core.Agent) {
 		character := agent.GetCharacter()
