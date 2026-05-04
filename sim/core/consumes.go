@@ -457,6 +457,24 @@ func registerPotionCD(agent Agent, consumes *proto.Consumes) {
 	character := agent.GetCharacter()
 	defaultPotion := consumes.DefaultPotion
 	startingPotion := consumes.PrepopPotion
+	preprepopPotion := consumes.PreprepopPotion // added support for triple pots
+
+	// simulates a cast at -60s by applying an aura at t=0 with 1 min duration
+	if preprepopPotion == proto.Potions_IndestructiblePotion {
+		actionID := ActionID{ItemID: 40093}
+
+		aura := character.NewTemporaryStatsAura("Indestructible Potion (Pre-Pre)", actionID, stats.Stats{stats.Armor: 3500}, time.Minute*1)
+
+		character.RegisterResetEffect(func(sim *Simulation) {
+			sim.AddPendingAction(&PendingAction{
+				NextActionAt: sim.CurrentTime,
+				Priority:     ActionPriorityAuto,
+				OnAction: func(sim *Simulation) {
+					aura.Activate(sim)
+				},
+			})
+		})
+	}
 
 	potionCD := character.NewTimer()
 	if character.Spec == proto.Spec_SpecBalanceDruid {

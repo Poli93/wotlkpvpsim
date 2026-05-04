@@ -27,6 +27,12 @@ func (rogue *Rogue) registerVanishSpell() {
 			rogue.AutoAttacks.CancelAutoSwing(sim)
 			// Apply stealth
 			rogue.StealthAura.Activate(sim)
+
+			// clear Potions CD to match Warmane
+			potionOfSpeed := rogue.GetSpell(core.ActionID{ItemID: 40211})
+			if potionOfSpeed != nil {
+				potionOfSpeed.CD.Timer.Set(sim.CurrentTime + time.Minute)
+			}
 		},
 	})
 

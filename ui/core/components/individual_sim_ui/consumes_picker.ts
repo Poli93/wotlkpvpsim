@@ -36,6 +36,7 @@ export class ConsumesPicker extends Component {
 			<div class="consumes-row input-root input-inline">
 				<label class="form-label">Potions</label>
 				<div class="consumes-row-inputs">
+				<div class="consumes-preprepot"></div>
 					<div class="consumes-prepot"></div>
           <div class="consumes-potions"></div>
           <div class="consumes-conjured"></div>
@@ -44,6 +45,7 @@ export class ConsumesPicker extends Component {
     `;
 
 		const rowElem = this.rootElem.appendChild(fragment.children[0] as HTMLElement);
+		const preprePotsElem = this.rootElem.querySelector('.consumes-preprepot') as HTMLElement; 
 		const prePotsElem = this.rootElem.querySelector('.consumes-prepot') as HTMLElement;
 		const potionsElem = this.rootElem.querySelector('.consumes-potions') as HTMLElement;
 		const conjuredElem = this.rootElem.querySelector('.consumes-conjured') as HTMLElement;
@@ -53,6 +55,13 @@ export class ConsumesPicker extends Component {
 			changeEmitters: [],
 			containerElem: rowElem,
 			options: [
+				{
+				getConfig: () => ConsumablesInputs.makePreprepopPotionsInput(
+						relevantStatOptions(ConsumablesInputs.PRE_PRE_POTIONS_CONFIG, this.simUI), 
+						'Pre-Pre Potion',
+					),
+					parentElem: preprePotsElem,
+				},
 				{
 					getConfig: () => ConsumablesInputs.makePrepopPotionsInput(
 						relevantStatOptions(ConsumablesInputs.PRE_POTIONS_CONFIG, this.simUI),

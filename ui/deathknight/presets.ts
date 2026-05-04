@@ -211,6 +211,7 @@ export const DefaultConsumes = Consumes.create({
 	defaultPotion: Potions.PotionOfSpeed,
 	petFood: PetFood.PetFoodSpicedMammothTreats,
 	prepopPotion: Potions.PotionOfSpeed,
+	preprepopPotion: Potions.IndestructiblePotion,
 	thermalSapper: true,
 	fillerExplosive: Explosive.ExplosiveSaroniteBomb,
 });

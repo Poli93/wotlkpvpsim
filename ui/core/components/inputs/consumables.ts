@@ -340,6 +340,11 @@ export const PRE_POTIONS_CONFIG = [
   { config: PotionOfWildMagic,    stats: [Stat.StatMeleeCrit, Stat.StatSpellCrit, Stat.StatSpellPower] },
 ] as ConsumableStatOption<Potions>[];
 
+export const PRE_PRE_POTIONS_CONFIG = [
+  { config: IndestructiblePotion, stats: [Stat.StatArmor] },
+] as ConsumableStatOption<Potions>[];
+
 export const makePotionsInput = makeConsumeInputFactory({consumesFieldName: 'defaultPotion'});
 export const makePrepopPotionsInput = makeConsumeInputFactory({consumesFieldName: 'prepopPotion'});
+export const makePreprepopPotionsInput = makeConsumeInputFactory({consumesFieldName: 'preprepopPotion'});
 

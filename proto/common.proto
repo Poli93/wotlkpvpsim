@@ -557,7 +557,8 @@ message Consumes {
 
 	Potions default_potion = 10;
 	Potions prepop_potion = 11;
-	Conjured default_conjured = 12;
+	Potions preprepop_potion = 12;
+	Conjured default_conjured = 13;
 
 	bool thermal_sapper = 15;
 	bool explosive_decoy = 16;

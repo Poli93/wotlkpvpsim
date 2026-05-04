@@ -88,6 +88,7 @@ export const DefaultConsumes = Consumes.create({
 	food: Food.FoodDragonfinFilet,
 	defaultPotion: Potions.IndestructiblePotion,
 	prepopPotion: Potions.IndestructiblePotion,
+	preprepopPotion: Potions.IndestructiblePotion,
 	thermalSapper: true,
 	fillerExplosive: Explosive.ExplosiveSaroniteBomb,
 });
