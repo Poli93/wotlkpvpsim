@@ -31,7 +31,13 @@ func (rogue *Rogue) registerVanishSpell() {
 			// clear Potions CD to match Warmane
 			potionOfSpeed := rogue.GetSpell(core.ActionID{ItemID: 40211})
 			if potionOfSpeed != nil {
-				potionOfSpeed.CD.Timer.Set(sim.CurrentTime + time.Minute)
+				trueExpiration := potionOfSpeed.CD.Timer.ReadyAt() - (time.Minute * 59)
+
+				if trueExpiration <= sim.CurrentTime {
+					potionOfSpeed.CD.Timer.Reset()
+				} else {
+					potionOfSpeed.CD.Timer.Set(trueExpiration)
+				}
 			}
 		},
 	})
