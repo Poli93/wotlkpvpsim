@@ -617,20 +617,46 @@ func init() {
 				},
 			})
 
-			core.MakeProcTriggerAura(&character.Unit, core.ProcTrigger{
-				Name:     name + " Trigger",
-				Callback: core.CallbackOnSpellHitDealt,
-				ProcMask: core.ProcMaskMelee,
-				PPM:      1,
-				ActionID: core.ActionID{ItemID: itemID},
+			ppmm := character.AutoAttacks.NewPPMManager(1.0, core.ProcMaskMelee)
 
-				Handler: func(sim *core.Simulation, _ *core.Spell, result *core.SpellResult) {
-					if !result.Landed() {
+			/*
+				core.MakeProcTriggerAura(&character.Unit, core.ProcTrigger{
+					Name:     name + " Trigger",
+					Callback: core.CallbackOnSpellHitDealt,
+					ProcMask: core.ProcMaskMelee,
+					PPM:      1,
+					ActionID: core.ActionID{ItemID: itemID},
+
+					Handler: func(sim *core.Simulation, _ *core.Spell, result *core.SpellResult) {
+						if !result.Landed() {
+							return
+						}
+						// Deactivate first, to cancel old PA.
+						procAura.Deactivate(sim)
+						procAura.Activate(sim)
+					},
+				})*/
+
+			character.GetOrRegisterAura(core.Aura{
+				Label:    name + " Trigger",
+				Duration: core.NeverExpires,
+				OnReset: func(aura *core.Aura, sim *core.Simulation) {
+					aura.Activate(sim)
+				},
+				OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
+					mask := character.GetProcMaskForItem(itemID)
+					if mask == core.ProcMaskUnknown {
 						return
 					}
-					// Deactivate first, to cancel old PA.
-					procAura.Deactivate(sim)
-					procAura.Activate(sim)
+
+					if !result.Landed() || !spell.ProcMask.Matches(core.ProcMaskMelee) {
+						return
+					}
+
+					if ppmm.Proc(sim, spell.ProcMask, name+" Trigger") {
+						procAura.Deactivate(sim)
+						procAura.Activate(sim)
+					}
 				},
 			})
 		})
@@ -911,8 +937,10 @@ func init() {
 		core.NewItemEffect(itemID, func(agent core.Agent) {
 			character := agent.GetCharacter()
 
-			procMask := character.GetProcMaskForItem(itemID)
-			ppmm := character.AutoAttacks.NewPPMManager(2.0, procMask)
+			//procMask := character.GetProcMaskForItem(itemID)
+			//ppmm := character.AutoAttacks.NewPPMManager(2.0, procMask)
+
+			var ppmm core.PPMManager
 
 			procActionID := core.ActionID{ItemID: itemID}
 
@@ -929,11 +957,35 @@ func init() {
 				},
 			})
 
-			character.GetOrRegisterAura(core.Aura{
+			/*
+				character.GetOrRegisterAura(core.Aura{
+					Label:    name,
+					Duration: core.NeverExpires,
+					OnReset: func(aura *core.Aura, sim *core.Simulation) {
+						aura.Activate(sim)
+					},
+					OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
+						if !result.Landed() {
+							return
+						}
+
+						if ppmm.Proc(sim, spell.ProcMask, name) {
+							proc.Cast(sim, result.Target)
+						}
+					},
+				}) */
+
+			aura := character.GetOrRegisterAura(core.Aura{
 				Label:    name,
 				Duration: core.NeverExpires,
 				OnReset: func(aura *core.Aura, sim *core.Simulation) {
-					aura.Activate(sim)
+					mask := character.GetProcMaskForItem(itemID)
+					ppmm = character.AutoAttacks.NewPPMManager(2.0, mask)
+					if mask == core.ProcMaskUnknown {
+						aura.Deactivate(sim)
+					} else {
+						aura.Activate(sim)
+					}
 				},
 				OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 					if !result.Landed() {
@@ -945,6 +997,8 @@ func init() {
 					}
 				},
 			})
+
+			character.ItemSwap.RegisterOnSwapItemForItemEffectWithPPMManager(itemID, 2.0, &ppmm, aura)
 		})
 	})
 

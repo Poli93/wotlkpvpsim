@@ -81,14 +81,17 @@ func (valkyr *ValkyrPet) GetPet() *core.Pet {
 }
 
 func MakeNibelungTriggerAura(agent core.Agent, isHeroic bool) {
-	var auraSpellId, procSpellId int32
+	//var auraSpellId, procSpellId int32
+	var auraSpellId, procSpellId, itemID int32
 
 	if isHeroic {
 		auraSpellId = 71844
 		procSpellId = 71846
+		itemID = 50648
 	} else {
 		auraSpellId = 71843
 		procSpellId = 71845
+		itemID = 49992
 	}
 
 	character := agent.GetCharacter()
@@ -98,7 +101,7 @@ func MakeNibelungTriggerAura(agent core.Agent, isHeroic bool) {
 		Duration: time.Second * 30,
 	})
 
-	core.MakeProcTriggerAura(&character.Unit, core.ProcTrigger{
+	triggerAura := core.MakeProcTriggerAura(&character.Unit, core.ProcTrigger{
 		Name:            "Nibelung Proc",
 		Callback:        core.CallbackOnCastComplete,
 		ProcMask:        core.ProcMaskSpellOrProc,
@@ -126,6 +129,7 @@ func MakeNibelungTriggerAura(agent core.Agent, isHeroic bool) {
 			valkyrAura.Activate(sim)
 		},
 	})
+	character.ItemSwap.RegisterOnSwapItemForItemEffect(itemID, triggerAura)
 }
 
 func ConstructValkyrPets(character *core.Character) {

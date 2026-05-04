@@ -22,7 +22,9 @@ func init() {
 	core.NewItemEffect(49623, func(agent core.Agent) {
 		player := agent.GetCharacter()
 
-		ppmm := player.AutoAttacks.NewPPMManager(12, core.ProcMaskMeleeOrProc)
+		//ppmm := player.AutoAttacks.NewPPMManager(12, core.ProcMaskMeleeOrProc)
+
+		var ppmm core.PPMManager
 
 		chaosBaneAura := player.NewTemporaryStatsAura("Chaos Bane", core.ActionID{SpellID: 73422}, stats.Stats{stats.Strength: 270}, time.Second*10)
 
@@ -59,8 +61,21 @@ func init() {
 			},
 		})
 
-		core.MakePermanent(player.GetOrRegisterAura(core.Aura{
-			Label: "Shadowmourne",
+		//core.MakePermanent(player.GetOrRegisterAura(core.Aura{
+		triggerAura := player.GetOrRegisterAura(core.Aura{
+			Label:    "Shadowmourne",
+			Duration: core.NeverExpires,
+			OnReset: func(aura *core.Aura, sim *core.Simulation) {
+				mask := player.GetProcMaskForItem(49623)
+				//ppmm = player.AutoAttacks.NewPPMManager(12, mask)
+				ppmm = player.AutoAttacks.NewPPMManager(12, core.ProcMaskMeleeOrProc)
+
+				if mask == core.ProcMaskUnknown {
+					aura.Deactivate(sim)
+				} else {
+					aura.Activate(sim)
+				}
+			},
 			OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 				if chaosBaneAura.IsActive() {
 					return
@@ -71,6 +86,20 @@ func init() {
 					stackingAura.AddStack(sim)
 				}
 			},
-		}))
+		}) //)
+
+		player.RegisterOnItemSwap(func(sim *core.Simulation) {
+			mask := player.GetProcMaskForItem(49623)
+			//ppmm = player.AutoAttacks.NewPPMManager(12, mask)
+			ppmm = player.AutoAttacks.NewPPMManager(12, core.ProcMaskMeleeOrProc)
+
+			if mask == core.ProcMaskUnknown {
+				triggerAura.Deactivate(sim)
+				stackingAura.Deactivate(sim)
+				chaosBaneAura.Deactivate(sim)
+			} else {
+				triggerAura.Activate(sim)
+			}
+		})
 	})
 }
