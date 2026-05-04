@@ -617,7 +617,7 @@ func init() {
 				},
 			})
 
-			ppmm := character.AutoAttacks.NewPPMManager(1.0, core.ProcMaskMelee)
+			//ppmm := character.AutoAttacks.NewPPMManager(1.0, core.ProcMaskMelee)
 
 			/*
 				core.MakeProcTriggerAura(&character.Unit, core.ProcTrigger{
@@ -637,28 +637,24 @@ func init() {
 					},
 				})*/
 
-			character.GetOrRegisterAura(core.Aura{
-				Label:    name + " Trigger",
-				Duration: core.NeverExpires,
-				OnReset: func(aura *core.Aura, sim *core.Simulation) {
-					aura.Activate(sim)
-				},
-				OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-					mask := character.GetProcMaskForItem(itemID)
-					if mask == core.ProcMaskUnknown {
+			triggerAura := core.MakeProcTriggerAura(&character.Unit, core.ProcTrigger{
+				Name:     name + " Trigger",
+				Callback: core.CallbackOnSpellHitDealt,
+				ProcMask: core.ProcMaskMelee,
+				PPM:      1,
+				ActionID: core.ActionID{ItemID: itemID},
+
+				Handler: func(sim *core.Simulation, _ *core.Spell, result *core.SpellResult) {
+					if !result.Landed() {
 						return
 					}
-
-					if !result.Landed() || !spell.ProcMask.Matches(core.ProcMaskMelee) {
-						return
-					}
-
-					if ppmm.Proc(sim, spell.ProcMask, name+" Trigger") {
-						procAura.Deactivate(sim)
-						procAura.Activate(sim)
-					}
+					// Deactivate first, to cancel old PA.
+					procAura.Deactivate(sim)
+					procAura.Activate(sim)
 				},
 			})
+
+			character.ItemSwap.RegisterOnSwapItemForItemEffect(itemID, triggerAura)
 		})
 	})
 
