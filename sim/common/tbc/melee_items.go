@@ -21,6 +21,41 @@ func init() {
 			character.AddStat(stats.MeleeHaste, 500)
 		}) */
 
+	core.NewItemEffect(9449, func(agent core.Agent) {
+		character := agent.GetCharacter()
+
+		actionID := core.ActionID{ItemID: 9449}
+
+		aura := character.NewTemporaryStatsAura("Manual Crowd Pummeler Active", actionID, stats.Stats{stats.MeleeHaste: 500, stats.SpellHaste: 500}, time.Second*30)
+
+		spell := character.GetOrRegisterSpell(core.SpellConfig{
+			ActionID: actionID,
+			Flags:    core.SpellFlagNoOnCastComplete,
+			Cast: core.CastConfig{
+				CD: core.Cooldown{
+					Timer:    character.NewTimer(),
+					Duration: time.Minute * 60,
+				},
+			},
+			ApplyEffects: func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
+				aura.Activate(sim)
+			},
+		})
+
+		character.AddMajorCooldown(core.MajorCooldown{
+			Spell:    spell,
+			Priority: core.CooldownPriorityBloodlust,
+			Type:     core.CooldownTypeDPS,
+		})
+
+		character.RegisterOnItemSwap(func(sim *core.Simulation) {
+			mask := character.GetProcMaskForItem(9449)
+			if mask == core.ProcMaskUnknown {
+				aura.Deactivate(sim)
+			}
+		})
+	})
+
 	core.NewItemEffect(19019, func(agent core.Agent) {
 		character := agent.GetCharacter()
 
