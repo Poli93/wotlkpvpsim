@@ -158,7 +158,7 @@ func (garg *GargoylePet) registerGargoyleStrikeSpell() {
 			// Based on log analysis in Warmane, the AI delay fluctuates between ~150ms and ~400ms.
 			//warmaneDelay := time.Duration(sim.Roll(150, 500)) * time.Millisecond
 
-			warmaneDelay := time.Duration(sim.Roll(150, 500)) * time.Millisecond
+			warmaneDelay := time.Duration(sim.Roll(150, 450)) * time.Millisecond
 			totalTurnaround := spell.CurCast.CastTime + warmaneDelay
 
 			// warmane soft cap or DR on casts
