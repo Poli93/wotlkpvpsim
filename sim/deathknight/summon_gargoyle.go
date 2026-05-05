@@ -122,7 +122,7 @@ func (garg *GargoylePet) Initialize() {
 func (garg *GargoylePet) Reset(_ *core.Simulation) {
 }
 
-func (garg *GargoylePet) ExecuteCustomRotation(sim *core.Simulation) 
+func (garg *GargoylePet) ExecuteCustomRotation(sim *core.Simulation) {
 	// leave this so gary doesn't attempt to spell queue
 }
 
@@ -156,7 +156,23 @@ func (garg *GargoylePet) registerGargoyleStrikeSpell() {
 			// pets have no spell queue, and thus suffer from servertick
 			// afaik trinitycore and azerothcore are using 250-400ms, need further research
 			// Based on log analysis in Warmane, the AI delay fluctuates between ~150ms and ~400ms.
-			warmaneDelay := time.Duration(sim.Roll(150, 400)) * time.Millisecond
+			//warmaneDelay := time.Duration(sim.Roll(150, 500)) * time.Millisecond
+
+			warmaneDelay := time.Duration(sim.Roll(150, 500)) * time.Millisecond
+			totalTurnaround := spell.CurCast.CastTime + warmaneDelay
+
+			// warmane soft cap or DR on casts
+			// As cast speed exceeds 1.0s, the server update loop struggles to keep up.
+			// This compresses the turnaround time asymptotically, allowing rare 34-35 casts
+			// with perfect RNG, but mathematically restricting the average to ~32-33 casts.
+			threshold := time.Millisecond * 1000
+			if totalTurnaround < threshold {
+				speedExcess := threshold - totalTurnaround
+				compressedExcess := time.Duration(float64(speedExcess) * 0.50)
+				totalTurnaround = threshold - compressedExcess
+
+				warmaneDelay = totalTurnaround - spell.CurCast.CastTime
+			}
 
 			core.StartDelayedAction(sim, core.DelayedActionOptions{
 				DoAt:     sim.CurrentTime + warmaneDelay,
