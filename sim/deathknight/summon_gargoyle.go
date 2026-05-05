@@ -103,24 +103,7 @@ func (dk *Deathknight) NewGargoyle() *GargoylePet {
 
 	gargoyle.OnPetEnable = func(sim *core.Simulation) {
 		gargoyle.PseudoStats.CastSpeedMultiplier = 1 // guardians are not affected by raid buffs
-		//gargoyle.PseudoStats.MeleeHasteRatingPerHastePercent = dk.PseudoStats.MeleeHasteRatingPerHastePercent // fix for gary?
 		gargoyle.MultiplyCastSpeed(dk.PseudoStats.MeleeSpeedMultiplier)
-
-		// "Nerfed Gargoyle" dynamically updates with owner's haste and melee speed
-		// revert gargoyle dynamic haste for 3.3.5
-		/*
-			gargoyle.EnableDynamicMeleeSpeed(func(amount float64) {
-				gargoyle.MultiplyCastSpeed(amount)
-			})
-
-
-			// revert gargoyle dynamic haste for 3.3.5
-
-			gargoyle.EnableDynamicStats(func(ownerStats stats.Stats) stats.Stats {
-				return stats.Stats{
-					stats.SpellHaste: ownerStats[stats.MeleeHaste] * PetSpellHasteScale,
-				}
-			}) */
 	}
 
 	dk.AddPet(gargoyle)
@@ -139,9 +122,8 @@ func (garg *GargoylePet) Initialize() {
 func (garg *GargoylePet) Reset(_ *core.Simulation) {
 }
 
-// fixed using Gargoyle Strike in ExecuteCustomRotation
-func (garg *GargoylePet) ExecuteCustomRotation(sim *core.Simulation) {
-	garg.GargoyleStrike.Cast(sim, garg.CurrentTarget)
+func (garg *GargoylePet) ExecuteCustomRotation(sim *core.Simulation) 
+	// leave this so gary doesn't attempt to spell queue
 }
 
 func (garg *GargoylePet) registerGargoyleStrikeSpell() {
@@ -157,10 +139,7 @@ func (garg *GargoylePet) registerGargoyleStrikeSpell() {
 			DefaultCast: core.Cast{
 				CastTime: time.Millisecond * 2000,
 			},
-			CD: core.Cooldown{
-				Timer:    garg.NewTimer(),
-				Duration: 400 * time.Millisecond,
-			},
+			// removed static 400ms hackfix
 		},
 
 		DamageMultiplier: 1,
@@ -173,17 +152,21 @@ func (garg *GargoylePet) registerGargoyleStrikeSpell() {
 
 			spell.DealDamage(sim, result)
 
-			// reverted StartDelayedAction in the meantime and using a 400ms CD hackfix instead
-			/*
-				core.StartDelayedAction(sim, core.DelayedActionOptions{
-					DoAt:     sim.CurrentTime + time.Millisecond*400,
-					Priority: core.ActionPriorityAuto,
-					OnAction: func(_ *core.Simulation) {
-						if garg.IsEnabled() {
-							garg.GargoyleStrike.Cast(sim, garg.CurrentTarget)
-						}
-					},
-				}) */
+			// implement warmane delay:
+			// pets have no spell queue, and thus suffer from servertick
+			// afaik trinitycore and azerothcore are using 250-400ms, need further research
+			// Based on log analysis in Warmane, the AI delay fluctuates between ~150ms and ~400ms.
+			warmaneDelay := time.Duration(sim.Roll(150, 400)) * time.Millisecond
+
+			core.StartDelayedAction(sim, core.DelayedActionOptions{
+				DoAt:     sim.CurrentTime + warmaneDelay,
+				Priority: core.ActionPriorityAuto,
+				OnAction: func(_ *core.Simulation) {
+					if garg.IsEnabled() {
+						garg.GargoyleStrike.Cast(sim, garg.CurrentTarget)
+					}
+				},
+			})
 		},
 	})
 }
