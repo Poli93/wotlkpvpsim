@@ -158,21 +158,21 @@ func (garg *GargoylePet) registerGargoyleStrikeSpell() {
 			// Based on log analysis in Warmane, the AI delay fluctuates between ~150ms and ~400ms.
 			//warmaneDelay := time.Duration(sim.Roll(150, 500)) * time.Millisecond
 
-			warmaneDelay := time.Duration(sim.Roll(150, 450)) * time.Millisecond
-			totalTurnaround := spell.CurCast.CastTime + warmaneDelay
+			warmaneDelay := time.Duration(sim.Roll(0, 600)) * time.Millisecond
+			//totalTurnaround := spell.CurCast.CastTime + warmaneDelay
 
 			// warmane soft cap or DR on casts
 			// As cast speed exceeds 1.0s, the server update loop struggles to keep up.
 			// This compresses the turnaround time asymptotically, allowing rare 34-35 casts
 			// with perfect RNG, but mathematically restricting the average to ~32-33 casts.
-			threshold := time.Millisecond * 1000
-			if totalTurnaround < threshold {
-				speedExcess := threshold - totalTurnaround
-				compressedExcess := time.Duration(float64(speedExcess) * 0.50)
-				totalTurnaround = threshold - compressedExcess
+			//threshold := time.Millisecond * 1000
+			//if totalTurnaround < threshold {
+			//	speedExcess := threshold - totalTurnaround
+			//	compressedExcess := time.Duration(float64(speedExcess) * 0.50)
+			//	totalTurnaround = threshold - compressedExcess
 
-				warmaneDelay = totalTurnaround - spell.CurCast.CastTime
-			}
+			//	warmaneDelay = totalTurnaround - spell.CurCast.CastTime
+			//}
 
 			core.StartDelayedAction(sim, core.DelayedActionOptions{
 				DoAt:     sim.CurrentTime + warmaneDelay,
