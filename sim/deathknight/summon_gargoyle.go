@@ -1,6 +1,7 @@
 package deathknight
 
 import (
+	//"math/rand"
 	"time"
 
 	"github.com/wowsims/wotlk/sim/core"
@@ -48,7 +49,9 @@ func (dk *Deathknight) registerSummonGargoyleCD() {
 				Priority:     core.ActionPriorityAuto,
 				OnAction: func(s *core.Simulation) {
 					dk.OnGargoyleStartFirstCast()
-					dk.Gargoyle.GargoyleStrike.Cast(sim, dk.CurrentTarget)
+					dk.Gargoyle.nextUpdate = s.CurrentTime
+					dk.Gargoyle.ExecuteCustomRotation(s)
+					//dk.Gargoyle.GargoyleStrike.Cast(sim, dk.CurrentTarget)
 				},
 			}
 			sim.AddPendingAction(&pa)
@@ -72,6 +75,7 @@ type GargoylePet struct {
 	dkOwner *Deathknight
 
 	GargoyleStrike *core.Spell
+	nextUpdate     time.Duration
 }
 
 func (dk *Deathknight) NewGargoyle() *GargoylePet {
@@ -120,10 +124,39 @@ func (garg *GargoylePet) Initialize() {
 }
 
 func (garg *GargoylePet) Reset(_ *core.Simulation) {
+	garg.nextUpdate = 0
 }
 
 func (garg *GargoylePet) ExecuteCustomRotation(sim *core.Simulation) {
-	// leave this so gary doesn't attempt to spell queue
+	// If the current time hasn't reached our scheduled next update, it means the cast finished and we are currently simulating server lag.
+	if sim.CurrentTime < garg.nextUpdate {
+		garg.WaitUntil(sim, garg.nextUpdate)
+		return
+	}
+
+	success := garg.GargoyleStrike.Cast(sim, garg.CurrentTarget)
+	if success {
+		// triangular distribution based on empirical histogram percentages.
+		chance := sim.RandomFloat("Gargoyle Delay")
+		var delay float64
+
+		if chance <= 0.01 {
+			delay = sim.Roll(0, 200)
+
+		} else if chance <= 0.95 {
+			delay = sim.Roll(150, 250) + sim.Roll(150, 250)
+
+		} else {
+			delay = sim.Roll(500, 650)
+		}
+
+		warmaneDelay := time.Duration(delay) * time.Millisecond
+
+		garg.nextUpdate = sim.CurrentTime + garg.GargoyleStrike.CurCast.CastTime + warmaneDelay
+
+	} else {
+		garg.WaitUntil(sim, sim.CurrentTime+time.Millisecond*100)
+	}
 }
 
 func (garg *GargoylePet) registerGargoyleStrikeSpell() {
@@ -158,8 +191,49 @@ func (garg *GargoylePet) registerGargoyleStrikeSpell() {
 			// Based on log analysis in Warmane, the AI delay fluctuates between ~150ms and ~400ms.
 			//warmaneDelay := time.Duration(sim.Roll(150, 500)) * time.Millisecond
 
-			warmaneDelay := time.Duration(sim.Roll(200, 600)) * time.Millisecond
+			//warmaneDelay := time.Duration(sim.Roll(200, 600)) * time.Millisecond
+			// triangular distribution random delay
+			// triangular distribution centered around 0-600ms
+			//delay1 := sim.Roll(0, 300)
+			//delay2 := sim.Roll(0, 300)
+
+			// triangular distribution centered around 200-400ms
+			//delay1 := sim.Roll(100, 250)
+			//delay2 := sim.Roll(100, 250)
+
+			//warmaneDelay := time.Duration(delay1 + delay2) * time.Millisecond
 			//totalTurnaround := spell.CurCast.CastTime + warmaneDelay
+
+			// Generate a normally distributed random delay.
+			// StdDev: 75ms (Controls the spread. 99% of casts will fall between 164ms and 614ms)
+			//delay := rand.NormFloat64() * 75.0 + 389.0
+
+			// Clamp the extreme edge cases exactly to the histogram's bounds
+			//if delay < 0 {
+			//	delay = 0
+			//} else if delay > 600 {
+			//	delay = 600
+			//}
+
+			// triangular distribution based on empirical histogram percentages.
+			/*
+				chance := sim.RandomFloat("Gargoyle Delay")
+				var delay float64
+
+				if chance <= 0.01 {
+					delay = sim.Roll(0, 200)
+
+				} else if chance <= 0.95 {
+					delay = sim.Roll(150, 250) + sim.Roll(150, 250)
+
+				} else {
+					delay = sim.Roll(500, 650)
+				}
+
+				warmaneDelay := time.Duration(delay) * time.Millisecond
+			*/
+
+			//warmaneDelay := time.Duration(delay) * time.Millisecond
 
 			// warmane soft cap or DR on casts
 			// As cast speed exceeds 1.0s, the server update loop struggles to keep up.
@@ -174,15 +248,16 @@ func (garg *GargoylePet) registerGargoyleStrikeSpell() {
 			//	warmaneDelay = totalTurnaround - spell.CurCast.CastTime
 			//}
 
-			core.StartDelayedAction(sim, core.DelayedActionOptions{
-				DoAt:     sim.CurrentTime + warmaneDelay,
-				Priority: core.ActionPriorityAuto,
-				OnAction: func(_ *core.Simulation) {
-					if garg.IsEnabled() {
-						garg.GargoyleStrike.Cast(sim, garg.CurrentTarget)
-					}
-				},
-			})
+			/*
+				core.StartDelayedAction(sim, core.DelayedActionOptions{
+					DoAt:     sim.CurrentTime + warmaneDelay,
+					Priority: core.ActionPriorityAuto,
+					OnAction: func(_ *core.Simulation) {
+						if garg.IsEnabled() {
+							garg.GargoyleStrike.Cast(sim, garg.CurrentTarget)
+						}
+					},
+				}) */
 		},
 	})
 }
