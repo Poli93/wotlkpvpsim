@@ -127,6 +127,7 @@ func (garg *GargoylePet) Reset(_ *core.Simulation) {
 	garg.nextUpdate = 0
 }
 
+/*
 func (garg *GargoylePet) ExecuteCustomRotation(sim *core.Simulation) {
 	// If the current time hasn't reached our scheduled next update, it means the cast finished and we are currently simulating server lag.
 	if sim.CurrentTime < garg.nextUpdate {
@@ -146,6 +147,28 @@ func (garg *GargoylePet) ExecuteCustomRotation(sim *core.Simulation) {
 		} else {
 			delay = sim.Roll(100, 300) + sim.Roll(100, 300)
 		}
+
+		warmaneDelay := time.Duration(delay) * time.Millisecond
+
+		garg.nextUpdate = sim.CurrentTime + garg.GargoyleStrike.CurCast.CastTime + warmaneDelay
+
+	} else {
+		garg.WaitUntil(sim, sim.CurrentTime+time.Millisecond*100)
+	}
+} */
+
+func (garg *GargoylePet) ExecuteCustomRotation(sim *core.Simulation) {
+	// If the current time hasn't reached our scheduled next update,
+	// it means the cast finished and we are currently simulating server lag.
+	if sim.CurrentTime < garg.nextUpdate {
+		garg.WaitUntil(sim, garg.nextUpdate)
+		return
+	}
+
+	success := garg.GargoyleStrike.Cast(sim, garg.CurrentTarget)
+	if success {
+		//triangular distribution strictly bounded between 200ms and 550ms.
+		delay := float64(sim.Roll(100, 300) + sim.Roll(100, 300))
 
 		warmaneDelay := time.Duration(delay) * time.Millisecond
 
