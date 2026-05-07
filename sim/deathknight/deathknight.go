@@ -406,7 +406,8 @@ func NewDeathknight(character *core.Character, inputs DeathknightInputs, talents
 
 	dk.Ghoul = dk.NewGhoulPet(dk.Talents.MasterOfGhouls)
 	dk.OnGargoyleStartFirstCast = func() {}
-	dk.GargoyleSummonDelay = time.Millisecond * 2500
+	dk.GargoyleSummonDelay = time.Millisecond * 2750 // changed to 2.75 seconds to shave off some seconds from gargoyle's departure
+	//dk.GargoyleSummonDelay = time.Millisecond * 2500
 
 	dk.ArmyGhoul = make([]*GhoulPet, 8)
 	for i := 0; i < 8; i++ {

@@ -143,11 +143,8 @@ func (garg *GargoylePet) ExecuteCustomRotation(sim *core.Simulation) {
 		if chance <= 0.01 {
 			delay = sim.Roll(0, 200)
 
-		} else if chance <= 0.95 {
-			delay = sim.Roll(150, 250) + sim.Roll(150, 250)
-
 		} else {
-			delay = sim.Roll(500, 650)
+			delay = sim.Roll(100, 300) + sim.Roll(100, 300)
 		}
 
 		warmaneDelay := time.Duration(delay) * time.Millisecond
