@@ -981,15 +981,15 @@ dps_results: {
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Deadly OH Deadly-fan_aoe-FullBuffs-LongMultiTarget"
  value: {
-  dps: 21081.8516
-  tps: 14968.11464
+  dps: 21178.66275
+  tps: 15036.85055
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Deadly OH Deadly-fan_aoe-FullBuffs-LongSingleTarget"
  value: {
-  dps: 3511.43176
-  tps: 2493.11655
+  dps: 3543.32188
+  tps: 2515.75853
  }
 }
 dps_results: {
@@ -1149,15 +1149,15 @@ dps_results: {
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Deadly OH Instant-fan_aoe-FullBuffs-LongMultiTarget"
  value: {
-  dps: 22610.47275
-  tps: 16053.43565
+  dps: 22873.658
+  tps: 16240.29718
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Deadly OH Instant-fan_aoe-FullBuffs-LongSingleTarget"
  value: {
-  dps: 4593.05056
-  tps: 3261.0659
+  dps: 4635.61158
+  tps: 3291.28422
  }
 }
 dps_results: {
@@ -1317,15 +1317,15 @@ dps_results: {
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Instant OH Deadly-fan_aoe-FullBuffs-LongMultiTarget"
  value: {
-  dps: 25242.96447
-  tps: 17922.50477
+  dps: 25376.11327
+  tps: 18017.04042
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Instant OH Deadly-fan_aoe-FullBuffs-LongSingleTarget"
  value: {
-  dps: 5011.85921
-  tps: 3558.42004
+  dps: 5060.23055
+  tps: 3592.76369
  }
 }
 dps_results: {
@@ -1485,15 +1485,15 @@ dps_results: {
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Instant OH Instant-fan_aoe-FullBuffs-LongMultiTarget"
  value: {
-  dps: 18776.25256
-  tps: 13331.13932
+  dps: 18853.63078
+  tps: 13386.07785
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Instant OH Instant-fan_aoe-FullBuffs-LongSingleTarget"
  value: {
-  dps: 4187.70433
-  tps: 2973.27008
+  dps: 4223.88468
+  tps: 2998.95812
  }
 }
 dps_results: {
@@ -1653,15 +1653,15 @@ dps_results: {
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Deadly OH Deadly-fan_aoe-FullBuffs-LongMultiTarget"
  value: {
-  dps: 21245.21847
-  tps: 15084.10511
+  dps: 21337.92156
+  tps: 15149.92431
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Deadly OH Deadly-fan_aoe-FullBuffs-LongSingleTarget"
  value: {
-  dps: 3542.72788
-  tps: 2515.33679
+  dps: 3574.74745
+  tps: 2538.07069
  }
 }
 dps_results: {
@@ -1821,15 +1821,15 @@ dps_results: {
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Deadly OH Instant-fan_aoe-FullBuffs-LongMultiTarget"
  value: {
-  dps: 22785.9978
-  tps: 16178.05844
+  dps: 23037.97012
+  tps: 16356.95878
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Deadly OH Instant-fan_aoe-FullBuffs-LongSingleTarget"
  value: {
-  dps: 4632.75973
-  tps: 3289.25941
+  dps: 4674.15513
+  tps: 3318.65014
  }
 }
 dps_results: {
@@ -1989,15 +1989,15 @@ dps_results: {
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Instant OH Deadly-fan_aoe-FullBuffs-LongMultiTarget"
  value: {
-  dps: 25418.20822
-  tps: 18046.92784
+  dps: 25570.88924
+  tps: 18155.33136
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Instant OH Deadly-fan_aoe-FullBuffs-LongSingleTarget"
  value: {
-  dps: 5053.78939
-  tps: 3588.19046
+  dps: 5104.00131
+  tps: 3623.84093
  }
 }
 dps_results: {
@@ -2157,15 +2157,15 @@ dps_results: {
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Instant OH Instant-fan_aoe-FullBuffs-LongMultiTarget"
  value: {
-  dps: 18915.22045
-  tps: 13429.80652
+  dps: 19007.30224
+  tps: 13495.18459
  }
 }
 dps_results: {
  key: "TestCombat-Settings-Orc-p1_combat-MH Instant OH Instant-fan_aoe-FullBuffs-LongSingleTarget"
  value: {
-  dps: 4225.06444
-  tps: 2999.79575
+  dps: 4261.8342
+  tps: 3025.90228
  }
 }
 dps_results: {
