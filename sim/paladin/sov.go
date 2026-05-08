@@ -172,7 +172,10 @@ func (paladin *Paladin) registerSealOfVengeanceSpellAndAura() {
 
 		OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			// Don't proc on misses or our own procs.
-			if !result.Landed() || spell == dotSpell || spell == onJudgementProc || spell == onSpecialOrSwingProc {
+			// added also don't proc on Hammer of Wrath to fit Warmane
+			// https://github.com/ClassicWoWCommunity/mop-classic-bugs/issues/625
+			// https://github.com/ClassicWoWCommunity/mop-classic-bugs/issues/538
+			if !result.Landed() || spell == dotSpell || spell == onJudgementProc || spell == onSpecialOrSwingProc || spell == paladin.HammerOfWrath {
 				return
 			}
 
@@ -203,7 +206,7 @@ func (paladin *Paladin) registerSealOfVengeanceSpellAndAura() {
 				// https://github.com/ClassicWoWCommunity/mop-classic-bugs/issues/538
 				// https://github.com/ClassicWoWCommunity/mop-classic-bugs/issues/625
 				//paladin.HammerOfWrath, // Hammer of Wrath can't proc SoV/SoC in 3.3.5 but could in 3.4.5
-				paladin.ShieldOfRighteousness,
+				//paladin.ShieldOfRighteousness,
 			}
 			isApplicableSpell := false
 			for _, validSpell := range dotApplicableSpells {

@@ -131,7 +131,10 @@ func (paladin *Paladin) registerSealOfCommandSpellAndAura() {
 			}
 
 			// Don't proc on misses or our own procs.
-			if !result.Landed() || spell == onJudgementProc || spell.SameAction(onSpecialOrSwingActionID) {
+			// added also don't proc on Hammer of Wrath to fit Warmane
+			// https://github.com/ClassicWoWCommunity/mop-classic-bugs/issues/625
+			// https://github.com/ClassicWoWCommunity/mop-classic-bugs/issues/538
+			if !result.Landed() || spell == onJudgementProc || spell.SameAction(onSpecialOrSwingActionID) || spell == paladin.HammerOfWrath {
 				return
 			}
 

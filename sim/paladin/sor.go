@@ -80,7 +80,10 @@ func (paladin *Paladin) registerSealOfRighteousnessSpellAndAura() {
 
 		OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			// Don't proc on misses or our own procs.
-			if !result.Landed() || spell.SpellID == onJudgementProc.SpellID || spell.SpellID == onSpecialOrSwingProc.SpellID {
+			// added also don't proc on Hammer of Wrath to fit Warmane
+			// https://github.com/ClassicWoWCommunity/mop-classic-bugs/issues/625
+			// https://github.com/ClassicWoWCommunity/mop-classic-bugs/issues/538
+			if !result.Landed() || spell.SpellID == onJudgementProc.SpellID || spell.SpellID == onSpecialOrSwingProc.SpellID || spell == paladin.HammerOfWrath {
 				return
 			}
 
