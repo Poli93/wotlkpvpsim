@@ -32,6 +32,23 @@ func TestBalance(t *testing.T) {
 	}))
 }
 
+func TestBalancePhase2(t *testing.T) {
+	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
+		Class: proto.Class_ClassDruid,
+		Race:  proto.Race_RaceTauren,
+
+		GearSet:     core.GetGearSet("../../../ui/balance_druid/gear_sets", "p2"),
+		Talents:     StandardTalents,
+		Glyphs:      StandardGlyphs,
+		Consumes:    FullConsumes,
+		SpecOptions: core.SpecOptionsCombo{Label: "Default", SpecOptions: PlayerOptionsAdaptive},
+
+		Rotation: core.GetAplRotation("../../../ui/balance_druid/apls", "p4_focus_glyph"),
+
+		ItemFilter: ItemFilter,
+	}))
+}
+
 func TestBalancePhase3(t *testing.T) {
 	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
 		Class: proto.Class_ClassDruid,
