@@ -29,7 +29,8 @@ func (druid *Druid) registerInsectSwarmSpell() {
 				druid.Starfire.CastTimeMultiplier += 1
 			},
 			OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-				if druid.Starfire.IsEqual(spell) && (druid.Starfire.CurCast.CastTime < (10*time.Second - aura.RemainingDuration(sim))) {
+				//if druid.Starfire.IsEqual(spell) && (druid.Starfire.CurCast.CastTime < (10*time.Second - aura.RemainingDuration(sim))) {
+				if druid.Starfire.IsEqual(spell) && (druid.Starfire.CurCast.CastTime <= (10*time.Second - aura.RemainingDuration(sim))) {
 					aura.Deactivate(sim)
 				}
 			},
