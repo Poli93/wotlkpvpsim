@@ -382,6 +382,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecHunter, {
 			talents: Presets.BeastMasteryTalents.data,
 			specOptions: Presets.BMDefaultOptions,
 			consumes: Presets.DefaultConsumes,
+			otherDefaults: Presets.OtherDefaults,
 			defaultFactionRaces: {
 				[Faction.Unknown]: Race.RaceUnknown,
 				[Faction.Alliance]: Race.RaceNightElf,
@@ -412,6 +413,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecHunter, {
 			talents: Presets.MarksmanTalents.data,
 			specOptions: Presets.DefaultOptions,
 			consumes: Presets.DefaultConsumes,
+			otherDefaults: Presets.OtherDefaults,
 			defaultFactionRaces: {
 				[Faction.Unknown]: Race.RaceUnknown,
 				[Faction.Alliance]: Race.RaceNightElf,
@@ -442,6 +444,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecHunter, {
 			talents: Presets.SurvivalTalents.data,
 			specOptions: Presets.DefaultOptions,
 			consumes: Presets.DefaultConsumes,
+			otherDefaults: Presets.OtherDefaults,
 			defaultFactionRaces: {
 				[Faction.Unknown]: Race.RaceUnknown,
 				[Faction.Alliance]: Race.RaceNightElf,
