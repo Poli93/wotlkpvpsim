@@ -235,7 +235,8 @@ func init() {
 			OnReset: func(aura *core.Aura, sim *core.Simulation) {
 				// init for swaps
 				mask := character.GetProcMaskForItem(29996)
-				pppm = character.AutoAttacks.NewPPMManager(1.0, mask)
+				// changed from 1 ppm to 5.8 to fit Warmane
+				pppm = character.AutoAttacks.NewPPMManager(5.8, mask)
 				if mask == core.ProcMaskUnknown {
 					aura.Deactivate(sim)
 				} else {
@@ -257,7 +258,8 @@ func init() {
 				}
 			},
 		})
-		character.ItemSwap.RegisterOnSwapItemForItemEffectWithPPMManager(29996, 1.0, &pppm, aura)
+		// changed from 1 ppm to 5.8 to fit Warmane
+		character.ItemSwap.RegisterOnSwapItemForItemEffectWithPPMManager(29996, 5.8, &pppm, aura)
 	})
 
 	core.NewItemEffect(31193, func(agent core.Agent) {
@@ -429,7 +431,8 @@ func init() {
 			OnReset: func(aura *core.Aura, sim *core.Simulation) {
 				// init for swaps
 				mask := character.GetProcMaskForItem(12590)
-				ppmm = character.AutoAttacks.NewPPMManager(1.0, mask)
+				// changed from 1 ppm to 1.5 to fit Warmane
+				ppmm = character.AutoAttacks.NewPPMManager(1.5, mask)
 				if mask == core.ProcMaskUnknown {
 					aura.Deactivate(sim)
 				} else {
@@ -446,7 +449,8 @@ func init() {
 				}
 			},
 		})
-		character.ItemSwap.RegisterOnSwapItemForItemEffectWithPPMManager(12590, 1.0, &ppmm, aura)
+		// changed from 1 ppm to 1.5 to fit Warmane
+		character.ItemSwap.RegisterOnSwapItemForItemEffectWithPPMManager(12590, 1.5, &ppmm, aura)
 	})
 
 	core.AddEffectsToTest = true
