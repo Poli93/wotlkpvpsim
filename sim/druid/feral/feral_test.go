@@ -46,6 +46,21 @@ func TestFeral(t *testing.T) {
 	}))
 }
 
+func TestFeralBearweaveTalents(t *testing.T) {
+	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
+		Class: proto.Class_ClassDruid,
+		Race:  proto.Race_RaceTauren,
+
+		GearSet:     core.GetGearSet("../../../ui/feral_druid/gear_sets", "p1"),
+		Talents:     BearweaveTalents,
+		Glyphs:      StandardGlyphs,
+		Consumes:    FullConsumes,
+		SpecOptions: core.SpecOptionsCombo{Label: "Bearweave", SpecOptions: PlayerOptionsBearweave},
+		Rotation:    core.GetAplRotation("../../../ui/feral_druid/apls", "default"),
+		ItemFilter:  FeralItemFilter,
+	}))
+}
+
 func TestFeralApl(t *testing.T) {
 	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
 		Class: proto.Class_ClassDruid,
@@ -106,6 +121,7 @@ func BenchmarkSimulate(b *testing.B) {
 }
 
 var StandardTalents = "-503202132322010053120230310511-205503012"
+var BearweaveTalents = "-513202132322010053100330310511-205503012"
 var StandardGlyphs = &proto.Glyphs{
 	//Major1: int32(proto.DruidMajorGlyph_GlyphOfOmenOfClarity),
 	Major1: int32(proto.DruidMajorGlyph_GlyphOfRip),
