@@ -57,6 +57,7 @@ func (cat *FeralDruid) NextRotationAction(sim *core.Simulation, kickAt time.Dura
 	sim.AddPendingAction(cat.rotationAction)
 }
 
+/*
 func (cat *FeralDruid) checkReplaceMaul(sim *core.Simulation, mhSwingSpell *core.Spell) *core.Spell {
 	curRage := cat.CurrentRage()
 	mangleOnCD := !cat.MangleBear.IsReady(sim)
@@ -64,6 +65,61 @@ func (cat *FeralDruid) checkReplaceMaul(sim *core.Simulation, mhSwingSpell *core
 	//	cat.MaulQueueSpell.Cast(sim, cat.CurrentTarget)
 	//}
 	if (curRage >= 20 || (curRage >= 15 && mangleOnCD)) && cat.MaulQueueSpell.CanCast(sim, cat.CurrentTarget) {
+		cat.MaulQueueSpell.Cast(sim, cat.CurrentTarget)
+	}
+
+	return cat.TryMaul(sim, mhSwingSpell)
+} */
+
+// Ported from https://github.com/NerdEgghead/WOTLK_cat_sim
+func (cat *FeralDruid) checkReplaceMaul(sim *core.Simulation, mhSwingSpell *core.Spell) *core.Spell {
+	// If we will have enough time and Energy leeway to stay in
+	// Dire Bear Form once the GCD expires, then only Maul if we
+	// will be left with enough Rage to cast Mangle or Lacerate
+	// on that global.
+	curRage := cat.CurrentRage()
+
+	if !cat.MaulQueueSpell.CanCast(sim, cat.CurrentTarget) {
+		return cat.TryMaul(sim, mhSwingSpell)
+	}
+
+	maulRageThresh := 10.0
+	gcdTimeToRdy := cat.GCD.TimeToReady(sim)
+
+	furorCap := min(20.0*float64(cat.Talents.Furor), 85.0)
+	energyLeeway := furorCap - 15.0 - float64((gcdTimeToRdy+cat.latency)/core.EnergyTickDuration)
+	shiftNext := cat.CurrentEnergy() > energyLeeway
+
+	ripDot := cat.Rip.CurDot()
+	ripRefreshPending := ripDot != nil && ripDot.IsActive() && (ripDot.RemainingDuration(sim) < sim.GetRemainingDuration()-time.Second*10)
+	if ripRefreshPending {
+		shiftNext = shiftNext || (ripDot.RemainingDuration(sim) < (gcdTimeToRdy + time.Second*3))
+	}
+
+	lacerateDot := cat.Lacerate.CurDot()
+	lacerateNext := false
+	mangleNext := false
+
+	isLacerateWeaving := cat.Rotation.BearweaveType == proto.FeralDruid_Rotation_Lacerate
+
+	if isLacerateWeaving {
+		lacerateLeeway := cat.Rotation.LacerateTime + gcdTimeToRdy
+		lacerateNext = lacerateDot == nil || !lacerateDot.IsActive() || (lacerateDot.GetStacks() < 5) || (lacerateDot.RemainingDuration(sim) <= lacerateLeeway)
+		mangleNext = cat.MangleBear.IsReady(sim) && !lacerateNext && (!cat.bleedAura.IsActive() || (cat.bleedAura.RemainingDuration(sim) < gcdTimeToRdy+time.Second*3) || (sim.CurrentTime-cat.lastShift < time.Duration(1500*time.Millisecond)))
+	} else {
+		mangleNext = cat.MangleBear.TimeToReady(sim) < gcdTimeToRdy
+		lacerateNext = lacerateDot != nil && lacerateDot.IsActive() && (lacerateDot.GetStacks() < 5 || lacerateDot.RemainingDuration(sim) < gcdTimeToRdy+(time.Second*4))
+	}
+
+	if shiftNext {
+		maulRageThresh = 10.0
+	} else if mangleNext {
+		maulRageThresh += cat.MangleBear.DefaultCast.Cost
+	} else if lacerateNext {
+		maulRageThresh += cat.Lacerate.DefaultCast.Cost
+	}
+
+	if curRage >= maulRageThresh {
 		cat.MaulQueueSpell.Cast(sim, cat.CurrentTarget)
 	}
 

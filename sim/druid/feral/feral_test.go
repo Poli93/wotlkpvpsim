@@ -227,6 +227,7 @@ var PlayerOptionsBearweave = &proto.Player_FeralDruid{
 		Rotation: &proto.FeralDruid_Rotation{
 			RotationType:       proto.FeralDruid_Rotation_SingleTarget,
 			BearWeaveType:      proto.FeralDruid_Rotation_Lacerate,
+			Powerbear:          true,
 			UseRake:            true,
 			UseBite:            true,
 			MinCombosForRip:    5,
