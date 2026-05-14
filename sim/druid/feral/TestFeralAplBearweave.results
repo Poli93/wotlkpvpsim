@@ -1,0 +1,1008 @@
+character_stats_results: {
+ key: "TestFeralAplBearweave-CharacterStats-Default"
+ value: {
+  final_stats: 491.18916
+  final_stats: 2166.94104
+  final_stats: 2122.34154
+  final_stats: 385.33968
+  final_stats: 394.85424
+  final_stats: 500
+  final_stats: 125
+  final_stats: 230
+  final_stats: 1296.66126
+  final_stats: 462
+  final_stats: 0
+  final_stats: 12414.26043
+  final_stats: 230
+  final_stats: 3121.46682
+  final_stats: 462
+  final_stats: 601
+  final_stats: 214.97496
+  final_stats: 8996.0952
+  final_stats: 0
+  final_stats: 0
+  final_stats: 11084.38208
+  final_stats: 3304.4
+  final_stats: 0
+  final_stats: 0
+  final_stats: 0
+  final_stats: 2049.33878
+  final_stats: 0
+  final_stats: 0
+  final_stats: 28831.2654
+  final_stats: 75
+  final_stats: 75
+  final_stats: 75
+  final_stats: 75
+  final_stats: 130
+  final_stats: 0
+  final_stats: 0
+  final_stats: 0
+  final_stats: 0
+  final_stats: 0
+  final_stats: 0
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-Althor'sAbacus-50359"
+ value: {
+  dps: 9739.84617
+  tps: 10845.62258
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-Althor'sAbacus-50366"
+ value: {
+  dps: 9739.84617
+  tps: 10845.62258
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-AshtongueTalismanofEquilibrium-32486"
+ value: {
+  dps: 9767.38086
+  tps: 10857.37845
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-AustereEarthsiegeDiamond"
+ value: {
+  dps: 9960.50921
+  tps: 11083.37613
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-Bandit'sInsignia-40371"
+ value: {
+  dps: 9924.79866
+  tps: 11025.73108
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-BaubleofTrueBlood-50354"
+ value: {
+  dps: 9739.84617
+  tps: 10843.02742
+  hps: 91.11951
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-BaubleofTrueBlood-50726"
+ value: {
+  dps: 9739.84617
+  tps: 10842.7321
+  hps: 91.11951
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-BeamingEarthsiegeDiamond"
+ value: {
+  dps: 9982.05979
+  tps: 11124.72933
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-BlessedRegaliaofUndeadCleansing"
+ value: {
+  dps: 7685.29605
+  tps: 8696.3926
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-BracingEarthsiegeDiamond"
+ value: {
+  dps: 9960.50921
+  tps: 10862.25567
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-BrutalGladiator'sIdolofResolve-35019"
+ value: {
+  dps: 10025.23378
+  tps: 11112.48125
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-ChaoticSkyflareDiamond"
+ value: {
+  dps: 10213.51926
+  tps: 11374.52313
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-CorpseTongueCoin-50349"
+ value: {
+  dps: 9739.84617
+  tps: 10845.62258
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-CorpseTongueCoin-50352"
+ value: {
+  dps: 9739.84617
+  tps: 10845.62258
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-CorrodedSkeletonKey-50356"
+ value: {
+  dps: 9739.84617
+  tps: 10845.62258
+  hps: 64
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-DarkmoonCard:Berserker!-42989"
+ value: {
+  dps: 9883.95147
+  tps: 10965.3864
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-DarkmoonCard:Death-42990"
+ value: {
+  dps: 9916.97962
+  tps: 11039.1341
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-DarkmoonCard:Greatness-44255"
+ value: {
+  dps: 9899.53567
+  tps: 10948.51084
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-DeadlyGladiator'sIdolofResolve-42588"
+ value: {
+  dps: 10048.88804
+  tps: 11148.61665
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-Death'sChoice-47464"
+ value: {
+  dps: 10223.54675
+  tps: 11372.17442
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-DeathKnight'sAnguish-38212"
+ value: {
+  dps: 9828.09459
+  tps: 10932.7477
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-Deathbringer'sWill-50362"
+ value: {
+  dps: 10350.50334
+  tps: 11483.55656
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-Deathbringer'sWill-50363"
+ value: {
+  dps: 10420.86017
+  tps: 11540.30166
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-Defender'sCode-40257"
+ value: {
+  dps: 9739.84617
+  tps: 10845.62258
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-DestructiveSkyflareDiamond"
+ value: {
+  dps: 9994.90187
+  tps: 11152.56756
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-DislodgedForeignObject-50348"
+ value: {
+  dps: 9929.20491
+  tps: 11025.07844
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-DislodgedForeignObject-50353"
+ value: {
+  dps: 9913.66849
+  tps: 10911.33251
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-DreamwalkerBattlegear"
+ value: {
+  dps: 8327.65836
+  tps: 9253.45632
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-DreamwalkerGarb"
+ value: {
+  dps: 7215.62068
+  tps: 8154.82277
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-EffulgentSkyflareDiamond"
+ value: {
+  dps: 9960.50921
+  tps: 11083.37613
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-EmberSkyflareDiamond"
+ value: {
+  dps: 9960.50921
+  tps: 11083.33069
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-EnigmaticSkyflareDiamond"
+ value: {
+  dps: 9982.05979
+  tps: 11124.79938
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-EnigmaticStarflareDiamond"
+ value: {
+  dps: 9978.07422
+  tps: 11119.41503
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-EphemeralSnowflake-50260"
+ value: {
+  dps: 9913.07837
+  tps: 10963.28818
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-EssenceofGossamer-37220"
+ value: {
+  dps: 9739.84617
+  tps: 10845.62258
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-EternalEarthsiegeDiamond"
+ value: {
+  dps: 9960.50921
+  tps: 11083.37613
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-ExtractofNecromanticPower-40373"
+ value: {
+  dps: 9941.18475
+  tps: 11087.02512
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-EyeoftheBroodmother-45308"
+ value: {
+  dps: 9849.09534
+  tps: 10925.33127
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-Figurine-SapphireOwl-42413"
+ value: {
+  dps: 9739.84617
+  tps: 10845.26655
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-ForethoughtTalisman-40258"
+ value: {
+  dps: 9739.84617
+  tps: 10845.62258
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-ForgeEmber-37660"
+ value: {
+  dps: 9842.07655
+  tps: 10948.32233
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-ForlornSkyflareDiamond"
+ value: {
+  dps: 9960.50921
+  tps: 11083.37613
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-ForlornStarflareDiamond"
+ value: {
+  dps: 9960.50921
+  tps: 11083.37613
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-FuriousGladiator'sIdolofResolve-42589"
+ value: {
+  dps: 10059.77864
+  tps: 11163.97507
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-FuryoftheFiveFlights-40431"
+ value: {
+  dps: 9921.6126
+  tps: 11043.03854
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-FuturesightRune-38763"
+ value: {
+  dps: 9739.84617
+  tps: 10845.62258
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-Gladiator'sSanctuary"
+ value: {
+  dps: 8811.47842
+  tps: 9866.85
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-Gladiator'sWildhide"
+ value: {
+  dps: 7345.59387
+  tps: 8248.91239
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-GlowingTwilightScale-54573"
+ value: {
+  dps: 9739.84617
+  tps: 10845.62258
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-GlowingTwilightScale-54589"
+ value: {
+  dps: 9739.84617
+  tps: 10845.62258
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-GnomishLightningGenerator-41121"
+ value: {
+  dps: 9885.87885
+  tps: 11012.61526
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-HatefulGladiator'sIdolofResolve-42587"
+ value: {
+  dps: 10042.74614
+  tps: 11146.26131
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-Heartpierce-49982"
+ value: {
+  dps: 10425.31097
+  tps: 11521.57239
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-Heartpierce-50641"
+ value: {
+  dps: 10502.82081
+  tps: 11505.01302
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-IdolofLunarFury-47670"
+ value: {
+  dps: 10025.23378
+  tps: 11112.48125
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-IdoloftheCorruptor-45509"
+ value: {
+  dps: 10075.74463
+  tps: 11183.90963
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-IdoloftheCryingMoon-50456"
+ value: {
+  dps: 10291.84682
+  tps: 11415.77368
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-IdoloftheLunarEclipse-50457"
+ value: {
+  dps: 10025.23378
+  tps: 11112.48125
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-IdoloftheRavenGoddess-32387"
+ value: {
+  dps: 10072.88909
+  tps: 11181.92577
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-IdoloftheUnseenMoon-33510"
+ value: {
+  dps: 10025.23378
+  tps: 11112.48125
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-IdoloftheWhiteStag-32257"
+ value: {
+  dps: 10044.50626
+  tps: 11120.60567
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-IllustrationoftheDragonSoul-40432"
+ value: {
+  dps: 9739.84617
+  tps: 10845.62258
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-ImpassiveSkyflareDiamond"
+ value: {
+  dps: 9982.05979
+  tps: 11124.79938
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-ImpassiveStarflareDiamond"
+ value: {
+  dps: 9978.07422
+  tps: 11119.41503
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-IncisorFragment-37723"
+ value: {
+  dps: 9956.60151
+  tps: 11058.87643
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-InsightfulEarthsiegeDiamond"
+ value: {
+  dps: 9960.50921
+  tps: 11083.64668
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-InvigoratingEarthsiegeDiamond"
+ value: {
+  dps: 9967.70267
+  tps: 11102.62537
+  hps: 17.64494
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-LasherweaveBattlegear"
+ value: {
+  dps: 10724.38872
+  tps: 11935.37588
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-LasherweaveRegalia"
+ value: {
+  dps: 7773.64158
+  tps: 8824.1918
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-LastWord-50179"
+ value: {
+  dps: 10389.22616
+  tps: 11545.23847
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-LastWord-50708"
+ value: {
+  dps: 10416.68893
+  tps: 11559.4373
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-Lavanthor'sTalisman-37872"
+ value: {
+  dps: 9739.84617
+  tps: 10845.62258
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-MajesticDragonFigurine-40430"
+ value: {
+  dps: 9739.84617
+  tps: 10845.61191
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-Malfurion'sBattlegear"
+ value: {
+  dps: 8825.08578
+  tps: 9819.67556
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-Malfurion'sRegalia"
+ value: {
+  dps: 7256.93731
+  tps: 8216.60725
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-MeteoriteWhetstone-37390"
+ value: {
+  dps: 10006.48109
+  tps: 11061.74067
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-NevermeltingIceCrystal-50259"
+ value: {
+  dps: 9910.76513
+  tps: 10912.34363
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-Nibelung-49992"
+ value: {
+  dps: 10217.39056
+  tps: 11356.46456
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-Nibelung-50648"
+ value: {
+  dps: 10217.39056
+  tps: 11356.40304
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-NightsongBattlegear"
+ value: {
+  dps: 8671.8596
+  tps: 9604.31436
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-NightsongGarb"
+ value: {
+  dps: 7119.87036
+  tps: 8022.10987
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-OfferingofSacrifice-37638"
+ value: {
+  dps: 9739.84617
+  tps: 10845.62258
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-PersistentEarthshatterDiamond"
+ value: {
+  dps: 9961.92419
+  tps: 11096.13803
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-PersistentEarthsiegeDiamond"
+ value: {
+  dps: 9967.70267
+  tps: 11102.62537
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-PetrifiedScarab-21685"
+ value: {
+  dps: 9739.84617
+  tps: 10845.62258
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-PetrifiedTwilightScale-54571"
+ value: {
+  dps: 9739.84617
+  tps: 10845.62258
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-PetrifiedTwilightScale-54591"
+ value: {
+  dps: 9739.84617
+  tps: 10845.62258
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-PowerfulEarthshatterDiamond"
+ value: {
+  dps: 9960.50921
+  tps: 11083.37613
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-PowerfulEarthsiegeDiamond"
+ value: {
+  dps: 9960.50921
+  tps: 11083.37613
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-PurifiedShardoftheGods"
+ value: {
+  dps: 9739.84617
+  tps: 10845.62258
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-ReignoftheDead-47316"
+ value: {
+  dps: 9739.84617
+  tps: 10845.62258
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-ReignoftheDead-47477"
+ value: {
+  dps: 9739.84617
+  tps: 10845.62258
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-RelentlessEarthsiegeDiamond"
+ value: {
+  dps: 10217.39056
+  tps: 11357.32452
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-RelentlessGladiator'sIdolofResolve-42591"
+ value: {
+  dps: 10070.89179
+  tps: 11176.65888
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-RevitalizingSkyflareDiamond"
+ value: {
+  dps: 9960.50921
+  tps: 11082.94603
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-RuneofRepulsion-40372"
+ value: {
+  dps: 9739.84617
+  tps: 10845.62258
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-SavageGladiator'sIdolofResolve-42574"
+ value: {
+  dps: 10039.88462
+  tps: 11142.92396
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-SealofthePantheon-36993"
+ value: {
+  dps: 9739.84617
+  tps: 10845.62258
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-ShinyShardoftheGods"
+ value: {
+  dps: 9739.84617
+  tps: 10842.43843
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-Sindragosa'sFlawlessFang-50361"
+ value: {
+  dps: 9739.84617
+  tps: 10845.62258
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-SliverofPureIce-50339"
+ value: {
+  dps: 9739.84617
+  tps: 10845.70776
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-SliverofPureIce-50346"
+ value: {
+  dps: 9739.84617
+  tps: 10845.70776
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-SoulPreserver-37111"
+ value: {
+  dps: 9739.84617
+  tps: 10845.62258
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-SouloftheDead-40382"
+ value: {
+  dps: 9872.43834
+  tps: 10954.259
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-SparkofLife-37657"
+ value: {
+  dps: 9820.49873
+  tps: 10954.61686
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-SphereofRedDragon'sBlood-37166"
+ value: {
+  dps: 9882.12362
+  tps: 10947.82201
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-StormshroudArmor"
+ value: {
+  dps: 7762.50321
+  tps: 8486.9723
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-SwiftSkyflareDiamond"
+ value: {
+  dps: 9967.70267
+  tps: 11102.62537
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-SwiftStarflareDiamond"
+ value: {
+  dps: 9961.92419
+  tps: 11096.13803
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-SwiftWindfireDiamond"
+ value: {
+  dps: 9952.83233
+  tps: 11094.83345
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-TalismanofTrollDivinity-37734"
+ value: {
+  dps: 9739.84617
+  tps: 10845.61825
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-TearsoftheVanquished-47215"
+ value: {
+  dps: 9739.84617
+  tps: 10844.92716
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-TheGeneral'sHeart-45507"
+ value: {
+  dps: 9739.84617
+  tps: 10845.62258
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-ThunderheartHarness"
+ value: {
+  dps: 6744.4051
+  tps: 7468.01266
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-ThunderheartRegalia"
+ value: {
+  dps: 5932.92591
+  tps: 6625.44814
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-ThunderingSkyflareDiamond"
+ value: {
+  dps: 10074.62388
+  tps: 11151.84199
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-TinyAbominationinaJar-50351"
+ value: {
+  dps: 9935.35029
+  tps: 10992.14352
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-TinyAbominationinaJar-50706"
+ value: {
+  dps: 9939.49288
+  tps: 11072.19282
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-TirelessSkyflareDiamond"
+ value: {
+  dps: 9960.50921
+  tps: 11083.37613
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-TirelessStarflareDiamond"
+ value: {
+  dps: 9960.50921
+  tps: 11083.37613
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-TomeofArcanePhenomena-36972"
+ value: {
+  dps: 9832.88299
+  tps: 10827.73173
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-TrenchantEarthshatterDiamond"
+ value: {
+  dps: 9960.50921
+  tps: 11083.37613
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-TrenchantEarthsiegeDiamond"
+ value: {
+  dps: 9960.50921
+  tps: 11083.37613
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-UndeadSlayer'sBlessedArmor"
+ value: {
+  dps: 7948.5766
+  tps: 8997.08269
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-Val'anyr,HammerofAncientKings-46017"
+ value: {
+  dps: 7426.99301
+  tps: 8078.19847
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-VengefulGladiator'sIdolofResolve-33947"
+ value: {
+  dps: 10025.23378
+  tps: 11112.48125
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-WingedTalisman-37844"
+ value: {
+  dps: 9748.28539
+  tps: 10752.62496
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-WrathfulGladiator'sDragonhideGloves-51426"
+ value: {
+  dps: 10019.10907
+  tps: 11077.93951
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-WrathfulGladiator'sIdolofResolve-51429"
+ value: {
+  dps: 10076.94519
+  tps: 11173.17329
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-Average-Default"
+ value: {
+  dps: 10271.91812
+  tps: 11362.95518
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-Settings-Tauren-p3-Bearweave-Default-lacerateweaving-FullBuffs-LongMultiTarget"
+ value: {
+  dps: 10217.39056
+  tps: 11878.08284
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-Settings-Tauren-p3-Bearweave-Default-lacerateweaving-FullBuffs-LongSingleTarget"
+ value: {
+  dps: 10217.39056
+  tps: 11357.32452
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-Settings-Tauren-p3-Bearweave-Default-lacerateweaving-FullBuffs-ShortSingleTarget"
+ value: {
+  dps: 11698.63742
+  tps: 10918.38124
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-Settings-Tauren-p3-Bearweave-Default-lacerateweaving-NoBuffs-LongMultiTarget"
+ value: {
+  dps: 6277.38242
+  tps: 7503.52459
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-Settings-Tauren-p3-Bearweave-Default-lacerateweaving-NoBuffs-LongSingleTarget"
+ value: {
+  dps: 6277.38242
+  tps: 6837.5032
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-Settings-Tauren-p3-Bearweave-Default-lacerateweaving-NoBuffs-ShortSingleTarget"
+ value: {
+  dps: 6537.92996
+  tps: 6222.14108
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-SwitchInFrontOfTarget-Default"
+ value: {
+  dps: 3150.23541
+  tps: 2236.66714
+ }
+}

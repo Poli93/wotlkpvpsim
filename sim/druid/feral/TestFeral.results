@@ -965,6 +965,48 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestFeral-Settings-Tauren-p1-Bearweave-default-FullBuffs-LongMultiTarget"
+ value: {
+  dps: 6756.59753
+  tps: 4797.18425
+ }
+}
+dps_results: {
+ key: "TestFeral-Settings-Tauren-p1-Bearweave-default-FullBuffs-LongSingleTarget"
+ value: {
+  dps: 6756.59753
+  tps: 4797.18425
+ }
+}
+dps_results: {
+ key: "TestFeral-Settings-Tauren-p1-Bearweave-default-FullBuffs-ShortSingleTarget"
+ value: {
+  dps: 7943.06641
+  tps: 5639.57715
+ }
+}
+dps_results: {
+ key: "TestFeral-Settings-Tauren-p1-Bearweave-default-NoBuffs-LongMultiTarget"
+ value: {
+  dps: 4125.47246
+  tps: 2929.08545
+ }
+}
+dps_results: {
+ key: "TestFeral-Settings-Tauren-p1-Bearweave-default-NoBuffs-LongSingleTarget"
+ value: {
+  dps: 4125.47246
+  tps: 2929.08545
+ }
+}
+dps_results: {
+ key: "TestFeral-Settings-Tauren-p1-Bearweave-default-NoBuffs-ShortSingleTarget"
+ value: {
+  dps: 4608.94661
+  tps: 3272.35209
+ }
+}
+dps_results: {
  key: "TestFeral-Settings-Tauren-p1-Default-NoBleed-default-FullBuffs-LongMultiTarget"
  value: {
   dps: 6774.99992
