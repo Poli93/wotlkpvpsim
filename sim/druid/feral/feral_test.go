@@ -39,6 +39,7 @@ func TestFeral(t *testing.T) {
 		OtherSpecOptions: []core.SpecOptionsCombo{
 			{Label: "Default-NoBleed", SpecOptions: PlayerOptionsMonoCatNoBleed},
 			{Label: "Flower-Aoe", SpecOptions: PlayerOptionsFlowerCatAoe},
+			{Label: "Bearweave", SpecOptions: PlayerOptionsBearweave},
 		},
 		Rotation:   core.GetAplRotation("../../../ui/feral_druid/apls", "default"),
 		ItemFilter: FeralItemFilter,
@@ -56,6 +57,21 @@ func TestFeralApl(t *testing.T) {
 		Consumes:    FullConsumes,
 		SpecOptions: core.SpecOptionsCombo{Label: "Default", SpecOptions: PlayerOptionsMonoCat},
 		Rotation:    core.GetAplRotation("../../../ui/feral_druid/apls", "default"),
+		ItemFilter:  FeralItemFilter,
+	}))
+}
+
+func TestFeralAplBearweave(t *testing.T) {
+	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
+		Class: proto.Class_ClassDruid,
+		Race:  proto.Race_RaceTauren,
+
+		GearSet:     core.GetGearSet("../../../ui/feral_druid/gear_sets", "p3"),
+		Talents:     StandardTalents,
+		Glyphs:      StandardGlyphs,
+		Consumes:    FullConsumes,
+		SpecOptions: core.SpecOptionsCombo{Label: "Bearweave-Default", SpecOptions: PlayerOptionsBearweave},
+		Rotation:    core.GetAplRotation("../../../ui/feral_druid/apls", "lacerateweaving"),
 		ItemFilter:  FeralItemFilter,
 	}))
 }
@@ -179,6 +195,36 @@ var PlayerOptionsFlowerCatAoe = &proto.Player_FeralDruid{
 			RipLeeway:          3,
 			SnekWeave:          false,
 			FlowerWeave:        true,
+			RaidTargets:        30,
+			PrePopOoc:          true,
+		},
+	},
+}
+
+var PlayerOptionsBearweave = &proto.Player_FeralDruid{
+	FeralDruid: &proto.FeralDruid{
+		Options: &proto.FeralDruid_Options{
+			InnervateTarget:   &proto.UnitReference{}, // no Innervate
+			LatencyMs:         100,
+			AssumeBleedActive: true,
+		},
+		Rotation: &proto.FeralDruid_Rotation{
+			RotationType: proto.FeralDruid_Rotation_SingleTarget,
+			// Enable Bearweaving here (using Lacerate as the weave type)
+			BearWeaveType:      proto.FeralDruid_Rotation_Lacerate,
+			UseRake:            true,
+			UseBite:            true,
+			MinCombosForRip:    5,
+			MinCombosForBite:   5,
+			BiteTime:           4.0,
+			MaintainFaerieFire: true,
+			BerserkBiteThresh:  25.0,
+			BerserkFfThresh:    15.0,
+			MaxFfDelay:         0.7,
+			MinRoarOffset:      24.0,
+			RipLeeway:          3,
+			SnekWeave:          false,
+			FlowerWeave:        false,
 			RaidTargets:        30,
 			PrePopOoc:          true,
 		},
