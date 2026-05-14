@@ -82,7 +82,7 @@ func TestFeralAplBearweave(t *testing.T) {
 		Race:  proto.Race_RaceTauren,
 
 		GearSet:     core.GetGearSet("../../../ui/feral_druid/gear_sets", "p3"),
-		Talents:     StandardTalents,
+		Talents:     BearweaveTalents,
 		Glyphs:      StandardGlyphs,
 		Consumes:    FullConsumes,
 		SpecOptions: core.SpecOptionsCombo{Label: "Bearweave-Default", SpecOptions: PlayerOptionsBearweave},
