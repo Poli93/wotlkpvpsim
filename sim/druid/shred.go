@@ -50,7 +50,8 @@ func (druid *Druid) registerShredSpell() {
 			}
 
 			ripDot := druid.Rip.Dot(target)
-			if druid.AssumeBleedActive || ripDot.IsActive() || druid.Rake.Dot(target).IsActive() || druid.Lacerate.Dot(target).IsActive() {
+			//if druid.AssumeBleedActive || ripDot.IsActive() || druid.Rake.Dot(target).IsActive() || druid.Lacerate.Dot(target).IsActive() {
+			if druid.AssumeBleedActive || target.HasActiveAuraWithTag(core.BleedDamageAuraTag) {
 				modifier *= 1.0 + (0.04 * float64(druid.Talents.RendAndTear))
 			}
 			baseDamage *= modifier

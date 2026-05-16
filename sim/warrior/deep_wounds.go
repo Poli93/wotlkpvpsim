@@ -23,6 +23,7 @@ func (warrior *Warrior) applyDeepWounds() {
 		Dot: core.DotConfig{
 			Aura: core.Aura{
 				Label: "DeepWounds",
+				Tag:   core.BleedDamageAuraTag,
 			},
 			NumberOfTicks: 6,
 			TickLength:    time.Second * 1,

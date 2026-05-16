@@ -6,6 +6,8 @@ import (
 
 const CharacterLevel = 80
 
+const BleedDamageAuraTag = "Bleed"
+
 const GCDMin = time.Second * 1
 const GCDDefault = time.Millisecond * 1500
 

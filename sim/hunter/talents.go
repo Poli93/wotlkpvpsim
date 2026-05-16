@@ -270,6 +270,7 @@ func (hunter *Hunter) applyPiercingShots() {
 		Dot: core.DotConfig{
 			Aura: core.Aura{
 				Label:    "PiercingShots",
+				Tag:      core.BleedDamageAuraTag,
 				Duration: time.Second * 8,
 			},
 			NumberOfTicks: 8,

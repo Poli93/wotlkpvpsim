@@ -33,6 +33,7 @@ func (druid *Druid) registerRakeSpell() {
 		Dot: core.DotConfig{
 			Aura: druid.applyRendAndTear(core.Aura{
 				Label:    "Rake",
+				Tag:      core.BleedDamageAuraTag,
 				Duration: time.Second * 9,
 			}),
 			NumberOfTicks: 3 + core.TernaryInt32(druid.HasSetBonus(ItemSetMalfurionsBattlegear, 2), 1, 0),

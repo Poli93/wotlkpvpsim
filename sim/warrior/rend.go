@@ -34,7 +34,7 @@ func (warrior *Warrior) RegisterRendSpell() {
 		},
 
 		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return warrior.StanceMatches(BattleStance|DefensiveStance)
+			return warrior.StanceMatches(BattleStance | DefensiveStance)
 		},
 
 		DamageMultiplier: 1 + 0.1*float64(warrior.Talents.ImprovedRend),
@@ -43,7 +43,8 @@ func (warrior *Warrior) RegisterRendSpell() {
 		Dot: core.DotConfig{
 			Aura: core.Aura{
 				Label: "Rend",
-				Tag:   "Rend",
+				//Tag:   "Rend",
+				Tag: core.BleedDamageAuraTag,
 			},
 			NumberOfTicks: dotTicks,
 			TickLength:    time.Second * 3,
