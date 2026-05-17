@@ -1,6 +1,7 @@
 package hunter
 
 import (
+	"fmt"
 	"time"
 
 	"github.com/wowsims/wotlk/sim/core"
@@ -10,6 +11,47 @@ import (
 func (hunter *Hunter) registerExplosiveTrapSpell(timer *core.Timer) {
 	hasGlyph := hunter.HasMajorGlyph(proto.HunterMajorGlyph_GlyphOfExplosiveTrap)
 	bonusPeriodicDamageMultiplier := .10 * float64(hunter.Talents.TrapMastery)
+
+	// created 2 hidden "shadow" spells for traps 2 and 3.
+	explosiveTrapDots := make([]*core.Spell, 2)
+	for i := 0; i < 2; i++ {
+		explosiveTrapDots[i] = hunter.RegisterSpell(core.SpellConfig{
+			ActionID:    core.ActionID{SpellID: 49067, Tag: int32(i + 2)},
+			SpellSchool: core.SpellSchoolFire,
+			ProcMask:    core.ProcMaskSpellDamage,
+			Flags:       core.SpellFlagNoOnCastComplete | core.SpellFlagNoMetrics | core.SpellFlagNoLogs,
+
+			DamageMultiplierAdditive: 1 + .02*float64(hunter.Talents.TNT),
+			CritMultiplier:           hunter.SpellCritMultiplier(1.0, 0.0),
+			ThreatMultiplier:         1,
+
+			Dot: core.DotConfig{
+				IsAOE: true,
+				Aura: core.Aura{
+					Label: fmt.Sprintf("Explosive Trap Shadow DoT %d", i+1),
+				},
+				NumberOfTicks: 10,
+				TickLength:    time.Second * 2,
+
+				OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
+					baseDamage := 90 + 0.1*dot.Spell.RangedAttackPower(target)
+
+					hunter.ExplosiveTrap.DamageMultiplierAdditive += bonusPeriodicDamageMultiplier
+					for _, aoeTarget := range sim.Encounter.TargetUnits {
+						if hasGlyph {
+							hunter.ExplosiveTrap.CalcAndDealPeriodicDamage(sim, aoeTarget, baseDamage, hunter.ExplosiveTrap.OutcomeRangedHitAndCritNoBlock)
+						} else {
+							hunter.ExplosiveTrap.CalcAndDealPeriodicDamage(sim, aoeTarget, baseDamage, hunter.ExplosiveTrap.OutcomeRangedHit)
+						}
+					}
+					hunter.ExplosiveTrap.DamageMultiplierAdditive -= bonusPeriodicDamageMultiplier
+				},
+			},
+			ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+				spell.AOEDot().Apply(sim)
+			},
+		})
+	}
 
 	hunter.ExplosiveTrap = hunter.RegisterSpell(core.SpellConfig{
 		ActionID:    core.ActionID{SpellID: 49067},
@@ -31,12 +73,11 @@ func (hunter *Hunter) registerExplosiveTrapSpell(timer *core.Timer) {
 			},
 		},
 
-		DamageMultiplierAdditive: 1 +
-			.02*float64(hunter.Talents.TNT),
-		//CritMultiplier:   hunter.critMultiplier(false, false, false),
-		CritMultiplier:   hunter.SpellCritMultiplier(1.0, 0.0), // explosive trap inherits spell crit and spell crit damage modifiers
-		ThreatMultiplier: 1,
+		DamageMultiplierAdditive: 1 + .02*float64(hunter.Talents.TNT),
+		CritMultiplier:           hunter.SpellCritMultiplier(1.0, 0.0),
+		ThreatMultiplier:         1,
 
+		// Restore the real dot so the timeline shows actual ticks
 		Dot: core.DotConfig{
 			IsAOE: true,
 			Aura: core.Aura{
@@ -60,6 +101,45 @@ func (hunter *Hunter) registerExplosiveTrapSpell(timer *core.Timer) {
 		},
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+			triggerTrap := func() {
+				for _, aoeTarget := range sim.Encounter.TargetUnits {
+					baseDamage := sim.Roll(523, 671) + 0.1*spell.RangedAttackPower(aoeTarget)
+					baseDamage *= sim.Encounter.AOECapMultiplier()
+					spell.CalcAndDealDamage(sim, aoeTarget, baseDamage, spell.OutcomeRangedHitAndCritNoBlock)
+				}
+
+				mainAoe := spell.AOEDot()
+
+				if !mainAoe.IsActive() {
+					mainAoe.Apply(sim)
+					return
+				}
+
+				var dotToApply *core.Spell
+				earliestExpiresAt := mainAoe.ExpiresAt()
+				dotToApply = spell
+
+				for _, dummySpell := range explosiveTrapDots {
+					dummyAoe := dummySpell.AOEDot()
+					if dummyAoe != nil {
+						if !dummyAoe.IsActive() {
+							dummySpell.Cast(sim, target)
+							return
+						}
+						if dummyAoe.ExpiresAt() < earliestExpiresAt {
+							earliestExpiresAt = dummyAoe.ExpiresAt()
+							dotToApply = dummySpell
+						}
+					}
+				}
+
+				if dotToApply == spell {
+					mainAoe.Apply(sim)
+				} else {
+					dotToApply.Cast(sim, target)
+				}
+			}
+
 			if sim.CurrentTime < 0 {
 				// Traps only last 30s.
 				if sim.CurrentTime < -time.Second*30 {
@@ -71,21 +151,11 @@ func (hunter *Hunter) registerExplosiveTrapSpell(timer *core.Timer) {
 				core.StartDelayedAction(sim, core.DelayedActionOptions{
 					DoAt: 0,
 					OnAction: func(sim *core.Simulation) {
-						for _, aoeTarget := range sim.Encounter.TargetUnits {
-							baseDamage := sim.Roll(523, 671) + 0.1*spell.RangedAttackPower(aoeTarget)
-							baseDamage *= sim.Encounter.AOECapMultiplier()
-							spell.CalcAndDealDamage(sim, aoeTarget, baseDamage, spell.OutcomeRangedHitAndCritNoBlock)
-						}
-						hunter.ExplosiveTrap.AOEDot().Apply(sim)
+						triggerTrap()
 					},
 				})
 			} else {
-				for _, aoeTarget := range sim.Encounter.TargetUnits {
-					baseDamage := sim.Roll(523, 671) + 0.1*spell.RangedAttackPower(aoeTarget)
-					baseDamage *= sim.Encounter.AOECapMultiplier()
-					spell.CalcAndDealDamage(sim, aoeTarget, baseDamage, spell.OutcomeRangedHitAndCritNoBlock)
-				}
-				hunter.ExplosiveTrap.AOEDot().Apply(sim)
+				triggerTrap()
 			}
 		},
 	})

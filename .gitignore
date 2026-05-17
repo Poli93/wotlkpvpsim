@@ -42,3 +42,6 @@ host
 wowsimcli-amd64-linux
 .venv/
 PIchanges.txt
+
+# dist
+dist/
