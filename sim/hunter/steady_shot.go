@@ -66,8 +66,8 @@ func (hunter *Hunter) registerSteadyShotSpell() {
 			ModifyCast: func(sim *core.Simulation, spell *core.Spell, cast *core.Cast) {
 				cast.CastTime = spell.CastTime()
 				if cast.CastTime > 0 {
-					hunter.AutoAttacks.DelayMeleeBy(sim, cast.CastTime)
-					//hunter.AutoAttacks.CancelAutoSwing(sim)
+					//hunter.AutoAttacks.DelayMeleeBy(sim, cast.CastTime)
+					hunter.AutoAttacks.CancelMeleeSwing(sim)
 				}
 			},
 
@@ -89,7 +89,7 @@ func (hunter *Hunter) registerSteadyShotSpell() {
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			// 2. The exact millisecond the cast finishes, re-enable auto swings.
 			// Any swings that finished their background timer during the cast will instantly fire right now.
-			//hunter.AutoAttacks.EnableAutoSwing(sim)
+			hunter.AutoAttacks.EnableMeleeSwing(sim)
 
 			baseDamage := 0.1*spell.RangedAttackPower(target) +
 				hunter.AutoAttacks.Ranged().BaseDamage(sim)*2.8/hunter.AutoAttacks.Ranged().SwingSpeed +

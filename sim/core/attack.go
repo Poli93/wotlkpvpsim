@@ -622,6 +622,34 @@ func (aa *AutoAttacks) UpdateSwingTimers(sim *Simulation) {
 	}
 }
 
+// Cancels ONLY the melee auto swings.
+// Leaves ranged auto attacks completely untouched.
+func (aa *AutoAttacks) CancelMeleeSwing(sim *Simulation) {
+	if !aa.AutoSwingMelee || !aa.enabled {
+		return
+	}
+
+	sim.removeWeaponAttack(&aa.mh)
+	if aa.IsDualWielding {
+		sim.removeWeaponAttack(&aa.oh)
+	}
+}
+
+// Re-enables ONLY the melee auto swings.
+// If the background timer finished during the pause, they will instantly fire.
+func (aa *AutoAttacks) EnableMeleeSwing(sim *Simulation) {
+	if !aa.AutoSwingMelee || !aa.enabled {
+		return
+	}
+
+	aa.mh.swingAt = max(aa.mh.swingAt, sim.CurrentTime, 0)
+	aa.mh.addWeaponAttack(sim, aa.mh.unit.SwingSpeed())
+	if aa.IsDualWielding {
+		aa.oh.swingAt = max(aa.oh.swingAt, sim.CurrentTime, 0)
+		aa.oh.addWeaponAttack(sim, aa.mh.unit.SwingSpeed())
+	}
+}
+
 // StopMeleeUntil should be used whenever a non-melee spell is cast. It stops melee, then restarts it
 // at end of cast, but with a reset swing timer (as if swings had just landed).
 func (aa *AutoAttacks) StopMeleeUntil(sim *Simulation, readyAt time.Duration, desyncOH bool) {
