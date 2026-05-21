@@ -87,7 +87,10 @@ func (spell *Spell) ExpertisePercentage() float64 {
 	// display the truncated values, but it has been tested to behave continuously in
 	// reality since the patch.
 	expertiseRating := spell.Unit.stats[stats.Expertise] + spell.BonusExpertiseRating
-	return expertiseRating / ExpertisePerQuarterPercentReduction / 400
+	//return expertiseRating / ExpertisePerQuarterPercentReduction / 400
+	// changed Expertise to truncate at quarter percent intervals to match Warmane implementation (this is a bug)
+	// research in my spreadsheet
+	return math.Floor(expertiseRating/ExpertisePerQuarterPercentReduction) / 400
 }
 
 func (spell *Spell) PhysicalHitChance(attackTable *AttackTable) float64 {
