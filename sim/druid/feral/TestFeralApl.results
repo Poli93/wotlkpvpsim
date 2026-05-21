@@ -238,15 +238,15 @@ dps_results: {
 dps_results: {
  key: "TestFeralApl-AllItems-DreamwalkerBattlegear"
  value: {
-  dps: 7955.44811
-  tps: 5648.36816
+  dps: 7944.35264
+  tps: 5640.49037
  }
 }
 dps_results: {
  key: "TestFeralApl-AllItems-DreamwalkerGarb"
  value: {
-  dps: 6821.67022
-  tps: 4843.38586
+  dps: 6818.3644
+  tps: 4841.03872
  }
 }
 dps_results: {
@@ -371,15 +371,15 @@ dps_results: {
 dps_results: {
  key: "TestFeralApl-AllItems-Gladiator'sSanctuary"
  value: {
-  dps: 8346.12572
-  tps: 5925.74926
+  dps: 8336.34245
+  tps: 5918.80314
  }
 }
 dps_results: {
  key: "TestFeralApl-AllItems-Gladiator'sWildhide"
  value: {
-  dps: 6838.69576
-  tps: 4855.47399
+  dps: 6823.56763
+  tps: 4844.73302
  }
 }
 dps_results: {
@@ -526,8 +526,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralApl-AllItems-LasherweaveRegalia"
  value: {
-  dps: 7432.51827
-  tps: 5277.08797
+  dps: 7423.66829
+  tps: 5270.80448
  }
 }
 dps_results: {
@@ -561,15 +561,15 @@ dps_results: {
 dps_results: {
  key: "TestFeralApl-AllItems-Malfurion'sBattlegear"
  value: {
-  dps: 8441.13308
-  tps: 5993.20448
+  dps: 8443.40628
+  tps: 5994.81846
  }
 }
 dps_results: {
  key: "TestFeralApl-AllItems-Malfurion'sRegalia"
  value: {
-  dps: 6854.0875
-  tps: 4866.40213
+  dps: 6844.80455
+  tps: 4859.81123
  }
 }
 dps_results: {
@@ -603,15 +603,15 @@ dps_results: {
 dps_results: {
  key: "TestFeralApl-AllItems-NightsongBattlegear"
  value: {
-  dps: 8292.12529
-  tps: 5887.40896
+  dps: 8261.1976
+  tps: 5865.4503
  }
 }
 dps_results: {
  key: "TestFeralApl-AllItems-NightsongGarb"
  value: {
-  dps: 6701.96663
-  tps: 4758.39631
+  dps: 6706.44277
+  tps: 4761.57437
  }
 }
 dps_results: {
@@ -841,8 +841,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralApl-AllItems-ThunderheartHarness"
  value: {
-  dps: 6374.27713
-  tps: 4525.73676
+  dps: 6352.11
+  tps: 4509.9981
  }
 }
 dps_results: {
@@ -1002,7 +1002,7 @@ dps_results: {
 dps_results: {
  key: "TestFeralApl-SwitchInFrontOfTarget-Default"
  value: {
-  dps: 8067.36525
-  tps: 5727.82933
+  dps: 8063.2765
+  tps: 5724.92632
  }
 }

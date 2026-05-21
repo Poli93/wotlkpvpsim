@@ -118,22 +118,22 @@ dps_results: {
 dps_results: {
  key: "TestFuryPhase4-AllItems-BlessedBattlegearofUndeadSlaying"
  value: {
-  dps: 11035.41557
-  tps: 8162.41196
+  dps: 11017.16826
+  tps: 8144.53402
  }
 }
 dps_results: {
  key: "TestFuryPhase4-AllItems-BlessedGarboftheUndeadSlayer"
  value: {
-  dps: 11008.41623
-  tps: 8150.06571
+  dps: 11012.31343
+  tps: 8150.3658
  }
 }
 dps_results: {
  key: "TestFuryPhase4-AllItems-BlessedRegaliaofUndeadCleansing"
  value: {
-  dps: 10528.02448
-  tps: 7798.01666
+  dps: 10560.76027
+  tps: 7818.59642
  }
 }
 dps_results: {
@@ -266,8 +266,8 @@ dps_results: {
 dps_results: {
  key: "TestFuryPhase4-AllItems-DreadnaughtPlate"
  value: {
-  dps: 10124.5523
-  tps: 7502.94371
+  dps: 10125.26154
+  tps: 7503.50367
  }
 }
 dps_results: {
@@ -385,8 +385,8 @@ dps_results: {
 dps_results: {
  key: "TestFuryPhase4-AllItems-Gladiator'sBattlegear"
  value: {
-  dps: 11953.27818
-  tps: 8835.10806
+  dps: 11911.69982
+  tps: 8806.44563
  }
 }
 dps_results: {
@@ -533,8 +533,8 @@ dps_results: {
 dps_results: {
  key: "TestFuryPhase4-AllItems-OnslaughtArmor"
  value: {
-  dps: 7431.10849
-  tps: 5527.39502
+  dps: 7426.32001
+  tps: 5525.15927
  }
 }
 dps_results: {
@@ -659,8 +659,8 @@ dps_results: {
 dps_results: {
  key: "TestFuryPhase4-AllItems-SiegebreakerPlate"
  value: {
-  dps: 10314.33479
-  tps: 7637.86233
+  dps: 10304.44111
+  tps: 7631.36047
  }
 }
 dps_results: {
@@ -715,8 +715,8 @@ dps_results: {
 dps_results: {
  key: "TestFuryPhase4-AllItems-StormshroudArmor"
  value: {
-  dps: 10386.13026
-  tps: 7696.86869
+  dps: 10365.94034
+  tps: 7687.05571
  }
 }
 dps_results: {
@@ -757,8 +757,8 @@ dps_results: {
 dps_results: {
  key: "TestFuryPhase4-AllItems-TheFistsofFury"
  value: {
-  dps: 9188.78628
-  tps: 6775.58564
+  dps: 9157.65026
+  tps: 6756.67866
  }
 }
 dps_results: {
@@ -771,8 +771,8 @@ dps_results: {
 dps_results: {
  key: "TestFuryPhase4-AllItems-TheTwinBladesofAzzinoth"
  value: {
-  dps: 9526.46724
-  tps: 7021.99982
+  dps: 9506.85589
+  tps: 7013.23002
  }
 }
 dps_results: {
@@ -834,8 +834,8 @@ dps_results: {
 dps_results: {
  key: "TestFuryPhase4-AllItems-UndeadSlayer'sBlessedArmor"
  value: {
-  dps: 10966.72903
-  tps: 8114.27514
+  dps: 10993.5411
+  tps: 8134.11223
  }
 }
 dps_results: {
@@ -862,15 +862,15 @@ dps_results: {
 dps_results: {
  key: "TestFuryPhase4-AllItems-Wrynn'sBattlegear"
  value: {
-  dps: 12968.42023
-  tps: 9581.31779
+  dps: 12971.91499
+  tps: 9584.66572
  }
 }
 dps_results: {
  key: "TestFuryPhase4-AllItems-Wrynn'sPlate"
  value: {
-  dps: 10706.77985
-  tps: 7928.2828
+  dps: 10712.23175
+  tps: 7932.69869
  }
 }
 dps_results: {
@@ -883,8 +883,8 @@ dps_results: {
 dps_results: {
  key: "TestFuryPhase4-AllItems-YmirjarLord'sPlate"
  value: {
-  dps: 11178.16274
-  tps: 8278.78811
+  dps: 11198.31939
+  tps: 8293.8488
  }
 }
 dps_results: {
@@ -981,7 +981,7 @@ dps_results: {
 dps_results: {
  key: "TestFuryPhase4-SwitchInFrontOfTarget-Default"
  value: {
-  dps: 14867.14567
-  tps: 10957.0028
+  dps: 14844.21099
+  tps: 10940.96514
  }
 }

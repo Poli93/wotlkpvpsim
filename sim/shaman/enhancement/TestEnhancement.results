@@ -97,8 +97,8 @@ dps_results: {
 dps_results: {
  key: "TestEnhancement-AllItems-Beast-tamer'sShoulders-30892"
  value: {
-  dps: 7432.49661
-  tps: 4478.37748
+  dps: 7429.51893
+  tps: 4478.42533
  }
 }
 dps_results: {
@@ -125,15 +125,15 @@ dps_results: {
 dps_results: {
  key: "TestEnhancement-AllItems-BlessedGarboftheUndeadSlayer"
  value: {
-  dps: 6286.30952
-  tps: 3752.93365
+  dps: 6307.32371
+  tps: 3770.77712
  }
 }
 dps_results: {
  key: "TestEnhancement-AllItems-BlessedRegaliaofUndeadCleansing"
  value: {
-  dps: 6201.35923
-  tps: 3696.99503
+  dps: 6208.71581
+  tps: 3702.88944
  }
 }
 dps_results: {
@@ -273,15 +273,15 @@ dps_results: {
 dps_results: {
  key: "TestEnhancement-AllItems-EarthshatterBattlegear"
  value: {
-  dps: 7031.11888
-  tps: 4223.39206
+  dps: 7023.67159
+  tps: 4217.87714
  }
 }
 dps_results: {
  key: "TestEnhancement-AllItems-EarthshatterGarb"
  value: {
-  dps: 6688.11954
-  tps: 3982.36523
+  dps: 6664.79867
+  tps: 3963.73038
  }
 }
 dps_results: {
@@ -385,15 +385,15 @@ dps_results: {
 dps_results: {
  key: "TestEnhancement-AllItems-FrostWitch'sBattlegear"
  value: {
-  dps: 8536.96396
-  tps: 5181.61516
+  dps: 8496.18316
+  tps: 5155.87553
  }
 }
 dps_results: {
  key: "TestEnhancement-AllItems-FrostWitch'sRegalia"
  value: {
-  dps: 8140.15114
-  tps: 4897.51759
+  dps: 8122.97589
+  tps: 4886.16903
  }
 }
 dps_results: {
@@ -420,15 +420,15 @@ dps_results: {
 dps_results: {
  key: "TestEnhancement-AllItems-Gladiator'sEarthshaker"
  value: {
-  dps: 7346.06286
-  tps: 4401.83965
+  dps: 7321.32143
+  tps: 4386.17015
  }
 }
 dps_results: {
  key: "TestEnhancement-AllItems-Gladiator'sWartide"
  value: {
-  dps: 6469.2444
-  tps: 3787.57817
+  dps: 6425.59279
+  tps: 3765.00371
  }
 }
 dps_results: {
@@ -715,14 +715,14 @@ dps_results: {
 dps_results: {
  key: "TestEnhancement-AllItems-SkyshatterHarness"
  value: {
-  dps: 5594.29869
-  tps: 3305.77725
+  dps: 5569.58725
+  tps: 3286.5874
  }
 }
 dps_results: {
  key: "TestEnhancement-AllItems-SkyshatterRegalia"
  value: {
-  dps: 5562.89837
+  dps: 5562.74141
   tps: 3271.61953
  }
 }
@@ -778,8 +778,8 @@ dps_results: {
 dps_results: {
  key: "TestEnhancement-AllItems-StormshroudArmor"
  value: {
-  dps: 5879.43357
-  tps: 3494.27084
+  dps: 5836.22048
+  tps: 3461.33815
  }
 }
 dps_results: {
@@ -834,15 +834,15 @@ dps_results: {
 dps_results: {
  key: "TestEnhancement-AllItems-Thrall'sBattlegear"
  value: {
-  dps: 7566.25431
-  tps: 4565.63722
+  dps: 7557.05483
+  tps: 4560.29132
  }
 }
 dps_results: {
  key: "TestEnhancement-AllItems-Thrall'sRegalia"
  value: {
-  dps: 7249.4332
-  tps: 4353.85285
+  dps: 7222.29259
+  tps: 4341.21943
  }
 }
 dps_results: {
@@ -855,8 +855,8 @@ dps_results: {
 dps_results: {
  key: "TestEnhancement-AllItems-TidefuryRaiment"
  value: {
-  dps: 5552.73004
-  tps: 3281.98828
+  dps: 5518.33981
+  tps: 3259.03907
  }
 }
 dps_results: {
@@ -939,8 +939,8 @@ dps_results: {
 dps_results: {
  key: "TestEnhancement-AllItems-UndeadSlayer'sBlessedArmor"
  value: {
-  dps: 6212.33922
-  tps: 3709.51249
+  dps: 6227.01143
+  tps: 3723.76727
  }
 }
 dps_results: {
@@ -967,8 +967,8 @@ dps_results: {
 dps_results: {
  key: "TestEnhancement-AllItems-WorldbreakerGarb"
  value: {
-  dps: 7157.20894
-  tps: 4291.84164
+  dps: 7164.39322
+  tps: 4292.80501
  }
 }
 dps_results: {
@@ -1492,7 +1492,7 @@ dps_results: {
 dps_results: {
  key: "TestEnhancement-SwitchInFrontOfTarget-Default"
  value: {
-  dps: 7443.62949
-  tps: 4490.26319
+  dps: 7448.67111
+  tps: 4493.06686
  }
 }

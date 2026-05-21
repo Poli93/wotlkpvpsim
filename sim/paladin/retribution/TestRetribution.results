@@ -46,64 +46,64 @@ character_stats_results: {
 dps_results: {
  key: "TestRetribution-AllItems-AegisBattlegear"
  value: {
-  dps: 6095.50345
-  tps: 6180.96665
+  dps: 6119.70749
+  tps: 6205.13461
   dtps: 9.56591
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-AegisPlate"
  value: {
-  dps: 5487.06214
-  tps: 5568.52356
+  dps: 5484.49658
+  tps: 5565.93428
   dtps: 8.90286
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-Althor'sAbacus-50359"
  value: {
-  dps: 6375.6009
-  tps: 6461.10008
+  dps: 6374.49459
+  tps: 6459.9491
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-Althor'sAbacus-50366"
  value: {
-  dps: 6381.15781
-  tps: 6466.65699
+  dps: 6380.05155
+  tps: 6465.50607
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-AshtongueTalismanofZeal-32489"
  value: {
-  dps: 6368.38009
-  tps: 6453.83772
+  dps: 6369.01975
+  tps: 6454.43273
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-AustereEarthsiegeDiamond"
  value: {
-  dps: 6437.16593
-  tps: 6522.66511
+  dps: 6436.04331
+  tps: 6521.49782
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-Bandit'sInsignia-40371"
  value: {
-  dps: 6537.07987
-  tps: 6622.62028
+  dps: 6537.65192
+  tps: 6623.14766
   dtps: 10.03858
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-BaubleofTrueBlood-50354"
  value: {
-  dps: 6330.2623
-  tps: 6412.4523
+  dps: 6329.17482
+  tps: 6411.33553
   dtps: 9.48456
   hps: 94.7032
  }
@@ -111,8 +111,8 @@ dps_results: {
 dps_results: {
  key: "TestRetribution-AllItems-BaubleofTrueBlood-50726"
  value: {
-  dps: 6330.2623
-  tps: 6411.88688
+  dps: 6329.17482
+  tps: 6410.74957
   dtps: 9.48456
   hps: 94.7032
  }
@@ -120,96 +120,96 @@ dps_results: {
 dps_results: {
  key: "TestRetribution-AllItems-BeamingEarthsiegeDiamond"
  value: {
-  dps: 6454.23477
-  tps: 6539.67263
+  dps: 6453.11215
+  tps: 6538.50639
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-Beast-tamer'sShoulders-30892"
  value: {
-  dps: 6322.77112
-  tps: 6408.08532
+  dps: 6320.16842
+  tps: 6405.42367
   dtps: 9.23882
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-BlessedBattlegearofUndeadSlaying"
  value: {
-  dps: 5321.86437
-  tps: 5405.12551
+  dps: 5319.42971
+  tps: 5402.66425
   dtps: 9.23882
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-BlessedGarboftheUndeadSlayer"
  value: {
-  dps: 5249.53032
-  tps: 5332.83717
+  dps: 5257.58656
+  tps: 5340.89083
   dtps: 9.23882
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-BlessedRegaliaofUndeadCleansing"
  value: {
-  dps: 5076.70934
-  tps: 5160.19478
+  dps: 5070.60535
+  tps: 5154.03302
   dtps: 9.23882
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-BracingEarthsiegeDiamond"
  value: {
-  dps: 6443.36582
-  tps: 6399.99768
+  dps: 6442.24319
+  tps: 6398.85284
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-Bryntroll,theBoneArbiter-50415"
  value: {
-  dps: 6902.46315
-  tps: 6987.96233
+  dps: 6901.28358
+  tps: 6986.73809
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-Bryntroll,theBoneArbiter-50709"
  value: {
-  dps: 6933.86022
-  tps: 7019.3594
+  dps: 6932.67671
+  tps: 7018.13123
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-ChaoticSkyflareDiamond"
  value: {
-  dps: 6570.83156
-  tps: 6656.33075
+  dps: 6569.69361
+  tps: 6655.14813
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-CorpseTongueCoin-50349"
  value: {
-  dps: 6330.3879
-  tps: 6415.88708
+  dps: 6329.28109
+  tps: 6414.7356
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-CorpseTongueCoin-50352"
  value: {
-  dps: 6330.3879
-  tps: 6415.88708
+  dps: 6329.28109
+  tps: 6414.7356
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-CorrodedSkeletonKey-50356"
  value: {
-  dps: 6330.3879
-  tps: 6415.88708
+  dps: 6329.28109
+  tps: 6414.7356
   dtps: 9.92959
   hps: 64
  }
@@ -217,304 +217,304 @@ dps_results: {
 dps_results: {
  key: "TestRetribution-AllItems-DarkmoonCard:Berserker!-42989"
  value: {
-  dps: 6423.44845
-  tps: 6508.94764
+  dps: 6421.50862
+  tps: 6506.96313
   dtps: 9.59093
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-DarkmoonCard:Death-42990"
  value: {
-  dps: 6469.38815
-  tps: 6554.90677
+  dps: 6469.84261
+  tps: 6555.31657
   dtps: 9.77043
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-DarkmoonCard:Greatness-44255"
  value: {
-  dps: 6330.3879
-  tps: 6415.49341
+  dps: 6329.28109
+  tps: 6414.34333
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-Death'sChoice-47464"
  value: {
-  dps: 6903.47837
-  tps: 6988.97755
+  dps: 6902.39386
+  tps: 6987.84837
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-DeathKnight'sAnguish-38212"
  value: {
-  dps: 6382.30765
-  tps: 6467.80684
+  dps: 6380.80852
+  tps: 6466.26303
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-Deathbringer'sWill-50362"
  value: {
-  dps: 6648.22458
-  tps: 6733.83474
+  dps: 6647.7426
+  tps: 6733.35276
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-Deathbringer'sWill-50363"
  value: {
-  dps: 6723.23896
-  tps: 6808.93402
+  dps: 6721.98573
+  tps: 6807.63612
   dtps: 10.29273
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-Defender'sCode-40257"
  value: {
-  dps: 6330.3879
-  tps: 6415.88708
+  dps: 6329.28109
+  tps: 6414.7356
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-DestructiveSkyflareDiamond"
  value: {
-  dps: 6458.99671
-  tps: 6544.49589
+  dps: 6458.19393
+  tps: 6543.64845
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-DislodgedForeignObject-50348"
  value: {
-  dps: 6567.29825
-  tps: 6653.18162
+  dps: 6570.71456
+  tps: 6656.59793
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-DislodgedForeignObject-50353"
  value: {
-  dps: 6528.5605
-  tps: 6614.65655
+  dps: 6536.23234
+  tps: 6622.3284
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-EffulgentSkyflareDiamond"
  value: {
-  dps: 6437.16593
-  tps: 6522.66511
+  dps: 6436.04331
+  tps: 6521.49782
   dtps: 9.731
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-EmberSkyflareDiamond"
  value: {
-  dps: 6443.36582
-  tps: 6528.83485
+  dps: 6442.24319
+  tps: 6527.668
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-EnigmaticSkyflareDiamond"
  value: {
-  dps: 6454.23477
-  tps: 6539.73395
+  dps: 6453.11215
+  tps: 6538.56667
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-EnigmaticStarflareDiamond"
  value: {
-  dps: 6452.68305
-  tps: 6538.18223
+  dps: 6451.56043
+  tps: 6537.01494
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-EphemeralSnowflake-50260"
  value: {
-  dps: 6445.46265
-  tps: 6531.51175
+  dps: 6442.84137
+  tps: 6528.91244
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-EssenceofGossamer-37220"
  value: {
-  dps: 6330.3879
-  tps: 6415.88708
+  dps: 6329.28109
+  tps: 6414.7356
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-EternalEarthsiegeDiamond"
  value: {
-  dps: 6437.16593
-  tps: 6522.66511
+  dps: 6436.04331
+  tps: 6521.49782
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-ExtractofNecromanticPower-40373"
  value: {
-  dps: 6484.90787
-  tps: 6570.41012
+  dps: 6482.94594
+  tps: 6568.40352
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-EyeoftheBroodmother-45308"
  value: {
-  dps: 6440.31532
-  tps: 6525.8145
+  dps: 6439.03574
+  tps: 6524.49025
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-Figurine-SapphireOwl-42413"
  value: {
-  dps: 6330.3879
-  tps: 6415.78167
+  dps: 6329.28109
+  tps: 6414.63159
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-ForethoughtTalisman-40258"
  value: {
-  dps: 6358.42501
-  tps: 6443.92419
+  dps: 6357.31851
+  tps: 6442.77302
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-ForgeEmber-37660"
  value: {
-  dps: 6404.87379
-  tps: 6490.37297
+  dps: 6403.59275
+  tps: 6489.04726
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-ForlornSkyflareDiamond"
  value: {
-  dps: 6443.36582
-  tps: 6528.865
+  dps: 6442.24319
+  tps: 6527.6977
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-ForlornStarflareDiamond"
  value: {
-  dps: 6442.12584
-  tps: 6527.62502
+  dps: 6441.00321
+  tps: 6526.45773
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-FuriousGladiator'sLibramofFortitude-42853"
  value: {
-  dps: 6589.32617
-  tps: 6674.82535
+  dps: 6588.18588
+  tps: 6673.6404
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-FuturesightRune-38763"
  value: {
-  dps: 6346.04827
-  tps: 6431.54745
+  dps: 6344.94163
+  tps: 6430.39614
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-Gladiator'sVindication"
  value: {
-  dps: 6263.59725
-  tps: 6350.78275
+  dps: 6277.68632
+  tps: 6365.09556
   dtps: 7.99319
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-GlowingTwilightScale-54573"
  value: {
-  dps: 6378.37935
-  tps: 6463.87853
+  dps: 6377.27307
+  tps: 6462.72758
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-GlowingTwilightScale-54589"
  value: {
-  dps: 6384.69402
-  tps: 6470.1932
+  dps: 6383.5878
+  tps: 6469.04232
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-GnomishLightningGenerator-41121"
  value: {
-  dps: 6452.13813
-  tps: 6537.64698
+  dps: 6451.94743
+  tps: 6537.41162
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-HatefulGladiator'sLibramofFortitude-42851"
  value: {
-  dps: 6559.24728
-  tps: 6644.74646
+  dps: 6558.11159
+  tps: 6643.5661
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-IllustrationoftheDragonSoul-40432"
  value: {
-  dps: 6341.33676
-  tps: 6426.83594
+  dps: 6340.21156
+  tps: 6425.66608
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-ImpassiveSkyflareDiamond"
  value: {
-  dps: 6454.23477
-  tps: 6539.73395
+  dps: 6453.11215
+  tps: 6538.56667
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-ImpassiveStarflareDiamond"
  value: {
-  dps: 6452.68305
-  tps: 6538.18223
+  dps: 6451.56043
+  tps: 6537.01494
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-IncisorFragment-37723"
  value: {
-  dps: 6496.12648
-  tps: 6581.77547
+  dps: 6496.48266
+  tps: 6582.12433
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-InsightfulEarthsiegeDiamond"
  value: {
-  dps: 6437.16593
-  tps: 6524.26995
+  dps: 6436.04331
+  tps: 6523.11071
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-InvigoratingEarthsiegeDiamond"
  value: {
-  dps: 6469.25706
-  tps: 6554.75624
+  dps: 6468.13036
+  tps: 6553.58487
   dtps: 9.92959
   hps: 11.91283
  }
@@ -522,88 +522,88 @@ dps_results: {
 dps_results: {
  key: "TestRetribution-AllItems-LastWord-50179"
  value: {
-  dps: 6766.71871
-  tps: 6852.21789
+  dps: 6765.55613
+  tps: 6851.01065
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-LastWord-50708"
  value: {
-  dps: 6795.92244
-  tps: 6881.42162
+  dps: 6794.75617
+  tps: 6880.21068
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-Lavanthor'sTalisman-37872"
  value: {
-  dps: 6330.3879
-  tps: 6415.88708
+  dps: 6329.28109
+  tps: 6414.7356
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-LibramofFuriousBlows-37574"
  value: {
-  dps: 6498.57868
-  tps: 6584.07786
+  dps: 6498.48833
+  tps: 6583.94284
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-LibramofObstruction-40707"
  value: {
-  dps: 6478.35854
-  tps: 6563.85772
+  dps: 6477.23226
+  tps: 6562.68678
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-LibramofReciprocation-40706"
  value: {
-  dps: 6478.35854
-  tps: 6563.85772
+  dps: 6477.23226
+  tps: 6562.68678
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-LibramofRenewal-40705"
  value: {
-  dps: 6478.35854
-  tps: 6563.85772
+  dps: 6477.23226
+  tps: 6562.68678
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-LibramofThreeTruths-50455"
  value: {
-  dps: 6892.93046
-  tps: 6978.42965
+  dps: 6891.75002
+  tps: 6977.20453
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-LibramofValiance-47661"
  value: {
-  dps: 6860.49634
-  tps: 6945.99552
+  dps: 6859.32082
+  tps: 6944.77533
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-LibramoftheSacredShield-45145"
  value: {
-  dps: 6478.35854
-  tps: 6563.85772
+  dps: 6477.23226
+  tps: 6562.68678
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-LightbringerBattlegear"
  value: {
-  dps: 4744.82961
-  tps: 4826.38979
+  dps: 4746.28324
+  tps: 4827.85075
   dtps: 9.23882
  }
 }
@@ -618,554 +618,554 @@ dps_results: {
 dps_results: {
  key: "TestRetribution-AllItems-LightswornPlate"
  value: {
-  dps: 5974.79157
-  tps: 6057.24339
+  dps: 5966.58044
+  tps: 6049.06077
   dtps: 8.90286
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-MajesticDragonFigurine-40430"
  value: {
-  dps: 6330.3879
-  tps: 6415.88708
+  dps: 6329.28109
+  tps: 6414.7356
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-MeteoriteWhetstone-37390"
  value: {
-  dps: 6465.56863
-  tps: 6551.27129
+  dps: 6465.95928
+  tps: 6551.66194
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-NevermeltingIceCrystal-50259"
  value: {
-  dps: 6397.38506
-  tps: 6483.05675
+  dps: 6395.62048
+  tps: 6481.29217
   dtps: 10.29273
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-OfferingofSacrifice-37638"
  value: {
-  dps: 6330.3879
-  tps: 6415.88708
+  dps: 6329.28109
+  tps: 6414.7356
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-PersistentEarthshatterDiamond"
  value: {
-  dps: 6463.01596
-  tps: 6548.51514
+  dps: 6461.89003
+  tps: 6547.34455
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-PersistentEarthsiegeDiamond"
  value: {
-  dps: 6469.09832
-  tps: 6554.5975
+  dps: 6467.97162
+  tps: 6553.42613
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-PetrifiedScarab-21685"
  value: {
-  dps: 6330.3879
-  tps: 6415.88708
+  dps: 6329.28109
+  tps: 6414.7356
   dtps: 8.19524
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-PetrifiedTwilightScale-54571"
  value: {
-  dps: 6330.3879
-  tps: 6415.88708
+  dps: 6329.28109
+  tps: 6414.7356
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-PetrifiedTwilightScale-54591"
  value: {
-  dps: 6330.3879
-  tps: 6415.88708
+  dps: 6329.28109
+  tps: 6414.7356
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-PowerfulEarthshatterDiamond"
  value: {
-  dps: 6437.16593
-  tps: 6522.66511
+  dps: 6436.04331
+  tps: 6521.49782
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-PowerfulEarthsiegeDiamond"
  value: {
-  dps: 6437.16593
-  tps: 6522.66511
+  dps: 6436.04331
+  tps: 6521.49782
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-PurifiedShardoftheGods"
  value: {
-  dps: 6330.3879
-  tps: 6415.88708
+  dps: 6329.28109
+  tps: 6414.7356
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-RedemptionBattlegear"
  value: {
-  dps: 5740.44757
-  tps: 5829.09283
+  dps: 5717.68778
+  tps: 5806.38658
   dtps: 9.23882
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-RedemptionPlate"
  value: {
-  dps: 5299.76108
-  tps: 5381.60422
+  dps: 5294.48008
+  tps: 5376.3052
   dtps: 8.90286
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-ReignoftheDead-47316"
  value: {
-  dps: 6593.09206
-  tps: 6678.53369
+  dps: 6591.50663
+  tps: 6676.90359
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-ReignoftheDead-47477"
  value: {
-  dps: 6625.60387
-  tps: 6711.0455
+  dps: 6623.93472
+  tps: 6709.33168
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-RelentlessEarthsiegeDiamond"
  value: {
-  dps: 6570.83156
-  tps: 6656.33075
+  dps: 6569.69361
+  tps: 6655.14813
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-RelentlessGladiator'sLibramofFortitude-42854"
  value: {
-  dps: 6610.90321
-  tps: 6696.40239
+  dps: 6609.7602
+  tps: 6695.21471
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-RevitalizingSkyflareDiamond"
  value: {
-  dps: 6437.16593
-  tps: 6522.10961
+  dps: 6436.04331
+  tps: 6520.9436
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-RuneofRepulsion-40372"
  value: {
-  dps: 6330.3879
-  tps: 6415.88708
+  dps: 6329.28109
+  tps: 6414.7356
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-SavageGladiator'sLibramofFortitude-42611"
  value: {
-  dps: 6550.09006
-  tps: 6635.58924
+  dps: 6548.95544
+  tps: 6634.40995
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-SealofthePantheon-36993"
  value: {
-  dps: 6330.3879
-  tps: 6415.88708
+  dps: 6329.28109
+  tps: 6414.7356
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-Shadowmourne-49623"
  value: {
-  dps: 7789.68197
-  tps: 7875.19789
+  dps: 7787.31861
+  tps: 7872.78986
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-ShinyShardoftheGods"
  value: {
-  dps: 6330.3879
-  tps: 6411.42597
+  dps: 6329.28109
+  tps: 6410.28522
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-Sindragosa'sFlawlessFang-50361"
  value: {
-  dps: 6330.3879
-  tps: 6415.88708
+  dps: 6329.28109
+  tps: 6414.7356
   dtps: 6.55074
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-SliverofPureIce-50339"
  value: {
-  dps: 6370.29658
-  tps: 6456.30033
+  dps: 6369.19021
+  tps: 6455.15661
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-SliverofPureIce-50346"
  value: {
-  dps: 6375.34831
-  tps: 6461.35206
+  dps: 6374.242
+  tps: 6460.2084
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-SoulPreserver-37111"
  value: {
-  dps: 6349.33189
-  tps: 6434.83107
+  dps: 6348.22529
+  tps: 6433.67981
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-SouloftheDead-40382"
  value: {
-  dps: 6415.38866
-  tps: 6502.48455
+  dps: 6413.45951
+  tps: 6500.51165
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-SparkofLife-37657"
  value: {
-  dps: 6398.66787
-  tps: 6480.75818
+  dps: 6398.69847
+  tps: 6480.78878
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-SphereofRedDragon'sBlood-37166"
  value: {
-  dps: 6468.62011
-  tps: 6554.1727
+  dps: 6469.05961
+  tps: 6554.60487
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-StormshroudArmor"
  value: {
-  dps: 5016.84594
-  tps: 5098.65354
+  dps: 5015.61123
+  tps: 5097.41883
   dtps: 9.23882
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-SwiftSkyflareDiamond"
  value: {
-  dps: 6469.09832
-  tps: 6554.5975
+  dps: 6467.97162
+  tps: 6553.42613
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-SwiftStarflareDiamond"
  value: {
-  dps: 6463.01596
-  tps: 6548.51514
+  dps: 6461.89003
+  tps: 6547.34455
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-SwiftWindfireDiamond"
  value: {
-  dps: 6452.37183
-  tps: 6537.87101
+  dps: 6451.24727
+  tps: 6536.70178
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-TalismanofTrollDivinity-37734"
  value: {
-  dps: 6330.3879
-  tps: 6415.88708
+  dps: 6329.28109
+  tps: 6414.7356
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-TearsoftheVanquished-47215"
  value: {
-  dps: 6330.3879
-  tps: 6415.54786
+  dps: 6329.28109
+  tps: 6414.39752
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-TheGeneral'sHeart-45507"
  value: {
-  dps: 6330.3879
-  tps: 6415.88708
+  dps: 6329.28109
+  tps: 6414.7356
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-TheTwinBladesofAzzinoth"
  value: {
-  dps: 5320.3972
-  tps: 5405.95309
+  dps: 5320.56158
+  tps: 5406.11747
   dtps: 9.23882
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-ThunderingSkyflareDiamond"
  value: {
-  dps: 6504.90182
-  tps: 6590.66273
+  dps: 6504.49391
+  tps: 6590.25481
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-TinyAbominationinaJar-50351"
  value: {
-  dps: 6843.87432
-  tps: 6929.94114
+  dps: 6846.85653
+  tps: 6932.93068
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-TinyAbominationinaJar-50706"
  value: {
-  dps: 6929.37653
-  tps: 7015.32504
+  dps: 6927.9315
+  tps: 7013.85804
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-TirelessSkyflareDiamond"
  value: {
-  dps: 6443.36582
-  tps: 6528.865
+  dps: 6442.24319
+  tps: 6527.6977
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-TirelessStarflareDiamond"
  value: {
-  dps: 6442.12584
-  tps: 6527.62502
+  dps: 6441.00321
+  tps: 6526.45773
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-TomeofArcanePhenomena-36972"
  value: {
-  dps: 6381.5627
-  tps: 6467.44728
+  dps: 6378.37936
+  tps: 6464.26393
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-TomeoftheLightbringer-32368"
  value: {
-  dps: 6478.35854
-  tps: 6563.85772
+  dps: 6477.23226
+  tps: 6562.68678
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-TrenchantEarthshatterDiamond"
  value: {
-  dps: 6442.12584
-  tps: 6527.62502
+  dps: 6441.00321
+  tps: 6526.45773
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-TrenchantEarthsiegeDiamond"
  value: {
-  dps: 6443.36582
-  tps: 6528.865
+  dps: 6442.24319
+  tps: 6527.6977
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-Turalyon'sBattlegear"
  value: {
-  dps: 6182.73464
-  tps: 6267.68457
+  dps: 6184.33393
+  tps: 6269.22731
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-Turalyon'sPlate"
  value: {
-  dps: 5589.87287
-  tps: 5672.06868
+  dps: 5576.41214
+  tps: 5658.59037
   dtps: 8.90286
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-UndeadSlayer'sBlessedArmor"
  value: {
-  dps: 5279.8054
-  tps: 5363.7273
+  dps: 5268.65607
+  tps: 5352.50468
   dtps: 9.23882
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-Val'anyr,HammerofAncientKings-46017"
  value: {
-  dps: 5056.17561
-  tps: 5141.31965
+  dps: 5051.69828
+  tps: 5136.83979
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-WingedTalisman-37844"
  value: {
-  dps: 6355.46712
-  tps: 6439.67687
+  dps: 6355.95135
+  tps: 6440.15378
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-WrathfulGladiator'sLibramofFortitude-51478"
  value: {
-  dps: 6635.56268
-  tps: 6721.06186
+  dps: 6634.41656
+  tps: 6719.87107
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-Average-Default"
  value: {
-  dps: 6584.54797
-  tps: 6669.1781
-  dtps: 13.61429
+  dps: 6583.48302
+  tps: 6668.11091
+  dtps: 13.60954
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-BloodElf-p1-Retribution Paladin SOC-default-FullBuffs-LongMultiTarget"
  value: {
-  dps: 18801.17826
-  tps: 20512.69204
+  dps: 18808.58798
+  tps: 20520.08109
   dtps: 10.57482
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-BloodElf-p1-Retribution Paladin SOC-default-FullBuffs-LongSingleTarget"
  value: {
-  dps: 5417.0107
-  tps: 5502.59598
+  dps: 5403.91085
+  tps: 5489.46684
   dtps: 11.82069
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-BloodElf-p1-Retribution Paladin SOC-default-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 6141.64582
-  tps: 6236.28703
+  dps: 6109.3689
+  tps: 6204.01011
   dtps: 59.10347
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-BloodElf-p1-Retribution Paladin SOC-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 9609.26308
-  tps: 11204.3239
+  dps: 9584.0416
+  tps: 11176.53925
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-BloodElf-p1-Retribution Paladin SOC-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 2800.84255
-  tps: 2880.1745
+  dps: 2793.86923
+  tps: 2873.40623
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-BloodElf-p1-Retribution Paladin SOC-default-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 3077.84244
-  tps: 3162.34959
+  dps: 3071.11247
+  tps: 3155.69285
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-BloodElf-p1-Retribution Paladin SOR-default-FullBuffs-LongMultiTarget"
  value: {
-  dps: 16912.00376
-  tps: 18623.78933
+  dps: 16912.97857
+  tps: 18624.76413
   dtps: 10.33353
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-BloodElf-p1-Retribution Paladin SOR-default-FullBuffs-LongSingleTarget"
  value: {
-  dps: 5805.62838
-  tps: 5891.18133
+  dps: 5805.54474
+  tps: 5891.09769
   dtps: 11.82069
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-BloodElf-p1-Retribution Paladin SOR-default-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 6593.34239
-  tps: 6687.85023
+  dps: 6589.87416
+  tps: 6684.38201
   dtps: 59.10347
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-BloodElf-p1-Retribution Paladin SOR-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 8438.3191
-  tps: 10039.89769
+  dps: 8445.90493
+  tps: 10049.24112
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-BloodElf-p1-Retribution Paladin SOR-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 2901.43633
-  tps: 2981.78256
+  dps: 2901.37859
+  tps: 2981.6882
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-BloodElf-p1-Retribution Paladin SOR-default-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 3165.81695
-  tps: 3250.12271
+  dps: 3177.30982
+  tps: 3261.68881
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-BloodElf-p1-Retribution Paladin SOV 2 Target Swapping-default-FullBuffs-LongMultiTarget"
  value: {
-  dps: 17350.72708
-  tps: 19064.16616
+  dps: 17341.7494
+  tps: 19055.18848
   dtps: 8.80605
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-BloodElf-p1-Retribution Paladin SOV 2 Target Swapping-default-FullBuffs-LongSingleTarget"
  value: {
-  dps: 6570.83156
-  tps: 6656.33075
+  dps: 6569.69361
+  tps: 6655.14813
   dtps: 9.92959
  }
 }
@@ -1180,15 +1180,15 @@ dps_results: {
 dps_results: {
  key: "TestRetribution-Settings-BloodElf-p1-Retribution Paladin SOV 2 Target Swapping-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 8667.58609
-  tps: 10253.56597
+  dps: 8669.80203
+  tps: 10255.78192
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-BloodElf-p1-Retribution Paladin SOV 2 Target Swapping-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 3350.6521
-  tps: 3429.14552
+  dps: 3350.34337
+  tps: 3428.8368
  }
 }
 dps_results: {
@@ -1201,16 +1201,16 @@ dps_results: {
 dps_results: {
  key: "TestRetribution-Settings-BloodElf-p1-Retribution Paladin SOV-default-FullBuffs-LongMultiTarget"
  value: {
-  dps: 17350.72708
-  tps: 19064.16616
+  dps: 17341.7494
+  tps: 19055.18848
   dtps: 8.80605
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-BloodElf-p1-Retribution Paladin SOV-default-FullBuffs-LongSingleTarget"
  value: {
-  dps: 6570.83156
-  tps: 6656.33075
+  dps: 6569.69361
+  tps: 6655.14813
   dtps: 9.92959
  }
 }
@@ -1225,15 +1225,15 @@ dps_results: {
 dps_results: {
  key: "TestRetribution-Settings-BloodElf-p1-Retribution Paladin SOV-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 8667.58609
-  tps: 10253.56597
+  dps: 8669.80203
+  tps: 10255.78192
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-BloodElf-p1-Retribution Paladin SOV-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 3350.6521
-  tps: 3429.14552
+  dps: 3350.34337
+  tps: 3428.8368
  }
 }
 dps_results: {
@@ -1246,129 +1246,129 @@ dps_results: {
 dps_results: {
  key: "TestRetribution-Settings-Draenei-p1-Retribution Paladin SOC-default-FullBuffs-LongMultiTarget"
  value: {
-  dps: 18923.48769
-  tps: 20615.48388
+  dps: 18930.26306
+  tps: 20622.2264
   dtps: 10.14629
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Draenei-p1-Retribution Paladin SOC-default-FullBuffs-LongSingleTarget"
  value: {
-  dps: 5428.22838
-  tps: 5512.8121
+  dps: 5414.72988
+  tps: 5499.30052
   dtps: 11.82069
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Draenei-p1-Retribution Paladin SOC-default-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 6147.79236
-  tps: 6242.47949
+  dps: 6117.79476
+  tps: 6212.48189
   dtps: 59.10347
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Draenei-p1-Retribution Paladin SOC-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 9436.12282
-  tps: 10997.66202
+  dps: 9426.39395
+  tps: 10990.78926
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Draenei-p1-Retribution Paladin SOC-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 2761.98823
-  tps: 2840.15307
+  dps: 2761.55507
+  tps: 2839.70527
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Draenei-p1-Retribution Paladin SOC-default-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 3086.78341
-  tps: 3171.36412
+  dps: 3077.94244
+  tps: 3162.59638
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Draenei-p1-Retribution Paladin SOR-default-FullBuffs-LongMultiTarget"
  value: {
-  dps: 17035.21354
-  tps: 18727.93646
+  dps: 17036.78733
+  tps: 18729.51025
   dtps: 9.95262
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Draenei-p1-Retribution Paladin SOR-default-FullBuffs-LongSingleTarget"
  value: {
-  dps: 5819.90899
-  tps: 5904.45328
+  dps: 5819.84937
+  tps: 5904.39366
   dtps: 11.82069
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Draenei-p1-Retribution Paladin SOR-default-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 6605.64354
-  tps: 6700.19658
+  dps: 6602.17145
+  tps: 6696.72449
   dtps: 59.10347
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Draenei-p1-Retribution Paladin SOR-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 8300.17731
-  tps: 9855.34521
+  dps: 8297.13226
+  tps: 9855.59567
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Draenei-p1-Retribution Paladin SOR-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 2860.36371
-  tps: 2938.31617
+  dps: 2863.15245
+  tps: 2941.05365
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Draenei-p1-Retribution Paladin SOR-default-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 3179.76459
-  tps: 3263.63128
+  dps: 3190.12309
+  tps: 3274.063
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Draenei-p1-Retribution Paladin SOV 2 Target Swapping-default-FullBuffs-LongMultiTarget"
  value: {
-  dps: 17471.59459
-  tps: 19161.28713
+  dps: 17463.84254
+  tps: 19153.53508
   dtps: 8.48862
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Draenei-p1-Retribution Paladin SOV 2 Target Swapping-default-FullBuffs-LongSingleTarget"
  value: {
-  dps: 6587.1857
-  tps: 6671.56425
+  dps: 6586.92777
+  tps: 6671.26136
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Draenei-p1-Retribution Paladin SOV 2 Target Swapping-default-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 7177.73559
-  tps: 7270.07941
+  dps: 7180.01433
+  tps: 7272.35815
   dtps: 49.64794
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Draenei-p1-Retribution Paladin SOV 2 Target Swapping-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 8591.60012
-  tps: 10159.51063
+  dps: 8594.09461
+  tps: 10161.85865
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Draenei-p1-Retribution Paladin SOV 2 Target Swapping-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 3338.9972
-  tps: 3417.0412
+  dps: 3331.66659
+  tps: 3409.61173
  }
 }
 dps_results: {
@@ -1381,39 +1381,39 @@ dps_results: {
 dps_results: {
  key: "TestRetribution-Settings-Draenei-p1-Retribution Paladin SOV-default-FullBuffs-LongMultiTarget"
  value: {
-  dps: 17471.59459
-  tps: 19161.28713
+  dps: 17463.84254
+  tps: 19153.53508
   dtps: 8.48862
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Draenei-p1-Retribution Paladin SOV-default-FullBuffs-LongSingleTarget"
  value: {
-  dps: 6587.1857
-  tps: 6671.56425
+  dps: 6586.92777
+  tps: 6671.26136
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Draenei-p1-Retribution Paladin SOV-default-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 7177.73559
-  tps: 7270.07941
+  dps: 7180.01433
+  tps: 7272.35815
   dtps: 49.64794
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Draenei-p1-Retribution Paladin SOV-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 8591.60012
-  tps: 10159.51063
+  dps: 8594.09461
+  tps: 10161.85865
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Draenei-p1-Retribution Paladin SOV-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 3338.9972
-  tps: 3417.0412
+  dps: 3331.66659
+  tps: 3409.61173
  }
 }
 dps_results: {
@@ -1426,129 +1426,129 @@ dps_results: {
 dps_results: {
  key: "TestRetribution-Settings-Dwarf-p1-Retribution Paladin SOC-default-FullBuffs-LongMultiTarget"
  value: {
-  dps: 18835.95889
-  tps: 20527.96834
+  dps: 18843.78777
+  tps: 20535.76316
   dtps: 10.14629
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Dwarf-p1-Retribution Paladin SOC-default-FullBuffs-LongSingleTarget"
  value: {
-  dps: 5423.54986
-  tps: 5508.19212
+  dps: 5409.95415
+  tps: 5494.58329
   dtps: 11.82069
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Dwarf-p1-Retribution Paladin SOC-default-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 6143.9395
-  tps: 6238.64194
+  dps: 6111.60064
+  tps: 6206.30307
   dtps: 59.10347
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Dwarf-p1-Retribution Paladin SOC-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 9412.20221
-  tps: 10977.47676
+  dps: 9399.20789
+  tps: 10960.82077
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Dwarf-p1-Retribution Paladin SOC-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 2766.48311
-  tps: 2844.6077
+  dps: 2758.67402
+  tps: 2836.64847
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Dwarf-p1-Retribution Paladin SOC-default-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 3081.02144
-  tps: 3165.52902
+  dps: 3070.79344
+  tps: 3155.37426
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Dwarf-p1-Retribution Paladin SOR-default-FullBuffs-LongMultiTarget"
  value: {
-  dps: 16946.47763
-  tps: 18638.47602
+  dps: 16948.15759
+  tps: 18640.15599
   dtps: 9.95262
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Dwarf-p1-Retribution Paladin SOR-default-FullBuffs-LongSingleTarget"
  value: {
-  dps: 5816.68593
-  tps: 5901.26471
+  dps: 5816.96444
+  tps: 5901.54322
   dtps: 11.82069
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Dwarf-p1-Retribution Paladin SOR-default-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 6601.55121
-  tps: 6696.11931
+  dps: 6599.86987
+  tps: 6694.43798
   dtps: 59.10347
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Dwarf-p1-Retribution Paladin SOR-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 8267.19529
-  tps: 9840.37904
+  dps: 8284.36666
+  tps: 9860.55297
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Dwarf-p1-Retribution Paladin SOR-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 2862.91303
-  tps: 2941.22436
+  dps: 2862.46719
+  tps: 2940.68698
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Dwarf-p1-Retribution Paladin SOR-default-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 3175.20895
-  tps: 3259.51515
+  dps: 3185.54773
+  tps: 3269.92716
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Dwarf-p1-Retribution Paladin SOV 2 Target Swapping-default-FullBuffs-LongMultiTarget"
  value: {
-  dps: 17384.06757
-  tps: 19074.03859
+  dps: 17376.79661
+  tps: 19066.76763
   dtps: 8.48862
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Dwarf-p1-Retribution Paladin SOV 2 Target Swapping-default-FullBuffs-LongSingleTarget"
  value: {
-  dps: 6584.70855
-  tps: 6669.14316
+  dps: 6584.38953
+  tps: 6668.77909
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Dwarf-p1-Retribution Paladin SOV 2 Target Swapping-default-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 7175.87157
-  tps: 7268.22888
+  dps: 7178.15284
+  tps: 7270.51015
   dtps: 49.64794
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Dwarf-p1-Retribution Paladin SOV 2 Target Swapping-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 8500.24475
-  tps: 10049.11503
+  dps: 8502.59096
+  tps: 10054.31734
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Dwarf-p1-Retribution Paladin SOV 2 Target Swapping-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 3358.02625
-  tps: 3435.60524
+  dps: 3356.4632
+  tps: 3434.07149
  }
 }
 dps_results: {
@@ -1561,39 +1561,39 @@ dps_results: {
 dps_results: {
  key: "TestRetribution-Settings-Dwarf-p1-Retribution Paladin SOV-default-FullBuffs-LongMultiTarget"
  value: {
-  dps: 17384.06757
-  tps: 19074.03859
+  dps: 17376.79661
+  tps: 19066.76763
   dtps: 8.48862
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Dwarf-p1-Retribution Paladin SOV-default-FullBuffs-LongSingleTarget"
  value: {
-  dps: 6584.70855
-  tps: 6669.14316
+  dps: 6584.38953
+  tps: 6668.77909
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Dwarf-p1-Retribution Paladin SOV-default-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 7175.87157
-  tps: 7268.22888
+  dps: 7178.15284
+  tps: 7270.51015
   dtps: 49.64794
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Dwarf-p1-Retribution Paladin SOV-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 8500.24475
-  tps: 10049.11503
+  dps: 8502.59096
+  tps: 10054.31734
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Dwarf-p1-Retribution Paladin SOV-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 3358.02625
-  tps: 3435.60524
+  dps: 3356.4632
+  tps: 3434.07149
  }
 }
 dps_results: {
@@ -1606,106 +1606,106 @@ dps_results: {
 dps_results: {
  key: "TestRetribution-Settings-Human-p1-Retribution Paladin SOC-default-FullBuffs-LongMultiTarget"
  value: {
-  dps: 18815.20937
-  tps: 20507.0591
+  dps: 18822.2646
+  tps: 20514.08147
   dtps: 10.14629
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Human-p1-Retribution Paladin SOC-default-FullBuffs-LongSingleTarget"
  value: {
-  dps: 5419.82507
-  tps: 5504.45955
+  dps: 5406.29798
+  tps: 5490.91937
   dtps: 11.82069
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Human-p1-Retribution Paladin SOC-default-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 6140.47038
-  tps: 6235.15751
+  dps: 6108.17023
+  tps: 6202.85736
   dtps: 59.10347
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Human-p1-Retribution Paladin SOC-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 9381.18458
-  tps: 10943.16319
+  dps: 9366.83015
+  tps: 10929.54109
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Human-p1-Retribution Paladin SOC-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 2758.68996
-  tps: 2836.88044
+  dps: 2755.57315
+  tps: 2833.62814
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Human-p1-Retribution Paladin SOC-default-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 3077.7234
-  tps: 3162.23088
+  dps: 3067.50821
+  tps: 3152.08892
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Human-p1-Retribution Paladin SOR-default-FullBuffs-LongMultiTarget"
  value: {
-  dps: 16924.82817
-  tps: 18616.67229
+  dps: 16926.60502
+  tps: 18618.44913
   dtps: 9.95262
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Human-p1-Retribution Paladin SOR-default-FullBuffs-LongSingleTarget"
  value: {
-  dps: 5810.08107
-  tps: 5894.65266
+  dps: 5810.77992
+  tps: 5895.35152
   dtps: 11.82069
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Human-p1-Retribution Paladin SOR-default-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 6595.46673
-  tps: 6690.01977
+  dps: 6593.91479
+  tps: 6688.46783
   dtps: 59.10347
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Human-p1-Retribution Paladin SOR-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 8225.70637
-  tps: 9786.65971
+  dps: 8222.71185
+  tps: 9786.96069
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Human-p1-Retribution Paladin SOR-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 2856.04423
-  tps: 2934.10655
+  dps: 2860.62777
+  tps: 2938.65347
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Human-p1-Retribution Paladin SOR-default-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 3169.33895
-  tps: 3253.64504
+  dps: 3179.65234
+  tps: 3264.03165
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Human-p1-Retribution Paladin SOV 2 Target Swapping-default-FullBuffs-LongMultiTarget"
  value: {
-  dps: 17361.97569
-  tps: 19051.8147
+  dps: 17353.3822
+  tps: 19043.22121
   dtps: 8.48862
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Human-p1-Retribution Paladin SOV 2 Target Swapping-default-FullBuffs-LongSingleTarget"
  value: {
-  dps: 6575.08684
-  tps: 6659.51445
+  dps: 6573.94815
+  tps: 6658.3308
   dtps: 9.92959
  }
 }
@@ -1720,15 +1720,15 @@ dps_results: {
 dps_results: {
  key: "TestRetribution-Settings-Human-p1-Retribution Paladin SOV 2 Target Swapping-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 8491.72573
-  tps: 10052.972
+  dps: 8494.07581
+  tps: 10055.17562
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Human-p1-Retribution Paladin SOV 2 Target Swapping-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 3338.87732
-  tps: 3416.9616
+  dps: 3332.22964
+  tps: 3410.21506
  }
 }
 dps_results: {
@@ -1741,16 +1741,16 @@ dps_results: {
 dps_results: {
  key: "TestRetribution-Settings-Human-p1-Retribution Paladin SOV-default-FullBuffs-LongMultiTarget"
  value: {
-  dps: 17361.97569
-  tps: 19051.8147
+  dps: 17353.3822
+  tps: 19043.22121
   dtps: 8.48862
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Human-p1-Retribution Paladin SOV-default-FullBuffs-LongSingleTarget"
  value: {
-  dps: 6575.08684
-  tps: 6659.51445
+  dps: 6573.94815
+  tps: 6658.3308
   dtps: 9.92959
  }
 }
@@ -1765,15 +1765,15 @@ dps_results: {
 dps_results: {
  key: "TestRetribution-Settings-Human-p1-Retribution Paladin SOV-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 8491.72573
-  tps: 10052.972
+  dps: 8494.07581
+  tps: 10055.17562
  }
 }
 dps_results: {
  key: "TestRetribution-Settings-Human-p1-Retribution Paladin SOV-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 3338.87732
-  tps: 3416.9616
+  dps: 3332.22964
+  tps: 3410.21506
  }
 }
 dps_results: {
@@ -1786,8 +1786,8 @@ dps_results: {
 dps_results: {
  key: "TestRetribution-SwitchInFrontOfTarget-Default"
  value: {
-  dps: 6253.84134
-  tps: 6339.23562
+  dps: 6252.7744
+  tps: 6338.22251
   dtps: 9.92959
  }
 }

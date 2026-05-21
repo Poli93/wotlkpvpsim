@@ -104,22 +104,22 @@ dps_results: {
 dps_results: {
  key: "TestBlood-AllItems-BlessedBattlegearofUndeadSlaying"
  value: {
-  dps: 7978.88673
-  tps: 4025.94918
+  dps: 7983.76822
+  tps: 4031.28331
  }
 }
 dps_results: {
  key: "TestBlood-AllItems-BlessedGarboftheUndeadSlayer"
  value: {
-  dps: 7860.13339
-  tps: 3981.43882
+  dps: 7863.27642
+  tps: 3986.66594
  }
 }
 dps_results: {
  key: "TestBlood-AllItems-BlessedRegaliaofUndeadCleansing"
  value: {
-  dps: 7609.54129
-  tps: 3841.23402
+  dps: 7613.12753
+  tps: 3845.46613
  }
 }
 dps_results: {
@@ -196,15 +196,15 @@ dps_results: {
 dps_results: {
  key: "TestBlood-AllItems-DarkrunedBattlegear"
  value: {
-  dps: 8779.28897
+  dps: 8779.04689
   tps: 4432.68806
  }
 }
 dps_results: {
  key: "TestBlood-AllItems-DarkrunedPlate"
  value: {
-  dps: 7751.38522
-  tps: 3908.60894
+  dps: 7749.93481
+  tps: 3906.86687
  }
 }
 dps_results: {
@@ -575,29 +575,29 @@ dps_results: {
 dps_results: {
  key: "TestBlood-AllItems-ScourgeborneBattlegear"
  value: {
-  dps: 8513.76031
-  tps: 4280.7402
+  dps: 8513.07572
+  tps: 4281.88613
  }
 }
 dps_results: {
  key: "TestBlood-AllItems-ScourgebornePlate"
  value: {
-  dps: 7811.16816
-  tps: 3932.60467
+  dps: 7801.74619
+  tps: 3923.29125
  }
 }
 dps_results: {
  key: "TestBlood-AllItems-Scourgelord'sBattlegear"
  value: {
-  dps: 10511.8168
-  tps: 5385.05183
+  dps: 10509.49162
+  tps: 5385.16414
  }
 }
 dps_results: {
  key: "TestBlood-AllItems-Scourgelord'sPlate"
  value: {
-  dps: 8539.57551
-  tps: 4302.89648
+  dps: 8535.75008
+  tps: 4301.39999
  }
 }
 dps_results: {
@@ -673,7 +673,7 @@ dps_results: {
 dps_results: {
  key: "TestBlood-AllItems-StormshroudArmor"
  value: {
-  dps: 7487.97509
+  dps: 7487.58081
   tps: 3769.86547
  }
 }
@@ -722,8 +722,8 @@ dps_results: {
 dps_results: {
  key: "TestBlood-AllItems-Thassarian'sPlate"
  value: {
-  dps: 7982.11746
-  tps: 4005.75776
+  dps: 7967.33046
+  tps: 3998.68098
  }
 }
 dps_results: {
@@ -736,8 +736,8 @@ dps_results: {
 dps_results: {
  key: "TestBlood-AllItems-TheTwinBladesofAzzinoth"
  value: {
-  dps: 8659.88311
-  tps: 4289.63221
+  dps: 8647.90354
+  tps: 4284.9114
  }
 }
 dps_results: {
@@ -799,15 +799,15 @@ dps_results: {
 dps_results: {
  key: "TestBlood-AllItems-UndeadSlayer'sBlessedArmor"
  value: {
-  dps: 7869.46443
-  tps: 3976.07696
+  dps: 7867.44659
+  tps: 3974.51412
  }
 }
 dps_results: {
  key: "TestBlood-AllItems-Val'anyr,HammerofAncientKings-46017"
  value: {
-  dps: 7554.38331
-  tps: 3646.95923
+  dps: 7544.33008
+  tps: 3639.43434
  }
 }
 dps_results: {
@@ -911,7 +911,7 @@ dps_results: {
 dps_results: {
  key: "TestBlood-SwitchInFrontOfTarget-Default"
  value: {
-  dps: 10280.91437
-  tps: 5224.69894
+  dps: 10288.16541
+  tps: 5230.70708
  }
 }

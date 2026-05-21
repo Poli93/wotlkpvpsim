@@ -46,8 +46,8 @@ character_stats_results: {
 dps_results: {
  key: "TestHoly-AllItems-AegisBattlegear"
  value: {
-  dps: 340.37658
-  tps: 346.06515
+  dps: 338.80896
+  tps: 344.49753
  }
 }
 dps_results: {
@@ -519,22 +519,22 @@ dps_results: {
 dps_results: {
  key: "TestHoly-AllItems-LightbringerBattlegear"
  value: {
-  dps: 286.80256
-  tps: 293.56217
+  dps: 286.55411
+  tps: 293.31372
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-LightswornBattlegear"
  value: {
-  dps: 479.03243
-  tps: 479.03243
+  dps: 477.09284
+  tps: 477.09284
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-LightswornPlate"
  value: {
-  dps: 360.6988
-  tps: 360.6988
+  dps: 360.41663
+  tps: 360.41663
  }
 }
 dps_results: {
@@ -631,8 +631,8 @@ dps_results: {
 dps_results: {
  key: "TestHoly-AllItems-RedemptionPlate"
  value: {
-  dps: 276.82218
-  tps: 283.73182
+  dps: 276.08138
+  tps: 282.99102
  }
 }
 dps_results: {
@@ -862,15 +862,15 @@ dps_results: {
 dps_results: {
  key: "TestHoly-AllItems-Turalyon'sBattlegear"
  value: {
-  dps: 353.8368
-  tps: 360.02432
+  dps: 352.45669
+  tps: 358.64421
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-Turalyon'sPlate"
  value: {
-  dps: 302.86089
-  tps: 309.76322
+  dps: 302.3696
+  tps: 309.27192
  }
 }
 dps_results: {
