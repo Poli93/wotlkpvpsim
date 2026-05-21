@@ -167,8 +167,19 @@ func (garg *GargoylePet) ExecuteCustomRotation(sim *core.Simulation) {
 
 	success := garg.GargoyleStrike.Cast(sim, garg.CurrentTarget)
 	if success {
-		//triangular distribution strictly bounded between 200ms and 550ms.
-		delay := float64(sim.Roll(100, 300) + sim.Roll(100, 300))
+		//triangular distribution strictly bounded between 200ms and 600ms.
+		//delay := float64(sim.Roll(100, 300) + sim.Roll(100, 300))
+
+		// triangular distribution based on empirical histogram percentages.
+		chance := sim.RandomFloat("Gargoyle Delay")
+		var delay float64
+
+		if chance <= 0.01 {
+			delay = sim.Roll(0, 200)
+
+		} else {
+			delay = sim.Roll(100, 300) + sim.Roll(100, 300)
+		}
 
 		warmaneDelay := time.Duration(delay) * time.Millisecond
 
