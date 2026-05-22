@@ -7,6 +7,8 @@ import (
 	"github.com/wowsims/wotlk/sim/core/proto"
 )
 
+// disabled to avoid confusion by players as of yet
+/*
 func (rot *APLRotation) newValueAuraIsKnown(config *proto.APLValueAuraIsKnown) APLValue {
 	if config.AuraId == nil {
 		return nil
@@ -17,7 +19,7 @@ func (rot *APLRotation) newValueAuraIsKnown(config *proto.APLValueAuraIsKnown) A
 	return rot.newValueConst(&proto.APLValueConst{
 		Val: Ternary(aura.Get() != nil, "true", "false"),
 	})
-}
+} */
 
 type APLValueAuraIsActive struct {
 	DefaultAPLValueImpl

@@ -55,7 +55,7 @@ import {
 	APLValueChannelClipDelay,
 	APLValueFrontOfTarget,
 	APLValueAuraIsActive,
-	APLValueAuraIsKnown,
+	//APLValueAuraIsKnown,
 	APLValueAuraIsActiveWithReactionTime,
 	APLValueAuraRemainingTime,
 	APLValueAuraNumStacks,
@@ -853,6 +853,7 @@ const valueKindFactories: {[f in NonNullable<APLValueKind>]: ValueKindConfig<APL
 	}),
 
 	// Auras
+	/* // disable AuraIsKnown to avoid confusion by players as there is no use for it yet
 	'auraIsKnown': inputBuilder({
 		label: 'Aura Known',
 		submenu: ['Aura'],
@@ -863,6 +864,7 @@ const valueKindFactories: {[f in NonNullable<APLValueKind>]: ValueKindConfig<APL
 			AplHelpers.actionIdFieldConfig('auraId', 'all_spells', 'sourceUnit'),
 		],
 	}),
+	*/
 	'auraIsActive': inputBuilder({
 		label: 'Aura Active',
 		submenu: ['Aura'],
