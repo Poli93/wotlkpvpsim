@@ -85,6 +85,7 @@ func (druid *Druid) ApplyTalents() {
 	druid.applyEarthAndMoon()
 	druid.applyMoonkinForm()
 	druid.applyPrimalFury()
+	druid.applyFuror()
 	druid.applyOmenOfClarity()
 	druid.applyEclipse()
 	druid.applyImprovedLotp()
@@ -292,6 +293,101 @@ func (druid *Druid) applyRendAndTear(aura core.Aura) core.Aura {
 	})
 
 	return aura
+}
+
+// We're using an aura so that the APL can know if the Druid has furor for powershifting logic
+/*
+func (druid *Druid) applyFuror() {
+	if druid.Talents.Furor == 0 {
+		return
+	}
+
+	spellID := []int32{0, 17056, 17058, 17059, 17060, 17061}[druid.Talents.Furor]
+
+	druid.FurorAura = druid.RegisterAura(core.Aura{
+		Label:    "Furor",
+		ActionID: core.ActionID{SpellID: spellID},
+		Duration: core.NeverExpires,
+		OnReset: func(aura *core.Aura, sim *core.Simulation) {
+			aura.Activate(sim)
+		},
+	})
+}
+*/
+
+func (druid *Druid) applyFuror() {
+	// Unconditionally register the indicators with a Tag for the APL UI
+
+	druid.FurorRank1Aura = druid.RegisterAura(core.Aura{
+		Label:    "Furor Rank 1 Indicator",
+		ActionID: core.ActionID{SpellID: 17056, Tag: 1},
+		Duration: core.NeverExpires,
+		OnReset: func(aura *core.Aura, sim *core.Simulation) {
+			if druid.Talents.Furor == 1 {
+				aura.Activate(sim)
+			}
+		},
+	})
+
+	druid.FurorRank2Aura = druid.RegisterAura(core.Aura{
+		Label:    "Furor Rank 2 Indicator",
+		ActionID: core.ActionID{SpellID: 17058, Tag: 2},
+		Duration: core.NeverExpires,
+		OnReset: func(aura *core.Aura, sim *core.Simulation) {
+			if druid.Talents.Furor == 2 {
+				aura.Activate(sim)
+			}
+		},
+	})
+
+	druid.FurorRank3Aura = druid.RegisterAura(core.Aura{
+		Label:    "Furor Rank 3 Indicator",
+		ActionID: core.ActionID{SpellID: 17059, Tag: 3},
+		Duration: core.NeverExpires,
+		OnReset: func(aura *core.Aura, sim *core.Simulation) {
+			if druid.Talents.Furor == 3 {
+				aura.Activate(sim)
+			}
+		},
+	})
+
+	druid.FurorRank4Aura = druid.RegisterAura(core.Aura{
+		Label:    "Furor Rank 4 Indicator",
+		ActionID: core.ActionID{SpellID: 17060, Tag: 4},
+		Duration: core.NeverExpires,
+		OnReset: func(aura *core.Aura, sim *core.Simulation) {
+			if druid.Talents.Furor == 4 {
+				aura.Activate(sim)
+			}
+		},
+	})
+
+	druid.FurorRank5Aura = druid.RegisterAura(core.Aura{
+		Label:    "Furor Rank 5 Indicator",
+		ActionID: core.ActionID{SpellID: 17061, Tag: 5},
+		Duration: core.NeverExpires,
+		OnReset: func(aura *core.Aura, sim *core.Simulation) {
+			if druid.Talents.Furor == 5 {
+				aura.Activate(sim)
+			}
+		},
+	})
+
+	// Map the base FurorAura reference for any backend powershifting logic
+	switch druid.Talents.Furor {
+	case 1:
+		druid.FurorAura = druid.FurorRank1Aura
+	case 2:
+		druid.FurorAura = druid.FurorRank2Aura
+	case 3:
+		druid.FurorAura = druid.FurorRank3Aura
+	case 4:
+		druid.FurorAura = druid.FurorRank4Aura
+	case 5:
+		druid.FurorAura = druid.FurorRank5Aura
+	default:
+		druid.FurorAura = nil
+	}
 }
 
 func (druid *Druid) applyOmenOfClarity() {

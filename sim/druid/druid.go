@@ -83,6 +83,12 @@ type Druid struct {
 	EnrageAura               *core.Aura
 	FaerieFireAuras          core.AuraArray
 	FrenziedRegenerationAura *core.Aura
+	FurorAura                *core.Aura
+	FurorRank1Aura           *core.Aura
+	FurorRank2Aura           *core.Aura
+	FurorRank3Aura           *core.Aura
+	FurorRank4Aura           *core.Aura
+	FurorRank5Aura           *core.Aura
 	MaulQueueAura            *core.Aura
 	MoonkinT84PCAura         *core.Aura
 	NaturesGraceProcAura     *core.Aura
