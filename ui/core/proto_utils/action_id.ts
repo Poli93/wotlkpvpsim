@@ -449,6 +449,11 @@ export class ActionId {
 					name += ` (Rank ${this.tag})`;
 				}
 				break;
+			case 'Rapid Killing':
+				if (this.tag) {
+					name += ` (Rank ${this.tag})`;
+				}
+				break;
 			case 'Thunderfury':
 				if (this.tag == 1) {
 					name += ' (ST)';

@@ -77,6 +77,8 @@ type Hunter struct {
 	ImprovedSteadyShotAura    *core.Aura
 	LockAndLoadAura           *core.Aura
 	RapidFireAura             *core.Aura
+	RapidKillingRank1Aura     *core.Aura
+	RapidKillingRank2Aura     *core.Aura
 	ScorpidStingAuras         core.AuraArray
 	TalonOfAlarAura           *core.Aura
 

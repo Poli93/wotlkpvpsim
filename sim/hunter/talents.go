@@ -115,6 +115,28 @@ func (hunter *Hunter) ApplyTalents() {
 	hunter.applyHuntingParty()
 
 	hunter.registerReadinessCD()
+
+	hunter.RapidKillingRank1Aura = hunter.RegisterAura(core.Aura{
+		Label:    "Rapid Killing Rank 1 Indicator",
+		ActionID: core.ActionID{SpellID: 34948, Tag: 1},
+		Duration: core.NeverExpires,
+		OnReset: func(aura *core.Aura, sim *core.Simulation) {
+			if hunter.Talents.RapidKilling == 1 {
+				aura.Activate(sim)
+			}
+		},
+	})
+
+	hunter.RapidKillingRank2Aura = hunter.RegisterAura(core.Aura{
+		Label:    "Rapid Killing Rank 2 Indicator",
+		ActionID: core.ActionID{SpellID: 34949, Tag: 2},
+		Duration: core.NeverExpires,
+		OnReset: func(aura *core.Aura, sim *core.Simulation) {
+			if hunter.Talents.RapidKilling == 2 {
+				aura.Activate(sim)
+			}
+		},
+	})
 }
 
 func (hunter *Hunter) critMultiplier(isRanged bool, isMFDSpell bool, doubleDipMS bool) float64 {
