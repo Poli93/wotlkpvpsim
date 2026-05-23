@@ -208,6 +208,12 @@ var ItemSetNightsongBattlegear = core.NewItemSet(core.ItemSet{
 			// has a chance to cause you to enter a Clearcasting state.
 			// (Proc chance: 2%, 15s cooldown)
 
+			// APL Indicator
+			core.MakePermanent(druid.RegisterAura(core.Aura{
+				Label:    "Feral T8 2P",
+				ActionID: core.ActionID{SpellID: 64752},
+			}))
+
 			procChance := 0.02
 
 			cca := druid.GetAura("Clearcasting")
@@ -243,6 +249,13 @@ var ItemSetNightsongBattlegear = core.NewItemSet(core.ItemSet{
 			})
 		},
 		4: func(agent core.Agent) {
+			druid := agent.(DruidAgent).GetDruid()
+
+			// APL Indicator
+			core.MakePermanent(druid.RegisterAura(core.Aura{
+				Label:    "Feral T8 4P",
+				ActionID: core.ActionID{SpellID: 64754},
+			}))
 			// Implemented in savage roar
 		},
 	},
@@ -265,9 +278,22 @@ var ItemSetDreamwalkerBattlegear = core.NewItemSet(core.ItemSet{
 	Bonuses: map[int32]core.ApplyEffect{
 		2: func(agent core.Agent) {
 			// implemented in skills
+			druid := agent.(DruidAgent).GetDruid()
+			// fake buff as APL Indicator
+			core.MakePermanent(druid.RegisterAura(core.Aura{
+				Label:    "Feral T7 2P",
+				ActionID: core.ActionID{SpellID: 60141},
+			}))
 		},
 		4: func(agent core.Agent) {
 			// implemented in skills
+			druid := agent.(DruidAgent).GetDruid()
+			// fake buff as APL Indicator
+			// APL Indicator
+			core.MakePermanent(druid.RegisterAura(core.Aura{
+				Label:    "Feral T7 4P",
+				ActionID: core.ActionID{SpellID: 60142},
+			}))
 		},
 	},
 })
