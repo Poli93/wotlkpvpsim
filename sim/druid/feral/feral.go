@@ -100,6 +100,18 @@ func (cat *FeralDruid) MissChance() float64 {
 func (cat *FeralDruid) Initialize() {
 	cat.Druid.Initialize()
 	cat.RegisterFeralCatSpells()
+
+	originalBearApply := cat.BearForm.ApplyEffects
+
+	cat.BearForm.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+
+		originalBearApply(sim, target, spell)
+
+		// Instantly cast Enrage in the exact same microsecond if it's ready
+		if cat.Enrage != nil && cat.Enrage.IsReady(sim) {
+			cat.Enrage.Cast(sim, nil)
+		}
+	}
 }
 
 func (cat *FeralDruid) Reset(sim *core.Simulation) {
