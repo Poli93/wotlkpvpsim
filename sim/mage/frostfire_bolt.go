@@ -29,6 +29,7 @@ func (mage *Mage) registerFrostfireBoltSpell() {
 		},
 
 		// FFB double-dips the bonus from Precision, so add it again here.
+		// FFB doesn't double dip on Warmane, removed
 		//BonusHitRating: float64(mage.Talents.Precision) * core.SpellHitRatingPerHitChance,
 		BonusCritRating: 0 +
 			core.TernaryFloat64(mage.HasSetBonus(ItemSetKhadgarsRegalia, 4), 5*core.CritRatingPerCritChance, 0) +
@@ -67,6 +68,7 @@ func (mage *Mage) registerFrostfireBoltSpell() {
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			baseDamage := sim.Roll(722, 838) + spellCoeff*spell.SpellPower()
 
+			// FFB doesn't double dip on Warmane, removed
 			// FFB also double-dips the bonus from debuff crit modifiers:
 			//  1) Totem of Wrath / Heart of the Crusader / Master Poisoner
 			//  2) Shadow Mastery / Improved Scorch / Winter's Chill
