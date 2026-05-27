@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cd \"\\\\\\\\wsl.localhost\\\\Ubuntu\\\\home\\\\idan\\\\wotlk\")",
+      "Read(///wsl.localhost/ubuntu/wsl.localhost/Ubuntu/home/idan/wotlk/sim/**)"
+    ]
+  }
+}

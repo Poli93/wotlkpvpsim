@@ -27,7 +27,10 @@ func (shaman *Shaman) registerLightningShieldSpell() {
 		ThreatMultiplier: 1, //fix when spirit weapons is fixed
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			baseDamage := 380 + 0.267*spell.SpellPower()
+			// changed spell coefficient to 0.33 instead of 0.267 to match Warmane
+			// https://www.warmane.com/bugtracker/report/134028
+			//baseDamage := 380 + 0.267*spell.SpellPower()
+			baseDamage := 380 + 0.33*spell.SpellPower()
 			spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMagicHit)
 		},
 	})
