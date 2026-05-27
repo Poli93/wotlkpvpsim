@@ -135,7 +135,12 @@ func (fireElemental *FireElemental) TryCast(sim *core.Simulation, target *core.U
 		return false
 	}
 	// all spell casts reset the elemental's swing timer
-	fireElemental.AutoAttacks.StopMeleeUntil(sim, sim.CurrentTime+spell.CurCast.CastTime, false)
+	// In Warmane only fire ele spell casts don't reset the swing timer, only Fire Nova SPELL_CAST_START halts and resets
+	//fireElemental.AutoAttacks.StopMeleeUntil(sim, sim.CurrentTime+spell.CurCast.CastTime, false)
+	if spell == fireElemental.FireNova {
+		fireElemental.AutoAttacks.StopMeleeUntil(sim, sim.CurrentTime+spell.CurCast.CastTime, true)
+	}
+
 	return true
 }
 
