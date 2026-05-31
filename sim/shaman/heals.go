@@ -7,12 +7,55 @@ import (
 	"github.com/wowsims/wotlk/sim/core/proto"
 )
 
+// mostInjuredUnit returns the friendly raid unit (player or pet) with the lowest
+// current health percent, skipping any unit in the exclude list. Mirrors the
+// priest Prayer of Mending bounce logic. Returns nil if no eligible unit exists.
+//
+// NOTE: in the current sim only tanks actually take damage, so in a single-tank
+// sim this resolves to the tank; it primarily matters for multi-tank encounters.
+func (shaman *Shaman) mostInjuredUnit(exclude ...*core.Unit) *core.Unit {
+	var best *core.Unit
+	for _, raidUnit := range shaman.Env.Raid.AllUnits {
+		excluded := false
+		for _, e := range exclude {
+			if raidUnit == e {
+				excluded = true
+				break
+			}
+		}
+		if excluded {
+			continue
+		}
+
+		if best == nil || (raidUnit.HasHealthBar() && best.HasHealthBar() && raidUnit.CurrentHealthPercent() < best.CurrentHealthPercent()) {
+			best = raidUnit
+		}
+	}
+	return best
+}
+
+// tryAncestralAwakening casts Ancestral Awakening on the most injured raid member
+// for 30% of the triggering heal, if the talent is taken.
+func (shaman *Shaman) tryAncestralAwakening(sim *core.Simulation, result *core.SpellResult) {
+	if shaman.Talents.AncestralAwakening == 0 {
+		return
+	}
+
+	target := shaman.mostInjuredUnit()
+	if target == nil {
+		return
+	}
+
+	shaman.ancestralHealingAmount = result.Damage * 0.3
+	shaman.AncestralAwakening.Cast(sim, target)
+}
+
 func (shaman *Shaman) registerAncestralHealingSpell() {
 	shaman.AncestralAwakening = shaman.RegisterSpell(core.SpellConfig{
 		ActionID:         core.ActionID{SpellID: 52752},
 		SpellSchool:      core.SpellSchoolNature,
 		ProcMask:         core.ProcMaskSpellHealing,
-		Flags:            core.SpellFlagHelpful | core.SpellFlagAPL,
+		Flags:            core.SpellFlagHelpful,
 		DamageMultiplier: 1 * (1 + .02*float64(shaman.Talents.Purification)),
 		CritMultiplier:   1,
 		ThreatMultiplier: 1 - (float64(shaman.Talents.HealingGrace) * 0.05),
@@ -76,13 +119,7 @@ func (shaman *Shaman) registerLesserHealingWaveSpell() {
 						shaman.AddMana(sim, impShieldManaGain, shaman.waterShieldManaMetrics)
 					}
 				}
-				if shaman.Talents.AncestralAwakening > 0 {
-					shaman.ancestralHealingAmount = result.Damage * 0.3
-
-					// TODO: this should actually target the lowest health target in the raid.
-					//  does it matter in a sim? We currently only simulate tanks taking damage (multiple tanks could be handled here though.)
-					shaman.AncestralAwakening.Cast(sim, target)
-				}
+				shaman.tryAncestralAwakening(sim, result)
 			}
 
 			if shaman.tidalWaveProc.IsActive() {
@@ -153,12 +190,7 @@ func (shaman *Shaman) registerRiptideSpell() {
 						shaman.AddMana(sim, impShieldManaGain, shaman.waterShieldManaMetrics)
 					}
 				}
-				if shaman.Talents.AncestralAwakening > 0 {
-					shaman.ancestralHealingAmount = result.Damage * 0.3
-					// TODO: this should actually target the lowest health target in the raid.
-					//  does it matter in a sim? We currently only simulate tanks taking damage (multiple tanks could be handled here though.)
-					shaman.AncestralAwakening.Cast(sim, target)
-				}
+				shaman.tryAncestralAwakening(sim, result)
 			}
 			if shaman.Talents.TidalWaves > 0 {
 				shaman.tidalWaveProc.Activate(sim)
@@ -227,13 +259,7 @@ func (shaman *Shaman) registerHealingWaveSpell() {
 						shaman.AddMana(sim, impShieldManaGain, shaman.waterShieldManaMetrics)
 					}
 				}
-				if shaman.Talents.AncestralAwakening > 0 {
-					shaman.ancestralHealingAmount = result.Damage * 0.3
-
-					// TODO: this should actually target the lowest health target in the raid.
-					//  does it matter in a sim? We currently only simulate tanks taking damage (multiple tanks could be handled here though.)
-					shaman.AncestralAwakening.Cast(sim, target)
-				}
+				shaman.tryAncestralAwakening(sim, result)
 			}
 
 			if shaman.tidalWaveProc.IsActive() {
@@ -348,9 +374,9 @@ func (shaman *Shaman) registerChainHealSpell() {
 			bounceCoeff := 1.0
 			dmgReductionPerBounce := 0.6
 			curTarget := target
-			// TODO: This bounces to most hurt friendly...
-			targets := sim.Environment.Raid.GetFirstNPlayersOrPets(numHits)
-			for hitIndex := int32(0); hitIndex < numHits; hitIndex++ {
+			// Chain Heal bounces to the most injured ally not yet healed by this cast.
+			hitTargets := make([]*core.Unit, 0, numHits)
+			for hitIndex := int32(0); hitIndex < numHits && curTarget != nil; hitIndex++ {
 				healPower := spell.HealingPower(target)
 				baseHealing := sim.Roll(1055, 1205) + spellCoeff*healPower + bonusHeal
 				baseHealing *= bounceCoeff
@@ -374,8 +400,9 @@ func (shaman *Shaman) registerChainHealSpell() {
 					shaman.tidalWaveProc.SetStacks(sim, 2)
 				}
 
+				hitTargets = append(hitTargets, curTarget)
 				bounceCoeff *= dmgReductionPerBounce
-				curTarget = targets[hitIndex]
+				curTarget = shaman.mostInjuredUnit(hitTargets...)
 			}
 		},
 	})
