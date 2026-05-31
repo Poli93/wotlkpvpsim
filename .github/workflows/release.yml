@@ -51,6 +51,11 @@ jobs:
 
           make clean && VERSION=${{ env.VERSION_TAG }} make release
 
+      - name: Add root redirect to /wotlk/
+        run: |
+          mkdir -p dist
+          printf '%s\n' '<!DOCTYPE html><html><head><meta http-equiv="refresh" content="0; url=./wotlk/" /></head><body></body></html>' > dist/index.html
+
       - name: Zip dist folder
         run: zip -r dist.zip dist/
 
