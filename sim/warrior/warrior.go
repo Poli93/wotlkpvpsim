@@ -12,6 +12,7 @@ var TalentTreeSizes = [3]int{31, 27, 27}
 
 type WarriorInputs struct {
 	StanceSnapshot bool
+	DesyncOH       bool
 }
 
 const (

@@ -102,6 +102,7 @@ export const DefaultOptions = WarriorOptions.create({
 	useRecklessness: true,
 	useShatteringThrow: true,
 	disableExpertiseGemming: false,
+	desyncOh: true,
 	shout: WarriorShout.WarriorShoutCommanding,
 });
 

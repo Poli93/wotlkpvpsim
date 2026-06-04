@@ -42,6 +42,14 @@ export const DisableExpertiseGemming = InputHelpers.makeSpecOptionsBooleanInput<
 	labelTooltip: 'Disables auto gemming for expertise',
 });
 
+// Desyncs the off-hand swing timer by half a swing after Shattering/Heroic Throw.
+// DPS optimization for Fury when both weapons share the same swing speed.
+export const DesyncOH = InputHelpers.makeSpecOptionsBooleanInput<Spec.SpecWarrior>({
+	fieldName: 'desyncOh',
+	label: 'Desync off-hand',
+	labelTooltip: 'Desyncs the off-hand swing timer by half a swing after casting Shattering Throw or Heroic Throw. Only applies when both weapons have the same swing speed.',
+});
+
 export const ShoutPicker = InputHelpers.makeSpecOptionsEnumIconInput<Spec.SpecWarrior, WarriorShout>({
 	fieldName: 'shout',
 	values: [

@@ -44,6 +44,9 @@ func TestBalancePhase2(t *testing.T) {
 		SpecOptions: core.SpecOptionsCombo{Label: "Default", SpecOptions: PlayerOptionsAdaptive},
 
 		Rotation: core.GetAplRotation("../../../ui/balance_druid/apls", "p4_focus_glyph"),
+		OtherRotations: []core.RotationCombo{
+			core.GetAplRotation("../../../ui/balance_druid/apls", "p4_focus_glyph_cancelaura"),
+		},
 
 		ItemFilter: ItemFilter,
 	}))

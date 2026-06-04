@@ -79,6 +79,11 @@ func (cat *FeralDruid) checkReplaceMaul(sim *core.Simulation, mhSwingSpell *core
 	// on that global.
 	curRage := cat.CurrentRage()
 
+	if dbgLd := cat.Lacerate.CurDot(); sim.Log != nil && dbgLd.IsActive() && dbgLd.RemainingDuration(sim) < 5*time.Second {
+		sim.Log("[MAULENTRY] rage=%.1f queueActive=%v canQueue=%v lacRemain=%.2f stacks=%d",
+			curRage, cat.MaulQueueAura.IsActive(), cat.MaulQueueSpell.CanCast(sim, cat.CurrentTarget), dbgLd.RemainingDuration(sim).Seconds(), dbgLd.GetStacks())
+	}
+
 	if !cat.MaulQueueSpell.CanCast(sim, cat.CurrentTarget) {
 		return cat.TryMaul(sim, mhSwingSpell)
 	}
@@ -127,6 +132,11 @@ func (cat *FeralDruid) checkReplaceMaul(sim *core.Simulation, mhSwingSpell *core
 		maulRageThresh += cat.MangleBear.DefaultCast.Cost
 	} else if lacerateNext {
 		maulRageThresh += cat.Lacerate.DefaultCast.Cost
+	}
+
+	if sim.Log != nil && isLacerateWeaving && lacerateDot.IsActive() && lacerateDot.RemainingDuration(sim) < 5*time.Second {
+		sim.Log("[MAULDBG] rage=%.1f thresh=%.1f urgent=%v shiftNext=%v mangleNext=%v lacerateNext=%v lacRemain=%.2f willQueue=%v lacCost=%.1f",
+			curRage, maulRageThresh, lacerateUrgent, shiftNext, mangleNext, lacerateNext, lacerateDot.RemainingDuration(sim).Seconds(), curRage >= maulRageThresh, cat.Lacerate.DefaultCast.Cost)
 	}
 
 	if curRage >= maulRageThresh {
@@ -509,7 +519,7 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) (bool, time.Duration) {
 	// if Lacerate is about to fall off even if the above conditions do not
 	// apply.
 	lacRemain := core.Ternary(lacerateDot.IsActive(), lacerateDot.RemainingDuration(sim), time.Duration(0))
-	emergencyBearweave := rotation.BearweaveType == proto.FeralDruid_Rotation_Lacerate && lacerateDot.IsActive() && (float64(lacRemain) < (2.5+latencySecs)*float64(time.Second)) && (lacRemain < simTimeRemain) && !cat.BerserkAura.IsActive()
+	emergencyBearweave := rotation.BearweaveType == proto.FeralDruid_Rotation_Lacerate && lacerateDot.IsActive() && (float64(lacRemain) < (3.6+latencySecs)*float64(time.Second)) && (lacRemain < simTimeRemain) && !cat.BerserkAura.IsActive()
 
 	// As an alternative to bearweaving, cast GotW on the raid under
 	// analagous conditions to the above. Only difference is that there is

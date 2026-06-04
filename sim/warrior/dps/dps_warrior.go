@@ -35,6 +35,7 @@ func NewDpsWarrior(character *core.Character, options *proto.Player) *DpsWarrior
 	war := &DpsWarrior{
 		Warrior: warrior.NewWarrior(character, options.TalentsString, warrior.WarriorInputs{
 			StanceSnapshot: warOptions.Options.StanceSnapshot,
+			DesyncOH:       warOptions.Options.DesyncOh,
 		}),
 		Options: warOptions.Options,
 	}

@@ -223,6 +223,9 @@ var PlayerOptionsBearweave = &proto.Player_FeralDruid{
 			InnervateTarget:   &proto.UnitReference{}, // no Innervate
 			LatencyMs:         100,
 			AssumeBleedActive: true,
+			// setupRotation derives the weave type from this flag; the
+			// Rotation.BearWeaveType below is ignored without it.
+			BearWeaveActive: true,
 		},
 		Rotation: &proto.FeralDruid_Rotation{
 			RotationType:       proto.FeralDruid_Rotation_SingleTarget,

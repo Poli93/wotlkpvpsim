@@ -142,6 +142,7 @@ var warriorOptions = &proto.Warrior_Options{
 	UseRecklessness:    true,
 	UseShatteringThrow: true,
 	Shout:              proto.WarriorShout_WarriorShoutBattle,
+	DesyncOh:           true,
 }
 
 var FullConsumes = &proto.Consumes{

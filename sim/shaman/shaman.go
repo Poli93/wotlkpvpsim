@@ -263,7 +263,7 @@ func (shaman *Shaman) RegisterHealingSpells() {
 		shaman.tidalWaveProc = shaman.GetOrRegisterAura(core.Aura{
 			Label:    "Tidal Wave Proc",
 			ActionID: core.ActionID{SpellID: 53390},
-			Duration: core.NeverExpires,
+			Duration: time.Second * 15,
 			OnReset: func(aura *core.Aura, sim *core.Simulation) {
 				aura.Deactivate(sim)
 			},

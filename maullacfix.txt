@@ -1,0 +1,42 @@
+go test --tags=with_db ./sim/...
+?   	github.com/wowsims/wotlk/sim/common	[no test files]
+?   	github.com/wowsims/wotlk/sim/common/tbc	[no test files]
+?   	github.com/wowsims/wotlk/sim/common/wotlk	[no test files]
+ok  	github.com/wowsims/wotlk/sim	(cached)
+?   	github.com/wowsims/wotlk/sim/core/proto	[no test files]
+?   	github.com/wowsims/wotlk/sim/deathknight	[no test files]
+ok  	github.com/wowsims/wotlk/sim/core	(cached)
+ok  	github.com/wowsims/wotlk/sim/core/stats	(cached)
+?   	github.com/wowsims/wotlk/sim/druid	[no test files]
+?   	github.com/wowsims/wotlk/sim/encounters	[no test files]
+?   	github.com/wowsims/wotlk/sim/encounters/icc	[no test files]
+?   	github.com/wowsims/wotlk/sim/encounters/naxxramas	[no test files]
+?   	github.com/wowsims/wotlk/sim/encounters/toc	[no test files]
+?   	github.com/wowsims/wotlk/sim/encounters/ulduar	[no test files]
+?   	github.com/wowsims/wotlk/sim/lib	[no test files]
+?   	github.com/wowsims/wotlk/sim/paladin	[no test files]
+?   	github.com/wowsims/wotlk/sim/priest	[no test files]
+?   	github.com/wowsims/wotlk/sim/shaman	[no test files]
+ok  	github.com/wowsims/wotlk/sim/deathknight/dps	60.907s
+ok  	github.com/wowsims/wotlk/sim/deathknight/tank	14.686s
+ok  	github.com/wowsims/wotlk/sim/druid/balance	18.382s
+ok  	github.com/wowsims/wotlk/sim/druid/feral	48.947s
+ok  	github.com/wowsims/wotlk/sim/druid/restoration	3.819s
+ok  	github.com/wowsims/wotlk/sim/druid/tank	3.902s
+ok  	github.com/wowsims/wotlk/sim/hunter	13.286s
+ok  	github.com/wowsims/wotlk/sim/mage	11.079s
+ok  	github.com/wowsims/wotlk/sim/paladin/holy	2.090s
+ok  	github.com/wowsims/wotlk/sim/paladin/protection	3.267s
+ok  	github.com/wowsims/wotlk/sim/paladin/retribution	4.914s
+ok  	github.com/wowsims/wotlk/sim/priest/healing	7.192s
+ok  	github.com/wowsims/wotlk/sim/priest/shadow	4.076s
+ok  	github.com/wowsims/wotlk/sim/priest/smite	2.960s
+?   	github.com/wowsims/wotlk/sim/warrior	[no test files]
+ok  	github.com/wowsims/wotlk/sim/rogue	44.053s
+ok  	github.com/wowsims/wotlk/sim/shaman/elemental	4.504s
+ok  	github.com/wowsims/wotlk/sim/shaman/enhancement	10.009s
+ok  	github.com/wowsims/wotlk/sim/shaman/restoration	2.613s
+ok  	github.com/wowsims/wotlk/sim/warlock	16.080s
+ok  	github.com/wowsims/wotlk/sim/warrior/dps	14.281s
+ok  	github.com/wowsims/wotlk/sim/warrior/protection	5.831s
+ok  	github.com/wowsims/wotlk/sim/web	(cached)

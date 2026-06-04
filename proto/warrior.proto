@@ -155,6 +155,7 @@ message Warrior {
 		WarriorShout shout = 3;
 		bool stance_snapshot = 6;
 		bool disable_expertise_gemming = 7;
+		bool desync_oh = 8;
 	}
 	Options options = 3;
 }
