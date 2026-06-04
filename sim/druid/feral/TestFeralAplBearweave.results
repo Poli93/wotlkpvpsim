@@ -238,15 +238,15 @@ dps_results: {
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-DreamwalkerBattlegear"
  value: {
-  dps: 8488.52886
-  tps: 9524.88757
+  dps: 8432.13891
+  tps: 9443.36003
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-DreamwalkerGarb"
  value: {
-  dps: 7321.76973
-  tps: 8284.78533
+  dps: 7319.60088
+  tps: 8288.70839
  }
 }
 dps_results: {
@@ -371,15 +371,15 @@ dps_results: {
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-Gladiator'sSanctuary"
  value: {
-  dps: 8841.37706
-  tps: 9895.11343
+  dps: 8848.37072
+  tps: 9895.8165
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-Gladiator'sWildhide"
  value: {
-  dps: 7368.27659
-  tps: 8285.25539
+  dps: 7367.79663
+  tps: 8279.62566
  }
 }
 dps_results: {
@@ -526,8 +526,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-LasherweaveRegalia"
  value: {
-  dps: 7874.62408
-  tps: 8880.32494
+  dps: 7921.56988
+  tps: 8955.13672
  }
 }
 dps_results: {
@@ -561,15 +561,15 @@ dps_results: {
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-Malfurion'sBattlegear"
  value: {
-  dps: 8928.09021
-  tps: 9963.3134
+  dps: 8930.67277
+  tps: 9953.64668
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-Malfurion'sRegalia"
  value: {
-  dps: 7349.10294
-  tps: 8334.77556
+  dps: 7349.21035
+  tps: 8348.70838
  }
 }
 dps_results: {
@@ -603,15 +603,15 @@ dps_results: {
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-NightsongBattlegear"
  value: {
-  dps: 8752.7807
-  tps: 9718.55933
+  dps: 8771.09578
+  tps: 9746.99835
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-NightsongGarb"
  value: {
-  dps: 7188.04689
-  tps: 8201.85767
+  dps: 7206.6362
+  tps: 8216.82776
  }
 }
 dps_results: {
@@ -841,8 +841,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-ThunderheartHarness"
  value: {
-  dps: 6836.37212
-  tps: 7660.51437
+  dps: 6836.30523
+  tps: 7671.87092
  }
 }
 dps_results: {
@@ -1002,7 +1002,7 @@ dps_results: {
 dps_results: {
  key: "TestFeralAplBearweave-SwitchInFrontOfTarget-Default"
  value: {
-  dps: 4089.8595
-  tps: 2903.80025
+  dps: 4091.89208
+  tps: 2905.24338
  }
 }

@@ -118,15 +118,15 @@ dps_results: {
 dps_results: {
  key: "TestAssassination-AllItems-BlessedRegaliaofUndeadCleansing"
  value: {
-  dps: 4872.47033
-  tps: 3459.45394
+  dps: 4877.81168
+  tps: 3463.24629
  }
 }
 dps_results: {
  key: "TestAssassination-AllItems-BonescytheBattlegear"
  value: {
-  dps: 5975.1923
-  tps: 4242.38653
+  dps: 5975.2894
+  tps: 4242.45548
  }
 }
 dps_results: {
@@ -357,8 +357,8 @@ dps_results: {
 dps_results: {
  key: "TestAssassination-AllItems-Gladiator'sVestments"
  value: {
-  dps: 6405.59342
-  tps: 4547.97133
+  dps: 6414.75687
+  tps: 4554.47738
  }
 }
 dps_results: {
@@ -575,8 +575,8 @@ dps_results: {
 dps_results: {
  key: "TestAssassination-AllItems-Shadowblade'sBattlegear"
  value: {
-  dps: 7875.69432
-  tps: 5591.74297
+  dps: 7901.82314
+  tps: 5610.29443
  }
 }
 dps_results: {
@@ -596,8 +596,8 @@ dps_results: {
 dps_results: {
  key: "TestAssassination-AllItems-Slayer'sArmor"
  value: {
-  dps: 4774.86364
-  tps: 3390.15319
+  dps: 4810.92356
+  tps: 3415.75572
  }
 }
 dps_results: {
@@ -645,8 +645,8 @@ dps_results: {
 dps_results: {
  key: "TestAssassination-AllItems-StormshroudArmor"
  value: {
-  dps: 5215.13066
-  tps: 3702.74277
+  dps: 5206.72629
+  tps: 3696.77567
  }
 }
 dps_results: {
@@ -687,8 +687,8 @@ dps_results: {
 dps_results: {
  key: "TestAssassination-AllItems-TerrorbladeBattlegear"
  value: {
-  dps: 6282.20266
-  tps: 4460.36389
+  dps: 6287.39599
+  tps: 4464.05115
  }
 }
 dps_results: {
@@ -764,15 +764,15 @@ dps_results: {
 dps_results: {
  key: "TestAssassination-AllItems-UndeadSlayer'sBlessedArmor"
  value: {
-  dps: 5181.52331
-  tps: 3678.88155
+  dps: 5179.51119
+  tps: 3677.45294
  }
 }
 dps_results: {
  key: "TestAssassination-AllItems-VanCleef'sBattlegear"
  value: {
-  dps: 6279.69543
-  tps: 4458.58375
+  dps: 6286.27269
+  tps: 4463.25361
  }
 }
 dps_results: {
@@ -2136,7 +2136,7 @@ dps_results: {
 dps_results: {
  key: "TestAssassination-SwitchInFrontOfTarget-Default"
  value: {
-  dps: 6218.86395
-  tps: 4415.39341
+  dps: 6227.02587
+  tps: 4421.18837
  }
 }
