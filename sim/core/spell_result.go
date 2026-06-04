@@ -90,7 +90,10 @@ func (spell *Spell) ExpertisePercentage() float64 {
 	//return expertiseRating / ExpertisePerQuarterPercentReduction / 400
 	// changed Expertise to truncate at quarter percent intervals to match Warmane implementation (this is a bug)
 	// research in my spreadsheet
-	return math.Floor(expertiseRating/ExpertisePerQuarterPercentReduction) / 400
+	//return math.Floor(expertiseRating/ExpertisePerQuarterPercentReduction) / 400
+	// As of 27/05/2026 Warmane fixed expertise to be a continuous stats
+	// https://www.warmane.com/bugtracker/report/134029
+	return expertiseRating / ExpertisePerQuarterPercentReduction / 400
 }
 
 func (spell *Spell) PhysicalHitChance(attackTable *AttackTable) float64 {
