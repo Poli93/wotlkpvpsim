@@ -10,6 +10,7 @@ import * as InputHelpers from '../core/components/input_helpers.js';
 import {
 	FeralDruid_Rotation_AplType as AplType,
 	FeralDruid_Rotation_BiteModeType as BiteModeType,
+	FeralDruid_Rotation_BearweaveType as BearweaveType,
 } from '../core/proto/druid.js';
 
 // Configuration for spec-specific UI elements on the settings tab.
@@ -45,17 +46,22 @@ export const AssumeBleedActive = InputHelpers.makeSpecOptionsBooleanInput<Spec.S
 	extraCssClasses: ['within-raid-sim-hide'],
 })
 
-export const BearWeaveActive = InputHelpers.makeSpecOptionsBooleanInput<Spec.SpecFeralDruid>({
-	fieldName: 'bearWeaveActive',
-	label: 'Enables Lacerateweaving',
-	labelTooltip: 'Enables the Lacerateweaving rotation.',
+export const BearWeaveType = InputHelpers.makeSpecOptionsEnumInput<Spec.SpecFeralDruid, BearweaveType>({
+	fieldName: 'bearWeaveType',
+	label: 'Bearweaving Type',
+	labelTooltip: 'Selects which hardcoded bearweave rotation variant to run. Mangleweave maintains the Mangle (bleed) debuff from Bear Form ontop of other abilities; Lacerateweaving additionally stacks and maintains Lacerate.',
+	values: [
+		{ name: 'None', value: BearweaveType.None },
+		{ name: 'Mangleweaving', value: BearweaveType.Mangle },
+		{ name: 'Lacerateweaving', value: BearweaveType.Lacerate },
+	],
 	extraCssClasses: ['within-raid-sim-hide'],
 })
 
 export const SnekWeaveActive = InputHelpers.makeSpecOptionsBooleanInput<Spec.SpecFeralDruid>({
 	fieldName: 'snekWeaveActive',
 	label: 'Enables Snakeweaving',
-	labelTooltip: 'Enables Snake/Idol/weapon weaving into the lacerateweaving rotation.',
+	labelTooltip: 'Enables Snake/Idol/weapon weaving to reset swing-timer on top of the selected bearweave rotation.',
 	extraCssClasses: ['within-raid-sim-hide'],
 })
 
