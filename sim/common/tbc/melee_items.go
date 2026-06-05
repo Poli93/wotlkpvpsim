@@ -295,6 +295,34 @@ func init() {
 		})
 	})
 
+	core.NewItemEffect(31318, func(agent core.Agent) {
+		character := agent.GetCharacter()
+
+		// Two-handed axe, so it can only ever be in the main hand. Restrict the
+		// proc mask to the weapon's white auto attacks only (no special abilities),
+		// matching observed behavior.
+		procMask := character.GetProcMaskForItem(31318) & core.ProcMaskMeleeWhiteHit
+
+		procAura := character.NewTemporaryStatsAura(
+			"The Blade's Song",
+			core.ActionID{SpellID: 38282},
+			stats.Stats{stats.MeleeHaste: 400, stats.SpellHaste: 400},
+			time.Second*10,
+		)
+
+		core.MakeProcTriggerAura(&character.Unit, core.ProcTrigger{
+			Name:     "Singing Crystal Axe",
+			ActionID: core.ActionID{ItemID: 31318},
+			Callback: core.CallbackOnSpellHitDealt,
+			ProcMask: procMask,
+			Outcome:  core.OutcomeLanded,
+			PPM:      1.0,
+			Handler: func(sim *core.Simulation, _ *core.Spell, _ *core.SpellResult) {
+				procAura.Activate(sim)
+			},
+		})
+	})
+
 	core.NewItemEffect(32262, func(agent core.Agent) {
 		character := agent.GetCharacter()
 
