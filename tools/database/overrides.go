@@ -221,6 +221,7 @@ var ItemAllowList = map[int32]struct{}{
 	6360:  {}, // Steelscale Crushfish
 	8345:  {}, // Wolfshead Helm
 	9449:  {}, // Manual Crowd Pummeler
+	31318: {}, // Singing Crystal Axe
 
 	// Sets
 	27510: {}, // Tidefury Gauntlets
