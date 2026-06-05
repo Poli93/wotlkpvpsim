@@ -207,6 +207,7 @@ function makeWrappedEnumInput<SpecType extends Spec, ModObject>(config: WrappedE
 		setValue: (eventID: EventID, player: Player<SpecType>, newValue: number) => config.setValue(eventID, getModObject(player), newValue),
 		enableWhen: config.enableWhen ? (player: Player<SpecType>) => config.enableWhen!(getModObject(player)) : undefined,
 		showWhen: config.showWhen ? (player: Player<SpecType>) => config.showWhen!(getModObject(player)) : undefined,
+		extraCssClasses: config.extraCssClasses,
 	}
 }
 
@@ -220,6 +221,7 @@ export interface PlayerEnumInputConfig<SpecType extends Spec, Message> {
 	enableWhen?: (player: Player<SpecType>) => boolean,
 	showWhen?: (player: Player<SpecType>) => boolean,
 	changeEmitter?: (player: Player<SpecType>) => TypedEvent<any>,
+	extraCssClasses?: Array<string>,
 }
 // T is unused, but kept to have the same interface as the icon enum inputs.
 export function makeSpecOptionsEnumInput<SpecType extends Spec, _T>(config: PlayerEnumInputConfig<SpecType, SpecOptions<SpecType>>): TypedEnumPickerConfig<Player<SpecType>> {
@@ -237,6 +239,7 @@ export function makeSpecOptionsEnumInput<SpecType extends Spec, _T>(config: Play
 		changedEvent: config.changeEmitter || ((player: Player<SpecType>) => player.specOptionsChangeEmitter),
 		enableWhen: config.enableWhen,
 		showWhen: config.showWhen,
+		extraCssClasses: config.extraCssClasses,
 	});
 }
 // T is unused, but kept to have the same interface as the icon enum inputs.
@@ -255,6 +258,7 @@ export function makeRotationEnumInput<SpecType extends Spec, _T>(config: PlayerE
 		changedEvent: config.changeEmitter || ((player: Player<SpecType>) => player.rotationChangeEmitter),
 		enableWhen: config.enableWhen,
 		showWhen: config.showWhen,
+		extraCssClasses: config.extraCssClasses,
 	});
 }
 

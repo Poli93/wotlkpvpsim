@@ -768,11 +768,7 @@ func (cat *FeralDruid) setupRotation(rotation *proto.FeralDruid_Rotation) {
 	rotation.BerserkBiteThresh = 25
 	//rotation.BearWeaveType = proto.FeralDruid_Rotation_Lacerate
 
-	if cat.BearWeaveActive {
-		rotation.BearWeaveType = proto.FeralDruid_Rotation_Lacerate
-	} else {
-		rotation.BearWeaveType = proto.FeralDruid_Rotation_None
-	}
+	rotation.BearWeaveType = cat.BearWeaveType
 
 	if cat.SnekWeaveActive {
 		rotation.SnekWeave = true

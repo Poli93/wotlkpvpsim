@@ -40,7 +40,7 @@ func NewFeralDruid(character *core.Character, options *proto.Player) *FeralDruid
 	}
 
 	cat.AssumeBleedActive = feralOptions.Options.AssumeBleedActive
-	cat.BearWeaveActive = feralOptions.Options.BearWeaveActive
+	cat.BearWeaveType = feralOptions.Options.BearWeaveType
 	cat.SnekWeaveActive = feralOptions.Options.SnekWeaveActive
 	cat.FlowerWeaveActive = feralOptions.Options.FlowerWeaveActive
 	cat.maxRipTicks = cat.MaxRipTicks()
