@@ -48,12 +48,12 @@ export const AssumeBleedActive = InputHelpers.makeSpecOptionsBooleanInput<Spec.S
 
 export const BearWeaveType = InputHelpers.makeSpecOptionsEnumInput<Spec.SpecFeralDruid, BearweaveType>({
 	fieldName: 'bearWeaveType',
-	label: 'Bearweaving',
-	labelTooltip: 'Selects which hardcoded bearweave rotation variant to run. Mangleweave maintains the Mangle (bleed) debuff from Bear Form; Lacerateweave additionally stacks and maintains Lacerate.',
+	label: 'Bearweaving Type',
+	labelTooltip: 'Selects which hardcoded bearweave rotation variant to run. Mangleweave maintains the Mangle (bleed) debuff from Bear Form ontop of other abilities; Lacerateweaving additionally stacks and maintains Lacerate.',
 	values: [
 		{ name: 'None', value: BearweaveType.None },
-		{ name: 'Mangleweave', value: BearweaveType.Mangle },
-		{ name: 'Lacerateweave', value: BearweaveType.Lacerate },
+		{ name: 'Mangleweaving', value: BearweaveType.Mangle },
+		{ name: 'Lacerateweaving', value: BearweaveType.Lacerate },
 	],
 	extraCssClasses: ['within-raid-sim-hide'],
 })
@@ -61,7 +61,7 @@ export const BearWeaveType = InputHelpers.makeSpecOptionsEnumInput<Spec.SpecFera
 export const SnekWeaveActive = InputHelpers.makeSpecOptionsBooleanInput<Spec.SpecFeralDruid>({
 	fieldName: 'snekWeaveActive',
 	label: 'Enables Snakeweaving',
-	labelTooltip: 'Enables Snake/Idol/weapon swing-timer weaving on top of the selected bearweave rotation.',
+	labelTooltip: 'Enables Snake/Idol/weapon weaving to reset swing-timer on top of the selected bearweave rotation.',
 	extraCssClasses: ['within-raid-sim-hide'],
 })
 
