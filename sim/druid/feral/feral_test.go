@@ -91,6 +91,58 @@ func TestFeralAplBearweave(t *testing.T) {
 	}))
 }
 
+func TestFeralPhase4(t *testing.T) {
+	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
+		Class: proto.Class_ClassDruid,
+		Race:  proto.Race_RaceTauren,
+
+		GearSet:     core.GetGearSet("../../../ui/feral_druid/gear_sets", "p4"),
+		Talents:     StandardTalents,
+		Glyphs:      StandardGlyphs,
+		Consumes:    FullConsumes,
+		SpecOptions: core.SpecOptionsCombo{Label: "Default", SpecOptions: PlayerOptionsMonoCat},
+		Rotation:    core.GetAplRotation("../../../ui/feral_druid/apls", "default"),
+		ItemFilter:  FeralItemFilter,
+	}))
+}
+
+// The three weaving rotations below share p4 gear with TestFeralPhase4 (monocat) so the report can
+// compare all four feral rotations. They use the "default" APL whose catOptimalRotationAction defers
+// to the hardcoded Go rotation; the rotation style is selected purely by the spec options.
+
+func TestFeralPhase4Lacerateweave(t *testing.T) {
+	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
+		Class: proto.Class_ClassDruid,
+		Race:  proto.Race_RaceTauren,
+
+		GearSet:     core.GetGearSet("../../../ui/feral_druid/gear_sets", "p4"),
+		Talents:     BearweaveTalents,
+		Glyphs:      StandardGlyphs,
+		Consumes:    FullConsumes,
+		SpecOptions: core.SpecOptionsCombo{Label: "Lacerateweave", SpecOptions: PlayerOptionsLacerateweave},
+		Rotation:    core.GetAplRotation("../../../ui/feral_druid/apls", "default"),
+		ItemFilter:  FeralItemFilter,
+	}))
+}
+
+// NOTE: Mangleweave (BearWeaveType=Mangle) is not wired yet — setupRotation only maps the
+// BearWeaveActive boolean to Lacerate, with no path to Mangle. See message to user re: sim change.
+
+func TestFeralPhase4Flowerweave(t *testing.T) {
+	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
+		Class: proto.Class_ClassDruid,
+		Race:  proto.Race_RaceTauren,
+
+		GearSet:     core.GetGearSet("../../../ui/feral_druid/gear_sets", "p4"),
+		Talents:     StandardTalents,
+		Glyphs:      StandardGlyphs,
+		Consumes:    FullConsumes,
+		SpecOptions: core.SpecOptionsCombo{Label: "Flowerweave", SpecOptions: PlayerOptionsFlowerweave},
+		Rotation:    core.GetAplRotation("../../../ui/feral_druid/apls", "default"),
+		ItemFilter:  FeralItemFilter,
+	}))
+}
+
 func BenchmarkSimulate(b *testing.B) {
 	rsr := &proto.RaidSimRequest{
 		Raid: core.SinglePlayerRaidProto(
@@ -241,6 +293,60 @@ var PlayerOptionsBearweave = &proto.Player_FeralDruid{
 			RipLeeway:          4,
 			SnekWeave:          false,
 			FlowerWeave:        false,
+			RaidTargets:        30,
+			PrePopOoc:          true,
+		},
+	},
+}
+
+// PlayerOptionsLacerateweave enables Lacerate bearweaving via the Options flag that
+// setupRotation reads (Rotation.BearWeaveType alone is ignored on the catOptimalRotationAction path).
+var PlayerOptionsLacerateweave = &proto.Player_FeralDruid{
+	FeralDruid: &proto.FeralDruid{
+		Options: &proto.FeralDruid_Options{
+			InnervateTarget:   &proto.UnitReference{}, // no Innervate
+			LatencyMs:         100,
+			AssumeBleedActive: true,
+			BearWeaveActive:   true,
+		},
+		Rotation: &proto.FeralDruid_Rotation{
+			RotationType:       proto.FeralDruid_Rotation_SingleTarget,
+			Powerbear:          true,
+			UseRake:            true,
+			UseBite:            true,
+			MinCombosForRip:    5,
+			MinCombosForBite:   5,
+			BiteTime:           10.0,
+			MaintainFaerieFire: true,
+			MaxFfDelay:         0.1,
+			MinRoarOffset:      12.0,
+			RipLeeway:          4,
+			RaidTargets:        30,
+			PrePopOoc:          true,
+		},
+	},
+}
+
+// PlayerOptionsFlowerweave enables flower-weaving via the Options flag that setupRotation reads.
+var PlayerOptionsFlowerweave = &proto.Player_FeralDruid{
+	FeralDruid: &proto.FeralDruid{
+		Options: &proto.FeralDruid_Options{
+			InnervateTarget:   &proto.UnitReference{}, // no Innervate
+			LatencyMs:         100,
+			AssumeBleedActive: true,
+			FlowerWeaveActive: true,
+		},
+		Rotation: &proto.FeralDruid_Rotation{
+			RotationType:       proto.FeralDruid_Rotation_SingleTarget,
+			UseRake:            true,
+			UseBite:            true,
+			MinCombosForRip:    5,
+			MinCombosForBite:   5,
+			BiteTime:           4.0,
+			MaintainFaerieFire: true,
+			MaxFfDelay:         0.7,
+			MinRoarOffset:      24.0,
+			RipLeeway:          3,
 			RaidTargets:        30,
 			PrePopOoc:          true,
 		},

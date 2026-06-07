@@ -733,6 +733,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestDestruction-Burst-Default"
+ value: {
+  dps: 17745.87691
+  tps: 14698.79218
+ }
+}
+dps_results: {
  key: "TestDestruction-Settings-Orc-p4_destro-Destruction Warlock-destro-FullBuffs-LongMultiTarget"
  value: {
   dps: 13925.846

@@ -768,6 +768,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestFrost-Burst-Default"
+ value: {
+  dps: 11194.0211
+  tps: 9001.00611
+ }
+}
+dps_results: {
  key: "TestFrost-Settings-Troll-p3_frost_alliance-Frost-frost-FullBuffs-LongMultiTarget"
  value: {
   dps: 7795.85563

@@ -859,6 +859,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestDisc-Burst-Default"
+ value: {
+  tps: 33.02883
+  hps: 5283.58768
+ }
+}
+dps_results: {
  key: "TestDisc-Settings-Undead-p1_disc-Disc-disc-FullBuffs-LongMultiTarget"
  value: {
   tps: 340.15655

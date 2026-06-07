@@ -909,6 +909,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestHoly-Burst-Default"
+ value: {
+  dps: 327.14433
+  tps: 378.81753
+ }
+}
+dps_results: {
  key: "TestHoly-Settings-BloodElf-p1-Basic-Default-FullBuffs-LongMultiTarget"
  value: {
   dps: 288.14439

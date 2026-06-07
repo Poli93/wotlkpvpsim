@@ -957,6 +957,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestBalance-Burst-Default"
+ value: {
+  dps: 10621.96914
+  tps: 10795.84771
+ }
+}
+dps_results: {
  key: "TestBalance-Settings-Tauren-p1-Default-basic_p3-FullBuffs-LongMultiTarget"
  value: {
   dps: 11434.28206

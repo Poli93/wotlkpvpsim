@@ -81,6 +81,75 @@ func TestAssassination(t *testing.T) {
 	}))
 }
 
+func TestCombatPhase4(t *testing.T) {
+	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
+		Class:       proto.Class_ClassRogue,
+		Race:        proto.Race_RaceHuman,
+		OtherRaces:  []proto.Race{proto.Race_RaceOrc},
+		GearSet:     core.GetGearSet("../../ui/rogue/gear_sets", "p4_combat"),
+		Talents:     CombatTalents,
+		Glyphs:      CombatGlyphs,
+		Consumes:    FullConsumes,
+		SpecOptions: core.SpecOptionsCombo{Label: "MH Deadly OH Instant", SpecOptions: PlayerOptionsCombatDI},
+		OtherSpecOptions: []core.SpecOptionsCombo{
+			{Label: "MH Instant OH Deadly", SpecOptions: PlayerOptionsCombatID},
+			{Label: "MH Instant OH Instant", SpecOptions: PlayerOptionsCombatII},
+			{Label: "MH Deadly OH Deadly", SpecOptions: PlayerOptionsCombatDD},
+		},
+		Rotation: core.GetAplRotation("../../ui/rogue/apls", "combat_expose"),
+		OtherRotations: []core.RotationCombo{
+			core.GetAplRotation("../../ui/rogue/apls", "combat_cleave_snd"),
+			core.GetAplRotation("../../ui/rogue/apls", "combat_cleave_snd_expose"),
+			core.GetAplRotation("../../ui/rogue/apls", "fan_aoe"),
+		},
+		ItemFilter: core.ItemFilter{
+			ArmorType: proto.ArmorType_ArmorTypeLeather,
+			RangedWeaponTypes: []proto.RangedWeaponType{
+				proto.RangedWeaponType_RangedWeaponTypeBow,
+				proto.RangedWeaponType_RangedWeaponTypeCrossbow,
+				proto.RangedWeaponType_RangedWeaponTypeGun,
+			},
+		},
+	}))
+}
+
+func TestAssassinationPhase4(t *testing.T) {
+	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
+		Class:       proto.Class_ClassRogue,
+		Race:        proto.Race_RaceHuman,
+		OtherRaces:  []proto.Race{proto.Race_RaceOrc},
+		GearSet:     core.GetGearSet("../../ui/rogue/gear_sets", "p4_assassination"),
+		Talents:     AssassinationTalents,
+		Glyphs:      AssassinationGlyphs,
+		Consumes:    FullConsumes,
+		SpecOptions: core.SpecOptionsCombo{Label: "Assassination", SpecOptions: PlayerOptionsAssassinationDI},
+		OtherSpecOptions: []core.SpecOptionsCombo{
+			{Label: "MH Instant OH Deadly", SpecOptions: PlayerOptionsAssassinationID},
+			{Label: "MH Instant OH Instant", SpecOptions: PlayerOptionsAssassinationII},
+			{Label: "MH Deadly OH Deadly", SpecOptions: PlayerOptionsAssassinationDD},
+		},
+		Rotation: core.GetAplRotation("../../ui/rogue/apls", "rupture_mutilate_expose"),
+		OtherRotations: []core.RotationCombo{
+			core.GetAplRotation("../../ui/rogue/apls", "rupture_mutilate"),
+			core.GetAplRotation("../../ui/rogue/apls", "mutilate"),
+			core.GetAplRotation("../../ui/rogue/apls", "mutilate_expose"),
+		},
+
+		ItemFilter: core.ItemFilter{
+			ArmorType: proto.ArmorType_ArmorTypeLeather,
+			RangedWeaponTypes: []proto.RangedWeaponType{
+				proto.RangedWeaponType_RangedWeaponTypeBow,
+				proto.RangedWeaponType_RangedWeaponTypeCrossbow,
+				proto.RangedWeaponType_RangedWeaponTypeGun,
+			},
+			WeaponTypes: []proto.WeaponType{
+				proto.WeaponType_WeaponTypeDagger,
+				proto.WeaponType_WeaponTypeFist,
+			},
+		},
+	}))
+}
+
 func TestSubtlety(t *testing.T) {
 	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
 		Class:       proto.Class_ClassRogue,

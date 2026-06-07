@@ -817,6 +817,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestShadow-Burst-Default"
+ value: {
+  dps: 10705.39821
+  tps: 8788.58436
+ }
+}
+dps_results: {
  key: "TestShadow-Settings-Draenei-p1-Basic-default-FullBuffs-LongMultiTarget"
  value: {
   dps: 7273.89542

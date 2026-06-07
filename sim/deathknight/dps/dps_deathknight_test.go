@@ -92,6 +92,86 @@ func TestFrostUH(t *testing.T) {
 	}))
 }
 
+func TestBloodPhase4(t *testing.T) {
+	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
+		Class:      proto.Class_ClassDeathknight,
+		Race:       proto.Race_RaceOrc,
+		OtherRaces: []proto.Race{proto.Race_RaceHuman},
+
+		GearSet:     core.GetGearSet("../../../ui/deathknight/gear_sets", "p4_blood"),
+		Talents:     BloodTalents,
+		Glyphs:      BloodDefaultGlyphs,
+		Consumes:    FullConsumes,
+		SpecOptions: core.SpecOptionsCombo{Label: "Basic", SpecOptions: PlayerOptionsBlood},
+		Rotation:    core.GetAplRotation("../../../ui/deathknight/apls", "blood_dps"),
+
+		ItemFilter: ItemFilter,
+	}))
+}
+
+func TestUnholyPhase4(t *testing.T) {
+	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
+		Class:      proto.Class_ClassDeathknight,
+		Race:       proto.Race_RaceOrc,
+		OtherRaces: []proto.Race{proto.Race_RaceHuman},
+
+		GearSet:     core.GetGearSet("../../../ui/deathknight/gear_sets", "p4_uh_dw"),
+		Talents:     UnholyTalents,
+		Glyphs:      UnholyDefaultGlyphs,
+		Consumes:    FullConsumes,
+		SpecOptions: core.SpecOptionsCombo{Label: "Basic", SpecOptions: PlayerOptionsUnholy},
+		Rotation:    core.GetAplRotation("../../../ui/deathknight/apls", "uh_2h_ss"),
+
+		OtherRotations: []core.RotationCombo{
+			core.GetAplRotation("../../../ui/deathknight/apls", "uh_dnd_aoe"),
+			core.GetAplRotation("../../../ui/deathknight/apls", "unholy_dw_ss"),
+		},
+
+		ItemFilter: ItemFilter,
+	}))
+}
+
+func TestFrostPhase4(t *testing.T) {
+	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
+		Class:      proto.Class_ClassDeathknight,
+		Race:       proto.Race_RaceOrc,
+		OtherRaces: []proto.Race{proto.Race_RaceHuman},
+
+		GearSet:     core.GetGearSet("../../../ui/deathknight/gear_sets", "p4_frost"),
+		Talents:     FrostTalents,
+		Glyphs:      FrostDefaultGlyphs,
+		Consumes:    FullConsumes,
+		SpecOptions: core.SpecOptionsCombo{Label: "Basic", SpecOptions: PlayerOptionsFrost},
+		OtherSpecOptions: []core.SpecOptionsCombo{
+			{Label: "Desync", SpecOptions: PlayerOptionsDesyncFrost},
+		},
+		Rotation: core.GetAplRotation("../../../ui/deathknight/apls", "frost_bl_pesti"),
+
+		OtherRotations: []core.RotationCombo{
+			core.GetAplRotation("../../../ui/deathknight/apls", "frost_uh_pesti"),
+		},
+
+		ItemFilter: ItemFilter,
+	}))
+}
+
+func TestFrostUHPhase4(t *testing.T) {
+	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
+		Class:      proto.Class_ClassDeathknight,
+		Race:       proto.Race_RaceOrc,
+		OtherRaces: []proto.Race{proto.Race_RaceHuman},
+
+		GearSet:     core.GetGearSet("../../../ui/deathknight/gear_sets", "p4_frost"),
+		Talents:     FrostUHTalents,
+		Glyphs:      FrostUHDefaultGlyphs,
+		Consumes:    FullConsumes,
+		SpecOptions: core.SpecOptionsCombo{Label: "Basic", SpecOptions: PlayerOptionsFrost},
+		Rotation:    core.GetAplRotation("../../../ui/deathknight/apls", "frost_uh_pesti"),
+
+		ItemFilter: ItemFilter,
+	}))
+}
+
 var BloodTalents = "2305120530003303231023001351--230220305003"
 var BloodDefaultGlyphs = &proto.Glyphs{
 	Major1: int32(proto.DeathknightMajorGlyph_GlyphOfDancingRuneWeapon),

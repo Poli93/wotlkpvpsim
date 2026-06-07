@@ -588,6 +588,10 @@ dps_results: {
  value: {}
 }
 dps_results: {
+ key: "TestRestoration-Burst-Default"
+ value: {}
+}
+dps_results: {
  key: "TestRestoration-Settings-Troll-p1-Standard-Default-FullBuffs-LongMultiTarget"
  value: {}
 }

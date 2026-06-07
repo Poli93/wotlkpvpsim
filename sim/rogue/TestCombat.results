@@ -853,6 +853,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestCombat-Burst-Default"
+ value: {
+  dps: 10328.59822
+  tps: 7333.30474
+ }
+}
+dps_results: {
  key: "TestCombat-Settings-Human-p1_combat-MH Deadly OH Deadly-combat_cleave_snd-FullBuffs-LongMultiTarget"
  value: {
   dps: 20219.67384

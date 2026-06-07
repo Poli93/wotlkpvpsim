@@ -50,6 +50,44 @@ func TestEnhancement(t *testing.T) {
 	}))
 }
 
+func TestEnhancementPhase4(t *testing.T) {
+	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
+		Class:      proto.Class_ClassShaman,
+		Race:       proto.Race_RaceTroll,
+		OtherRaces: []proto.Race{proto.Race_RaceOrc},
+
+		GearSet:     core.GetGearSet("../../../ui/enhancement_shaman/gear_sets", "p4_ft"),
+		Talents:     StandardTalents,
+		Glyphs:      StandardGlyphs,
+		Consumes:    FullConsumes,
+		SpecOptions: core.SpecOptionsCombo{Label: "FT", SpecOptions: PlayerOptionsFTFT},
+		OtherSpecOptions: []core.SpecOptionsCombo{
+			{Label: "WF", SpecOptions: PlayerOptionsWFWF},
+		},
+		Rotation: core.GetAplRotation("../../../ui/enhancement_shaman/apls", "default_ft"),
+		OtherRotations: []core.RotationCombo{
+			core.GetAplRotation("../../../ui/enhancement_shaman/apls", "default_wf"),
+			core.GetAplRotation("../../../ui/enhancement_shaman/apls", "phase_3"),
+		},
+
+		ItemFilter: core.ItemFilter{
+			WeaponTypes: []proto.WeaponType{
+				proto.WeaponType_WeaponTypeAxe,
+				proto.WeaponType_WeaponTypeDagger,
+				proto.WeaponType_WeaponTypeFist,
+				proto.WeaponType_WeaponTypeMace,
+				proto.WeaponType_WeaponTypeOffHand,
+				proto.WeaponType_WeaponTypeShield,
+				proto.WeaponType_WeaponTypeStaff,
+			},
+			ArmorType: proto.ArmorType_ArmorTypeMail,
+			RangedWeaponTypes: []proto.RangedWeaponType{
+				proto.RangedWeaponType_RangedWeaponTypeTotem,
+			},
+		},
+	}))
+}
+
 func BenchmarkSimulate(b *testing.B) {
 	rsr := &proto.RaidSimRequest{
 		Raid: core.SinglePlayerRaidProto(

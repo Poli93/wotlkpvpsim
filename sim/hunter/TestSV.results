@@ -888,6 +888,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestSV-Burst-Default"
+ value: {
+  dps: 9158.72109
+  tps: 7908.95649
+ }
+}
+dps_results: {
  key: "TestSV-Settings-Dwarf-p1_sv-Basic-aoe-FullBuffs-LongMultiTarget"
  value: {
   dps: 29714.47126

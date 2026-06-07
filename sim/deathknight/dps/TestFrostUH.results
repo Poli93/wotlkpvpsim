@@ -916,6 +916,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestFrostUH-Burst-Default"
+ value: {
+  dps: 16780.7926
+  tps: 11095.65558
+ }
+}
+dps_results: {
  key: "TestFrostUH-Settings-Human-p3_frost-Basic-frost_uh_pesti-FullBuffs-LongMultiTarget"
  value: {
   dps: 30259.05232

@@ -790,6 +790,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestSubtlety-Burst-Default"
+ value: {
+  dps: 8038.85155
+  tps: 5707.5846
+ }
+}
+dps_results: {
  key: "TestSubtlety-Settings-BloodElf-p2_hemosub-Subtlety-combat_expose-FullBuffs-LongMultiTarget"
  value: {
   dps: 6502.34904

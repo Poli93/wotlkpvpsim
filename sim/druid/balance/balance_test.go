@@ -81,6 +81,22 @@ func TestBalancePhase3(t *testing.T) {
 	}))
 }
 
+func TestBalancePhase4(t *testing.T) {
+	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
+		Class: proto.Class_ClassDruid,
+		Race:  proto.Race_RaceTauren,
+
+		GearSet:     core.GetGearSet("../../../ui/balance_druid/gear_sets", "p4_alliance"),
+		Talents:     StandardTalents,
+		Glyphs:      StandardGlyphs,
+		Consumes:    FullConsumes,
+		SpecOptions: core.SpecOptionsCombo{Label: "Default", SpecOptions: PlayerOptionsAdaptive},
+		Rotation:    core.GetAplRotation("../../../ui/balance_druid/apls", "basic_p3"),
+
+		ItemFilter: ItemFilter,
+	}))
+}
+
 // Extra point in Owlkin Frenzy for testing
 var StandardTalents = "5012203115331303213315311231--205003012"
 var StandardGlyphs = &proto.Glyphs{

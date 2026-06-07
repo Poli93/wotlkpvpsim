@@ -17,6 +17,8 @@ sim/web/__debug_bin
 
 # temporary files
 *.results.tmp
+# per-spec performance profiles written by the test suite (see 'make spec-report')
+*.report
 .dockerignore
 /wotlk/
 *.code-workspace

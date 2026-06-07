@@ -768,6 +768,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestFire-Burst-Default"
+ value: {
+  dps: 15287.1555
+  tps: 11986.37672
+ }
+}
+dps_results: {
  key: "TestFire-Settings-Troll-p3_fire_alliance-Fire-fire-FullBuffs-LongMultiTarget"
  value: {
   dps: 37427.74942

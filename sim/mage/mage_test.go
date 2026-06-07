@@ -31,12 +31,130 @@ func TestArcane(t *testing.T) {
 	}))
 }
 
+func TestArcanePhase1(t *testing.T) {
+	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
+		Class: proto.Class_ClassMage,
+		Race:  proto.Race_RaceTroll,
+
+		GearSet:     core.GetGearSet("../../ui/mage/gear_sets", "p1_arcane"),
+		Talents:     ArcaneTalents,
+		Glyphs:      ArcaneGlyphs,
+		Consumes:    FullArcaneConsumes,
+		SpecOptions: core.SpecOptionsCombo{Label: "Arcane", SpecOptions: PlayerOptionsArcane},
+		Rotation:    core.GetAplRotation("../../ui/mage/apls", "arcane"),
+		OtherRotations: []core.RotationCombo{
+			core.GetAplRotation("../../ui/mage/apls", "arcane_aoe"),
+		},
+
+		ItemFilter: ItemFilter,
+	}))
+}
+
+func TestArcanePhase2(t *testing.T) {
+	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
+		Class: proto.Class_ClassMage,
+		Race:  proto.Race_RaceTroll,
+
+		GearSet:     core.GetGearSet("../../ui/mage/gear_sets", "p2_arcane"),
+		Talents:     ArcaneTalents,
+		Glyphs:      ArcaneGlyphs,
+		Consumes:    FullArcaneConsumes,
+		SpecOptions: core.SpecOptionsCombo{Label: "Arcane", SpecOptions: PlayerOptionsArcane},
+		Rotation:    core.GetAplRotation("../../ui/mage/apls", "arcane"),
+		OtherRotations: []core.RotationCombo{
+			core.GetAplRotation("../../ui/mage/apls", "arcane_aoe"),
+		},
+
+		ItemFilter: ItemFilter,
+	}))
+}
+
+// TestArcane (above) covers phase 3 (p3_arcane_alliance).
+
+func TestArcanePhase4(t *testing.T) {
+	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
+		Class: proto.Class_ClassMage,
+		Race:  proto.Race_RaceTroll,
+
+		GearSet:     core.GetGearSet("../../ui/mage/gear_sets", "p4_arcane_alliance"),
+		Talents:     ArcaneTalents,
+		Glyphs:      ArcaneGlyphs,
+		Consumes:    FullArcaneConsumes,
+		SpecOptions: core.SpecOptionsCombo{Label: "Arcane", SpecOptions: PlayerOptionsArcane},
+		Rotation:    core.GetAplRotation("../../ui/mage/apls", "arcane"),
+		OtherRotations: []core.RotationCombo{
+			core.GetAplRotation("../../ui/mage/apls", "arcane_aoe"),
+		},
+
+		ItemFilter: ItemFilter,
+	}))
+}
+
 func TestFire(t *testing.T) {
 	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
 		Class: proto.Class_ClassMage,
 		Race:  proto.Race_RaceTroll,
 
 		GearSet:     core.GetGearSet("../../ui/mage/gear_sets", "p3_fire_alliance"),
+		Talents:     FireTalents,
+		Glyphs:      FireGlyphs,
+		Consumes:    FullFireConsumes,
+		SpecOptions: core.SpecOptionsCombo{Label: "Fire", SpecOptions: PlayerOptionsFire},
+		Rotation:    core.GetAplRotation("../../ui/mage/apls", "fire"),
+		OtherRotations: []core.RotationCombo{
+			core.GetAplRotation("../../ui/mage/apls", "fire_aoe"),
+		},
+
+		ItemFilter: ItemFilter,
+	}))
+}
+
+func TestFirePhase1(t *testing.T) {
+	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
+		Class: proto.Class_ClassMage,
+		Race:  proto.Race_RaceTroll,
+
+		GearSet:     core.GetGearSet("../../ui/mage/gear_sets", "p1_fire"),
+		Talents:     FireTalents,
+		Glyphs:      FireGlyphs,
+		Consumes:    FullFireConsumes,
+		SpecOptions: core.SpecOptionsCombo{Label: "Fire", SpecOptions: PlayerOptionsFire},
+		Rotation:    core.GetAplRotation("../../ui/mage/apls", "fire"),
+		OtherRotations: []core.RotationCombo{
+			core.GetAplRotation("../../ui/mage/apls", "fire_aoe"),
+		},
+
+		ItemFilter: ItemFilter,
+	}))
+}
+
+func TestFirePhase2(t *testing.T) {
+	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
+		Class: proto.Class_ClassMage,
+		Race:  proto.Race_RaceTroll,
+
+		GearSet:     core.GetGearSet("../../ui/mage/gear_sets", "p2_fire"),
+		Talents:     FireTalents,
+		Glyphs:      FireGlyphs,
+		Consumes:    FullFireConsumes,
+		SpecOptions: core.SpecOptionsCombo{Label: "Fire", SpecOptions: PlayerOptionsFire},
+		Rotation:    core.GetAplRotation("../../ui/mage/apls", "fire"),
+		OtherRotations: []core.RotationCombo{
+			core.GetAplRotation("../../ui/mage/apls", "fire_aoe"),
+		},
+
+		ItemFilter: ItemFilter,
+	}))
+}
+
+// TestFire (above) covers phase 3 (p3_fire_alliance).
+
+func TestFirePhase4(t *testing.T) {
+	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
+		Class: proto.Class_ClassMage,
+		Race:  proto.Race_RaceTroll,
+
+		GearSet:     core.GetGearSet("../../ui/mage/gear_sets", "p4_fire_alliance"),
 		Talents:     FireTalents,
 		Glyphs:      FireGlyphs,
 		Consumes:    FullFireConsumes,
@@ -66,6 +184,42 @@ func TestFrostFire(t *testing.T) {
 	}))
 }
 
+// Note: there is no p1_ffb gear set, so FrostFire only has phase 2-4 coverage.
+
+func TestFrostFirePhase2(t *testing.T) {
+	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
+		Class: proto.Class_ClassMage,
+		Race:  proto.Race_RaceTroll,
+
+		GearSet:     core.GetGearSet("../../ui/mage/gear_sets", "p2_ffb"),
+		Talents:     FrostFireTalents,
+		Glyphs:      FrostFireGlyphs,
+		Consumes:    FullFireConsumes,
+		SpecOptions: core.SpecOptionsCombo{Label: "Fire", SpecOptions: PlayerOptionsFire},
+		Rotation:    core.GetAplRotation("../../ui/mage/apls", "frostfire"),
+
+		ItemFilter: ItemFilter,
+	}))
+}
+
+// TestFrostFire (above) covers phase 3 (p3_ffb_alliance).
+
+func TestFrostFirePhase4(t *testing.T) {
+	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
+		Class: proto.Class_ClassMage,
+		Race:  proto.Race_RaceTroll,
+
+		GearSet:     core.GetGearSet("../../ui/mage/gear_sets", "p4_ffb_alliance"),
+		Talents:     FrostFireTalents,
+		Glyphs:      FrostFireGlyphs,
+		Consumes:    FullFireConsumes,
+		SpecOptions: core.SpecOptionsCombo{Label: "Fire", SpecOptions: PlayerOptionsFire},
+		Rotation:    core.GetAplRotation("../../ui/mage/apls", "frostfire"),
+
+		ItemFilter: ItemFilter,
+	}))
+}
+
 func TestFrost(t *testing.T) {
 	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
 		Class: proto.Class_ClassMage,
@@ -84,6 +238,47 @@ func TestFrost(t *testing.T) {
 		ItemFilter: ItemFilter,
 	}))
 }
+
+func TestFrostPhase1(t *testing.T) {
+	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
+		Class: proto.Class_ClassMage,
+		Race:  proto.Race_RaceTroll,
+
+		GearSet:     core.GetGearSet("../../ui/mage/gear_sets", "p1_frost"),
+		Talents:     FrostTalents,
+		Glyphs:      FrostGlyphs,
+		Consumes:    FullFrostConsumes,
+		SpecOptions: core.SpecOptionsCombo{Label: "Frost", SpecOptions: PlayerOptionsFrost},
+		Rotation:    core.GetAplRotation("../../ui/mage/apls", "frost"),
+		OtherRotations: []core.RotationCombo{
+			core.GetAplRotation("../../ui/mage/apls", "frost_aoe"),
+		},
+
+		ItemFilter: ItemFilter,
+	}))
+}
+
+func TestFrostPhase2(t *testing.T) {
+	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
+		Class: proto.Class_ClassMage,
+		Race:  proto.Race_RaceTroll,
+
+		GearSet:     core.GetGearSet("../../ui/mage/gear_sets", "p2_frost"),
+		Talents:     FrostTalents,
+		Glyphs:      FrostGlyphs,
+		Consumes:    FullFrostConsumes,
+		SpecOptions: core.SpecOptionsCombo{Label: "Frost", SpecOptions: PlayerOptionsFrost},
+		Rotation:    core.GetAplRotation("../../ui/mage/apls", "frost"),
+		OtherRotations: []core.RotationCombo{
+			core.GetAplRotation("../../ui/mage/apls", "frost_aoe"),
+		},
+
+		ItemFilter: ItemFilter,
+	}))
+}
+
+// TestFrost (above) covers phase 3 (p3_frost_alliance). There is no p4_frost gear set
+// (frost is not a phase-4 spec), so frost has no phase-4 test.
 
 var ItemFilter = core.ItemFilter{
 	WeaponTypes: []proto.WeaponType{

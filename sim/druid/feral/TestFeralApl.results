@@ -958,6 +958,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestFeralApl-Burst-Default"
+ value: {
+  dps: 16425.14101
+  tps: 11661.85012
+ }
+}
+dps_results: {
  key: "TestFeralApl-Settings-Tauren-p3-Default-default-FullBuffs-LongMultiTarget"
  value: {
   dps: 9938.12322

@@ -964,6 +964,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestBalancePhase2-Burst-Default"
+ value: {
+  dps: 12023.1561
+  tps: 12231.97814
+ }
+}
+dps_results: {
  key: "TestBalancePhase2-Settings-Tauren-p2-Default-p4_focus_glyph-FullBuffs-LongMultiTarget"
  value: {
   dps: 12738.99778

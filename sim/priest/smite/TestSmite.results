@@ -817,6 +817,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestSmite-Burst-Default"
+ value: {
+  dps: 5554.75771
+  tps: 4715.49808
+ }
+}
+dps_results: {
  key: "TestSmite-Settings-Undead-p1-Basic-default-FullBuffs-LongMultiTarget"
  value: {
   dps: 2901.38893

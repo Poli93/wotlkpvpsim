@@ -965,6 +965,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestFeralBearweaveTalents-Burst-Default"
+ value: {
+  dps: 10615.60704
+  tps: 7537.081
+ }
+}
+dps_results: {
  key: "TestFeralBearweaveTalents-Settings-Tauren-p1-Bearweave-default-FullBuffs-LongMultiTarget"
  value: {
   dps: 6767.46233

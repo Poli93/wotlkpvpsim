@@ -895,6 +895,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestArms-Burst-Default"
+ value: {
+  dps: 9080.86814
+  tps: 7543.93025
+ }
+}
+dps_results: {
  key: "TestArms-Settings-Human-p1_arms-Basic-arms-FullBuffs-LongMultiTarget"
  value: {
   dps: 11805.59125

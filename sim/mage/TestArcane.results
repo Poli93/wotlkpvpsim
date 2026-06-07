@@ -768,6 +768,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestArcane-Burst-Default"
+ value: {
+  dps: 17607.98024
+  tps: 10511.2385
+ }
+}
+dps_results: {
  key: "TestArcane-Settings-Troll-p3_arcane_alliance-Arcane-arcane-FullBuffs-LongMultiTarget"
  value: {
   dps: 10898.42759

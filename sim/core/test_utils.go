@@ -32,6 +32,11 @@ var AverageDefaultSimTestOptions = &proto.SimOptions{
 const ShortDuration = 60
 const LongDuration = 300
 
+// BurstDuration is a short window in which to measure burst output. With the default
+// (ASAP) cooldown usage, all major cooldowns, trinkets, potions, and racials fire on
+// pull, so a short encounter is effectively a "cooldowns on pull" burst measurement.
+const BurstDuration = 20
+
 var DefaultTargetProto = &proto.Target{
 	Level: CharacterLevel + 3,
 	Stats: stats.Stats{
@@ -117,6 +122,12 @@ func NewDefaultTarget() *proto.Target {
 	return DefaultTargetProto // seems to be read-only
 }
 
+// Ptr returns a pointer to v. Handy for optional config fields where the zero value is meaningful
+// (e.g. CharacterSuiteConfig.DistanceFromTarget = core.Ptr(0.0) for melee-weaving).
+func Ptr[T any](v T) *T {
+	return &v
+}
+
 func MakeDefaultEncounterCombos() []EncounterCombo {
 	var DefaultTarget = NewDefaultTarget()
 
@@ -159,6 +170,21 @@ func MakeDefaultEncounterCombos() []EncounterCombo {
 				ExecuteProportion_35: 0.35,
 				Targets:              multipleTargets,
 			},
+		},
+	}
+}
+
+// MakeBurstEncounter is a short single-target encounter used to measure max burst.
+// Cooldowns with no configured timings fire as soon as they're ready (see
+// MajorCooldown.shouldActivateHelper), so over this short window they all land on pull.
+func MakeBurstEncounter() *proto.Encounter {
+	return &proto.Encounter{
+		Duration:             BurstDuration,
+		ExecuteProportion_20: 0.2,
+		ExecuteProportion_25: 0.25,
+		ExecuteProportion_35: 0.35,
+		Targets: []*proto.Target{
+			NewDefaultTarget(),
 		},
 	}
 }

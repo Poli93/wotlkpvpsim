@@ -58,7 +58,7 @@ func (shaman *Shaman) registerAncestralHealingSpell() {
 		Flags:            core.SpellFlagHelpful,
 		DamageMultiplier: 1 * (1 + .02*float64(shaman.Talents.Purification)),
 		CritMultiplier:   1,
-		ThreatMultiplier: 1 - (float64(shaman.Talents.HealingGrace) * 0.05),
+		ThreatMultiplier: 0.5 - (float64(shaman.Talents.HealingGrace) * 0.05),
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			spell.CalcAndDealHealing(sim, target, shaman.ancestralHealingAmount, spell.OutcomeHealing)
 		},
@@ -101,7 +101,7 @@ func (shaman *Shaman) registerLesserHealingWaveSpell() {
 		DamageMultiplier: 1 *
 			(1 + .02*float64(shaman.Talents.Purification)),
 		CritMultiplier:   shaman.DefaultHealingCritMultiplier(),
-		ThreatMultiplier: 1 - (float64(shaman.Talents.HealingGrace) * 0.05),
+		ThreatMultiplier: 0.5 - (float64(shaman.Talents.HealingGrace) * 0.05),
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			healPower := spell.HealingPower(target)
@@ -161,7 +161,7 @@ func (shaman *Shaman) registerRiptideSpell() {
 		DamageMultiplier: 1 *
 			(1 + .02*float64(shaman.Talents.Purification)),
 		CritMultiplier:   shaman.DefaultHealingCritMultiplier(),
-		ThreatMultiplier: 1 - (float64(shaman.Talents.HealingGrace) * 0.05),
+		ThreatMultiplier: 0.5 - (float64(shaman.Talents.HealingGrace) * 0.05),
 
 		Hot: core.DotConfig{
 			Aura: core.Aura{
@@ -241,7 +241,7 @@ func (shaman *Shaman) registerHealingWaveSpell() {
 		DamageMultiplier: 1 *
 			(1 + .02*float64(shaman.Talents.Purification)),
 		CritMultiplier:   shaman.DefaultHealingCritMultiplier(),
-		ThreatMultiplier: 1 - (float64(shaman.Talents.HealingGrace) * 0.05),
+		ThreatMultiplier: 0.5 - (float64(shaman.Talents.HealingGrace) * 0.05),
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			healPower := spell.HealingPower(target)
@@ -297,7 +297,7 @@ func (shaman *Shaman) registerEarthShieldSpell() {
 
 		BonusCritRating:  float64(shaman.Talents.TidalMastery) * 1 * core.CritRatingPerCritChance,
 		DamageMultiplier: 1 + 0.05*float64(shaman.Talents.ImprovedShields) + 0.05*float64(shaman.Talents.ImprovedEarthShield) + bonusHeal,
-		ThreatMultiplier: 1,
+		ThreatMultiplier: 0.5,
 		Hot: core.DotConfig{
 			Aura: core.Aura{
 				Label:    "Earth Shield",
@@ -368,7 +368,7 @@ func (shaman *Shaman) registerChainHealSpell() {
 		BonusCritRating:  float64(shaman.Talents.TidalMastery) * 1 * core.CritRatingPerCritChance,
 		DamageMultiplier: 1 + .02*float64(shaman.Talents.Purification) + 0.1*float64(shaman.Talents.ImprovedChainHeal),
 		CritMultiplier:   shaman.DefaultHealingCritMultiplier(),
-		ThreatMultiplier: 1 - (float64(shaman.Talents.HealingGrace) * 0.05),
+		ThreatMultiplier: 0.5 - (float64(shaman.Talents.HealingGrace) * 0.05),
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			bounceCoeff := 1.0

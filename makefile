@@ -178,7 +178,7 @@ else
 	./wowsimwotlk --usefs=true --launch=false --host=":3333"
 endif
 
-wowsimwotlk-windows.exe: wowsimwotlk
+wowsimwotlk-windows.exe: wowsimwotlk embed-reports
 # go build only considers syso files when invoked without specifying .go files: https://github.com/golang/go/issues/16090
 	cp ./assets/favicon_io/icon-windows_amd64.syso ./sim/web/icon-windows_amd64.syso
 	cd ./sim/web/ && GOOS=windows GOARCH=amd64 GOAMD64=v2 go build -o wowsimwotlk-windows.exe -ldflags="-X 'main.Version=$(VERSION)' -s -w"
@@ -230,6 +230,23 @@ test: $(OUT_DIR)/lib.wasm binary_dist/dist.go
 update-tests:
 	find . -name "*.results" -type f -delete
 	find . -name "*.results.tmp" -exec bash -c 'cp "$$1" "$${1%.results.tmp}".results' _ {} \;
+
+# Generate per-spec .report files quickly by running only the profiling subtests
+# (the short "Burst" and long "Average" encounters), skipping the slow AllItems sweep.
+.PHONY: spec-reports
+spec-reports:
+	go test --tags=with_db -run '/Burst|/Average' $$(go list ./sim/... 2>/dev/null | grep -vE '/(web|wasm|lib|core|common|encounters)$$') || true
+
+# Merge the per-spec .report files into the JSON snapshot embedded in the wowsimcli binary,
+# so the standalone exe can print the full cross-spec report with no checkout present.
+.PHONY: embed-reports
+embed-reports: spec-reports
+	go run ./cmd/wowsimcli specreport --dir ./sim --merge-out cmd/wowsimcli/cmd/embedded_reports.json
+
+# Print the cross-spec comparison from live .report files in ./sim (run 'make spec-reports' first).
+.PHONY: spec-report
+spec-report:
+	go run ./cmd/wowsimcli specreport --dir ./sim
 
 .PHONY: fmt
 fmt: tsfmt

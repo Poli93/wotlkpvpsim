@@ -1,6 +1,7 @@
 package core
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"math"
@@ -12,6 +13,32 @@ import (
 	"github.com/wowsims/wotlk/sim/core/stats"
 	"google.golang.org/protobuf/encoding/prototext"
 )
+
+// ProfileAction is one ability's contribution in a spec performance profile.
+type ProfileAction struct {
+	Label string  `json:"label"`
+	DPS   float64 `json:"dps"`
+	TPS   float64 `json:"tps"`
+	DPET  float64 `json:"dpet"`
+	HPS   float64 `json:"hps"`
+	HPCT  float64 `json:"hpct"`
+}
+
+// SpecProfile is the cross-spec performance summary written to "<SuiteName>.report" alongside
+// the regression ".results" file. Sustain comes from the long "Average" encounter; burst from the
+// short cooldowns-on-pull "Burst" encounter. Actions holds every meaningful ability from the sustain
+// run, so the "specreport" CLI can derive any top-N (by DPS/TPS/DPET/HPCT) view across specs.
+type SpecProfile struct {
+	Spec       string          `json:"spec"`
+	Phase      int             `json:"phase"`
+	SustainDPS float64         `json:"sustainDPS"`
+	SustainTPS float64         `json:"sustainTPS"`
+	SustainHPS float64         `json:"sustainHPS"`
+	BurstDPS   float64         `json:"burstDPS"`
+	BurstTPS   float64         `json:"burstTPS"`
+	BurstHPS   float64         `json:"burstHPS"`
+	Actions    []ProfileAction `json:"actions"`
+}
 
 // Precise enough to detect very small changes to test results, but truncated
 // enough that we don't have flaky tests due to different OS/Go versions with
@@ -25,6 +52,12 @@ type IndividualTestSuite struct {
 	testNames []string
 
 	testResults *proto.TestSuiteResult
+
+	// Performance profile aggregated from the "Average" (sustain) and "Burst" tests, if they run.
+	profile *SpecProfile
+
+	// Content phase of this suite's gear set (set from the generator), recorded into the profile.
+	phase int
 }
 
 func NewIndividualTestSuite(suiteName string) *IndividualTestSuite {
@@ -72,6 +105,57 @@ func (testSuite *IndividualTestSuite) TestDPS(testName string, rsr *proto.RaidSi
 		Dtps: toFixed(result.RaidMetrics.Parties[0].Players[0].Dtps.Avg, storagePrecision),
 		Hps:  toFixed(result.RaidMetrics.Parties[0].Players[0].Hps.Avg, storagePrecision),
 	}
+
+	testSuite.recordProfile(testName, rsr, result)
+}
+
+// recordProfile captures sustain/burst metrics and the top abilities from the long "Average" and
+// short "Burst" encounters, so they can be written to the spec report. Other tests are ignored.
+func (testSuite *IndividualTestSuite) recordProfile(testName string, rsr *proto.RaidSimRequest, result *proto.RaidSimResult) {
+	isAverage := strings.Contains(testName, "Average")
+	isBurst := strings.Contains(testName, "Burst")
+	if !isAverage && !isBurst {
+		return
+	}
+	if testSuite.profile == nil {
+		testSuite.profile = &SpecProfile{Spec: testSuite.Name, Phase: testSuite.phase}
+	}
+
+	player := result.RaidMetrics.Parties[0].Players[0]
+	dps := result.RaidMetrics.Dps.Avg
+	tps := player.Threat.Avg
+	hps := player.Hps.Avg
+
+	if isBurst {
+		testSuite.profile.BurstDPS = toFixed(dps, storagePrecision)
+		testSuite.profile.BurstTPS = toFixed(tps, storagePrecision)
+		testSuite.profile.BurstHPS = toFixed(hps, storagePrecision)
+		return
+	}
+
+	// Average == sustain. Use it for the headline sustain numbers and the per-ability breakdown.
+	testSuite.profile.SustainDPS = toFixed(dps, storagePrecision)
+	testSuite.profile.SustainTPS = toFixed(tps, storagePrecision)
+	testSuite.profile.SustainHPS = toFixed(hps, storagePrecision)
+
+	duration := result.GetAvgIterationDuration()
+	rows := SummarizeActions(player, rsr.SimOptions.GetIterations(), duration)
+	testSuite.profile.Actions = profileActions(rows)
+}
+
+func profileActions(rows []ActionSummary) []ProfileAction {
+	out := make([]ProfileAction, 0, len(rows))
+	for _, r := range rows {
+		out = append(out, ProfileAction{
+			Label: r.Label,
+			DPS:   toFixed(r.DPS, storagePrecision),
+			TPS:   toFixed(r.TPS, storagePrecision),
+			DPET:  toFixed(r.DPET, storagePrecision),
+			HPS:   toFixed(r.HPS, storagePrecision),
+			HPCT:  toFixed(r.HPCT, storagePrecision),
+		})
+	}
+	return out
 }
 
 func (testSuite *IndividualTestSuite) TestCasts(testName string, rsr *proto.RaidSimRequest) {
@@ -119,6 +203,23 @@ func (testSuite *IndividualTestSuite) writeToFile() {
 	if err != nil {
 		panic(err)
 	}
+
+	testSuite.writeReport()
+}
+
+// writeReport writes the performance profile (sustain/burst DPS and top abilities) to
+// "<SuiteName>.report" as JSON, for the "specreport" CLI to aggregate across all specs.
+func (testSuite *IndividualTestSuite) writeReport() {
+	if testSuite.profile == nil {
+		return
+	}
+	data, err := json.MarshalIndent(testSuite.profile, "", "  ")
+	if err != nil {
+		panic(err)
+	}
+	if err := os.WriteFile(testSuite.Name+".report", data, 0644); err != nil {
+		panic(err)
+	}
 }
 
 func (testSuite *IndividualTestSuite) readExpectedResults() (*proto.TestSuiteResult, error) {
@@ -156,6 +257,9 @@ type TestGenerator interface {
 
 func RunTestSuite(t *testing.T, suiteName string, generator TestGenerator) {
 	testSuite := NewIndividualTestSuite(suiteName)
+	if pp, ok := generator.(interface{ ProfilePhase() int }); ok {
+		testSuite.phase = pp.ProfilePhase()
+	}
 	var currentTestName string
 
 	defer func() {
