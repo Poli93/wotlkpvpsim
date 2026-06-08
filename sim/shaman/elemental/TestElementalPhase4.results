@@ -1,0 +1,1326 @@
+character_stats_results: {
+ key: "TestElementalPhase4-CharacterStats-Default"
+ value: {
+  final_stats: 396
+  final_stats: 346.5
+  final_stats: 1995.95
+  final_stats: 1988.03
+  final_stats: 335.5
+  final_stats: 4204.3
+  final_stats: 378.0424
+  final_stats: 311
+  final_stats: 2352.67381
+  final_stats: 1147
+  final_stats: 0
+  final_stats: 1726.45
+  final_stats: 311
+  final_stats: 2029.07426
+  final_stats: 1147
+  final_stats: 0
+  final_stats: 0
+  final_stats: 33936.45
+  final_stats: 0
+  final_stats: 0
+  final_stats: 20399.5
+  final_stats: 755.7
+  final_stats: 0
+  final_stats: 0
+  final_stats: 259
+  final_stats: 0
+  final_stats: 0
+  final_stats: 0
+  final_stats: 26739.5
+  final_stats: 75
+  final_stats: 75
+  final_stats: 75
+  final_stats: 75
+  final_stats: 130
+  final_stats: 0
+  final_stats: 0
+  final_stats: 0
+  final_stats: 0
+  final_stats: 0
+  final_stats: 0
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-Althor'sAbacus-50359"
+ value: {
+  dps: 12510.27869
+  tps: 7342.79136
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-Althor'sAbacus-50366"
+ value: {
+  dps: 12557.85986
+  tps: 7370.46567
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-AustereEarthsiegeDiamond"
+ value: {
+  dps: 12490.71239
+  tps: 7323.4672
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-Bandit'sInsignia-40371"
+ value: {
+  dps: 12123.14097
+  tps: 7117.62312
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-BaubleofTrueBlood-50354"
+ value: {
+  dps: 12123.14097
+  tps: 7117.62312
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-BaubleofTrueBlood-50726"
+ value: {
+  dps: 12123.14097
+  tps: 7117.62312
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-BeamingEarthsiegeDiamond"
+ value: {
+  dps: 12531.72164
+  tps: 7347.01892
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-Beast-tamer'sShoulders-30892"
+ value: {
+  dps: 12124.66611
+  tps: 7116.75221
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-BlackBruise-50035"
+ value: {
+  dps: 10537.81092
+  tps: 6196.27454
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-BlackBruise-50692"
+ value: {
+  dps: 10537.81092
+  tps: 6196.27454
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-BlessedGarboftheUndeadSlayer"
+ value: {
+  dps: 8189.67466
+  tps: 4835.37661
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-BlessedRegaliaofUndeadCleansing"
+ value: {
+  dps: 8505.00259
+  tps: 5011.11276
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-BracingEarthsiegeDiamond"
+ value: {
+  dps: 12544.07829
+  tps: 7207.60401
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-Bryntroll,theBoneArbiter-50415"
+ value: {
+  dps: 12978.813
+  tps: 7612.2839
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-Bryntroll,theBoneArbiter-50709"
+ value: {
+  dps: 12978.813
+  tps: 7612.2839
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-ChaoticSkyflareDiamond"
+ value: {
+  dps: 12978.813
+  tps: 7612.2839
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-CorpseTongueCoin-50349"
+ value: {
+  dps: 12123.14097
+  tps: 7117.62312
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-CorpseTongueCoin-50352"
+ value: {
+  dps: 12123.14097
+  tps: 7117.62312
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-CorrodedSkeletonKey-50356"
+ value: {
+  dps: 12123.14097
+  tps: 7117.62312
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-DarkmoonCard:Berserker!-42989"
+ value: {
+  dps: 12299.59588
+  tps: 7219.80152
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-DarkmoonCard:Death-42990"
+ value: {
+  dps: 12331.4873
+  tps: 7251.30138
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-DarkmoonCard:Greatness-44255"
+ value: {
+  dps: 12240.19043
+  tps: 7183.92679
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-DeadlyGladiator'sTotemofSurvival-42602"
+ value: {
+  dps: 12544.01466
+  tps: 7327.40687
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-Death'sChoice-47464"
+ value: {
+  dps: 12123.14097
+  tps: 7117.62312
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-DeathKnight'sAnguish-38212"
+ value: {
+  dps: 12184.98952
+  tps: 7153.59724
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-Deathbringer'sWill-50362"
+ value: {
+  dps: 12155.71832
+  tps: 7132.02553
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-Deathbringer'sWill-50363"
+ value: {
+  dps: 12183.40151
+  tps: 7154.61156
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-Defender'sCode-40257"
+ value: {
+  dps: 12123.14097
+  tps: 7117.62312
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-DestructiveSkyflareDiamond"
+ value: {
+  dps: 12533.47561
+  tps: 7347.91492
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-DislodgedForeignObject-50353"
+ value: {
+  dps: 12860.2054
+  tps: 7542.7209
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-EarthshatterBattlegear"
+ value: {
+  dps: 8189.95561
+  tps: 4811.40151
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-EarthshatterGarb"
+ value: {
+  dps: 9546.12115
+  tps: 5622.715
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-EffulgentSkyflareDiamond"
+ value: {
+  dps: 12490.71239
+  tps: 7323.4672
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-EmberSkyflareDiamond"
+ value: {
+  dps: 12562.89966
+  tps: 7364.98599
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-EnigmaticSkyflareDiamond"
+ value: {
+  dps: 12531.72164
+  tps: 7347.01892
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-EnigmaticStarflareDiamond"
+ value: {
+  dps: 12523.03122
+  tps: 7341.30379
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-EphemeralSnowflake-50260"
+ value: {
+  dps: 12123.14097
+  tps: 7117.62312
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-EssenceofGossamer-37220"
+ value: {
+  dps: 12123.14097
+  tps: 7117.62312
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-EternalEarthsiegeDiamond"
+ value: {
+  dps: 12490.71239
+  tps: 7323.4672
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-ExtractofNecromanticPower-40373"
+ value: {
+  dps: 12312.77544
+  tps: 7235.86349
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-EyeoftheBroodmother-45308"
+ value: {
+  dps: 12540.54579
+  tps: 7359.75314
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-Figurine-SapphireOwl-42413"
+ value: {
+  dps: 12149.24342
+  tps: 7132.2952
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-ForethoughtTalisman-40258"
+ value: {
+  dps: 12363.20961
+  tps: 7257.25259
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-ForgeEmber-37660"
+ value: {
+  dps: 12456.92344
+  tps: 7312.11815
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-ForlornSkyflareDiamond"
+ value: {
+  dps: 12544.07829
+  tps: 7354.47892
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-ForlornStarflareDiamond"
+ value: {
+  dps: 12533.40511
+  tps: 7348.27657
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-FrostWitch'sBattlegear"
+ value: {
+  dps: 9262.53081
+  tps: 5448.25805
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-FrostWitch'sRegalia"
+ value: {
+  dps: 11712.57514
+  tps: 6861.3603
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-FuriousGladiator'sTotemofSurvival-42603"
+ value: {
+  dps: 12552.53604
+  tps: 7332.18029
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-FuryoftheFiveFlights-40431"
+ value: {
+  dps: 12123.14097
+  tps: 7117.62312
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-FuturesightRune-38763"
+ value: {
+  dps: 12257.23337
+  tps: 7195.61435
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-Gladiator'sEarthshaker"
+ value: {
+  dps: 8279.16619
+  tps: 4874.95117
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-Gladiator'sWartide"
+ value: {
+  dps: 9336.80343
+  tps: 5494.46373
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-GlowingTwilightScale-54573"
+ value: {
+  dps: 12534.06928
+  tps: 7356.62852
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-GlowingTwilightScale-54589"
+ value: {
+  dps: 12588.13879
+  tps: 7388.0766
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-GnomishLightningGenerator-41121"
+ value: {
+  dps: 12269.28801
+  tps: 7202.34884
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-HatefulGladiator'sTotemofSurvival-42601"
+ value: {
+  dps: 12522.58586
+  tps: 7315.36286
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-Heartpierce-49982"
+ value: {
+  dps: 12978.813
+  tps: 7612.2839
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-Heartpierce-50641"
+ value: {
+  dps: 12978.813
+  tps: 7612.2839
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-IllustrationoftheDragonSoul-40432"
+ value: {
+  dps: 12545.31166
+  tps: 7362.65103
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-ImpassiveSkyflareDiamond"
+ value: {
+  dps: 12531.72164
+  tps: 7347.01892
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-ImpassiveStarflareDiamond"
+ value: {
+  dps: 12523.03122
+  tps: 7341.30379
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-IncisorFragment-37723"
+ value: {
+  dps: 12123.14097
+  tps: 7117.62312
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-InsightfulEarthsiegeDiamond"
+ value: {
+  dps: 12503.87526
+  tps: 7338.26197
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-InvigoratingEarthsiegeDiamond"
+ value: {
+  dps: 12490.71239
+  tps: 7323.4672
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-LastWord-50179"
+ value: {
+  dps: 12978.813
+  tps: 7612.2839
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-LastWord-50708"
+ value: {
+  dps: 12978.813
+  tps: 7612.2839
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-Lavanthor'sTalisman-37872"
+ value: {
+  dps: 12123.14097
+  tps: 7117.62312
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-MajesticDragonFigurine-40430"
+ value: {
+  dps: 12123.14097
+  tps: 7117.62312
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-MeteoriteWhetstone-37390"
+ value: {
+  dps: 12252.23645
+  tps: 7192.07918
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-NevermeltingIceCrystal-50259"
+ value: {
+  dps: 12363.20961
+  tps: 7257.25259
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-Nibelung-49992"
+ value: {
+  dps: 12978.813
+  tps: 7612.2839
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-Nibelung-50648"
+ value: {
+  dps: 12978.813
+  tps: 7612.2839
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-OfferingofSacrifice-37638"
+ value: {
+  dps: 12123.14097
+  tps: 7117.62312
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-PersistentEarthshatterDiamond"
+ value: {
+  dps: 12490.71239
+  tps: 7323.4672
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-PersistentEarthsiegeDiamond"
+ value: {
+  dps: 12490.71239
+  tps: 7323.4672
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-PetrifiedScarab-21685"
+ value: {
+  dps: 12123.14097
+  tps: 7117.62312
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-PetrifiedTwilightScale-54571"
+ value: {
+  dps: 12123.14097
+  tps: 7117.62312
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-PetrifiedTwilightScale-54591"
+ value: {
+  dps: 12123.14097
+  tps: 7117.62312
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-PowerfulEarthshatterDiamond"
+ value: {
+  dps: 12490.71239
+  tps: 7323.4672
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-PowerfulEarthsiegeDiamond"
+ value: {
+  dps: 12490.71239
+  tps: 7323.4672
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-PurifiedShardoftheGods"
+ value: {
+  dps: 12123.14097
+  tps: 7117.62312
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-ReignoftheDead-47316"
+ value: {
+  dps: 12736.25953
+  tps: 7573.80676
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-ReignoftheDead-47477"
+ value: {
+  dps: 12812.24803
+  tps: 7633.43852
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-RelentlessEarthsiegeDiamond"
+ value: {
+  dps: 12934.2291
+  tps: 7586.67963
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-RelentlessGladiator'sTotemofSurvival-42604"
+ value: {
+  dps: 12562.88343
+  tps: 7337.97658
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-RevitalizingSkyflareDiamond"
+ value: {
+  dps: 12490.71239
+  tps: 7323.4672
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-RuneofRepulsion-40372"
+ value: {
+  dps: 12123.14097
+  tps: 7117.62312
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-SavageGladiator'sTotemofSurvival-42594"
+ value: {
+  dps: 12519.17004
+  tps: 7313.45591
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-SealofthePantheon-36993"
+ value: {
+  dps: 12123.14097
+  tps: 7117.62312
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-Shadowmourne-49623"
+ value: {
+  dps: 12978.813
+  tps: 7612.2839
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-ShinyShardoftheGods"
+ value: {
+  dps: 12123.14097
+  tps: 7117.62312
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-Sindragosa'sFlawlessFang-50361"
+ value: {
+  dps: 12123.14097
+  tps: 7117.62312
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-SkycallTotem-33506"
+ value: {
+  dps: 12593.27395
+  tps: 7359.8763
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-SkyshatterHarness"
+ value: {
+  dps: 5892.74355
+  tps: 3458.59582
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-SkyshatterRegalia"
+ value: {
+  dps: 7061.39008
+  tps: 4136.0072
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-SliverofPureIce-50339"
+ value: {
+  dps: 12464.8603
+  tps: 7316.37498
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-SliverofPureIce-50346"
+ value: {
+  dps: 12508.11591
+  tps: 7341.53344
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-SoulPreserver-37111"
+ value: {
+  dps: 12285.34951
+  tps: 7211.96735
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-SouloftheDead-40382"
+ value: {
+  dps: 12286.4891
+  tps: 7221.59103
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-SparkofLife-37657"
+ value: {
+  dps: 12185.10415
+  tps: 7141.21101
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-SphereofRedDragon'sBlood-37166"
+ value: {
+  dps: 12123.14097
+  tps: 7117.62312
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-Stonebreaker'sTotem-33507"
+ value: {
+  dps: 12501.40775
+  tps: 7303.53979
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-StormshroudArmor"
+ value: {
+  dps: 7759.70031
+  tps: 4563.04153
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-SwiftSkyflareDiamond"
+ value: {
+  dps: 12490.71239
+  tps: 7323.4672
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-SwiftStarflareDiamond"
+ value: {
+  dps: 12490.71239
+  tps: 7323.4672
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-SwiftWindfireDiamond"
+ value: {
+  dps: 12490.71239
+  tps: 7323.4672
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-TalismanofTrollDivinity-37734"
+ value: {
+  dps: 12123.14097
+  tps: 7117.62312
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-TearsoftheVanquished-47215"
+ value: {
+  dps: 12179.04285
+  tps: 7150.45645
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-TheFistsofFury"
+ value: {
+  dps: 10621.13555
+  tps: 6238.52378
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-TheGeneral'sHeart-45507"
+ value: {
+  dps: 12123.14097
+  tps: 7117.62312
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-Thrall'sBattlegear"
+ value: {
+  dps: 9012.49164
+  tps: 5309.29804
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-Thrall'sRegalia"
+ value: {
+  dps: 10336.15746
+  tps: 6134.34363
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-ThunderingSkyflareDiamond"
+ value: {
+  dps: 12490.71239
+  tps: 7323.4672
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-TidefuryRaiment"
+ value: {
+  dps: 7331.05908
+  tps: 4320.28158
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-TinyAbominationinaJar-50351"
+ value: {
+  dps: 12123.14097
+  tps: 7117.62312
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-TinyAbominationinaJar-50706"
+ value: {
+  dps: 12123.14097
+  tps: 7117.62312
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-TirelessSkyflareDiamond"
+ value: {
+  dps: 12544.07829
+  tps: 7354.47892
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-TirelessStarflareDiamond"
+ value: {
+  dps: 12533.40511
+  tps: 7348.27657
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-TomeofArcanePhenomena-36972"
+ value: {
+  dps: 12270.21005
+  tps: 7203.16189
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-TotemofElectrifyingWind-47666"
+ value: {
+  dps: 12939.72614
+  tps: 7586.98462
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-TotemofQuakingEarth-47667"
+ value: {
+  dps: 12501.40775
+  tps: 7303.53979
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-TotemoftheAvalanche-50463"
+ value: {
+  dps: 12501.40775
+  tps: 7303.53979
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-TotemoftheElementalPlane-40708"
+ value: {
+  dps: 12640.76272
+  tps: 7407.1693
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-TrenchantEarthshatterDiamond"
+ value: {
+  dps: 12533.40511
+  tps: 7348.27657
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-TrenchantEarthsiegeDiamond"
+ value: {
+  dps: 12544.07829
+  tps: 7354.47892
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-UndeadSlayer'sBlessedArmor"
+ value: {
+  dps: 7747.96642
+  tps: 4567.21356
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-Val'anyr,HammerofAncientKings-46017"
+ value: {
+  dps: 12077.00515
+  tps: 7082.65728
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-WingedTalisman-37844"
+ value: {
+  dps: 12123.14097
+  tps: 7117.62312
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-WorldbreakerBattlegear"
+ value: {
+  dps: 8362.70035
+  tps: 4919.40227
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-WorldbreakerGarb"
+ value: {
+  dps: 10394.80646
+  tps: 6241.71831
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-AllItems-WrathfulGladiator'sTotemofSurvival-51513"
+ value: {
+  dps: 12573.83949
+  tps: 7344.11382
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Average-Default"
+ value: {
+  dps: 13042.99202
+  tps: 7644.95913
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Burst-Default"
+ value: {
+  dps: 16606.6592
+  tps: 9783.99131
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Settings-Orc-p4-Adaptive-advanced-FullBuffs-LongMultiTarget"
+ value: {
+  dps: 14346.68762
+  tps: 8840.50034
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Settings-Orc-p4-Adaptive-advanced-FullBuffs-LongSingleTarget"
+ value: {
+  dps: 13250.82382
+  tps: 7806.75057
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Settings-Orc-p4-Adaptive-advanced-FullBuffs-ShortSingleTarget"
+ value: {
+  dps: 14986.39737
+  tps: 8769.87373
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Settings-Orc-p4-Adaptive-advanced-NoBuffs-LongMultiTarget"
+ value: {
+  dps: 8092.66745
+  tps: 5187.95402
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Settings-Orc-p4-Adaptive-advanced-NoBuffs-LongSingleTarget"
+ value: {
+  dps: 7883.41711
+  tps: 4611.41092
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Settings-Orc-p4-Adaptive-advanced-NoBuffs-ShortSingleTarget"
+ value: {
+  dps: 10969.25605
+  tps: 6500.78018
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Settings-Orc-p4-Adaptive-default-FullBuffs-LongMultiTarget"
+ value: {
+  dps: 13891.93896
+  tps: 8537.58562
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Settings-Orc-p4-Adaptive-default-FullBuffs-LongSingleTarget"
+ value: {
+  dps: 13194.12101
+  tps: 7737.58832
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Settings-Orc-p4-Adaptive-default-FullBuffs-ShortSingleTarget"
+ value: {
+  dps: 14746.91926
+  tps: 8678.25937
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Settings-Orc-p4-Adaptive-default-NoBuffs-LongMultiTarget"
+ value: {
+  dps: 6506.8293
+  tps: 3889.26361
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Settings-Orc-p4-Adaptive-default-NoBuffs-LongSingleTarget"
+ value: {
+  dps: 6828.59484
+  tps: 3950.35853
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Settings-Orc-p4-Adaptive-default-NoBuffs-ShortSingleTarget"
+ value: {
+  dps: 10844.11862
+  tps: 6371.23347
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Settings-Orc-p4-EleFireElemental-advanced-FullBuffs-LongMultiTarget"
+ value: {
+  dps: 17869.75821
+  tps: 8850.27749
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Settings-Orc-p4-EleFireElemental-advanced-FullBuffs-LongSingleTarget"
+ value: {
+  dps: 14036.74112
+  tps: 7881.65736
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Settings-Orc-p4-EleFireElemental-advanced-FullBuffs-ShortSingleTarget"
+ value: {
+  dps: 17009.80189
+  tps: 8941.77793
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Settings-Orc-p4-EleFireElemental-advanced-NoBuffs-LongMultiTarget"
+ value: {
+  dps: 10964.07534
+  tps: 5174.59444
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Settings-Orc-p4-EleFireElemental-advanced-NoBuffs-LongSingleTarget"
+ value: {
+  dps: 8445.22178
+  tps: 4599.15456
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Settings-Orc-p4-EleFireElemental-advanced-NoBuffs-ShortSingleTarget"
+ value: {
+  dps: 12371.6176
+  tps: 6373.52325
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Settings-Orc-p4-EleFireElemental-default-FullBuffs-LongMultiTarget"
+ value: {
+  dps: 16827.42856
+  tps: 8430.36881
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Settings-Orc-p4-EleFireElemental-default-FullBuffs-LongSingleTarget"
+ value: {
+  dps: 13735.18509
+  tps: 7700.64707
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Settings-Orc-p4-EleFireElemental-default-FullBuffs-ShortSingleTarget"
+ value: {
+  dps: 16253.24788
+  tps: 8597.74685
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Settings-Orc-p4-EleFireElemental-default-NoBuffs-LongMultiTarget"
+ value: {
+  dps: 9053.86837
+  tps: 3898.1454
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Settings-Orc-p4-EleFireElemental-default-NoBuffs-LongSingleTarget"
+ value: {
+  dps: 7266.35228
+  tps: 3919.25622
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Settings-Orc-p4-EleFireElemental-default-NoBuffs-ShortSingleTarget"
+ value: {
+  dps: 12098.99767
+  tps: 6325.90929
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Settings-Troll-p4-Adaptive-advanced-FullBuffs-LongMultiTarget"
+ value: {
+  dps: 14322.45499
+  tps: 8819.72663
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Settings-Troll-p4-Adaptive-advanced-FullBuffs-LongSingleTarget"
+ value: {
+  dps: 13281.86838
+  tps: 7822.38792
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Settings-Troll-p4-Adaptive-advanced-FullBuffs-ShortSingleTarget"
+ value: {
+  dps: 14897.43554
+  tps: 8726.19232
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Settings-Troll-p4-Adaptive-advanced-NoBuffs-LongMultiTarget"
+ value: {
+  dps: 8061.16824
+  tps: 5164.16865
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Settings-Troll-p4-Adaptive-advanced-NoBuffs-LongSingleTarget"
+ value: {
+  dps: 7890.36552
+  tps: 4613.34905
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Settings-Troll-p4-Adaptive-advanced-NoBuffs-ShortSingleTarget"
+ value: {
+  dps: 11058.27255
+  tps: 6563.64896
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Settings-Troll-p4-Adaptive-default-FullBuffs-LongMultiTarget"
+ value: {
+  dps: 13768.64834
+  tps: 8441.94501
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Settings-Troll-p4-Adaptive-default-FullBuffs-LongSingleTarget"
+ value: {
+  dps: 12978.813
+  tps: 7612.2839
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Settings-Troll-p4-Adaptive-default-FullBuffs-ShortSingleTarget"
+ value: {
+  dps: 14566.92447
+  tps: 8587.93447
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Settings-Troll-p4-Adaptive-default-NoBuffs-LongMultiTarget"
+ value: {
+  dps: 6336.34592
+  tps: 3772.34065
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Settings-Troll-p4-Adaptive-default-NoBuffs-LongSingleTarget"
+ value: {
+  dps: 6831.22912
+  tps: 3953.38839
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Settings-Troll-p4-Adaptive-default-NoBuffs-ShortSingleTarget"
+ value: {
+  dps: 10807.2422
+  tps: 6359.29699
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Settings-Troll-p4-EleFireElemental-advanced-FullBuffs-LongMultiTarget"
+ value: {
+  dps: 17596.22235
+  tps: 8842.98735
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Settings-Troll-p4-EleFireElemental-advanced-FullBuffs-LongSingleTarget"
+ value: {
+  dps: 14043.26795
+  tps: 7916.58391
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Settings-Troll-p4-EleFireElemental-advanced-FullBuffs-ShortSingleTarget"
+ value: {
+  dps: 16577.95932
+  tps: 8777.89545
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Settings-Troll-p4-EleFireElemental-advanced-NoBuffs-LongMultiTarget"
+ value: {
+  dps: 10761.59054
+  tps: 5176.35264
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Settings-Troll-p4-EleFireElemental-advanced-NoBuffs-LongSingleTarget"
+ value: {
+  dps: 8407.11994
+  tps: 4628.64292
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Settings-Troll-p4-EleFireElemental-advanced-NoBuffs-ShortSingleTarget"
+ value: {
+  dps: 12315.8569
+  tps: 6428.91999
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Settings-Troll-p4-EleFireElemental-default-FullBuffs-LongMultiTarget"
+ value: {
+  dps: 16539.06624
+  tps: 8393.29424
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Settings-Troll-p4-EleFireElemental-default-FullBuffs-LongSingleTarget"
+ value: {
+  dps: 13459.97726
+  tps: 7562.48957
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Settings-Troll-p4-EleFireElemental-default-FullBuffs-ShortSingleTarget"
+ value: {
+  dps: 15874.87106
+  tps: 8437.47245
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Settings-Troll-p4-EleFireElemental-default-NoBuffs-LongMultiTarget"
+ value: {
+  dps: 8705.29797
+  tps: 3788.7081
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Settings-Troll-p4-EleFireElemental-default-NoBuffs-LongSingleTarget"
+ value: {
+  dps: 7197.66902
+  tps: 3901.72927
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-Settings-Troll-p4-EleFireElemental-default-NoBuffs-ShortSingleTarget"
+ value: {
+  dps: 11828.86059
+  tps: 6227.79756
+ }
+}
+dps_results: {
+ key: "TestElementalPhase4-SwitchInFrontOfTarget-Default"
+ value: {
+  dps: 12978.813
+  tps: 7612.2839
+ }
+}

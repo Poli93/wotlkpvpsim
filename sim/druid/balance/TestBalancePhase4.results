@@ -1,0 +1,1007 @@
+character_stats_results: {
+ key: "TestBalancePhase4-CharacterStats-Default"
+ value: {
+  final_stats: 373.626
+  final_stats: 355.674
+  final_stats: 2005.575
+  final_stats: 2015.4486
+  final_stats: 460.02
+  final_stats: 4374.85983
+  final_stats: 109
+  final_stats: 341.92797
+  final_stats: 2217.36976
+  final_stats: 1173
+  final_stats: 0
+  final_stats: 1643.6772
+  final_stats: 237
+  final_stats: 1978.63093
+  final_stats: 1173
+  final_stats: 0
+  final_stats: 0
+  final_stats: 33447.729
+  final_stats: 0
+  final_stats: 0
+  final_stats: 7055.848
+  final_stats: 843.7
+  final_stats: 0
+  final_stats: 0
+  final_stats: 0
+  final_stats: 336.37118
+  final_stats: 0
+  final_stats: 0
+  final_stats: 27663.6
+  final_stats: 75
+  final_stats: 75
+  final_stats: 75
+  final_stats: 75
+  final_stats: 130
+  final_stats: 0
+  final_stats: 0
+  final_stats: 0
+  final_stats: 0
+  final_stats: 0
+  final_stats: 0
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-Althor'sAbacus-50359"
+ value: {
+  dps: 14303.48175
+  tps: 14068.19429
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-Althor'sAbacus-50366"
+ value: {
+  dps: 14355.82913
+  tps: 14119.5157
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-AshtongueTalismanofEquilibrium-32486"
+ value: {
+  dps: 14023.76999
+  tps: 13796.05759
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-AustereEarthsiegeDiamond"
+ value: {
+  dps: 14189.01312
+  tps: 13968.45454
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-Bandit'sInsignia-40371"
+ value: {
+  dps: 13877.56438
+  tps: 13650.62466
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-BaubleofTrueBlood-50354"
+ value: {
+  dps: 13877.9759
+  tps: 13644.60839
+  hps: 103.5263
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-BaubleofTrueBlood-50726"
+ value: {
+  dps: 13877.9759
+  tps: 13644.16635
+  hps: 103.5263
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-BeamingEarthsiegeDiamond"
+ value: {
+  dps: 14222.28237
+  tps: 14001.61597
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-BlessedRegaliaofUndeadCleansing"
+ value: {
+  dps: 9694.46026
+  tps: 9470.33113
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-BracingEarthsiegeDiamond"
+ value: {
+  dps: 14247.33287
+  tps: 13748.33652
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-BrutalGladiator'sIdolofResolve-35019"
+ value: {
+  dps: 14421.325
+  tps: 14195.44354
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-ChaoticSkyflareDiamond"
+ value: {
+  dps: 14739.4615
+  tps: 14514.60883
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-CorpseTongueCoin-50349"
+ value: {
+  dps: 13877.56438
+  tps: 13650.62466
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-CorpseTongueCoin-50352"
+ value: {
+  dps: 13877.56438
+  tps: 13650.62466
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-CorrodedSkeletonKey-50356"
+ value: {
+  dps: 13877.56438
+  tps: 13650.62466
+  hps: 64
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-DarkmoonCard:Berserker!-42989"
+ value: {
+  dps: 14017.24264
+  tps: 13792.45143
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-DarkmoonCard:Death-42990"
+ value: {
+  dps: 14036.77165
+  tps: 13810.52655
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-DarkmoonCard:Greatness-44255"
+ value: {
+  dps: 14055.4652
+  tps: 13842.62737
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-DeadlyGladiator'sIdolofResolve-42588"
+ value: {
+  dps: 14421.325
+  tps: 14195.44354
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-Death'sChoice-47464"
+ value: {
+  dps: 13877.56438
+  tps: 13650.62466
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-DeathKnight'sAnguish-38212"
+ value: {
+  dps: 13932.5178
+  tps: 13707.44638
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-Deathbringer'sWill-50362"
+ value: {
+  dps: 13877.56438
+  tps: 13650.62466
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-Deathbringer'sWill-50363"
+ value: {
+  dps: 13877.56438
+  tps: 13650.62466
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-Defender'sCode-40257"
+ value: {
+  dps: 13877.56438
+  tps: 13650.62466
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-DestructiveSkyflareDiamond"
+ value: {
+  dps: 14231.70313
+  tps: 14011.01435
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-DislodgedForeignObject-50353"
+ value: {
+  dps: 14550.0447
+  tps: 14320.3097
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-DreamwalkerBattlegear"
+ value: {
+  dps: 8324.94541
+  tps: 8108.1666
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-DreamwalkerGarb"
+ value: {
+  dps: 10145.79709
+  tps: 9935.37106
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-EffulgentSkyflareDiamond"
+ value: {
+  dps: 14189.01312
+  tps: 13968.45454
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-EmberSkyflareDiamond"
+ value: {
+  dps: 14273.5243
+  tps: 14051.36282
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-EnigmaticSkyflareDiamond"
+ value: {
+  dps: 14222.28237
+  tps: 14001.5583
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-EnigmaticStarflareDiamond"
+ value: {
+  dps: 14214.84556
+  tps: 13994.05148
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-EphemeralSnowflake-50260"
+ value: {
+  dps: 13914.01922
+  tps: 13685.95609
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-EssenceofGossamer-37220"
+ value: {
+  dps: 13877.56438
+  tps: 13650.62466
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-EternalEarthsiegeDiamond"
+ value: {
+  dps: 14189.01312
+  tps: 13968.45454
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-ExtractofNecromanticPower-40373"
+ value: {
+  dps: 14062.35505
+  tps: 13838.22161
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-EyeoftheBroodmother-45308"
+ value: {
+  dps: 14304.01221
+  tps: 14076.53459
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-Figurine-SapphireOwl-42413"
+ value: {
+  dps: 13916.84237
+  tps: 13691.66744
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-ForethoughtTalisman-40258"
+ value: {
+  dps: 14141.68074
+  tps: 13909.56449
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-ForgeEmber-37660"
+ value: {
+  dps: 14209.90124
+  tps: 13982.82153
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-ForlornSkyflareDiamond"
+ value: {
+  dps: 14247.33287
+  tps: 14025.6209
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-ForlornStarflareDiamond"
+ value: {
+  dps: 14235.66892
+  tps: 14014.18762
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-FuriousGladiator'sIdolofResolve-42589"
+ value: {
+  dps: 14421.325
+  tps: 14195.44354
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-FuryoftheFiveFlights-40431"
+ value: {
+  dps: 13877.56438
+  tps: 13650.62466
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-FuturesightRune-38763"
+ value: {
+  dps: 14059.01953
+  tps: 13827.61661
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-Gladiator'sSanctuary"
+ value: {
+  dps: 8475.05395
+  tps: 8262.40957
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-Gladiator'sWildhide"
+ value: {
+  dps: 10613.73843
+  tps: 10380.22121
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-GlowingTwilightScale-54573"
+ value: {
+  dps: 14329.65544
+  tps: 14093.855
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-GlowingTwilightScale-54589"
+ value: {
+  dps: 14389.14111
+  tps: 14152.17478
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-GnomishLightningGenerator-41121"
+ value: {
+  dps: 13938.2079
+  tps: 13707.22121
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-HatefulGladiator'sIdolofResolve-42587"
+ value: {
+  dps: 14421.325
+  tps: 14195.44354
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-Heartpierce-49982"
+ value: {
+  dps: 14739.4615
+  tps: 14514.60883
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-Heartpierce-50641"
+ value: {
+  dps: 14739.4615
+  tps: 14514.60883
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-IdolofLunarFury-47670"
+ value: {
+  dps: 14708.13015
+  tps: 14483.4518
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-IdolofMutilation-47668"
+ value: {
+  dps: 14421.325
+  tps: 14195.44354
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-IdoloftheCorruptor-45509"
+ value: {
+  dps: 14421.325
+  tps: 14195.44354
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-IdoloftheCryingMoon-50456"
+ value: {
+  dps: 14421.325
+  tps: 14195.44354
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-IdoloftheRavenGoddess-32387"
+ value: {
+  dps: 14508.10027
+  tps: 14282.19061
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-IdoloftheUnseenMoon-33510"
+ value: {
+  dps: 14482.22712
+  tps: 14255.59873
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-IdoloftheWhiteStag-32257"
+ value: {
+  dps: 14421.325
+  tps: 14195.44354
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-IllustrationoftheDragonSoul-40432"
+ value: {
+  dps: 14339.54775
+  tps: 14107.84911
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-ImpassiveSkyflareDiamond"
+ value: {
+  dps: 14222.28237
+  tps: 14001.5583
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-ImpassiveStarflareDiamond"
+ value: {
+  dps: 14214.84556
+  tps: 13994.05148
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-IncisorFragment-37723"
+ value: {
+  dps: 13791.84983
+  tps: 13565.33227
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-InsightfulEarthsiegeDiamond"
+ value: {
+  dps: 14201.81907
+  tps: 13982.44581
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-InvigoratingEarthsiegeDiamond"
+ value: {
+  dps: 14189.01312
+  tps: 13968.45454
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-LasherweaveBattlegear"
+ value: {
+  dps: 8520.33591
+  tps: 8309.15863
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-LasherweaveRegalia"
+ value: {
+  dps: 13164.44006
+  tps: 12945.12135
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-LastWord-50179"
+ value: {
+  dps: 14739.4615
+  tps: 14514.60883
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-LastWord-50708"
+ value: {
+  dps: 14739.4615
+  tps: 14514.60883
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-Lavanthor'sTalisman-37872"
+ value: {
+  dps: 13877.56438
+  tps: 13650.62466
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-MajesticDragonFigurine-40430"
+ value: {
+  dps: 14019.65294
+  tps: 13791.27155
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-Malfurion'sBattlegear"
+ value: {
+  dps: 8965.57025
+  tps: 8757.23638
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-Malfurion'sRegalia"
+ value: {
+  dps: 11081.12318
+  tps: 10865.84658
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-MeteoriteWhetstone-37390"
+ value: {
+  dps: 13988.89675
+  tps: 13764.06836
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-NevermeltingIceCrystal-50259"
+ value: {
+  dps: 14065.88435
+  tps: 13833.77329
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-Nibelung-49992"
+ value: {
+  dps: 14739.4615
+  tps: 14514.60883
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-Nibelung-50648"
+ value: {
+  dps: 14739.4615
+  tps: 14514.60883
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-NightsongBattlegear"
+ value: {
+  dps: 8645.93588
+  tps: 8434.97934
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-NightsongGarb"
+ value: {
+  dps: 10534.48564
+  tps: 10317.38327
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-OfferingofSacrifice-37638"
+ value: {
+  dps: 13877.56438
+  tps: 13650.62466
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-PersistentEarthshatterDiamond"
+ value: {
+  dps: 14189.01312
+  tps: 13968.45454
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-PersistentEarthsiegeDiamond"
+ value: {
+  dps: 14189.01312
+  tps: 13968.45454
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-PetrifiedScarab-21685"
+ value: {
+  dps: 13877.56438
+  tps: 13650.62466
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-PetrifiedTwilightScale-54571"
+ value: {
+  dps: 13877.56438
+  tps: 13650.62466
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-PetrifiedTwilightScale-54591"
+ value: {
+  dps: 13877.56438
+  tps: 13650.62466
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-PowerfulEarthshatterDiamond"
+ value: {
+  dps: 14189.01312
+  tps: 13968.45454
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-PowerfulEarthsiegeDiamond"
+ value: {
+  dps: 14189.01312
+  tps: 13968.45454
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-PurifiedShardoftheGods"
+ value: {
+  dps: 13877.56438
+  tps: 13650.62466
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-ReignoftheDead-47316"
+ value: {
+  dps: 14455.89759
+  tps: 14221.24817
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-ReignoftheDead-47477"
+ value: {
+  dps: 14539.13996
+  tps: 14303.65111
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-RelentlessEarthsiegeDiamond"
+ value: {
+  dps: 14703.84327
+  tps: 14479.15609
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-RelentlessGladiator'sIdolofResolve-42591"
+ value: {
+  dps: 14421.325
+  tps: 14195.44354
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-RevitalizingSkyflareDiamond"
+ value: {
+  dps: 14189.01312
+  tps: 13967.96464
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-RuneofRepulsion-40372"
+ value: {
+  dps: 13877.56438
+  tps: 13650.62466
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-SavageGladiator'sIdolofResolve-42574"
+ value: {
+  dps: 14421.325
+  tps: 14195.44354
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-SealofthePantheon-36993"
+ value: {
+  dps: 13877.56438
+  tps: 13650.62466
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-ShinyShardoftheGods"
+ value: {
+  dps: 13877.56438
+  tps: 13646.3492
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-Sindragosa'sFlawlessFang-50361"
+ value: {
+  dps: 13877.56438
+  tps: 13650.62466
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-SliverofPureIce-50339"
+ value: {
+  dps: 14253.51379
+  tps: 14019.56052
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-SliverofPureIce-50346"
+ value: {
+  dps: 14301.10232
+  tps: 14066.2257
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-SoulPreserver-37111"
+ value: {
+  dps: 14056.02138
+  tps: 13825.584
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-SouloftheDead-40382"
+ value: {
+  dps: 14021.17512
+  tps: 13797.0322
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-SparkofLife-37657"
+ value: {
+  dps: 13908.6025
+  tps: 13681.38057
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-SphereofRedDragon'sBlood-37166"
+ value: {
+  dps: 13992.28371
+  tps: 13768.3722
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-StormshroudArmor"
+ value: {
+  dps: 9186.80575
+  tps: 8965.36334
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-SwiftSkyflareDiamond"
+ value: {
+  dps: 14189.01312
+  tps: 13968.45454
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-SwiftStarflareDiamond"
+ value: {
+  dps: 14189.01312
+  tps: 13968.45454
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-SwiftWindfireDiamond"
+ value: {
+  dps: 14189.01312
+  tps: 13968.45454
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-TalismanofTrollDivinity-37734"
+ value: {
+  dps: 13936.03117
+  tps: 13707.94554
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-TearsoftheVanquished-47215"
+ value: {
+  dps: 13960.13242
+  tps: 13734.68697
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-TheGeneral'sHeart-45507"
+ value: {
+  dps: 13877.56438
+  tps: 13650.62466
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-ThunderheartHarness"
+ value: {
+  dps: 5224.70018
+  tps: 4989.23325
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-ThunderheartRegalia"
+ value: {
+  dps: 7986.92022
+  tps: 7765.72723
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-ThunderingSkyflareDiamond"
+ value: {
+  dps: 14189.01312
+  tps: 13968.45454
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-TinyAbominationinaJar-50351"
+ value: {
+  dps: 13959.46872
+  tps: 13734.01005
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-TinyAbominationinaJar-50706"
+ value: {
+  dps: 13959.46872
+  tps: 13734.01005
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-TirelessSkyflareDiamond"
+ value: {
+  dps: 14247.33287
+  tps: 14025.6209
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-TirelessStarflareDiamond"
+ value: {
+  dps: 14235.66892
+  tps: 14014.18762
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-TomeofArcanePhenomena-36972"
+ value: {
+  dps: 14055.7144
+  tps: 13827.51654
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-TrenchantEarthshatterDiamond"
+ value: {
+  dps: 14235.66892
+  tps: 14014.18762
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-TrenchantEarthsiegeDiamond"
+ value: {
+  dps: 14247.33287
+  tps: 14025.6209
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-UndeadSlayer'sBlessedArmor"
+ value: {
+  dps: 9293.47798
+  tps: 9072.4012
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-Val'anyr,HammerofAncientKings-46017"
+ value: {
+  dps: 13821.59538
+  tps: 13612.36012
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-VengefulGladiator'sIdolofResolve-33947"
+ value: {
+  dps: 14421.325
+  tps: 14195.44354
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-WingedTalisman-37844"
+ value: {
+  dps: 13972.5314
+  tps: 13735.68031
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-WrathfulGladiator'sDragonhideGloves-51426"
+ value: {
+  dps: 12887.20034
+  tps: 12664.94373
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-AllItems-WrathfulGladiator'sIdolofResolve-51429"
+ value: {
+  dps: 14421.325
+  tps: 14195.44354
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-Average-Default"
+ value: {
+  dps: 14756.33403
+  tps: 14530.00511
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-Burst-Default"
+ value: {
+  dps: 20457.09406
+  tps: 20671.42624
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-Settings-Tauren-p4_alliance-Default-basic_p3-FullBuffs-LongMultiTarget"
+ value: {
+  dps: 20851.8781
+  tps: 23694.25655
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-Settings-Tauren-p4_alliance-Default-basic_p3-FullBuffs-LongSingleTarget"
+ value: {
+  dps: 14739.4615
+  tps: 14514.60883
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-Settings-Tauren-p4_alliance-Default-basic_p3-FullBuffs-ShortSingleTarget"
+ value: {
+  dps: 16678.83865
+  tps: 15804.30929
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-Settings-Tauren-p4_alliance-Default-basic_p3-NoBuffs-LongMultiTarget"
+ value: {
+  dps: 14613.76659
+  tps: 17089.54978
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-Settings-Tauren-p4_alliance-Default-basic_p3-NoBuffs-LongSingleTarget"
+ value: {
+  dps: 10171.8073
+  tps: 10143.92545
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-Settings-Tauren-p4_alliance-Default-basic_p3-NoBuffs-ShortSingleTarget"
+ value: {
+  dps: 10566.40168
+  tps: 10310.12487
+ }
+}
+dps_results: {
+ key: "TestBalancePhase4-SwitchInFrontOfTarget-Default"
+ value: {
+  dps: 14694.89921
+  tps: 14514.60883
+ }
+}
