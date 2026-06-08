@@ -452,6 +452,10 @@ type CharacterSuiteConfig struct {
 	// nil keeps the 30-yard default; set core.Ptr(0.0) for melee (e.g. hunter melee-weaving).
 	DistanceFromTarget *float64
 
+	// IndividualBuffs overrides the player's personal buffs for the whole suite. nil keeps
+	// FullIndividualBuffs; set it to enable spec-specific buffs (e.g. Focus Magic for mages).
+	IndividualBuffs *proto.IndividualBuffs
+
 	OtherRaces       []proto.Race
 	OtherGearSets    []GearSetCombo
 	OtherSpecOptions []SpecOptionsCombo
@@ -481,13 +485,18 @@ func FullCharacterTestSuiteGenerator(config CharacterSuiteConfig) TestGenerator 
 		distanceFromTarget = *config.DistanceFromTarget
 	}
 
+	playerBuffs := FullIndividualBuffs
+	if config.IndividualBuffs != nil {
+		playerBuffs = config.IndividualBuffs
+	}
+
 	defaultPlayer := WithSpec(
 		&proto.Player{
 			Class:         config.Class,
 			Race:          config.Race,
 			Equipment:     config.GearSet.GearSet,
 			Consumes:      config.Consumes,
-			Buffs:         FullIndividualBuffs,
+			Buffs:         playerBuffs,
 			TalentsString: config.Talents,
 			Glyphs:        config.Glyphs,
 			Profession1:   proto.Profession_Engineering,
@@ -538,7 +547,7 @@ func FullCharacterTestSuiteGenerator(config CharacterSuiteConfig) TestGenerator 
 							Raid:     FullRaidBuffs,
 							Party:    FullPartyBuffs,
 							Debuffs:  FullDebuffs,
-							Player:   FullIndividualBuffs,
+							Player:   playerBuffs,
 							Consumes: config.Consumes,
 						},
 					},

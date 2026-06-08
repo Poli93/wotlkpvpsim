@@ -125,8 +125,20 @@ func TestFeralPhase4Lacerateweave(t *testing.T) {
 	}))
 }
 
-// NOTE: Mangleweave (BearWeaveType=Mangle) is not wired yet — setupRotation only maps the
-// BearWeaveActive boolean to Lacerate, with no path to Mangle. See message to user re: sim change.
+func TestFeralPhase4Mangleweave(t *testing.T) {
+	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
+		Class: proto.Class_ClassDruid,
+		Race:  proto.Race_RaceTauren,
+
+		GearSet:     core.GetGearSet("../../../ui/feral_druid/gear_sets", "p4"),
+		Talents:     BearweaveTalents,
+		Glyphs:      StandardGlyphs,
+		Consumes:    FullConsumes,
+		SpecOptions: core.SpecOptionsCombo{Label: "Mangleweave", SpecOptions: PlayerOptionsMangleweave},
+		Rotation:    core.GetAplRotation("../../../ui/feral_druid/apls", "default"),
+		ItemFilter:  FeralItemFilter,
+	}))
+}
 
 func TestFeralPhase4Flowerweave(t *testing.T) {
 	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
@@ -299,15 +311,42 @@ var PlayerOptionsBearweave = &proto.Player_FeralDruid{
 	},
 }
 
-// PlayerOptionsLacerateweave enables Lacerate bearweaving via the Options flag that
-// setupRotation reads (Rotation.BearWeaveType alone is ignored on the catOptimalRotationAction path).
+// PlayerOptionsLacerateweave selects the Lacerate bearweave rotation. The rotation is chosen by
+// Options.BearWeaveType, which feral.go reads into cat.BearWeaveType and setupRotation applies.
 var PlayerOptionsLacerateweave = &proto.Player_FeralDruid{
 	FeralDruid: &proto.FeralDruid{
 		Options: &proto.FeralDruid_Options{
 			InnervateTarget:   &proto.UnitReference{}, // no Innervate
 			LatencyMs:         100,
 			AssumeBleedActive: true,
-			BearWeaveActive:   true,
+			BearWeaveType:     proto.FeralDruid_Rotation_Lacerate,
+		},
+		Rotation: &proto.FeralDruid_Rotation{
+			RotationType:       proto.FeralDruid_Rotation_SingleTarget,
+			Powerbear:          true,
+			UseRake:            true,
+			UseBite:            true,
+			MinCombosForRip:    5,
+			MinCombosForBite:   5,
+			BiteTime:           10.0,
+			MaintainFaerieFire: true,
+			MaxFfDelay:         0.1,
+			MinRoarOffset:      12.0,
+			RipLeeway:          4,
+			RaidTargets:        30,
+			PrePopOoc:          true,
+		},
+	},
+}
+
+// PlayerOptionsMangleweave selects the Mangle bearweave rotation via Options.BearWeaveType.
+var PlayerOptionsMangleweave = &proto.Player_FeralDruid{
+	FeralDruid: &proto.FeralDruid{
+		Options: &proto.FeralDruid_Options{
+			InnervateTarget:   &proto.UnitReference{}, // no Innervate
+			LatencyMs:         100,
+			AssumeBleedActive: true,
+			BearWeaveType:     proto.FeralDruid_Rotation_Mangle,
 		},
 		Rotation: &proto.FeralDruid_Rotation{
 			RotationType:       proto.FeralDruid_Rotation_SingleTarget,

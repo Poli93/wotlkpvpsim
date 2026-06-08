@@ -15,15 +15,18 @@ import (
 
 	"github.com/spf13/cobra"
 	"github.com/wowsims/wotlk/sim/core"
+	"github.com/wowsims/wotlk/sim/core/proto"
+	"google.golang.org/protobuf/encoding/protojson"
 )
 
 var (
-	srDir      string
-	srTop      int
-	srMergeOut string
-	srFormat   string
-	srPhase    string
-	srState    string
+	srDir          string
+	srTop          int
+	srMergeOut     string
+	srFormat       string
+	srPhase        string
+	srState        string
+	srBuildPresets string
 )
 
 var specReportCmd = &cobra.Command{
@@ -39,12 +42,22 @@ func init() {
 	specReportCmd.Flags().StringVar(&srDir, "dir", "", "read live .report files from this directory instead of the embedded snapshot")
 	specReportCmd.Flags().IntVar(&srTop, "top", 50, "number of entries in the global top-abilities tables")
 	specReportCmd.Flags().StringVar(&srMergeOut, "merge-out", "", "merge the --dir reports into this JSON file and exit (used by 'make embed-reports')")
+	specReportCmd.Flags().StringVar(&srBuildPresets, "build-presets", "", "run every IndividualSimSettings JSON in this dir and write profiles to --merge-out (the UI-preset source of the chart)")
 	specReportCmd.Flags().StringVar(&srFormat, "format", "table", "output format: table | csv | tsv (csv/tsv put each value in its own spreadsheet cell)")
 	specReportCmd.Flags().StringVar(&srPhase, "phase", "all", "content phase to show: all | 1 | 2 | 3 | 4 | 5")
 	specReportCmd.Flags().StringVar(&srState, "state", "all", "which spec chart(s) to show: all | sustain | burst")
 }
 
 func specReportMain(cmd *cobra.Command, args []string) {
+	// Build-time helper: run the UI-preset JSONs and write their profiles, then exit.
+	if srBuildPresets != "" {
+		if srMergeOut == "" {
+			log.Fatalf("--build-presets requires --merge-out <file> to write the profiles to")
+		}
+		buildFromPresets(srBuildPresets, srMergeOut)
+		return
+	}
+
 	// Build-time helper: merge live reports into one JSON array for embedding, then exit.
 	if srMergeOut != "" {
 		if srDir == "" {
@@ -185,6 +198,81 @@ func mergeReports(dir, outPath string) {
 	fmt.Printf("merged %d spec reports into %s\n", len(profiles), outPath)
 }
 
+// buildFromPresets runs every IndividualSimSettings JSON in dir (the UI presets) and writes their
+// profiles to outPath — this is what makes the chart reproduce the UI presets.
+func buildFromPresets(dir, outPath string) {
+	if _, err := os.Stat(dir); os.IsNotExist(err) {
+		log.Fatalf("preset directory %q does not exist", dir)
+	}
+	var paths []string
+	err := filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if !d.IsDir() && strings.HasSuffix(path, ".json") {
+			paths = append(paths, path)
+		}
+		return nil
+	})
+	if err != nil {
+		log.Fatalf("failed to scan %q: %v", dir, err)
+	}
+	if len(paths) == 0 {
+		log.Fatalf("no .json presets found under %q", dir)
+	}
+	sort.Strings(paths)
+
+	var profiles []*core.SpecProfile
+	for _, path := range paths {
+		data, err := os.ReadFile(path)
+		if err != nil {
+			log.Fatalf("failed to read %q: %v", path, err)
+		}
+		settings := &proto.IndividualSimSettings{}
+		if err := (protojson.UnmarshalOptions{DiscardUnknown: true}).Unmarshal(data, settings); err != nil {
+			log.Fatalf("failed to parse %q as IndividualSimSettings: %v", path, err)
+		}
+		label, phase := parsePresetName(filepath.Base(path))
+
+		// The runner executes explicit APL priority lists only. Auto/Legacy/Simple rotations are
+		// converted to an APL by the UI before simming, so a raw non-APL export has no runnable
+		// rotation here and would silently produce garbage DPS. Skip with a clear warning.
+		rot := settings.GetPlayer().GetRotation()
+		if rot.GetType() != proto.APLRotation_TypeAPL || len(rot.GetPriorityList()) == 0 {
+			fmt.Printf("  SKIPPING %-26s its rotation is %s (not an APL). Re-export this preset in the UI with the rotation set to APL.\n", label, rot.GetType())
+			continue
+		}
+
+		fmt.Printf("running preset %-28s (phase %d)...\n", label, phase)
+		profile, err := core.ProfileFromSettings(label, phase, settings)
+		if err != nil {
+			log.Fatalf("%v", err)
+		}
+		profiles = append(profiles, profile)
+	}
+
+	sort.SliceStable(profiles, func(i, j int) bool { return profiles[i].Spec < profiles[j].Spec })
+	out, err := json.MarshalIndent(profiles, "", "  ")
+	if err != nil {
+		log.Fatalf("failed to marshal profiles: %v", err)
+	}
+	if err := os.WriteFile(outPath, append(out, '\n'), 0644); err != nil {
+		log.Fatalf("failed to write %q: %v", outPath, err)
+	}
+	fmt.Printf("built %d preset profiles into %s\n", len(profiles), outPath)
+}
+
+// parsePresetName turns "FireMage_p4.json" into ("FireMage", 4); a trailing _pN sets the phase.
+func parsePresetName(filename string) (string, int) {
+	name := strings.TrimSuffix(filename, ".json")
+	if i := strings.LastIndex(name, "_p"); i >= 0 {
+		if n, err := strconv.Atoi(name[i+2:]); err == nil {
+			return name[:i], n
+		}
+	}
+	return name, 0
+}
+
 func specMetric(p *core.SpecProfile, metric string) float64 {
 	switch metric {
 	case "tps":
@@ -212,7 +300,7 @@ func printSpecTable(profiles []*core.SpecProfile, metric, title string) {
 	var sumDPS, sumBurst, sumTPS, sumHPS float64
 	rows := make([][]string, 0, len(sorted)+1)
 	for _, p := range sorted {
-		rows = append(rows, []string{p.Spec, num(p.SustainDPS), num(p.BurstDPS), num(p.SustainTPS), num(p.SustainHPS)})
+		rows = append(rows, []string{p.Spec, phaseLabel(p.Phase), num(p.SustainDPS), num(p.BurstDPS), num(p.SustainTPS), num(p.SustainHPS)})
 		sumDPS += p.SustainDPS
 		sumBurst += p.BurstDPS
 		sumTPS += p.SustainTPS
@@ -220,17 +308,26 @@ func printSpecTable(profiles []*core.SpecProfile, metric, title string) {
 	}
 	n := float64(len(sorted))
 	rows = append(rows, []string{
-		fmt.Sprintf("(average of %d specs)", len(sorted)),
+		fmt.Sprintf("(average of %d specs)", len(sorted)), "",
 		num(sumDPS / n), num(sumBurst / n), num(sumTPS / n), num(sumHPS / n),
 	})
 
-	render(title, []string{"Spec", "SustainDPS", "BurstDPS", "SustainTPS", "SustainHPS"}, rows)
+	render(title, []string{"Spec", "Phase", "SustainDPS", "BurstDPS", "SustainTPS", "SustainHPS"}, rows)
+}
+
+// phaseLabel renders a profile's phase for display ("p4", or "-" when unknown).
+func phaseLabel(phase int) string {
+	if phase <= 0 {
+		return "-"
+	}
+	return "p" + strconv.Itoa(phase)
 }
 
 // printGlobalAbilities flattens every spec's abilities and prints the highest by the given metric.
 func printGlobalAbilities(profiles []*core.SpecProfile, metric string, top int) {
 	type entry struct {
 		spec  string
+		phase int
 		label string
 		value float64
 	}
@@ -241,7 +338,7 @@ func printGlobalAbilities(profiles []*core.SpecProfile, metric string, top int) 
 			if value <= 0 {
 				continue
 			}
-			entries = append(entries, entry{spec: p.Spec, label: a.Label, value: value})
+			entries = append(entries, entry{spec: p.Spec, phase: p.Phase, label: a.Label, value: value})
 		}
 	}
 	sort.SliceStable(entries, func(i, j int) bool { return entries[i].value > entries[j].value })
@@ -251,10 +348,10 @@ func printGlobalAbilities(profiles []*core.SpecProfile, metric string, top int) 
 
 	rows := make([][]string, 0, len(entries))
 	for _, e := range entries {
-		rows = append(rows, []string{e.spec, e.label, num(e.value)})
+		rows = append(rows, []string{e.spec, phaseLabel(e.phase), e.label, num(e.value)})
 	}
 	render(fmt.Sprintf("Highest %s abilities across all specs", strings.ToUpper(metric)),
-		[]string{"Spec", "Ability", strings.ToUpper(metric)}, rows)
+		[]string{"Spec", "Phase", "Ability", strings.ToUpper(metric)}, rows)
 }
 
 // render prints a titled table in the format chosen by --format: a padded text table (default),

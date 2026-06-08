@@ -1,0 +1,81 @@
+package core
+
+import (
+	"fmt"
+
+	"github.com/wowsims/wotlk/sim/core/proto"
+	googleProto "google.golang.org/protobuf/proto"
+)
+
+// specReportIterations is the iteration count used when profiling a preset for the spec report.
+const specReportIterations = 3000
+
+// ProfileFromSettings runs a UI preset (exported as IndividualSimSettings) and produces a SpecProfile
+// for the cross-spec report. It mirrors the UI exactly: the player's own gear/buffs/talents/rotation
+// plus the preset's raid/party buffs, debuffs, and encounter. Sustain uses the preset's own encounter;
+// burst re-runs it on a short (cooldowns-on-pull) encounter.
+func ProfileFromSettings(label string, phase int, s *proto.IndividualSimSettings) (*SpecProfile, error) {
+	if s.GetPlayer() == nil {
+		return nil, fmt.Errorf("preset %q has no player", label)
+	}
+	if s.GetEncounter() == nil {
+		return nil, fmt.Errorf("preset %q has no encounter", label)
+	}
+
+	iterations := int32(specReportIterations)
+
+	buildRaid := func() *proto.Raid {
+		raid := SinglePlayerRaidProto(
+			googleProto.Clone(s.GetPlayer()).(*proto.Player),
+			s.GetPartyBuffs(),
+			s.GetRaidBuffs(),
+			s.GetDebuffs(),
+		)
+		raid.Tanks = s.GetTanks()
+		raid.TargetDummies = s.GetTargetDummies()
+		return raid
+	}
+
+	runSim := func(encounter *proto.Encounter) (*proto.RaidSimResult, error) {
+		result := RunRaidSim(&proto.RaidSimRequest{
+			Raid:      buildRaid(),
+			Encounter: encounter,
+			SimOptions: &proto.SimOptions{
+				Iterations: iterations,
+				RandomSeed: 1,
+			},
+		})
+		if result.ErrorResult != "" {
+			return nil, fmt.Errorf("preset %q sim failed: %s", label, result.ErrorResult)
+		}
+		return result, nil
+	}
+
+	profile := &SpecProfile{Spec: label, Phase: phase}
+
+	// Sustain — the preset's own encounter, so the number matches the UI.
+	sustain, err := runSim(s.GetEncounter())
+	if err != nil {
+		return nil, err
+	}
+	sPlayer := sustain.RaidMetrics.Parties[0].Players[0]
+	profile.SustainDPS = toFixed(sustain.RaidMetrics.Dps.Avg, storagePrecision)
+	profile.SustainTPS = toFixed(sPlayer.Threat.Avg, storagePrecision)
+	profile.SustainHPS = toFixed(sPlayer.Hps.Avg, storagePrecision)
+	profile.Actions = profileActions(SummarizeActions(sPlayer, iterations, sustain.GetAvgIterationDuration()))
+
+	// Burst — same setup on a short cooldowns-on-pull window.
+	burstEnc := googleProto.Clone(s.GetEncounter()).(*proto.Encounter)
+	burstEnc.Duration = BurstDuration
+	burstEnc.DurationVariation = 0
+	burst, err := runSim(burstEnc)
+	if err != nil {
+		return nil, err
+	}
+	bPlayer := burst.RaidMetrics.Parties[0].Players[0]
+	profile.BurstDPS = toFixed(burst.RaidMetrics.Dps.Avg, storagePrecision)
+	profile.BurstTPS = toFixed(bPlayer.Threat.Avg, storagePrecision)
+	profile.BurstHPS = toFixed(bPlayer.Hps.Avg, storagePrecision)
+
+	return profile, nil
+}

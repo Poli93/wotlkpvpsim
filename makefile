@@ -178,7 +178,10 @@ else
 	./wowsimwotlk --usefs=true --launch=false --host=":3333"
 endif
 
-wowsimwotlk-windows.exe: wowsimwotlk embed-reports
+wowsimwotlk-windows.exe: wowsimwotlk spec-report-presets
+# spec-report-presets regenerates the embedded specreport chart from the UI presets in
+# sim/specreport_presets/ on every release, so it's never stale. NOTE: it runs the preset sims (adds a
+# bit of build time) and the chart shows ONLY the presets present in that folder.
 # go build only considers syso files when invoked without specifying .go files: https://github.com/golang/go/issues/16090
 	cp ./assets/favicon_io/icon-windows_amd64.syso ./sim/web/icon-windows_amd64.syso
 	cd ./sim/web/ && GOOS=windows GOARCH=amd64 GOAMD64=v2 go build -o wowsimwotlk-windows.exe -ldflags="-X 'main.Version=$(VERSION)' -s -w"
@@ -247,6 +250,13 @@ embed-reports: spec-reports
 .PHONY: spec-report
 spec-report:
 	go run ./cmd/wowsimcli specreport --dir ./sim
+
+# Build the embedded chart from the UI presets: runs every IndividualSimSettings JSON exported into
+# sim/specreport_presets/ (BiS gear + rotation + buffs + encounter straight from the sim UI), so the
+# specreport reproduces the community presets exactly. Re-run after exporting/updating a preset.
+.PHONY: spec-report-presets
+spec-report-presets:
+	go run --tags=with_db ./cmd/wowsimcli specreport --build-presets sim/specreport_presets --merge-out cmd/wowsimcli/cmd/embedded_reports.json
 
 .PHONY: fmt
 fmt: tsfmt

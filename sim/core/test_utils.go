@@ -128,6 +128,14 @@ func Ptr[T any](v T) *T {
 	return &v
 }
 
+// FullIndividualBuffsWithFocusMagic returns FullIndividualBuffs plus Focus Magic (3% spell crit),
+// for specs that always run it (mages). Returns a copy so the shared FullIndividualBuffs is untouched.
+func FullIndividualBuffsWithFocusMagic() *proto.IndividualBuffs {
+	buffs := googleProto.Clone(FullIndividualBuffs).(*proto.IndividualBuffs)
+	buffs.FocusMagic = true
+	return buffs
+}
+
 func MakeDefaultEncounterCombos() []EncounterCombo {
 	var DefaultTarget = NewDefaultTarget()
 
