@@ -58,6 +58,30 @@ func (cast *Cast) EffectiveTime() time.Duration {
 	return max(gcd, cast.CastTime)
 }
 
+// queueOverhang returns how far a cast's cast time extends past its GCD. On
+// Warmane this "overhang" is the window the *next* cast can queue into to start
+// its GCD early (see SpellQueueWindow). Instants and casts at/under the GCD have
+// no overhang, so they pass nothing forward.
+func queueOverhang(castTime, gcd time.Duration) time.Duration {
+	if gcd == 0 {
+		return 0
+	}
+	return max(0, castTime-max(GCDMin, gcd))
+}
+
+// effectiveTimeWithQueue returns the effective time a cast occupies (i.e. when
+// the next action may begin), applying the Warmane spell-queue shave from the
+// previous cast's overhang. prevOverhang should be 0 when the shave does not
+// apply (non-player unit, or a gap since the previous cast). The result is
+// never reduced below the cast's own cast time.
+func effectiveTimeWithQueue(gcd, castTime, prevOverhang time.Duration) time.Duration {
+	if gcd != 0 {
+		gcd = max(GCDMin, gcd)
+		gcd = max(gcd-min(SpellQueueWindow, prevOverhang), castTime)
+	}
+	return max(gcd, castTime)
+}
+
 type CastFunc func(*Simulation, *Unit)
 type CastSuccessFunc func(*Simulation, *Unit) bool
 
@@ -128,7 +152,24 @@ func (spell *Spell) makeCastFunc(config CastConfig) CastSuccessFunc {
 			return spell.castFailureHelper(sim, "casting/channeling %v for %s, curTime = %s", hc.ActionID, hc.Expires-sim.CurrentTime, sim.CurrentTime)
 		}
 
-		if effectiveTime := spell.CurCast.EffectiveTime(); effectiveTime != 0 {
+		// Compute this cast's effective time (when the next action can begin).
+		// On Warmane, the previous cast's overhang lets this spell's GCD start
+		// early (see SpellQueueWindow). The shave applies only to player casts
+		// that follow the previous GCD cast back-to-back (no idle gap).
+		var prevOverhang time.Duration
+		if spell.Unit.Type == PlayerUnit && sim.CurrentTime == spell.Unit.prevCastEndTime {
+			prevOverhang = spell.Unit.prevCastOverhang
+		}
+		effectiveTime := effectiveTimeWithQueue(spell.CurCast.GCD, spell.CurCast.CastTime, prevOverhang)
+
+		// Record state for the next cast's spell-queue shave. Overhang uses the
+		// nominal (unshaved) GCD so the effect never compounds across 3+ spells.
+		if spell.CurCast.GCD != 0 && spell.Unit.Type == PlayerUnit {
+			spell.Unit.prevCastEndTime = sim.CurrentTime + effectiveTime
+			spell.Unit.prevCastOverhang = queueOverhang(spell.CurCast.CastTime, spell.CurCast.GCD)
+		}
+
+		if effectiveTime != 0 {
 			spell.SpellMetrics[target.UnitIndex].TotalCastTime += effectiveTime
 			spell.Unit.SetGCDTimer(sim, sim.CurrentTime+effectiveTime)
 		}
@@ -137,7 +178,7 @@ func (spell *Spell) makeCastFunc(config CastConfig) CastSuccessFunc {
 		if spell.CurCast.CastTime > 0 {
 			if sim.Log != nil && !spell.Flags.Matches(SpellFlagNoLogs) {
 				spell.Unit.Log(sim, "Casting %s (Cost = %0.03f, Cast Time = %s, Effective Time = %s)",
-					spell.ActionID, max(0, spell.CurCast.Cost), spell.CurCast.CastTime, spell.CurCast.EffectiveTime())
+					spell.ActionID, max(0, spell.CurCast.Cost), spell.CurCast.CastTime, effectiveTime)
 			}
 
 			spell.Unit.Hardcast = Hardcast{
@@ -170,7 +211,7 @@ func (spell *Spell) makeCastFunc(config CastConfig) CastSuccessFunc {
 
 		if sim.Log != nil && !spell.Flags.Matches(SpellFlagNoLogs) {
 			spell.Unit.Log(sim, "Casting %s (Cost = %0.03f, Cast Time = %s, Effective Time = %s)",
-				spell.ActionID, max(0, spell.CurCast.Cost), spell.CurCast.CastTime, spell.CurCast.EffectiveTime())
+				spell.ActionID, max(0, spell.CurCast.Cost), spell.CurCast.CastTime, effectiveTime)
 			spell.Unit.Log(sim, "Completed cast %s", spell.ActionID)
 		}
 
