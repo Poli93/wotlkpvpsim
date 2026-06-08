@@ -11,58 +11,62 @@
   },
   "raidBuffs": {
     "giftOfTheWild": "TristateEffectImproved",
+    "powerWordFortitude": "TristateEffectImproved",
     "strengthOfEarthTotem": "TristateEffectImproved",
-    "abominationsMight": true,
-    "leaderOfThePack": "TristateEffectRegular",
+    "arcaneBrilliance": true,
+    "divineSpirit": true,
+    "trueshotAura": true,
+    "leaderOfThePack": "TristateEffectImproved",
     "icyTalons": true,
-    "swiftRetribution": true,
+    "totemOfWrath": true,
+    "demonicPactSp": 500,
+    "moonkinAura": "TristateEffectImproved",
+    "wrathOfAirTotem": true,
     "sanctifiedRetribution": true,
-    "bloodlust": true,
-    "devotionAura": "TristateEffectImproved",
-    "stoneskinTotem": "TristateEffectImproved"
+    "bloodlust": true
   },
   "debuffs": {
+    "judgementOfWisdom": true,
     "faerieFire": "TristateEffectImproved",
     "ebonPlaguebringer": true,
     "heartOfTheCrusader": true,
+    "totemOfWrath": true,
     "bloodFrenzy": true,
-    "mangle": true,
-    "sunderArmor": true,
-    "curseOfWeakness": "TristateEffectRegular"
+    "sunderArmor": true
   },
   "partyBuffs": {
   },
   "player": {
     "name": "Player",
-    "race": "RaceDraenei",
-    "class": "ClassWarrior",
+    "race": "RaceBloodElf",
+    "class": "ClassWarlock",
     "equipment": {
       "items": [
-        {"id":51227,"enchant":3817,"gems":[41398,40111]},
-        {"id":50728,"gems":[40143]},
-        {"id":51229,"enchant":3808,"gems":[40111]},
-        {"id":47545,"enchant":3605,"gems":[40111]},
-        {"id":51225,"enchant":3832,"gems":[40111,49110]},
-        {"id":50670,"enchant":3845,"gems":[40143,0]},
-        {"id":51226,"enchant":3604,"gems":[40125,0]},
-        {"id":50707,"gems":[40117,40117,40117]},
-        {"id":50645,"enchant":3823,"gems":[42153,42153,42142]},
-        {"id":50607,"enchant":3606,"gems":[40125,40125]},
-        {"id":50402,"gems":[40143]},
-        {"id":50618,"gems":[40117]},
-        {"id":50343},
-        {"id":50363},
-        {"id":49623,"enchant":3789,"gems":[40111,40111,40111]},
-        {},
-        {"id":50733,"enchant":3608,"gems":[40111]}
+        {"id":51231,"enchant":3820,"gems":[41285,40133]},
+        {"id":50724,"gems":[40113]},
+        {"id":51234,"enchant":3810,"gems":[40155]},
+        {"id":50628,"enchant":3722,"gems":[40155]},
+        {"id":51233,"enchant":1144,"gems":[40113,40155]},
+        {"id":50651,"enchant":2332,"gems":[40155,0]},
+        {"id":51230,"enchant":3604,"gems":[40113,0]},
+        {"id":50613,"gems":[40133,40113,40113]},
+        {"id":50694,"enchant":3872,"gems":[40113,40133,40155]},
+        {"id":50699,"enchant":3606,"gems":[40133,40113]},
+        {"id":50398,"gems":[40155]},
+        {"id":50664,"gems":[40113]},
+        {"id":50365},
+        {"id":50348},
+        {"id":50732,"enchant":3834,"gems":[40113]},
+        {"id":50719},
+        {"id":50684,"gems":[40155]}
       ]
     },
     "consumes": {
-      "flask": "FlaskOfEndlessRage",
-      "food": "FoodSpicedWormBurger",
-      "defaultPotion": "IndestructiblePotion",
-      "prepopPotion": "PotionOfSpeed",
-      "preprepopPotion": "IndestructiblePotion"
+      "flask": "FlaskOfTheFrostWyrm",
+      "food": "FoodFishFeast",
+      "petFood": "PetFoodSpicedMammothTreats",
+      "defaultPotion": "PotionOfWildMagic",
+      "prepopPotion": "PotionOfWildMagic"
     },
     "bonusStats": {
       "stats": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
@@ -72,53 +76,90 @@
     },
     "buffs": {
       "blessingOfKings": true,
-      "blessingOfMight": "TristateEffectImproved"
+      "blessingOfWisdom": "TristateEffectImproved",
+      "blessingOfMight": "TristateEffectImproved",
+      "tricksOfTheTrades": 1,
+      "vampiricTouch": true
     },
-    "warrior": {
+    "warlock": {
       "options": {
-        "useRecklessness": true,
-        "useShatteringThrow": true,
-        "shout": "WarriorShoutCommanding"
+        "armor": "FelArmor",
+        "summon": "Felhunter",
+        "weaponImbue": "GrandSpellstone",
+        "detonateSeed": true
       }
     },
-    "talentsString": "3022032023335100102012213231251-305-2033",
+    "talentsString": "2350022001023510253500331151--55001005",
     "glyphs": {
-      "major1": 43423,
-      "major2": 43421,
-      "major3": 43416,
-      "minor1": 43399,
-      "minor2": 49084,
-      "minor3": 43395
+      "major1": 50077,
+      "major2": 45785,
+      "major3": 45779,
+      "minor1": 43394,
+      "minor2": 43390,
+      "minor3": 43393
     },
     "profession1": "Engineering",
-    "profession2": "Jewelcrafting",
+    "profession2": "Tailoring",
     "cooldowns": {
     },
     "rotation": {
       "type": "TypeAPL",
       "prepullActions": [
-        {"action":{"castSpell":{"spellId":{"spellId":2687}}},"doAtValue":{"const":{"val":"-10s"}}},
-        {"action":{"castSpell":{"spellId":{"spellId":1719}}},"doAtValue":{"const":{"val":"-3s"}}},
-        {"action":{"castSpell":{"spellId":{"spellId":2457}}},"doAtValue":{"const":{"val":"-2s"}}},
-        {"action":{"castSpell":{"spellId":{"otherId":"OtherActionPotion"}}},"doAtValue":{"const":{"val":"-0.1s"}}}
+        {"action":{"triggerIcd":{"auraId":{"spellId":71636}}},"doAtValue":{"const":{"val":"-105s"}}},
+        {"action":{"triggerIcd":{"auraId":{"spellId":72416}}},"doAtValue":{"const":{"val":"-65s"}}},
+        {"action":{"triggerIcd":{"auraId":{"spellId":55637}}},"doAtValue":{"const":{"val":"-65s"}}},
+        {"action":{"triggerIcd":{"auraId":{"spellId":75473}}},"doAtValue":{"const":{"val":"-55s"}}},
+        {"action":{"triggerIcd":{"auraId":{"spellId":64713}}},"doAtValue":{"const":{"val":"-50s"}}},
+        {"action":{"triggerIcd":{"auraId":{"spellId":60492}}},"doAtValue":{"const":{"val":"-50s"}}},
+        {"action":{"triggerIcd":{"auraId":{"spellId":60064}}},"doAtValue":{"const":{"val":"-50s"}}},
+        {"action":{"triggerIcd":{"auraId":{"spellId":64741}}},"doAtValue":{"const":{"val":"-50s"}}},
+        {"action":{"triggerIcd":{"auraId":{"spellId":60494}}},"doAtValue":{"const":{"val":"-50s"}}},
+        {"action":{"triggerIcd":{"auraId":{"spellId":67669}}},"doAtValue":{"const":{"val":"-50s"}}},
+        {"action":{"triggerIcd":{"auraId":{"itemId":50348}}},"doAtValue":{"const":{"val":"-50s"}}},
+        {"action":{"castSpell":{"spellId":{"spellId":57946}}},"doAtValue":{"const":{"val":"-23s"}}},
+        {"action":{"castSpell":{"spellId":{"spellId":57946}}},"doAtValue":{"const":{"val":"-21s"}}},
+        {"action":{"castSpell":{"spellId":{"spellId":57946}}},"doAtValue":{"const":{"val":"-19s"}}},
+        {"action":{"castSpell":{"spellId":{"spellId":57946}}},"doAtValue":{"const":{"val":"-17s"}}},
+        {"action":{"castSpell":{"spellId":{"spellId":57946}}},"doAtValue":{"const":{"val":"-15s"}}},
+        {"action":{"castSpell":{"spellId":{"spellId":57946}}},"doAtValue":{"const":{"val":"-13s"}}},
+        {"action":{"castSpell":{"spellId":{"spellId":57946}}},"doAtValue":{"const":{"val":"-11s"}}},
+        {"action":{"castSpell":{"spellId":{"spellId":57946}}},"doAtValue":{"const":{"val":"-9s"}}},
+        {"action":{"castSpell":{"spellId":{"spellId":57946}}},"doAtValue":{"const":{"val":"-7s"}}},
+        {"action":{"castSpell":{"spellId":{"spellId":57946}}},"doAtValue":{"const":{"val":"-4.5s"}}},
+        {"action":{"castSpell":{"spellId":{"otherId":"OtherActionPotion"}}},"doAtValue":{"const":{"val":"-1.65s"}}},
+        {"action":{"castSpell":{"spellId":{"spellId":47809}}},"doAtValue":{"const":{"val":"-1.65s"}}}
       ],
       "priorityList": [
-        {"action":{"autocastOtherCooldowns":{}}},
-        {"action":{"condition":{"cmp":{"op":"OpLt","lhs":{"currentRage":{}},"rhs":{"const":{"val":"20"}}}},"castSpell":{"spellId":{"spellId":2687}}}},
-        {"action":{"condition":{"isExecutePhase":{"threshold":"E20"}},"castSpell":{"spellId":{"otherId":"OtherActionPotion"}}}},
-        {"action":{"condition":{"and":{"vals":[{"cmp":{"op":"OpGe","lhs":{"currentRage":{}},"rhs":{"const":{"val":"35"}}}},{"cmp":{"op":"OpLe","lhs":{"autoTimeToNext":{}},"rhs":{"const":{"val":"1ms"}}}},{"cmp":{"op":"OpGt","lhs":{"numberTargets":{}},"rhs":{"const":{"val":"1"}}}}]}},"castSpell":{"spellId":{"spellId":47520,"tag":1}}}},
-        {"action":{"condition":{"and":{"vals":[{"cmp":{"op":"OpGe","lhs":{"currentRage":{}},"rhs":{"const":{"val":"40"}}}},{"cmp":{"op":"OpLe","lhs":{"autoTimeToNext":{}},"rhs":{"const":{"val":"1ms"}}}},{"cmp":{"op":"OpEq","lhs":{"numberTargets":{}},"rhs":{"const":{"val":"1"}}}}]}},"castSpell":{"spellId":{"spellId":47450,"tag":1}}}},
-        {"hide":true,"action":{"condition":{"auraShouldRefresh":{"auraId":{"spellId":47467},"maxOverlap":{"const":{"val":"3s"}}}},"castSpell":{"spellId":{"spellId":47467}}}},
-        {"action":{"condition":{"and":{"vals":[{"not":{"val":{"auraIsActive":{"sourceUnit":{"type":"CurrentTarget"},"auraId":{"spellId":47465}}}}},{"cmp":{"op":"OpGt","lhs":{"remainingTime":{}},"rhs":{"const":{"val":"7s"}}}}]}},"castSpell":{"spellId":{"spellId":47465}}}},
-        {"action":{"condition":{"auraIsActive":{"auraId":{"spellId":68051}}},"castSpell":{"spellId":{"spellId":7384}}}},
-        {"action":{"condition":{"cmp":{"op":"OpGt","lhs":{"currentTime":{}},"rhs":{"const":{"val":"3.5s"}}}},"castSpell":{"spellId":{"spellId":46924}}}},
-        {"action":{"condition":{"cmp":{"op":"OpGe","lhs":{"currentRage":{}},"rhs":{"const":{"val":"30"}}}},"castSpell":{"spellId":{"spellId":47486}}}},
-        {"action":{"condition":{"cmp":{"op":"OpGe","lhs":{"currentRage":{}},"rhs":{"const":{"val":"15"}}}},"castSpell":{"spellId":{"spellId":47471}}}},
-        {"action":{"condition":{"and":{"vals":[{"cmp":{"op":"OpGe","lhs":{"currentRage":{}},"rhs":{"const":{"val":"15"}}}},{"cmp":{"op":"OpGt","lhs":{"numberTargets":{}},"rhs":{"const":{"val":"1"}}}}]}},"castSpell":{"spellId":{"spellId":47502}}}},
-        {"action":{"condition":{"cmp":{"op":"OpGe","lhs":{"currentRage":{}},"rhs":{"const":{"val":"15"}}}},"castSpell":{"spellId":{"spellId":47475}}}}
+        {"action":{"condition":{"cmp":{"op":"OpGe","lhs":{"currentTime":{}},"rhs":{"const":{"val":"0"}}}},"castSpell":{"spellId":{"spellId":2825,"tag":-1}}}},
+        {"action":{"condition":{"auraIsActive":{"auraId":{"spellId":70840}}},"sequence":{"name":"tricks","actions":[{"castSpell":{"spellId":{"spellId":57933,"tag":-1}}},{"castSpell":{"spellId":{"itemId":50259}}}]}}},
+        {"action":{"condition":{"isExecutePhase":{"threshold":"E35"}},"resetSequence":{"sequenceName":"tricks"}}},
+        {"action":{"castSpell":{"spellId":{"spellId":10060,"tag":-1}}}},
+        {"action":{"condition":{"auraIsActive":{"auraId":{"spellId":70840}}},"castSpell":{"spellId":{"itemId":50259}}}},
+        {"action":{"condition":{"or":{"vals":[{"cmp":{"op":"OpGt","lhs":{"remainingTime":{}},"rhs":{"const":{"val":"138"}}}}]}},"castSpell":{"spellId":{"itemId":45466}}}},
+        {"action":{"condition":{"or":{"vals":[{"cmp":{"op":"OpGt","lhs":{"remainingTime":{}},"rhs":{"const":{"val":"138"}}}}]}},"castSpell":{"spellId":{"spellId":33697}}}},
+        {"action":{"condition":{"or":{"vals":[{"cmp":{"op":"OpGt","lhs":{"remainingTime":{}},"rhs":{"const":{"val":"138"}}}}]}},"castSpell":{"spellId":{"itemId":45148}}}},
+        {"action":{"condition":{"or":{"vals":[{"cmp":{"op":"OpGt","lhs":{"remainingTime":{}},"rhs":{"const":{"val":"138"}}}}]}},"castSpell":{"spellId":{"itemId":48722}}}},
+        {"action":{"condition":{"or":{"vals":[{"cmp":{"op":"OpGt","lhs":{"remainingTime":{}},"rhs":{"const":{"val":"138"}}}}]}},"castSpell":{"spellId":{"itemId":50357}}}},
+        {"action":{"condition":{"or":{"vals":[{"cmp":{"op":"OpGt","lhs":{"remainingTime":{}},"rhs":{"const":{"val":"70"}}}}]}},"castSpell":{"spellId":{"spellId":54758}}}},
+        {"action":{"condition":{"or":{"vals":[{"and":{"vals":[{"isExecutePhase":{"threshold":"E25"}},{"or":{"vals":[{"auraIsActive":{"auraId":{"spellId":64713}}},{"auraIsActive":{"auraId":{"itemId":50348}}},{"auraIsActive":{"auraId":{"spellId":71636}}},{"auraIsActive":{"auraId":{"spellId":60492}}},{"auraIsActive":{"auraId":{"spellId":60064}}},{"auraIsActive":{"auraId":{"spellId":64741}}},{"auraIsActive":{"auraId":{"spellId":60494}}},{"auraIsActive":{"auraId":{"spellId":67669}}},{"auraIsActive":{"auraId":{"spellId":75473}}}]}}]}},{"cmp":{"op":"OpLe","lhs":{"remainingTime":{}},"rhs":{"const":{"val":"25"}}}}]}},"sequence":{"name":"big snap","actions":[{"castSpell":{"spellId":{"otherId":"OtherActionPotion"}}},{"castSpell":{"spellId":{"itemId":45466}}},{"castSpell":{"spellId":{"spellId":33697}}},{"castSpell":{"spellId":{"spellId":54758}}},{"castSpell":{"spellId":{"itemId":45148}}},{"castSpell":{"spellId":{"itemId":48722}}},{"castSpell":{"spellId":{"itemId":50357}}}]}}},
+        {"action":{"sequence":{"name":"opener","actions":[{"castSpell":{"spellId":{"spellId":47813}}},{"castSpell":{"spellId":{"spellId":59164}}},{"castSpell":{"spellId":{"spellId":47843}}},{"castSpell":{"spellId":{"spellId":47864}}}]}}},
+        {"action":{"condition":{"and":{"vals":[{"or":{"vals":[{"cmp":{"op":"OpLt","lhs":{"auraRemainingTime":{"auraId":{"spellId":71572}}},"rhs":{"math":{"op":"OpAdd","lhs":{"spellCastTime":{"spellId":{"spellId":59164}}},"rhs":{"math":{"op":"OpAdd","lhs":{"spellTravelTime":{"spellId":{"spellId":59164}}},"rhs":{"const":{"val":"2"}}}}}}}},{"cmp":{"op":"OpLt","lhs":{"auraRemainingTime":{"auraId":{"spellId":60486}}},"rhs":{"math":{"op":"OpAdd","lhs":{"spellCastTime":{"spellId":{"spellId":59164}}},"rhs":{"math":{"op":"OpAdd","lhs":{"spellTravelTime":{"spellId":{"spellId":59164}}},"rhs":{"const":{"val":"2"}}}}}}}},{"cmp":{"op":"OpLt","lhs":{"auraRemainingTime":{"auraId":{"spellId":65006}}},"rhs":{"math":{"op":"OpAdd","lhs":{"spellCastTime":{"spellId":{"spellId":59164}}},"rhs":{"math":{"op":"OpAdd","lhs":{"spellTravelTime":{"spellId":{"spellId":59164}}},"rhs":{"const":{"val":"2"}}}}}}}}]}},{"isExecutePhase":{"threshold":"E25"}},{"cmp":{"op":"OpGt","lhs":{"remainingTime":{}},"rhs":{"const":{"val":"5"}}}}]}},"castSpell":{"spellId":{"spellId":59164}}}},
+        {"action":{"condition":{"and":{"vals":[{"cmp":{"op":"OpLt","lhs":{"auraRemainingTime":{"sourceUnit":{"type":"CurrentTarget"},"auraId":{"spellId":59164}}},"rhs":{"math":{"op":"OpAdd","lhs":{"spellCastTime":{"spellId":{"spellId":59164}}},"rhs":{"math":{"op":"OpAdd","lhs":{"spellTravelTime":{"spellId":{"spellId":59164}}},"rhs":{"const":{"val":"2"}}}}}}}},{"cmp":{"op":"OpGt","lhs":{"remainingTime":{}},"rhs":{"const":{"val":"5"}}}}]}},"castSpell":{"spellId":{"spellId":59164}}}},
+        {"action":{"condition":{"and":{"vals":[{"or":{"vals":[{"not":{"val":{"auraIsActive":{"auraId":{"spellId":63321}}}}},{"cmp":{"op":"OpLt","lhs":{"auraRemainingTime":{"auraId":{"spellId":63321}}},"rhs":{"const":{"val":"2"}}}}]}},{"cmp":{"op":"OpGt","lhs":{"remainingTime":{}},"rhs":{"const":{"val":"27"}}}}]}},"castSpell":{"spellId":{"spellId":57946}}}},
+        {"action":{"condition":{"warlockShouldRefreshCorruption":{}},"castSpell":{"spellId":{"spellId":47813}}}},
+        {"action":{"condition":{"and":{"vals":[{"cmp":{"op":"OpLt","lhs":{"dotRemainingTime":{"spellId":{"spellId":47843}}},"rhs":{"spellCastTime":{"spellId":{"spellId":47843}}}}},{"cmp":{"op":"OpGt","lhs":{"remainingTime":{}},"rhs":{"const":{"val":"10"}}}}]}},"castSpell":{"spellId":{"spellId":47843}}}},
+        {"action":{"condition":{"cmp":{"op":"OpLe","lhs":{"remainingTime":{}},"rhs":{"const":{"val":"64"}}}},"castSpell":{"spellId":{"spellId":1122}}}},
+        {"action":{"condition":{"and":{"vals":[{"not":{"val":{"dotIsActive":{"spellId":{"spellId":47864}}}}},{"cmp":{"op":"OpGt","lhs":{"remainingTime":{}},"rhs":{"const":{"val":"22"}}}}]}},"castSpell":{"spellId":{"spellId":47864}}}},
+        {"action":{"condition":{"and":{"vals":[{"cmp":{"op":"OpLt","lhs":{"remainingTimePercent":{}},"rhs":{"const":{"val":"27%"}}}},{"not":{"val":{"isExecutePhase":{"threshold":"E25"}}}}]}},"sequence":{"name":"lifetap","actions":[{"castSpell":{"spellId":{"spellId":57946}}}]}}},
+        {"action":{"condition":{"warlockShouldRecastDrainSoul":{}},"channelSpell":{"spellId":{"spellId":47855},"interruptIf":{}}}},
+        {"action":{"condition":{"isExecutePhase":{"threshold":"E25"}},"channelSpell":{"spellId":{"spellId":47855},"interruptIf":{"const":{"val":"True"}}}}},
+        {"action":{"castSpell":{"spellId":{"spellId":47809}}}},
+        {"action":{"castSpell":{"spellId":{"spellId":57946}}}}
       ]
     },
     "reactionTimeMs": 200,
+    "channelClipDelayMs": 150,
+    "distanceFromTarget": 25,
     "healingModel": {
     },
     "nibelungAverageCasts": 11
@@ -140,8 +181,8 @@
     ]
   },
   "epWeightsStats": {
-    "stats": [2.72,1.82,0,0,0,0,0,0,0,0,0,1,0.79,2.12,1.72,2.17,2.55,0,0,0,0.03,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-    "pseudoStats": [6.29,3.58,0,0,0,0,0]
+    "stats": [0,0,0.01,0.18,0.54,1,0,0.93,0.53,0.81,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    "pseudoStats": [0,0,0,0,0,0,0]
   },
   "epRatios": [
     1,
