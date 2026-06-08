@@ -70,6 +70,139 @@ func TestSV(t *testing.T) {
 	}))
 }
 
+func TestBMPhase4(t *testing.T) {
+	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
+		Class:      proto.Class_ClassHunter,
+		Race:       proto.Race_RaceOrc,
+		OtherRaces: []proto.Race{proto.Race_RaceDwarf},
+
+		GearSet:     core.GetGearSet("../../ui/hunter/gear_sets", "p4_sv"),
+		Talents:     BMTalents,
+		Glyphs:      BMGlyphs,
+		Consumes:    FullConsumes,
+		SpecOptions: core.SpecOptionsCombo{Label: "Basic", SpecOptions: PlayerOptionsBasic},
+		Rotation:    core.GetAplRotation("../../ui/hunter/apls", "bm"),
+
+		ItemFilter: ItemFilter,
+	}))
+}
+
+func TestMMPhase4(t *testing.T) {
+	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
+		Class:      proto.Class_ClassHunter,
+		Race:       proto.Race_RaceOrc,
+		OtherRaces: []proto.Race{proto.Race_RaceDwarf},
+
+		GearSet:     core.GetGearSet("../../ui/hunter/gear_sets", "p4_mm"),
+		Talents:     MMTalents,
+		Glyphs:      MMGlyphs,
+		Consumes:    FullConsumes,
+		SpecOptions: core.SpecOptionsCombo{Label: "Basic", SpecOptions: PlayerOptionsBasic},
+		Rotation:    core.GetAplRotation("../../ui/hunter/apls", "mm"),
+		OtherRotations: []core.RotationCombo{
+			core.GetAplRotation("../../ui/hunter/apls", "mm_advanced"),
+		},
+
+		ItemFilter: ItemFilter,
+	}))
+}
+
+func TestSVPhase4(t *testing.T) {
+	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
+		Class:      proto.Class_ClassHunter,
+		Race:       proto.Race_RaceOrc,
+		OtherRaces: []proto.Race{proto.Race_RaceDwarf},
+
+		GearSet:     core.GetGearSet("../../ui/hunter/gear_sets", "p4_sv"),
+		Talents:     SVTalents,
+		Glyphs:      SVGlyphs,
+		Consumes:    FullConsumes,
+		SpecOptions: core.SpecOptionsCombo{Label: "Basic", SpecOptions: PlayerOptionsBasic},
+		Rotation:    core.GetAplRotation("../../ui/hunter/apls", "sv"),
+		OtherRotations: []core.RotationCombo{
+			core.GetAplRotation("../../ui/hunter/apls", "sv_advanced"),
+			core.GetAplRotation("../../ui/hunter/apls", "aoe"),
+		},
+
+		ItemFilter: ItemFilter,
+	}))
+}
+
+// Melee-weaving variants: distance 0 (the melee hackfix) + the weave APL, so the report can compare
+// a meleeweaving hunter against the normal ranged one. (No BM weave APL exists yet.)
+
+func TestMMMeleeweave(t *testing.T) {
+	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
+		Class:      proto.Class_ClassHunter,
+		Race:       proto.Race_RaceOrc,
+		OtherRaces: []proto.Race{proto.Race_RaceDwarf},
+
+		GearSet:            core.GetGearSet("../../ui/hunter/gear_sets", "p1_mm"),
+		Talents:            MMTalents,
+		Glyphs:             MMGlyphs,
+		Consumes:           FullConsumes,
+		SpecOptions:        core.SpecOptionsCombo{Label: "Meleeweave", SpecOptions: PlayerOptionsMeleeweave},
+		Rotation:           core.GetAplRotation("../../ui/hunter/apls", "mm_advanced_meleeweaving"),
+		DistanceFromTarget: core.Ptr(0.0),
+
+		ItemFilter: ItemFilter,
+	}))
+}
+
+func TestSVMeleeweave(t *testing.T) {
+	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
+		Class:      proto.Class_ClassHunter,
+		Race:       proto.Race_RaceOrc,
+		OtherRaces: []proto.Race{proto.Race_RaceDwarf},
+
+		GearSet:            core.GetGearSet("../../ui/hunter/gear_sets", "p1_sv"),
+		Talents:            SVTalents,
+		Glyphs:             SVGlyphs,
+		Consumes:           FullConsumes,
+		SpecOptions:        core.SpecOptionsCombo{Label: "Meleeweave", SpecOptions: PlayerOptionsMeleeweave},
+		Rotation:           core.GetAplRotation("../../ui/hunter/apls", "sv_advanced_meleeweaving"),
+		DistanceFromTarget: core.Ptr(0.0),
+
+		ItemFilter: ItemFilter,
+	}))
+}
+
+func TestMMPhase4Meleeweave(t *testing.T) {
+	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
+		Class:      proto.Class_ClassHunter,
+		Race:       proto.Race_RaceOrc,
+		OtherRaces: []proto.Race{proto.Race_RaceDwarf},
+
+		GearSet:            core.GetGearSet("../../ui/hunter/gear_sets", "p4_mm"),
+		Talents:            MMTalents,
+		Glyphs:             MMGlyphs,
+		Consumes:           FullConsumes,
+		SpecOptions:        core.SpecOptionsCombo{Label: "Meleeweave", SpecOptions: PlayerOptionsMeleeweave},
+		Rotation:           core.GetAplRotation("../../ui/hunter/apls", "mm_advanced_meleeweaving"),
+		DistanceFromTarget: core.Ptr(0.0),
+
+		ItemFilter: ItemFilter,
+	}))
+}
+
+func TestSVPhase4Meleeweave(t *testing.T) {
+	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
+		Class:      proto.Class_ClassHunter,
+		Race:       proto.Race_RaceOrc,
+		OtherRaces: []proto.Race{proto.Race_RaceDwarf},
+
+		GearSet:            core.GetGearSet("../../ui/hunter/gear_sets", "p4_sv"),
+		Talents:            SVTalents,
+		Glyphs:             SVGlyphs,
+		Consumes:           FullConsumes,
+		SpecOptions:        core.SpecOptionsCombo{Label: "Meleeweave", SpecOptions: PlayerOptionsMeleeweave},
+		Rotation:           core.GetAplRotation("../../ui/hunter/apls", "sv_advanced_meleeweaving"),
+		DistanceFromTarget: core.Ptr(0.0),
+
+		ItemFilter: ItemFilter,
+	}))
+}
+
 var ItemFilter = core.ItemFilter{
 	ArmorType: proto.ArmorType_ArmorTypeMail,
 	WeaponTypes: []proto.WeaponType{
@@ -165,6 +298,25 @@ var PlayerOptionsBasic = &proto.Player_Hunter{
 
 			TimeToTrapWeaveMs:    2000,
 			TimeToMeleeWeaveMs:   2000,
+			SniperTrainingUptime: 0.8,
+			UseHuntersMark:       true,
+		},
+	},
+}
+
+// PlayerOptionsMeleeweave mirrors PlayerOptionsBasic but uses a realistic 200ms melee-weave reaction
+// time (matching the UI preset). The 2000ms default in PlayerOptionsBasic delays each swing by ~2s,
+// which makes weaving barely break-even and badly understates its real DPS gain.
+var PlayerOptionsMeleeweave = &proto.Player_Hunter{
+	Hunter: &proto.Hunter{
+		Options: &proto.Hunter_Options{
+			Ammo:       proto.Hunter_Options_SaroniteRazorheads,
+			PetType:    proto.Hunter_Options_Wolf,
+			PetTalents: FerocityTalents,
+			PetUptime:  0.9,
+
+			TimeToTrapWeaveMs:    2000,
+			TimeToMeleeWeaveMs:   200,
 			SniperTrainingUptime: 0.8,
 			UseHuntersMark:       true,
 		},

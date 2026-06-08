@@ -1064,6 +1064,14 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestRetribution-Burst-Default"
+ value: {
+  dps: 8118.84444
+  tps: 8216.01698
+  dtps: 140.60332
+ }
+}
+dps_results: {
  key: "TestRetribution-Settings-BloodElf-p1-Retribution Paladin SOC-default-FullBuffs-LongMultiTarget"
  value: {
   dps: 18801.17826

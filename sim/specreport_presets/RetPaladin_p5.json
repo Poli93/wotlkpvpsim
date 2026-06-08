@@ -1,0 +1,154 @@
+{
+  "settings": {
+    "iterations": 3000,
+    "phase": 5,
+    "showDamageMetrics": true,
+    "faction": "Alliance",
+    "filters": {
+      "oneHandedWeapons": true,
+      "twoHandedWeapons": true
+    }
+  },
+  "raidBuffs": {
+    "giftOfTheWild": "TristateEffectImproved",
+    "hornOfWinter": true,
+    "arcaneBrilliance": true,
+    "divineSpirit": true,
+    "battleShout": "TristateEffectImproved",
+    "trueshotAura": true,
+    "rampage": true,
+    "icyTalons": true,
+    "totemOfWrath": true,
+    "demonicPactSp": 500,
+    "swiftRetribution": true,
+    "elementalOath": true,
+    "wrathOfAirTotem": true,
+    "sanctifiedRetribution": true,
+    "manaSpringTotem": "TristateEffectRegular",
+    "bloodlust": true
+  },
+  "debuffs": {
+    "judgementOfWisdom": true,
+    "judgementOfLight": true,
+    "misery": true,
+    "faerieFire": "TristateEffectImproved",
+    "curseOfElements": true,
+    "totemOfWrath": true,
+    "shadowMastery": true,
+    "bloodFrenzy": true,
+    "exposeArmor": true,
+    "sunderArmor": true,
+    "curseOfWeakness": "TristateEffectRegular"
+  },
+  "partyBuffs": {
+  },
+  "player": {
+    "name": "Player",
+    "race": "RaceBloodElf",
+    "class": "ClassPaladin",
+    "equipment": {
+      "items": [
+        {"id":51277,"enchant":3817,"gems":[41398,40111]},
+        {"id":54581,"gems":[40146]},
+        {"id":51279,"enchant":3808,"gems":[40111]},
+        {"id":50677,"enchant":3605,"gems":[40146]},
+        {"id":51275,"enchant":3832,"gems":[40111,49110]},
+        {"id":54580,"enchant":3845,"gems":[40111,0]},
+        {"id":50690,"enchant":3604,"gems":[40146,40111,0]},
+        {"id":50707,"gems":[40111,40111,40111]},
+        {"id":51278,"enchant":3823,"gems":[40111,40111]},
+        {"id":54578,"enchant":3606,"gems":[40111,40111]},
+        {"id":50402,"gems":[40111]},
+        {"id":54576,"gems":[40111]},
+        {"id":54590},
+        {"id":50706},
+        {"id":49623,"enchant":3789,"gems":[42142,42142,42154]},
+        {},
+        {"id":50455}
+      ]
+    },
+    "consumes": {
+      "flask": "FlaskOfEndlessRage",
+      "food": "FoodDragonfinFilet",
+      "defaultPotion": "PotionOfSpeed",
+      "defaultConjured": "ConjuredDarkRune"
+    },
+    "bonusStats": {
+      "stats": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+      "pseudoStats": [0,0,0,0,0,0,0]
+    },
+    "itemSwap": {
+    },
+    "buffs": {
+      "blessingOfKings": true,
+      "blessingOfMight": "TristateEffectImproved",
+      "judgementsOfTheWise": true
+    },
+    "retributionPaladin": {
+      "options": {
+        "aura": "RetributionAura"
+      }
+    },
+    "talentsString": "050501-05-05232051203331302133231331",
+    "glyphs": {
+      "major1": 43869,
+      "major2": 41092,
+      "major3": 41099,
+      "minor1": 43368,
+      "minor2": 43367,
+      "minor3": 43365
+    },
+    "profession1": "Engineering",
+    "profession2": "Jewelcrafting",
+    "cooldowns": {
+    },
+    "rotation": {
+      "type": "TypeAPL",
+      "prepullActions": [
+        {"action":{"castSpell":{"spellId":{"otherId":"OtherActionPotion"}}},"doAtValue":{"const":{"val":"-1s"}}}
+      ],
+      "priorityList": [
+        {"action":{"autocastOtherCooldowns":{}}},
+        {"action":{"castSpell":{"spellId":{"spellId":67485}}}},
+        {"action":{"castSpell":{"spellId":{"spellId":48806}}}},
+        {"action":{"castSpell":{"spellId":{"spellId":53408}}}},
+        {"action":{"castSpell":{"spellId":{"spellId":35395}}}},
+        {"action":{"castSpell":{"spellId":{"spellId":53385}}}},
+        {"action":{"condition":{"auraIsActive":{"auraId":{"spellId":53488}}},"castSpell":{"spellId":{"spellId":48801}}}},
+        {"action":{"condition":{"cmp":{"op":"OpGt","lhs":{"remainingTime":{}},"rhs":{"const":{"val":"4s"}}}},"castSpell":{"spellId":{"spellId":48819}}}}
+      ]
+    },
+    "reactionTimeMs": 200,
+    "healingModel": {
+    },
+    "nibelungAverageCasts": 11
+  },
+  "encounter": {
+    "duration": 180,
+    "durationVariation": 5,
+    "executeProportion20": 0.2,
+    "executeProportion25": 0.25,
+    "executeProportion35": 0.35,
+    "targets": [
+      {
+        "level": 83,
+        "mobType": "MobTypeGiant",
+        "stats": [0,0,0,0,0,0,0,0,0,0,0,805,0,0,0,0,0,0,0,0,10643,0,0,0,76,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+        "minBaseDamage": 65000,
+        "swingSpeed": 1.5
+      }
+    ]
+  },
+  "epWeightsStats": {
+    "stats": [2.53,1.13,0,0.15,0,0.32,0.05,0.41,0.01,0.12,0,1,1.96,1.16,1.44,0.76,1.8,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    "pseudoStats": [7.33,0,0,0,0,0,0]
+  },
+  "epRatios": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0
+  ]
+}

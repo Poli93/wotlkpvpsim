@@ -934,6 +934,14 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestProtectionWarrior-Burst-Default"
+ value: {
+  dps: 3237.26987
+  tps: 7882.70483
+  dtps: 61.08883
+ }
+}
+dps_results: {
  key: "TestProtectionWarrior-Settings-Human-p1_balanced-Basic-default-FullBuffs-LongMultiTarget"
  value: {
   dps: 1473.13321

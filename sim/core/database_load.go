@@ -13,6 +13,11 @@ func init() {
 	db := database.Load()
 	WITH_DB = true
 
+	// Populate the spell ID -> name map used by ActionLabel for human-readable reports.
+	for _, icon := range db.SpellIcons {
+		spellNames[icon.Id] = icon.Name
+	}
+
 	simDB := &proto.SimDatabase{
 		Items:    make([]*proto.SimItem, len(db.Items)),
 		Enchants: make([]*proto.SimEnchant, len(db.Enchants)),

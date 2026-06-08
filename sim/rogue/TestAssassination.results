@@ -790,6 +790,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestAssassination-Burst-Default"
+ value: {
+  dps: 8989.18669
+  tps: 6382.32255
+ }
+}
+dps_results: {
  key: "TestAssassination-Settings-Human-p1_assassination-Assassination-mutilate-FullBuffs-LongMultiTarget"
  value: {
   dps: 7338.26305

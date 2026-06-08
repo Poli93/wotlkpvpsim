@@ -1028,6 +1028,14 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestUnholy-Burst-Default"
+ value: {
+  dps: 15856.52975
+  tps: 7384.07262
+  hps: 497.35757
+ }
+}
+dps_results: {
  key: "TestUnholy-Settings-Human-p3_uh_dw-Basic-uh_2h_ss-FullBuffs-LongMultiTarget"
  value: {
   dps: 13249.7488

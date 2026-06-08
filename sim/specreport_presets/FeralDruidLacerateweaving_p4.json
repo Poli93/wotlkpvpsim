@@ -1,0 +1,133 @@
+{
+  "settings": {
+    "iterations": 3000,
+    "phase": 5,
+    "showDamageMetrics": true,
+    "faction": "Alliance",
+    "filters": {
+      "oneHandedWeapons": true,
+      "twoHandedWeapons": true
+    }
+  },
+  "raidBuffs": {
+    "giftOfTheWild": "TristateEffectImproved",
+    "strengthOfEarthTotem": "TristateEffectImproved",
+    "arcaneBrilliance": true,
+    "battleShout": "TristateEffectImproved",
+    "unleashedRage": true,
+    "icyTalons": true,
+    "swiftRetribution": true,
+    "sanctifiedRetribution": true,
+    "manaSpringTotem": "TristateEffectRegular",
+    "bloodlust": true
+  },
+  "debuffs": {
+    "judgementOfWisdom": true,
+    "faerieFire": "TristateEffectImproved",
+    "heartOfTheCrusader": true,
+    "bloodFrenzy": true,
+    "giftOfArthas": true,
+    "exposeArmor": true,
+    "sunderArmor": true,
+    "curseOfWeakness": "TristateEffectRegular"
+  },
+  "partyBuffs": {
+    "heroicPresence": true
+  },
+  "player": {
+    "name": "Player",
+    "race": "RaceTauren",
+    "class": "ClassDruid",
+    "equipment": {
+      "items": [
+        {"id":51296,"enchant":3817,"gems":[41398,40117]},
+        {"id":50633,"gems":[40117]},
+        {"id":51299,"enchant":3808,"gems":[40117]},
+        {"id":47545,"enchant":3605,"gems":[40117]},
+        {"id":51298,"enchant":3832,"gems":[40117,40125]},
+        {"id":50670,"enchant":3845,"gems":[40125,0]},
+        {"id":50675,"enchant":3604,"gems":[40162,40117,0]},
+        {"id":50707,"gems":[40117,40117,40117]},
+        {"id":51297,"enchant":3823,"gems":[40117,40162]},
+        {"id":50607,"enchant":3606,"gems":[40143,40143]},
+        {"id":50604,"gems":[40143]},
+        {"id":50402,"gems":[40143]},
+        {"id":50363},
+        {"id":50343},
+        {"id":50735,"enchant":3789,"gems":[40117,49110,40143]},
+        {},
+        {"id":50456}
+      ]
+    },
+    "consumes": {
+      "flask": "FlaskOfEndlessRage",
+      "food": "FoodDragonfinFilet",
+      "defaultPotion": "PotionOfSpeed"
+    },
+    "bonusStats": {
+      "stats": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+      "pseudoStats": [0,0,0,0,0,0,0]
+    },
+    "itemSwap": {
+    },
+    "buffs": {
+      "blessingOfKings": true,
+      "blessingOfMight": "TristateEffectImproved"
+    },
+    "feralDruid": {
+      "options": {
+        "latencyMs": 100,
+        "assumeBleedActive": true,
+        "bearWeaveType": "Lacerate"
+      }
+    },
+    "talentsString": "-513202132322010053100330310511-205503012",
+    "glyphs": {
+      "major1": 45604,
+      "major2": 40901,
+      "major3": 40902,
+      "minor1": 43332,
+      "minor2": 43331,
+      "minor3": 43674
+    },
+    "profession1": "Engineering",
+    "profession2": "Jewelcrafting",
+    "cooldowns": {
+    },
+    "rotation": {
+      "type": "TypeAuto"
+    },
+    "reactionTimeMs": 200,
+    "healingModel": {
+    },
+    "nibelungAverageCasts": 11
+  },
+  "encounter": {
+    "duration": 180,
+    "durationVariation": 5,
+    "executeProportion20": 0.2,
+    "executeProportion25": 0.25,
+    "executeProportion35": 0.35,
+    "targets": [
+      {
+        "level": 83,
+        "mobType": "MobTypeGiant",
+        "stats": [0,0,0,0,0,0,0,0,0,0,0,805,0,0,0,0,0,0,0,0,10643,0,0,0,76,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+        "minBaseDamage": 65000,
+        "swingSpeed": 1.5
+      }
+    ]
+  },
+  "epWeightsStats": {
+    "stats": [2.4,2.39,0,0,0,0,0,0,0,0,0,1,2.51,2.23,1.83,2.08,2.44,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    "pseudoStats": [16.5,0,0,0,0,0,0]
+  },
+  "epRatios": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0
+  ]
+}

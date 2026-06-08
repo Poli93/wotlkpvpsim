@@ -986,6 +986,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestEnhancement-Burst-Default"
+ value: {
+  dps: 10625.92082
+  tps: 5910.00403
+ }
+}
+dps_results: {
  key: "TestEnhancement-Settings-Orc-p1-FT-default_ft-FullBuffs-LongMultiTarget"
  value: {
   dps: 24160.5726

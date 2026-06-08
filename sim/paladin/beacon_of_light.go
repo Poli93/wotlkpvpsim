@@ -25,7 +25,7 @@ func (paladin *Paladin) registerBeaconOfLightSpell() {
 		Flags:       core.SpellFlagHelpful,
 
 		DamageMultiplier: 1,
-		ThreatMultiplier: 1,
+		ThreatMultiplier: 0.5,
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			spell.CalcAndDealHealing(sim, target, beaconHealAmount, spell.OutcomeAlwaysHit)

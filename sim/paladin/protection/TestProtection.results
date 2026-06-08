@@ -917,6 +917,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestProtection-Burst-Default"
+ value: {
+  dps: 3601.17078
+  tps: 8470.64248
+ }
+}
+dps_results: {
  key: "TestProtection-Settings-BloodElf-p1-Protection Paladin SOC-default-FullBuffs-LongMultiTarget"
  value: {
   dps: 10313.05062

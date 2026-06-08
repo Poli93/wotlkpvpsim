@@ -43,6 +43,37 @@ func TestBloodTank(t *testing.T) {
 	}))
 }
 
+func TestBloodTankPhase4(t *testing.T) {
+	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
+		Class:      proto.Class_ClassDeathknight,
+		Race:       proto.Race_RaceOrc,
+		OtherRaces: []proto.Race{proto.Race_RaceHuman},
+
+		GearSet:     core.GetGearSet("../../../ui/tank_deathknight/gear_sets", "p4_blood"),
+		Talents:     BloodTankTalents,
+		Glyphs:      Glyphs,
+		Consumes:    FullConsumes,
+		SpecOptions: core.SpecOptionsCombo{Label: "Basic", SpecOptions: PlayerOptionsBloodTank},
+		Rotation:    core.GetAplRotation("../../../ui/tank_deathknight/apls", "blood_icy_touch"),
+		OtherRotations: []core.RotationCombo{
+			core.GetAplRotation("../../../ui/tank_deathknight/apls", "blood_aggro"),
+		},
+
+		IsTank:          true,
+		InFrontOfTarget: true,
+
+		ItemFilter: core.ItemFilter{
+			ArmorType: proto.ArmorType_ArmorTypePlate,
+
+			WeaponTypes: []proto.WeaponType{
+				proto.WeaponType_WeaponTypeAxe,
+				proto.WeaponType_WeaponTypeSword,
+				proto.WeaponType_WeaponTypeMace,
+			},
+		},
+	}))
+}
+
 var BloodTankTalents = "005510153330330220102013-3050505100023101-002"
 var Glyphs = &proto.Glyphs{
 	Major1: int32(proto.DeathknightMajorGlyph_GlyphOfDarkCommand),

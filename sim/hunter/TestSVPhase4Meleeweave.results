@@ -1,0 +1,980 @@
+character_stats_results: {
+ key: "TestSVPhase4Meleeweave-CharacterStats-Default"
+ value: {
+  final_stats: 358.6
+  final_stats: 3444.5444
+  final_stats: 2450.855
+  final_stats: 850.3
+  final_stats: 275
+  final_stats: 500
+  final_stats: 109
+  final_stats: 170
+  final_stats: 1783.08646
+  final_stats: 70
+  final_stats: 0
+  final_stats: 9188.74099
+  final_stats: 202.78999
+  final_stats: 3348.42245
+  final_stats: 70
+  final_stats: 1033
+  final_stats: 0
+  final_stats: 17520.5
+  final_stats: 0
+  final_stats: 0
+  final_stats: 18212.5888
+  final_stats: 9740.61099
+  final_stats: 0
+  final_stats: 0
+  final_stats: 0
+  final_stats: 0
+  final_stats: 0
+  final_stats: 0
+  final_stats: 31652.55
+  final_stats: 75
+  final_stats: 75
+  final_stats: 75
+  final_stats: 75
+  final_stats: 130
+  final_stats: 0
+  final_stats: 0
+  final_stats: 0
+  final_stats: 0
+  final_stats: 0
+  final_stats: 0
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-Ahn'KaharBloodHunter'sBattlegear"
+ value: {
+  dps: 14204.85322
+  tps: 13055.13953
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-Althor'sAbacus-50359"
+ value: {
+  dps: 14894.60134
+  tps: 13738.1091
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-Althor'sAbacus-50366"
+ value: {
+  dps: 14894.60134
+  tps: 13738.1091
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-AshtongueTalismanofSwiftness-32487"
+ value: {
+  dps: 14974.27131
+  tps: 13813.59823
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-AustereEarthsiegeDiamond"
+ value: {
+  dps: 15177.44911
+  tps: 13991.39494
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-Bandit'sInsignia-40371"
+ value: {
+  dps: 15144.06567
+  tps: 13977.50796
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-BaubleofTrueBlood-50354"
+ value: {
+  dps: 14894.16848
+  tps: 13735.11329
+  hps: 101.03017
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-BaubleofTrueBlood-50726"
+ value: {
+  dps: 14894.16848
+  tps: 13734.68597
+  hps: 101.03017
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-BeamingEarthsiegeDiamond"
+ value: {
+  dps: 15185.91347
+  tps: 14002.55244
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-Beast-tamer'sShoulders-30892"
+ value: {
+  dps: 14542.20063
+  tps: 13348.23005
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-BlackBowoftheBetrayer-32336"
+ value: {
+  dps: 14054.71179
+  tps: 12887.16414
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-BlackBruise-50035"
+ value: {
+  dps: 14140.31966
+  tps: 13000.61477
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-BlackBruise-50692"
+ value: {
+  dps: 14168.02827
+  tps: 13028.66869
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-BlessedGarboftheUndeadSlayer"
+ value: {
+  dps: 10949.98525
+  tps: 9958.43427
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-BlessedRegaliaofUndeadCleansing"
+ value: {
+  dps: 10591.48521
+  tps: 9616.99607
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-BracingEarthsiegeDiamond"
+ value: {
+  dps: 15164.17392
+  tps: 13702.75123
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-Bryntroll,theBoneArbiter-50415"
+ value: {
+  dps: 16290.67171
+  tps: 15104.60458
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-Bryntroll,theBoneArbiter-50709"
+ value: {
+  dps: 16347.66746
+  tps: 15160.32397
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-ChaoticSkyflareDiamond"
+ value: {
+  dps: 15574.41137
+  tps: 14391.14559
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-CorpseTongueCoin-50349"
+ value: {
+  dps: 14894.60134
+  tps: 13738.1091
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-CorpseTongueCoin-50352"
+ value: {
+  dps: 14894.60134
+  tps: 13738.1091
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-CorrodedSkeletonKey-50356"
+ value: {
+  dps: 14990.70812
+  tps: 13814.84775
+  hps: 64
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-CryptstalkerBattlegear"
+ value: {
+  dps: 11352.40657
+  tps: 10262.75061
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-DarkmoonCard:Berserker!-42989"
+ value: {
+  dps: 15019.43248
+  tps: 13863.3257
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-DarkmoonCard:Death-42990"
+ value: {
+  dps: 15062.36825
+  tps: 13906.09103
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-DarkmoonCard:Greatness-44255"
+ value: {
+  dps: 15230.55503
+  tps: 14059.66342
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-Death'sChoice-47464"
+ value: {
+  dps: 15594.45785
+  tps: 14409.25031
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-DeathKnight'sAnguish-38212"
+ value: {
+  dps: 14987.42977
+  tps: 13831.19428
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-Deathbringer'sWill-50362"
+ value: {
+  dps: 15678.26701
+  tps: 14507.04585
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-Defender'sCode-40257"
+ value: {
+  dps: 14894.61324
+  tps: 13738.12099
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-DestructiveSkyflareDiamond"
+ value: {
+  dps: 15189.49491
+  tps: 14006.22913
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-DislodgedForeignObject-50348"
+ value: {
+  dps: 15118.1761
+  tps: 13959.29649
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-DislodgedForeignObject-50353"
+ value: {
+  dps: 15098.2944
+  tps: 13944.14448
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-EffulgentSkyflareDiamond"
+ value: {
+  dps: 15177.44911
+  tps: 13991.39494
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-EmberSkyflareDiamond"
+ value: {
+  dps: 15177.85398
+  tps: 13993.54875
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-EnigmaticSkyflareDiamond"
+ value: {
+  dps: 15185.91347
+  tps: 14002.6477
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-EnigmaticStarflareDiamond"
+ value: {
+  dps: 15179.793
+  tps: 13996.50766
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-EphemeralSnowflake-50260"
+ value: {
+  dps: 15090.49474
+  tps: 13937.738
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-EssenceofGossamer-37220"
+ value: {
+  dps: 14941.36902
+  tps: 13775.44755
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-EternalEarthsiegeDiamond"
+ value: {
+  dps: 15164.17392
+  tps: 13980.83526
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-ExtractofNecromanticPower-40373"
+ value: {
+  dps: 15076.52947
+  tps: 13920.73616
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-EyeoftheBroodmother-45308"
+ value: {
+  dps: 14995.64832
+  tps: 13839.48707
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-Figurine-SapphireOwl-42413"
+ value: {
+  dps: 14932.42062
+  tps: 13773.96159
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-ForethoughtTalisman-40258"
+ value: {
+  dps: 14894.60134
+  tps: 13738.1091
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-ForgeEmber-37660"
+ value: {
+  dps: 14979.30746
+  tps: 13823.11178
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-ForlornSkyflareDiamond"
+ value: {
+  dps: 15164.17392
+  tps: 13980.83526
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-ForlornStarflareDiamond"
+ value: {
+  dps: 15164.17392
+  tps: 13980.83526
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-FuryoftheFiveFlights-40431"
+ value: {
+  dps: 15197.31901
+  tps: 14024.46129
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-FuturesightRune-38763"
+ value: {
+  dps: 14894.61324
+  tps: 13738.12099
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-Gladiator'sPursuit"
+ value: {
+  dps: 12047.53454
+  tps: 10953.18797
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-GlowingTwilightScale-54573"
+ value: {
+  dps: 14894.62358
+  tps: 13738.13134
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-GlowingTwilightScale-54589"
+ value: {
+  dps: 14894.62358
+  tps: 13738.13134
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-GnomishLightningGenerator-41121"
+ value: {
+  dps: 15039.50275
+  tps: 13883.58186
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-Gronnstalker'sArmor"
+ value: {
+  dps: 8727.3569
+  tps: 7830.25702
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-Heartpierce-49982"
+ value: {
+  dps: 16200.31739
+  tps: 15009.921
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-Heartpierce-50641"
+ value: {
+  dps: 16225.41419
+  tps: 15034.54293
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-IllustrationoftheDragonSoul-40432"
+ value: {
+  dps: 14894.58095
+  tps: 13738.08871
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-ImpassiveSkyflareDiamond"
+ value: {
+  dps: 15185.91347
+  tps: 14002.6477
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-ImpassiveStarflareDiamond"
+ value: {
+  dps: 15179.793
+  tps: 13996.50766
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-IncisorFragment-37723"
+ value: {
+  dps: 15172.421
+  tps: 14011.99911
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-InsightfulEarthsiegeDiamond"
+ value: {
+  dps: 15182.7546
+  tps: 14001.96519
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-InvigoratingEarthsiegeDiamond"
+ value: {
+  dps: 15204.57331
+  tps: 14019.01593
+  hps: 17.46166
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-LastWord-50179"
+ value: {
+  dps: 16141.42841
+  tps: 14951.48906
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-LastWord-50708"
+ value: {
+  dps: 16159.38964
+  tps: 14970.29938
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-Lavanthor'sTalisman-37872"
+ value: {
+  dps: 14894.60134
+  tps: 13738.1091
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-MajesticDragonFigurine-40430"
+ value: {
+  dps: 14894.60134
+  tps: 13738.1091
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-MeteoriteWhetstone-37390"
+ value: {
+  dps: 15111.04707
+  tps: 13960.18697
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-NevermeltingIceCrystal-50259"
+ value: {
+  dps: 14903.67454
+  tps: 13751.34341
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-Nibelung-49992"
+ value: {
+  dps: 16070.52479
+  tps: 14884.31283
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-Nibelung-50648"
+ value: {
+  dps: 16104.5564
+  tps: 14917.47836
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-OfferingofSacrifice-37638"
+ value: {
+  dps: 14894.61168
+  tps: 13738.11944
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-PersistentEarthshatterDiamond"
+ value: {
+  dps: 15196.87819
+  tps: 14011.74342
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-PersistentEarthsiegeDiamond"
+ value: {
+  dps: 15204.57331
+  tps: 14019.01593
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-PetrifiedScarab-21685"
+ value: {
+  dps: 14894.60134
+  tps: 13738.1091
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-PetrifiedTwilightScale-54571"
+ value: {
+  dps: 14894.60134
+  tps: 13738.1091
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-PetrifiedTwilightScale-54591"
+ value: {
+  dps: 14894.60134
+  tps: 13738.1091
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-PowerfulEarthshatterDiamond"
+ value: {
+  dps: 15174.96001
+  tps: 13989.415
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-PowerfulEarthsiegeDiamond"
+ value: {
+  dps: 15177.44911
+  tps: 13991.39494
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-PurifiedShardoftheGods"
+ value: {
+  dps: 14894.60134
+  tps: 13738.1091
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-ReignoftheDead-47316"
+ value: {
+  dps: 14917.86697
+  tps: 13761.52612
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-ReignoftheDead-47477"
+ value: {
+  dps: 14920.6627
+  tps: 13764.32184
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-RelentlessEarthsiegeDiamond"
+ value: {
+  dps: 15598.91138
+  tps: 14413.8433
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-RevitalizingSkyflareDiamond"
+ value: {
+  dps: 15164.17392
+  tps: 13980.52767
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-RuneofRepulsion-40372"
+ value: {
+  dps: 14894.61324
+  tps: 13738.12099
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-ScourgestalkerBattlegear"
+ value: {
+  dps: 11933.53145
+  tps: 10832.93517
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-SealofthePantheon-36993"
+ value: {
+  dps: 14894.61324
+  tps: 13738.12099
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-Shadowmourne-49623"
+ value: {
+  dps: 16842.40965
+  tps: 15656.62331
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-ShinyShardoftheGods"
+ value: {
+  dps: 14894.60134
+  tps: 13734.50532
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-Sindragosa'sFlawlessFang-50361"
+ value: {
+  dps: 14990.71817
+  tps: 13814.85779
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-SliverofPureIce-50339"
+ value: {
+  dps: 14894.60134
+  tps: 13739.80171
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-SliverofPureIce-50346"
+ value: {
+  dps: 14894.60134
+  tps: 13739.81871
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-SoulPreserver-37111"
+ value: {
+  dps: 14894.60134
+  tps: 13738.1091
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-SouloftheDead-40382"
+ value: {
+  dps: 15005.01038
+  tps: 13850.43925
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-SparkofLife-37657"
+ value: {
+  dps: 14848.74376
+  tps: 13702.06619
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-SphereofRedDragon'sBlood-37166"
+ value: {
+  dps: 15239.88739
+  tps: 14053.60496
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-StormshroudArmor"
+ value: {
+  dps: 10413.39535
+  tps: 9455.65955
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-SwiftSkyflareDiamond"
+ value: {
+  dps: 15204.57331
+  tps: 14019.01593
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-SwiftStarflareDiamond"
+ value: {
+  dps: 15196.87819
+  tps: 14011.74342
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-SwiftWindfireDiamond"
+ value: {
+  dps: 15183.41173
+  tps: 13999.01653
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-TalismanofTrollDivinity-37734"
+ value: {
+  dps: 14894.61324
+  tps: 13738.12099
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-TearsoftheVanquished-47215"
+ value: {
+  dps: 14970.23998
+  tps: 13808.49267
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-TheFistsofFury"
+ value: {
+  dps: 14264.92642
+  tps: 13134.57281
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-TheGeneral'sHeart-45507"
+ value: {
+  dps: 14894.60134
+  tps: 13738.1091
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-TheTwinBladesofAzzinoth"
+ value: {
+  dps: 14754.67967
+  tps: 13621.58238
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-ThunderingSkyflareDiamond"
+ value: {
+  dps: 15184.02487
+  tps: 14003.83531
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-TinyAbominationinaJar-50351"
+ value: {
+  dps: 15336.15746
+  tps: 14137.94478
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-TinyAbominationinaJar-50706"
+ value: {
+  dps: 15326.63827
+  tps: 14128.03728
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-TirelessSkyflareDiamond"
+ value: {
+  dps: 15164.17392
+  tps: 13980.83526
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-TirelessStarflareDiamond"
+ value: {
+  dps: 15164.17392
+  tps: 13980.83526
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-TomeofArcanePhenomena-36972"
+ value: {
+  dps: 14990.74291
+  tps: 13839.73948
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-TrenchantEarthshatterDiamond"
+ value: {
+  dps: 15164.17392
+  tps: 13980.83526
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-TrenchantEarthsiegeDiamond"
+ value: {
+  dps: 15164.17392
+  tps: 13980.83526
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-UndeadSlayer'sBlessedArmor"
+ value: {
+  dps: 10975.40189
+  tps: 9988.6508
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-Val'anyr,HammerofAncientKings-46017"
+ value: {
+  dps: 14007.91502
+  tps: 12880.48392
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-Windrunner'sPursuit"
+ value: {
+  dps: 12414.37933
+  tps: 11289.39856
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-WingedTalisman-37844"
+ value: {
+  dps: 14817.01531
+  tps: 13663.20732
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-Zod'sRepeatingLongbow-50034"
+ value: {
+  dps: 15065.0056
+  tps: 13890.06729
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-Zod'sRepeatingLongbow-50638"
+ value: {
+  dps: 15223.01723
+  tps: 14049.86908
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-Average-Default"
+ value: {
+  dps: 15496.7131
+  tps: 14319.11482
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-Burst-Default"
+ value: {
+  dps: 25912.52088
+  tps: 24107.03756
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-Settings-Dwarf-p4_sv-Meleeweave-sv_advanced_meleeweaving-FullBuffs-LongMultiTarget"
+ value: {
+  dps: 33521.1654
+  tps: 33792.59692
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-Settings-Dwarf-p4_sv-Meleeweave-sv_advanced_meleeweaving-FullBuffs-LongSingleTarget"
+ value: {
+  dps: 15482.39014
+  tps: 14360.02178
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-Settings-Dwarf-p4_sv-Meleeweave-sv_advanced_meleeweaving-FullBuffs-ShortSingleTarget"
+ value: {
+  dps: 19013.87809
+  tps: 17696.00399
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-Settings-Dwarf-p4_sv-Meleeweave-sv_advanced_meleeweaving-NoBuffs-LongMultiTarget"
+ value: {
+  dps: 19231.01559
+  tps: 20107.92092
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-Settings-Dwarf-p4_sv-Meleeweave-sv_advanced_meleeweaving-NoBuffs-LongSingleTarget"
+ value: {
+  dps: 8469.57821
+  tps: 8067.58877
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-Settings-Dwarf-p4_sv-Meleeweave-sv_advanced_meleeweaving-NoBuffs-ShortSingleTarget"
+ value: {
+  dps: 10277.54448
+  tps: 9798.17747
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-Settings-Orc-p4_sv-Meleeweave-sv_advanced_meleeweaving-FullBuffs-LongMultiTarget"
+ value: {
+  dps: 33720.20665
+  tps: 33929.19931
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-Settings-Orc-p4_sv-Meleeweave-sv_advanced_meleeweaving-FullBuffs-LongSingleTarget"
+ value: {
+  dps: 15598.91138
+  tps: 14413.8433
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-Settings-Orc-p4_sv-Meleeweave-sv_advanced_meleeweaving-FullBuffs-ShortSingleTarget"
+ value: {
+  dps: 19212.67777
+  tps: 17818.25388
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-Settings-Orc-p4_sv-Meleeweave-sv_advanced_meleeweaving-NoBuffs-LongMultiTarget"
+ value: {
+  dps: 19411.60055
+  tps: 20268.70554
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-Settings-Orc-p4_sv-Meleeweave-sv_advanced_meleeweaving-NoBuffs-LongSingleTarget"
+ value: {
+  dps: 8533.25717
+  tps: 8106.80296
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-Settings-Orc-p4_sv-Meleeweave-sv_advanced_meleeweaving-NoBuffs-ShortSingleTarget"
+ value: {
+  dps: 10375.15048
+  tps: 9867.58842
+ }
+}
+dps_results: {
+ key: "TestSVPhase4Meleeweave-SwitchInFrontOfTarget-Default"
+ value: {
+  dps: 14958.23492
+  tps: 13896.02857
+ }
+}

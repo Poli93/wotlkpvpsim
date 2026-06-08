@@ -17,7 +17,74 @@ func TestArcane(t *testing.T) {
 		Class: proto.Class_ClassMage,
 		Race:  proto.Race_RaceTroll,
 
-		GearSet:     core.GetGearSet("../../ui/mage/gear_sets", "p3_arcane_alliance"),
+		IndividualBuffs: FocusMagicBuffs,
+
+		GearSet:     core.GetGearSet("../../ui/mage/gear_sets", "p3_arcane_horde"),
+		Talents:     ArcaneTalents,
+		Glyphs:      ArcaneGlyphs,
+		Consumes:    FullArcaneConsumes,
+		SpecOptions: core.SpecOptionsCombo{Label: "Arcane", SpecOptions: PlayerOptionsArcane},
+		Rotation:    core.GetAplRotation("../../ui/mage/apls", "arcane"),
+		OtherRotations: []core.RotationCombo{
+			core.GetAplRotation("../../ui/mage/apls", "arcane_aoe"),
+		},
+
+		ItemFilter: ItemFilter,
+	}))
+}
+
+func TestArcanePhase1(t *testing.T) {
+	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
+		Class: proto.Class_ClassMage,
+		Race:  proto.Race_RaceTroll,
+
+		IndividualBuffs: FocusMagicBuffs,
+
+		GearSet:     core.GetGearSet("../../ui/mage/gear_sets", "p1_arcane"),
+		Talents:     ArcaneTalents,
+		Glyphs:      ArcaneGlyphs,
+		Consumes:    FullArcaneConsumes,
+		SpecOptions: core.SpecOptionsCombo{Label: "Arcane", SpecOptions: PlayerOptionsArcane},
+		Rotation:    core.GetAplRotation("../../ui/mage/apls", "arcane"),
+		OtherRotations: []core.RotationCombo{
+			core.GetAplRotation("../../ui/mage/apls", "arcane_aoe"),
+		},
+
+		ItemFilter: ItemFilter,
+	}))
+}
+
+func TestArcanePhase2(t *testing.T) {
+	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
+		Class: proto.Class_ClassMage,
+		Race:  proto.Race_RaceTroll,
+
+		IndividualBuffs: FocusMagicBuffs,
+
+		GearSet:     core.GetGearSet("../../ui/mage/gear_sets", "p2_arcane"),
+		Talents:     ArcaneTalents,
+		Glyphs:      ArcaneGlyphs,
+		Consumes:    FullArcaneConsumes,
+		SpecOptions: core.SpecOptionsCombo{Label: "Arcane", SpecOptions: PlayerOptionsArcane},
+		Rotation:    core.GetAplRotation("../../ui/mage/apls", "arcane"),
+		OtherRotations: []core.RotationCombo{
+			core.GetAplRotation("../../ui/mage/apls", "arcane_aoe"),
+		},
+
+		ItemFilter: ItemFilter,
+	}))
+}
+
+// TestArcane (above) covers phase 3 (p3_arcane_horde).
+
+func TestArcanePhase4(t *testing.T) {
+	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
+		Class: proto.Class_ClassMage,
+		Race:  proto.Race_RaceTroll,
+
+		IndividualBuffs: FocusMagicBuffs,
+
+		GearSet:     core.GetGearSet("../../ui/mage/gear_sets", "p4_arcane_horde"),
 		Talents:     ArcaneTalents,
 		Glyphs:      ArcaneGlyphs,
 		Consumes:    FullArcaneConsumes,
@@ -36,7 +103,74 @@ func TestFire(t *testing.T) {
 		Class: proto.Class_ClassMage,
 		Race:  proto.Race_RaceTroll,
 
-		GearSet:     core.GetGearSet("../../ui/mage/gear_sets", "p3_fire_alliance"),
+		IndividualBuffs: FocusMagicBuffs,
+
+		GearSet:     core.GetGearSet("../../ui/mage/gear_sets", "p3_fire_horde"),
+		Talents:     FireTalents,
+		Glyphs:      FireGlyphs,
+		Consumes:    FullFireConsumes,
+		SpecOptions: core.SpecOptionsCombo{Label: "Fire", SpecOptions: PlayerOptionsFire},
+		Rotation:    core.GetAplRotation("../../ui/mage/apls", "fire"),
+		OtherRotations: []core.RotationCombo{
+			core.GetAplRotation("../../ui/mage/apls", "fire_aoe"),
+		},
+
+		ItemFilter: ItemFilter,
+	}))
+}
+
+func TestFirePhase1(t *testing.T) {
+	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
+		Class: proto.Class_ClassMage,
+		Race:  proto.Race_RaceTroll,
+
+		IndividualBuffs: FocusMagicBuffs,
+
+		GearSet:     core.GetGearSet("../../ui/mage/gear_sets", "p1_fire"),
+		Talents:     FireTalents,
+		Glyphs:      FireGlyphs,
+		Consumes:    FullFireConsumes,
+		SpecOptions: core.SpecOptionsCombo{Label: "Fire", SpecOptions: PlayerOptionsFire},
+		Rotation:    core.GetAplRotation("../../ui/mage/apls", "fire"),
+		OtherRotations: []core.RotationCombo{
+			core.GetAplRotation("../../ui/mage/apls", "fire_aoe"),
+		},
+
+		ItemFilter: ItemFilter,
+	}))
+}
+
+func TestFirePhase2(t *testing.T) {
+	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
+		Class: proto.Class_ClassMage,
+		Race:  proto.Race_RaceTroll,
+
+		IndividualBuffs: FocusMagicBuffs,
+
+		GearSet:     core.GetGearSet("../../ui/mage/gear_sets", "p2_fire"),
+		Talents:     FireTalents,
+		Glyphs:      FireGlyphs,
+		Consumes:    FullFireConsumes,
+		SpecOptions: core.SpecOptionsCombo{Label: "Fire", SpecOptions: PlayerOptionsFire},
+		Rotation:    core.GetAplRotation("../../ui/mage/apls", "fire"),
+		OtherRotations: []core.RotationCombo{
+			core.GetAplRotation("../../ui/mage/apls", "fire_aoe"),
+		},
+
+		ItemFilter: ItemFilter,
+	}))
+}
+
+// TestFire (above) covers phase 3 (p3_fire_horde).
+
+func TestFirePhase4(t *testing.T) {
+	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
+		Class: proto.Class_ClassMage,
+		Race:  proto.Race_RaceTroll,
+
+		IndividualBuffs: FocusMagicBuffs,
+
+		GearSet:     core.GetGearSet("../../ui/mage/gear_sets", "p4_fire_horde"),
 		Talents:     FireTalents,
 		Glyphs:      FireGlyphs,
 		Consumes:    FullFireConsumes,
@@ -55,7 +189,49 @@ func TestFrostFire(t *testing.T) {
 		Class: proto.Class_ClassMage,
 		Race:  proto.Race_RaceTroll,
 
-		GearSet:     core.GetGearSet("../../ui/mage/gear_sets", "p3_ffb_alliance"),
+		IndividualBuffs: FocusMagicBuffs,
+
+		GearSet:     core.GetGearSet("../../ui/mage/gear_sets", "p3_ffb_horde"),
+		Talents:     FrostFireTalents,
+		Glyphs:      FrostFireGlyphs,
+		Consumes:    FullFireConsumes,
+		SpecOptions: core.SpecOptionsCombo{Label: "Fire", SpecOptions: PlayerOptionsFire},
+		Rotation:    core.GetAplRotation("../../ui/mage/apls", "frostfire"),
+
+		ItemFilter: ItemFilter,
+	}))
+}
+
+// Note: there is no p1_ffb gear set, so FrostFire only has phase 2-4 coverage.
+
+func TestFrostFirePhase2(t *testing.T) {
+	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
+		Class: proto.Class_ClassMage,
+		Race:  proto.Race_RaceTroll,
+
+		IndividualBuffs: FocusMagicBuffs,
+
+		GearSet:     core.GetGearSet("../../ui/mage/gear_sets", "p2_ffb"),
+		Talents:     FrostFireTalents,
+		Glyphs:      FrostFireGlyphs,
+		Consumes:    FullFireConsumes,
+		SpecOptions: core.SpecOptionsCombo{Label: "Fire", SpecOptions: PlayerOptionsFire},
+		Rotation:    core.GetAplRotation("../../ui/mage/apls", "frostfire"),
+
+		ItemFilter: ItemFilter,
+	}))
+}
+
+// TestFrostFire (above) covers phase 3 (p3_ffb_horde).
+
+func TestFrostFirePhase4(t *testing.T) {
+	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
+		Class: proto.Class_ClassMage,
+		Race:  proto.Race_RaceTroll,
+
+		IndividualBuffs: FocusMagicBuffs,
+
+		GearSet:     core.GetGearSet("../../ui/mage/gear_sets", "p4_ffb_horde"),
 		Talents:     FrostFireTalents,
 		Glyphs:      FrostFireGlyphs,
 		Consumes:    FullFireConsumes,
@@ -71,7 +247,9 @@ func TestFrost(t *testing.T) {
 		Class: proto.Class_ClassMage,
 		Race:  proto.Race_RaceTroll,
 
-		GearSet:     core.GetGearSet("../../ui/mage/gear_sets", "p3_frost_alliance"),
+		IndividualBuffs: FocusMagicBuffs,
+
+		GearSet:     core.GetGearSet("../../ui/mage/gear_sets", "p3_frost_horde"),
 		Talents:     FrostTalents,
 		Glyphs:      FrostGlyphs,
 		Consumes:    FullFrostConsumes,
@@ -84,6 +262,55 @@ func TestFrost(t *testing.T) {
 		ItemFilter: ItemFilter,
 	}))
 }
+
+func TestFrostPhase1(t *testing.T) {
+	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
+		Class: proto.Class_ClassMage,
+		Race:  proto.Race_RaceTroll,
+
+		IndividualBuffs: FocusMagicBuffs,
+
+		GearSet:     core.GetGearSet("../../ui/mage/gear_sets", "p1_frost"),
+		Talents:     FrostTalents,
+		Glyphs:      FrostGlyphs,
+		Consumes:    FullFrostConsumes,
+		SpecOptions: core.SpecOptionsCombo{Label: "Frost", SpecOptions: PlayerOptionsFrost},
+		Rotation:    core.GetAplRotation("../../ui/mage/apls", "frost"),
+		OtherRotations: []core.RotationCombo{
+			core.GetAplRotation("../../ui/mage/apls", "frost_aoe"),
+		},
+
+		ItemFilter: ItemFilter,
+	}))
+}
+
+func TestFrostPhase2(t *testing.T) {
+	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
+		Class: proto.Class_ClassMage,
+		Race:  proto.Race_RaceTroll,
+
+		IndividualBuffs: FocusMagicBuffs,
+
+		GearSet:     core.GetGearSet("../../ui/mage/gear_sets", "p2_frost"),
+		Talents:     FrostTalents,
+		Glyphs:      FrostGlyphs,
+		Consumes:    FullFrostConsumes,
+		SpecOptions: core.SpecOptionsCombo{Label: "Frost", SpecOptions: PlayerOptionsFrost},
+		Rotation:    core.GetAplRotation("../../ui/mage/apls", "frost"),
+		OtherRotations: []core.RotationCombo{
+			core.GetAplRotation("../../ui/mage/apls", "frost_aoe"),
+		},
+
+		ItemFilter: ItemFilter,
+	}))
+}
+
+// TestFrost (above) covers phase 3 (p3_frost_horde). There is no p4_frost gear set
+// (frost is not a phase-4 spec), so frost has no phase-4 test.
+
+// FocusMagicBuffs adds Focus Magic (3% spell crit) on top of the standard raid buffs. Every mage
+// runs Focus Magic, and the test framework's FullIndividualBuffs omits it, which understated mage DPS.
+var FocusMagicBuffs = core.FullIndividualBuffsWithFocusMagic()
 
 var ItemFilter = core.ItemFilter{
 	WeaponTypes: []proto.WeaponType{
@@ -99,7 +326,7 @@ var ItemFilter = core.ItemFilter{
 }
 
 var ArcaneTalents = "23000513310033015032310250532-03-023303001"
-var FireTalents = "23000503110003-0055030012303331053120301351"
+var FireTalents = "23002303310003-0055030012303330053120300351"
 var FrostFireTalents = "23000503110003-0055030012303331053120301351"
 var FrostTalents = "23000503110003--0533030310233100030152231351"
 var ArcaneGlyphs = &proto.Glyphs{
@@ -148,10 +375,18 @@ var PlayerOptionsArcane = &proto.Player_Mage{
 }
 
 var FullFireConsumes = &proto.Consumes{
+	Flask:           proto.Flask_FlaskOfTheFrostWyrm,
+	Food:            proto.Food_FoodFirecrackerSalmon,
+	DefaultPotion:   proto.Potions_PotionOfSpeed,
+	PrepopPotion:    proto.Potions_PotionOfSpeed,     // pre-pot at -1s, matching the default UI profile
+	DefaultConjured: proto.Conjured_ConjuredFlameCap, // +80 fire spell power on CD; popped via autocastOtherCooldowns
+}
+
+// Flame Cap only buffs fire-school spells, so Frost/Arcane use the same flask/food/potion without it.
+var FullFrostConsumes = &proto.Consumes{
 	Flask:         proto.Flask_FlaskOfTheFrostWyrm,
 	Food:          proto.Food_FoodFirecrackerSalmon,
 	DefaultPotion: proto.Potions_PotionOfSpeed,
 }
-var FullFrostConsumes = FullFireConsumes
 
-var FullArcaneConsumes = FullFireConsumes
+var FullArcaneConsumes = FullFrostConsumes

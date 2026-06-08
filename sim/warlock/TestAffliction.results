@@ -730,6 +730,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestAffliction-Burst-Default"
+ value: {
+  dps: 18935.64066
+  tps: 17239.39072
+ }
+}
+dps_results: {
  key: "TestAffliction-Settings-Orc-p4_affliction-Affliction Warlock-affliction-FullBuffs-LongMultiTarget"
  value: {
   dps: 15246.97085

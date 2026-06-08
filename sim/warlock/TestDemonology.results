@@ -733,6 +733,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestDemonology-Burst-Default"
+ value: {
+  dps: 19852.06705
+  tps: 17546.85536
+ }
+}
+dps_results: {
  key: "TestDemonology-Settings-Orc-p4_demo-Demonology Warlock-demo-FullBuffs-LongMultiTarget"
  value: {
   dps: 16788.42987

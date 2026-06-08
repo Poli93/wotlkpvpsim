@@ -1,0 +1,136 @@
+package core
+
+import (
+	"fmt"
+
+	"github.com/wowsims/wotlk/sim/core/proto"
+)
+
+// ActionSummary holds the per-iteration, duration-normalized metrics for one ability,
+// combined across all of its targets. The formulas mirror the detailed-results UI
+// (see ui/core/proto_utils/sim_result.ts TargetedActionMetrics).
+type ActionSummary struct {
+	Label string
+	DPS   float64
+	TPS   float64
+	DPET  float64 // damage per execute time (damage per cast / cast time)
+	HPS   float64 // healing + shielding per second
+	HPCT  float64 // healing per cast time (healing per cast / cast time)
+	Casts float64
+}
+
+// Metric returns the named metric (dps|tps|dpet|hps|hpct|casts) from a summary, defaulting to DPS.
+func (a ActionSummary) Metric(name string) float64 {
+	switch name {
+	case "tps":
+		return a.TPS
+	case "dpet":
+		return a.DPET
+	case "hps":
+		return a.HPS
+	case "hpct":
+		return a.HPCT
+	case "casts":
+		return a.Casts
+	default:
+		return a.DPS
+	}
+}
+
+// SummarizeActions combines and normalizes every action on the given unit. Actions with no
+// casts, damage, or threat are filtered out. The result is unsorted; callers sort by whichever
+// metric they care about (see ActionSummary.Metric).
+func SummarizeActions(unit *proto.UnitMetrics, iterations int32, duration float64) []ActionSummary {
+	if iterations <= 0 {
+		iterations = 1
+	}
+	if duration <= 0 {
+		duration = 1
+	}
+
+	rows := make([]ActionSummary, 0, len(unit.GetActions()))
+	for _, action := range unit.GetActions() {
+		row := summarizeAction(action, iterations, duration)
+		if row.Casts == 0 && row.DPS == 0 && row.TPS == 0 && row.HPS == 0 {
+			continue
+		}
+		rows = append(rows, row)
+	}
+	return rows
+}
+
+func summarizeAction(action *proto.ActionMetrics, iterations int32, duration float64) ActionSummary {
+	var damage, threat, healing, castTimeMs float64
+	var casts, hitAttempts int32
+	for _, t := range action.GetTargets() {
+		damage += t.GetDamage()
+		threat += t.GetThreat()
+		healing += t.GetHealing() + t.GetShielding()
+		castTimeMs += t.GetCastTimeMs()
+		casts += t.GetCasts()
+		hitAttempts += t.GetMisses() + t.GetDodges() + t.GetParries() +
+			t.GetBlocks() + t.GetGlances() + t.GetCrits() + t.GetHits()
+	}
+
+	iter := float64(iterations)
+	effectiveCasts := float64(casts)
+	if effectiveCasts == 0 {
+		effectiveCasts = float64(hitAttempts)
+	}
+	castsPerIter := effectiveCasts / iter
+
+	row := ActionSummary{
+		Label: ActionLabel(action.GetId()),
+		DPS:   damage / iter / duration,
+		TPS:   threat / iter / duration,
+		HPS:   healing / iter / duration,
+		Casts: castsPerIter,
+	}
+
+	if castsPerIter > 0 {
+		// Per-execute throughput = avg amount per cast / avg cast time (falling back to a 1.5s GCD).
+		avgCastTimeSec := 1.5
+		if avgCastTimeMs := castTimeMs / iter / castsPerIter; avgCastTimeMs > 0 {
+			avgCastTimeSec = avgCastTimeMs / 1000
+		}
+		row.DPET = (damage / iter / castsPerIter) / avgCastTimeSec
+		row.HPCT = (healing / iter / castsPerIter) / avgCastTimeSec
+	}
+	return row
+}
+
+// spellNames maps spell ID -> display name. It is populated from the UI database's spell icons
+// in the 'with_db' build (see database_load.go); without that tag it stays empty and labels fall
+// back to the raw "Spell <id>" form.
+var spellNames = map[int32]string{}
+
+// ActionLabel renders a human-readable label for an ActionID, e.g. "Living Bomb (42833) [tag 1]".
+// Spell and item IDs are resolved to their names when the database is available.
+func ActionLabel(id *proto.ActionID) string {
+	if id == nil {
+		return "(unknown)"
+	}
+	var base string
+	switch {
+	case id.GetSpellId() != 0:
+		if name := spellNames[id.GetSpellId()]; name != "" {
+			base = fmt.Sprintf("%s (%d)", name, id.GetSpellId())
+		} else {
+			base = fmt.Sprintf("Spell %d", id.GetSpellId())
+		}
+	case id.GetItemId() != 0:
+		if item, ok := ItemsByID[id.GetItemId()]; ok && item.Name != "" {
+			base = fmt.Sprintf("%s (%d)", item.Name, id.GetItemId())
+		} else {
+			base = fmt.Sprintf("Item %d", id.GetItemId())
+		}
+	case id.GetOtherId() != proto.OtherAction_OtherActionNone:
+		base = id.GetOtherId().String()
+	default:
+		base = "(none)"
+	}
+	if id.GetTag() != 0 {
+		base = fmt.Sprintf("%s [tag %d]", base, id.GetTag())
+	}
+	return base
+}

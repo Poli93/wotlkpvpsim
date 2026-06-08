@@ -114,6 +114,9 @@ type SettingsCombos struct {
 	SimOptions  *proto.SimOptions
 	IsHealer    bool
 	Cooldowns   *proto.Cooldowns
+
+	// Distance from the target, in yards. Set explicitly by the caller (0 is valid, e.g. melee weaving).
+	DistanceFromTarget float64
 }
 
 func (combos *SettingsCombos) NumTests() int {
@@ -174,7 +177,7 @@ func (combos *SettingsCombos) GetTest(testIdx int) (string, *proto.ComputeStatsR
 				Profession1:        proto.Profession_Engineering,
 				Cooldowns:          combos.Cooldowns,
 				Rotation:           rotationsCombo.Rotation,
-				DistanceFromTarget: 30,
+				DistanceFromTarget: combos.DistanceFromTarget,
 				ReactionTimeMs:     150,
 				ChannelClipDelayMs: 50,
 			}, specOptionsCombo.SpecOptions),
@@ -396,6 +399,15 @@ type SubGenerator struct {
 
 type CombinedTestGenerator struct {
 	subgenerators []SubGenerator
+
+	// phase is the content phase (1-4) this suite's gear set belongs to, 0 if unknown/preraid.
+	// Surfaced to the performance report via ProfilePhase so specreport can filter by phase.
+	phase int
+}
+
+// ProfilePhase reports the content phase of this suite's primary gear set (see SpecProfile.Phase).
+func (generator *CombinedTestGenerator) ProfilePhase() int {
+	return generator.phase
 }
 
 func (generator *CombinedTestGenerator) NumTests() int {
@@ -436,6 +448,14 @@ type CharacterSuiteConfig struct {
 	IsTank          bool
 	InFrontOfTarget bool
 
+	// DistanceFromTarget overrides the default 30-yard ranged distance for the whole suite.
+	// nil keeps the 30-yard default; set core.Ptr(0.0) for melee (e.g. hunter melee-weaving).
+	DistanceFromTarget *float64
+
+	// IndividualBuffs overrides the player's personal buffs for the whole suite. nil keeps
+	// FullIndividualBuffs; set it to enable spec-specific buffs (e.g. Focus Magic for mages).
+	IndividualBuffs *proto.IndividualBuffs
+
 	OtherRaces       []proto.Race
 	OtherGearSets    []GearSetCombo
 	OtherSpecOptions []SpecOptionsCombo
@@ -460,13 +480,23 @@ func FullCharacterTestSuiteGenerator(config CharacterSuiteConfig) TestGenerator 
 	allSpecOptions := append(config.OtherSpecOptions, config.SpecOptions)
 	allRotations := append(config.OtherRotations, config.Rotation)
 
+	distanceFromTarget := 30.0
+	if config.DistanceFromTarget != nil {
+		distanceFromTarget = *config.DistanceFromTarget
+	}
+
+	playerBuffs := FullIndividualBuffs
+	if config.IndividualBuffs != nil {
+		playerBuffs = config.IndividualBuffs
+	}
+
 	defaultPlayer := WithSpec(
 		&proto.Player{
 			Class:         config.Class,
 			Race:          config.Race,
 			Equipment:     config.GearSet.GearSet,
 			Consumes:      config.Consumes,
-			Buffs:         FullIndividualBuffs,
+			Buffs:         playerBuffs,
 			TalentsString: config.Talents,
 			Glyphs:        config.Glyphs,
 			Profession1:   proto.Profession_Engineering,
@@ -474,7 +504,7 @@ func FullCharacterTestSuiteGenerator(config CharacterSuiteConfig) TestGenerator 
 			Cooldowns:     config.Cooldowns,
 
 			InFrontOfTarget:    config.InFrontOfTarget,
-			DistanceFromTarget: 30,
+			DistanceFromTarget: distanceFromTarget,
 			ReactionTimeMs:     150,
 			ChannelClipDelayMs: 50,
 		},
@@ -517,14 +547,15 @@ func FullCharacterTestSuiteGenerator(config CharacterSuiteConfig) TestGenerator 
 							Raid:     FullRaidBuffs,
 							Party:    FullPartyBuffs,
 							Debuffs:  FullDebuffs,
-							Player:   FullIndividualBuffs,
+							Player:   playerBuffs,
 							Consumes: config.Consumes,
 						},
 					},
-					IsHealer:   config.IsHealer,
-					Encounters: MakeDefaultEncounterCombos(),
-					SimOptions: DefaultSimTestOptions,
-					Cooldowns:  config.Cooldowns,
+					IsHealer:           config.IsHealer,
+					Encounters:         MakeDefaultEncounterCombos(),
+					SimOptions:         DefaultSimTestOptions,
+					Cooldowns:          config.Cooldowns,
+					DistanceFromTarget: distanceFromTarget,
 				},
 			},
 			{
@@ -579,6 +610,19 @@ func FullCharacterTestSuiteGenerator(config CharacterSuiteConfig) TestGenerator 
 		})
 	}
 
+	// Short "cooldowns on pull" encounter, used to measure max burst output.
+	generator.subgenerators = append(generator.subgenerators, SubGenerator{
+		name: "Burst",
+		generator: &SingleDpsTestGenerator{
+			Name: "Default",
+			Request: &proto.RaidSimRequest{
+				Raid:       defaultRaid,
+				Encounter:  MakeBurstEncounter(),
+				SimOptions: AverageDefaultSimTestOptions,
+			},
+		},
+	})
+
 	// Add this separately, so it's always last, which makes it easy to find in the
 	// displayed test results.
 	generator.subgenerators = append(generator.subgenerators, SubGenerator{
@@ -593,5 +637,20 @@ func FullCharacterTestSuiteGenerator(config CharacterSuiteConfig) TestGenerator 
 		},
 	})
 
+	generator.phase = parseGearPhase(config.GearSet.Label)
+
 	return generator
+}
+
+// parseGearPhase extracts the content phase from a gear-set label, e.g. "p4_blood" -> 4,
+// "p1" -> 1, "p3_fire_alliance" -> 3. Returns 0 for "preraid" or any unrecognized label.
+func parseGearPhase(label string) int {
+	if len(label) < 2 || label[0] != 'p' || label[1] < '0' || label[1] > '9' {
+		return 0
+	}
+	phase := 0
+	for i := 1; i < len(label) && label[i] >= '0' && label[i] <= '9'; i++ {
+		phase = phase*10 + int(label[i]-'0')
+	}
+	return phase
 }

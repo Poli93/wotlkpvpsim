@@ -888,6 +888,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestMM-Burst-Default"
+ value: {
+  dps: 9397.53676
+  tps: 8277.39133
+ }
+}
+dps_results: {
  key: "TestMM-Settings-Dwarf-p1_mm-Basic-mm-FullBuffs-LongMultiTarget"
  value: {
   dps: 14100.74334

@@ -56,6 +56,12 @@ type Unit struct {
 	// Amount of time following a post-GCD channel tick, to when the next action can be performed.
 	ChannelClipDelay time.Duration
 
+	// Warmane spell-queue state, tracking the previous GCD cast so the next
+	// cast can apply the spell-queue shave (see SpellQueueWindow). Player-only;
+	// these are not used for pets/enemies, which do not have a client to queue.
+	prevCastEndTime  time.Duration // sim.CurrentTime + EffectiveTime of the previous GCD cast
+	prevCastOverhang time.Duration // max(0, castTime - GCD) of the previous GCD cast
+
 	// How far this unit is from its target(s). Measured in yards, this is used
 	// for calculating spell travel time for certain spells.
 	DistanceFromTarget float64
@@ -436,6 +442,8 @@ func (unit *Unit) reset(sim *Simulation, _ Agent) {
 	unit.enabled = true
 	unit.resetCDs(sim)
 	unit.Hardcast.Expires = startingCDTime
+	unit.prevCastEndTime = startingCDTime
+	unit.prevCastOverhang = 0
 	unit.ChanneledDot = nil
 	unit.Metrics.reset()
 	unit.ResetStatDeps()

@@ -62,7 +62,7 @@ func (paladin *Paladin) registerHolyLightSpell() {
 		(1 + .01*float64(priest.Talents.BlessedResilience)) *
 		(1 + .02*float64(priest.Talents.FocusedPower)),*/
 		CritMultiplier:   paladin.DefaultHealingCritMultiplier(),
-		ThreatMultiplier: 1,
+		ThreatMultiplier: 0.5,
 		//ThreatMultiplier: 1 - []float64{0, .07, .14, .20}[priest.Talents.SilentResolve],
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {

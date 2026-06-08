@@ -1,0 +1,1008 @@
+character_stats_results: {
+ key: "TestFeralPhase4Mangleweave-CharacterStats-Default"
+ value: {
+  final_stats: 467.40276
+  final_stats: 2622.4506
+  final_stats: 2568.33654
+  final_stats: 385.33968
+  final_stats: 394.85424
+  final_stats: 500
+  final_stats: 125
+  final_stats: 231
+  final_stats: 1453.66126
+  final_stats: 199
+  final_stats: 0
+  final_stats: 14257.49791
+  final_stats: 231
+  final_stats: 3529.39421
+  final_stats: 199
+  final_stats: 1356
+  final_stats: 207.97496
+  final_stats: 8996.0952
+  final_stats: 0
+  final_stats: 0
+  final_stats: 12277.4012
+  final_stats: 3364.9
+  final_stats: 0
+  final_stats: 0
+  final_stats: 0
+  final_stats: 2480.12734
+  final_stats: 0
+  final_stats: 0
+  final_stats: 33291.2154
+  final_stats: 75
+  final_stats: 75
+  final_stats: 75
+  final_stats: 75
+  final_stats: 130
+  final_stats: 0
+  final_stats: 0
+  final_stats: 0
+  final_stats: 0
+  final_stats: 0
+  final_stats: 0
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-Althor'sAbacus-50359"
+ value: {
+  dps: 13619.63802
+  tps: 14712.69201
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-Althor'sAbacus-50366"
+ value: {
+  dps: 13619.63802
+  tps: 14712.69201
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-AshtongueTalismanofEquilibrium-32486"
+ value: {
+  dps: 13678.10665
+  tps: 14783.81934
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-AustereEarthsiegeDiamond"
+ value: {
+  dps: 13898.6773
+  tps: 15040.49287
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-Bandit'sInsignia-40371"
+ value: {
+  dps: 13851.90175
+  tps: 15015.06048
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-BaubleofTrueBlood-50354"
+ value: {
+  dps: 13619.63802
+  tps: 14711.08158
+  hps: 91.11951
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-BaubleofTrueBlood-50726"
+ value: {
+  dps: 13619.63802
+  tps: 14710.89806
+  hps: 91.11951
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-BeamingEarthsiegeDiamond"
+ value: {
+  dps: 13927.0271
+  tps: 15097.85812
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-BlessedRegaliaofUndeadCleansing"
+ value: {
+  dps: 9481.71154
+  tps: 10366.32883
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-BracingEarthsiegeDiamond"
+ value: {
+  dps: 13898.6773
+  tps: 14740.04274
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-BrutalGladiator'sIdolofResolve-35019"
+ value: {
+  dps: 13917.10934
+  tps: 15025.37101
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-ChaoticSkyflareDiamond"
+ value: {
+  dps: 14304.75022
+  tps: 15547.04405
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-CorpseTongueCoin-50349"
+ value: {
+  dps: 13619.63802
+  tps: 14712.69201
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-CorpseTongueCoin-50352"
+ value: {
+  dps: 13619.63802
+  tps: 14712.69201
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-CorrodedSkeletonKey-50356"
+ value: {
+  dps: 13619.63802
+  tps: 14712.69201
+  hps: 64
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-DarkmoonCard:Berserker!-42989"
+ value: {
+  dps: 13843.58899
+  tps: 15014.2628
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-DarkmoonCard:Death-42990"
+ value: {
+  dps: 13855.49026
+  tps: 15004.60164
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-DarkmoonCard:Greatness-44255"
+ value: {
+  dps: 13861.24584
+  tps: 14985.8132
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-DeadlyGladiator'sIdolofResolve-42588"
+ value: {
+  dps: 13972.84624
+  tps: 15126.83199
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-Death'sChoice-47464"
+ value: {
+  dps: 14280.20534
+  tps: 15507.61685
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-DeathKnight'sAnguish-38212"
+ value: {
+  dps: 13801.50278
+  tps: 14940.03111
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-Deathbringer'sWill-50362"
+ value: {
+  dps: 14167.40857
+  tps: 15202.35261
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-Defender'sCode-40257"
+ value: {
+  dps: 13619.63802
+  tps: 14712.69201
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-DestructiveSkyflareDiamond"
+ value: {
+  dps: 13936.14672
+  tps: 15197.60577
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-DislodgedForeignObject-50348"
+ value: {
+  dps: 13988.45235
+  tps: 15156.26419
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-DislodgedForeignObject-50353"
+ value: {
+  dps: 13960.50602
+  tps: 15129.00944
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-DreamwalkerBattlegear"
+ value: {
+  dps: 10084.06251
+  tps: 10712.67838
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-DreamwalkerGarb"
+ value: {
+  dps: 8851.69644
+  tps: 9671.07007
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-EffulgentSkyflareDiamond"
+ value: {
+  dps: 13898.6773
+  tps: 15040.49287
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-EmberSkyflareDiamond"
+ value: {
+  dps: 13898.6773
+  tps: 15040.46663
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-EnigmaticSkyflareDiamond"
+ value: {
+  dps: 13927.0271
+  tps: 15097.89588
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-EnigmaticStarflareDiamond"
+ value: {
+  dps: 13922.78487
+  tps: 15093.63267
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-EphemeralSnowflake-50260"
+ value: {
+  dps: 13847.41673
+  tps: 14908.25945
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-EssenceofGossamer-37220"
+ value: {
+  dps: 13619.63802
+  tps: 14712.69201
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-EternalEarthsiegeDiamond"
+ value: {
+  dps: 13898.6773
+  tps: 15040.49287
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-ExtractofNecromanticPower-40373"
+ value: {
+  dps: 13821.09676
+  tps: 14995.40753
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-EyeoftheBroodmother-45308"
+ value: {
+  dps: 13800.81265
+  tps: 14942.63728
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-Figurine-SapphireOwl-42413"
+ value: {
+  dps: 13632.22149
+  tps: 14705.75386
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-ForethoughtTalisman-40258"
+ value: {
+  dps: 13619.63802
+  tps: 14712.69201
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-ForgeEmber-37660"
+ value: {
+  dps: 13768.27897
+  tps: 14917.0261
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-ForlornSkyflareDiamond"
+ value: {
+  dps: 13898.6773
+  tps: 15040.49287
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-ForlornStarflareDiamond"
+ value: {
+  dps: 13898.6773
+  tps: 15040.49287
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-FuriousGladiator'sIdolofResolve-42589"
+ value: {
+  dps: 13984.40382
+  tps: 15140.66905
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-FuryoftheFiveFlights-40431"
+ value: {
+  dps: 13898.85071
+  tps: 15068.07053
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-FuturesightRune-38763"
+ value: {
+  dps: 13619.63802
+  tps: 14712.68559
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-Gladiator'sSanctuary"
+ value: {
+  dps: 10425.59716
+  tps: 11318.51976
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-Gladiator'sWildhide"
+ value: {
+  dps: 8878.99734
+  tps: 9547.33479
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-GlowingTwilightScale-54573"
+ value: {
+  dps: 13619.63802
+  tps: 14712.69201
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-GlowingTwilightScale-54589"
+ value: {
+  dps: 13619.63802
+  tps: 14712.69201
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-GnomishLightningGenerator-41121"
+ value: {
+  dps: 13832.5864
+  tps: 14973.56901
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-HatefulGladiator'sIdolofResolve-42587"
+ value: {
+  dps: 13943.76215
+  tps: 15062.17192
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-Heartpierce-49982"
+ value: {
+  dps: 14491.76317
+  tps: 15529.82997
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-Heartpierce-50641"
+ value: {
+  dps: 14490.88865
+  tps: 15439.24964
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-IdolofLunarFury-47670"
+ value: {
+  dps: 13917.10934
+  tps: 15025.37101
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-IdolofMutilation-47668"
+ value: {
+  dps: 14200.19812
+  tps: 15406.53577
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-IdoloftheCorruptor-45509"
+ value: {
+  dps: 14005.35667
+  tps: 15193.01202
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-IdoloftheLunarEclipse-50457"
+ value: {
+  dps: 13917.10934
+  tps: 15025.37101
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-IdoloftheRavenGoddess-32387"
+ value: {
+  dps: 13982.05124
+  tps: 15093.92581
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-IdoloftheUnseenMoon-33510"
+ value: {
+  dps: 13917.10934
+  tps: 15025.37101
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-IdoloftheWhiteStag-32257"
+ value: {
+  dps: 13980.10396
+  tps: 15132.72451
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-IllustrationoftheDragonSoul-40432"
+ value: {
+  dps: 13619.63802
+  tps: 14712.69201
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-ImpassiveSkyflareDiamond"
+ value: {
+  dps: 13927.0271
+  tps: 15097.89588
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-ImpassiveStarflareDiamond"
+ value: {
+  dps: 13922.78487
+  tps: 15093.63267
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-IncisorFragment-37723"
+ value: {
+  dps: 13779.64928
+  tps: 14831.38978
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-InsightfulEarthsiegeDiamond"
+ value: {
+  dps: 13898.6773
+  tps: 15041.63599
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-InvigoratingEarthsiegeDiamond"
+ value: {
+  dps: 13932.71331
+  tps: 15125.72258
+  hps: 20.23333
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-LasherweaveBattlegear"
+ value: {
+  dps: 12986.5246
+  tps: 14113.49861
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-LasherweaveRegalia"
+ value: {
+  dps: 9493.68995
+  tps: 10322.69791
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-LastWord-50179"
+ value: {
+  dps: 14516.56883
+  tps: 15703.45317
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-LastWord-50708"
+ value: {
+  dps: 14548.39599
+  tps: 15738.65184
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-Lavanthor'sTalisman-37872"
+ value: {
+  dps: 13619.63802
+  tps: 14712.69201
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-MajesticDragonFigurine-40430"
+ value: {
+  dps: 13619.63802
+  tps: 14712.59413
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-Malfurion'sBattlegear"
+ value: {
+  dps: 10555.70854
+  tps: 11381.37188
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-Malfurion'sRegalia"
+ value: {
+  dps: 8791.72086
+  tps: 9625.81524
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-MeteoriteWhetstone-37390"
+ value: {
+  dps: 13905.97738
+  tps: 14898.13343
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-NevermeltingIceCrystal-50259"
+ value: {
+  dps: 13827.39578
+  tps: 14802.34692
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-Nibelung-49992"
+ value: {
+  dps: 14305.86803
+  tps: 15520.22446
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-Nibelung-50648"
+ value: {
+  dps: 14305.86803
+  tps: 15520.18945
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-NightsongBattlegear"
+ value: {
+  dps: 10398.35586
+  tps: 11112.37871
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-NightsongGarb"
+ value: {
+  dps: 8622.78635
+  tps: 9420.16925
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-OfferingofSacrifice-37638"
+ value: {
+  dps: 13619.63802
+  tps: 14712.69201
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-PersistentEarthshatterDiamond"
+ value: {
+  dps: 13922.40855
+  tps: 15166.57087
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-PersistentEarthsiegeDiamond"
+ value: {
+  dps: 13932.71331
+  tps: 15125.72258
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-PetrifiedScarab-21685"
+ value: {
+  dps: 13619.63802
+  tps: 14712.69201
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-PetrifiedTwilightScale-54571"
+ value: {
+  dps: 13619.63802
+  tps: 14712.69201
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-PetrifiedTwilightScale-54591"
+ value: {
+  dps: 13619.63802
+  tps: 14712.69201
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-PowerfulEarthshatterDiamond"
+ value: {
+  dps: 13898.6773
+  tps: 15040.49287
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-PowerfulEarthsiegeDiamond"
+ value: {
+  dps: 13898.6773
+  tps: 15040.49287
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-PurifiedShardoftheGods"
+ value: {
+  dps: 13619.63802
+  tps: 14712.69201
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-ReignoftheDead-47316"
+ value: {
+  dps: 13619.63802
+  tps: 14712.69201
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-ReignoftheDead-47477"
+ value: {
+  dps: 13619.63802
+  tps: 14712.69201
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-RelentlessEarthsiegeDiamond"
+ value: {
+  dps: 14305.86803
+  tps: 15520.78876
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-RelentlessGladiator'sIdolofResolve-42591"
+ value: {
+  dps: 13997.88778
+  tps: 15156.81612
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-RevitalizingSkyflareDiamond"
+ value: {
+  dps: 13898.6773
+  tps: 15040.22283
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-RuneofRepulsion-40372"
+ value: {
+  dps: 13619.63802
+  tps: 14712.69201
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-SavageGladiator'sIdolofResolve-42574"
+ value: {
+  dps: 13940.74485
+  tps: 15058.00578
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-SealofthePantheon-36993"
+ value: {
+  dps: 13619.63802
+  tps: 14712.69201
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-ShinyShardoftheGods"
+ value: {
+  dps: 13619.63802
+  tps: 14710.70976
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-Sindragosa'sFlawlessFang-50361"
+ value: {
+  dps: 13619.63802
+  tps: 14712.69201
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-SliverofPureIce-50339"
+ value: {
+  dps: 13619.63802
+  tps: 14712.99053
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-SliverofPureIce-50346"
+ value: {
+  dps: 13619.63802
+  tps: 14712.99053
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-SoulPreserver-37111"
+ value: {
+  dps: 13619.63802
+  tps: 14712.69201
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-SouloftheDead-40382"
+ value: {
+  dps: 13819.62762
+  tps: 14965.68627
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-SparkofLife-37657"
+ value: {
+  dps: 13792.7496
+  tps: 14859.00364
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-SphereofRedDragon'sBlood-37166"
+ value: {
+  dps: 13900.22074
+  tps: 15016.87624
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-StormshroudArmor"
+ value: {
+  dps: 9596.32289
+  tps: 10120.67566
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-SwiftSkyflareDiamond"
+ value: {
+  dps: 13932.71331
+  tps: 15125.72258
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-SwiftStarflareDiamond"
+ value: {
+  dps: 13922.40855
+  tps: 15166.57087
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-SwiftWindfireDiamond"
+ value: {
+  dps: 13910.21218
+  tps: 15153.00846
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-TalismanofTrollDivinity-37734"
+ value: {
+  dps: 13619.63802
+  tps: 14712.64958
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-TearsoftheVanquished-47215"
+ value: {
+  dps: 13619.63802
+  tps: 14712.25118
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-TheGeneral'sHeart-45507"
+ value: {
+  dps: 13619.63802
+  tps: 14712.69201
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-ThunderheartHarness"
+ value: {
+  dps: 8019.55228
+  tps: 8795.55435
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-ThunderheartRegalia"
+ value: {
+  dps: 7110.43073
+  tps: 7724.63779
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-ThunderingSkyflareDiamond"
+ value: {
+  dps: 13946.65833
+  tps: 14883.14907
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-TinyAbominationinaJar-50351"
+ value: {
+  dps: 13846.84696
+  tps: 15015.11068
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-TinyAbominationinaJar-50706"
+ value: {
+  dps: 13966.13603
+  tps: 15083.37024
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-TirelessSkyflareDiamond"
+ value: {
+  dps: 13898.6773
+  tps: 15040.49287
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-TirelessStarflareDiamond"
+ value: {
+  dps: 13898.6773
+  tps: 15040.49287
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-TomeofArcanePhenomena-36972"
+ value: {
+  dps: 13778.97688
+  tps: 15015.89604
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-TrenchantEarthshatterDiamond"
+ value: {
+  dps: 13898.6773
+  tps: 15040.49287
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-TrenchantEarthsiegeDiamond"
+ value: {
+  dps: 13898.6773
+  tps: 15040.49287
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-UndeadSlayer'sBlessedArmor"
+ value: {
+  dps: 9838.92896
+  tps: 10681.33646
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-Val'anyr,HammerofAncientKings-46017"
+ value: {
+  dps: 9709.96108
+  tps: 10318.77268
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-VengefulGladiator'sIdolofResolve-33947"
+ value: {
+  dps: 13917.10934
+  tps: 15025.37101
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-WingedTalisman-37844"
+ value: {
+  dps: 13617.51774
+  tps: 14647.96606
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-WrathfulGladiator'sDragonhideGloves-51426"
+ value: {
+  dps: 13588.5134
+  tps: 14542.27063
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-AllItems-WrathfulGladiator'sIdolofResolve-51429"
+ value: {
+  dps: 14013.29801
+  tps: 15175.26991
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-Average-Default"
+ value: {
+  dps: 14294.52279
+  tps: 15319.5707
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-Burst-Default"
+ value: {
+  dps: 22823.56484
+  tps: 16204.73103
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-Settings-Tauren-p4-Mangleweave-default-FullBuffs-LongMultiTarget"
+ value: {
+  dps: 14305.86803
+  tps: 15863.34016
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-Settings-Tauren-p4-Mangleweave-default-FullBuffs-LongSingleTarget"
+ value: {
+  dps: 14305.86803
+  tps: 15520.78876
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-Settings-Tauren-p4-Mangleweave-default-FullBuffs-ShortSingleTarget"
+ value: {
+  dps: 16890.09122
+  tps: 16064.96066
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-Settings-Tauren-p4-Mangleweave-default-NoBuffs-LongMultiTarget"
+ value: {
+  dps: 8681.10215
+  tps: 8083.00479
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-Settings-Tauren-p4-Mangleweave-default-NoBuffs-LongSingleTarget"
+ value: {
+  dps: 8681.10215
+  tps: 8003.64812
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-Settings-Tauren-p4-Mangleweave-default-NoBuffs-ShortSingleTarget"
+ value: {
+  dps: 9851.44229
+  tps: 9533.07014
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4Mangleweave-SwitchInFrontOfTarget-Default"
+ value: {
+  dps: 11571.13085
+  tps: 12695.53258
+ }
+}

@@ -1,0 +1,148 @@
+{
+  "settings": {
+    "iterations": 3000,
+    "phase": 5,
+    "showDamageMetrics": true,
+    "faction": "Alliance",
+    "filters": {
+      "oneHandedWeapons": true,
+      "twoHandedWeapons": true
+    }
+  },
+  "raidBuffs": {
+    "giftOfTheWild": "TristateEffectImproved",
+    "arcaneBrilliance": true,
+    "divineSpirit": true,
+    "demonicPactSp": 500,
+    "swiftRetribution": true,
+    "moonkinAura": "TristateEffectImproved",
+    "wrathOfAirTotem": true,
+    "sanctifiedRetribution": true,
+    "manaSpringTotem": "TristateEffectImproved",
+    "bloodlust": true
+  },
+  "debuffs": {
+    "judgementOfWisdom": true,
+    "misery": true,
+    "ebonPlaguebringer": true,
+    "heartOfTheCrusader": true,
+    "shadowMastery": true
+  },
+  "partyBuffs": {
+    "manaTideTotems": 1
+  },
+  "player": {
+    "name": "Player",
+    "race": "RaceTroll",
+    "class": "ClassMage",
+    "equipment": {
+      "items": [
+        {"id":51281,"enchant":3820,"gems":[41285,40133]},
+        {"id":50724,"gems":[40133]},
+        {"id":51284,"enchant":3810,"gems":[40152]},
+        {"id":50628,"enchant":3722,"gems":[40152]},
+        {"id":50629,"enchant":3832,"gems":[40113,40133,40152]},
+        {"id":50651,"enchant":2332,"gems":[40152,0]},
+        {"id":51280,"enchant":3604,"gems":[40133,0]},
+        {"id":50613,"enchant":3601,"gems":[40133,40113,40113]},
+        {"id":51282,"enchant":3872,"gems":[40133,40152]},
+        {"id":50699,"enchant":3606,"gems":[40133,40113]},
+        {"id":50664,"gems":[40133]},
+        {"id":50398,"gems":[40152]},
+        {"id":50365},
+        {"id":50348},
+        {"id":50732,"enchant":3834,"gems":[40113]},
+        {"id":50719},
+        {"id":50684,"gems":[40152]}
+      ]
+    },
+    "consumes": {
+      "flask": "FlaskOfTheFrostWyrm",
+      "food": "FoodFirecrackerSalmon",
+      "defaultPotion": "PotionOfSpeed",
+      "prepopPotion": "PotionOfSpeed",
+      "defaultConjured": "ConjuredFlameCap"
+    },
+    "bonusStats": {
+      "stats": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+      "pseudoStats": [0,0,0,0,0,0,0]
+    },
+    "itemSwap": {
+    },
+    "buffs": {
+      "blessingOfKings": true,
+      "blessingOfWisdom": "TristateEffectImproved",
+      "vampiricTouch": true,
+      "focusMagic": true
+    },
+    "mage": {
+      "options": {
+        "armor": "MoltenArmor",
+        "focusMagicPercentUptime": 99,
+        "focusMagicTarget": {
+        }
+      }
+    },
+    "talentsString": "23002303310003-0055030012303330053120300351",
+    "glyphs": {
+      "major1": 42739,
+      "major2": 42751,
+      "major3": 45737,
+      "minor1": 43339,
+      "minor2": 43364
+    },
+    "profession1": "Engineering",
+    "profession2": "Tailoring",
+    "cooldowns": {
+    },
+    "rotation": {
+      "type": "TypeAPL",
+      "prepullActions": [
+        {"action":{"castSpell":{"spellId":{"spellId":55342}}},"doAtValue":{"const":{"val":"-2s"}}},
+        {"action":{"castSpell":{"spellId":{"otherId":"OtherActionPotion"}}},"doAtValue":{"const":{"val":"-1s"}}}
+      ],
+      "priorityList": [
+        {"action":{"autocastOtherCooldowns":{}}},
+        {"action":{"condition":{"auraShouldRefresh":{"auraId":{"spellId":12873},"maxOverlap":{"const":{"val":"4s"}}}},"castSpell":{"spellId":{"spellId":42859}}}},
+        {"action":{"condition":{"auraIsActiveWithReactionTime":{"auraId":{"spellId":44448}}},"castSpell":{"spellId":{"spellId":42891}}}},
+        {"action":{"condition":{"and":{"vals":[{"cmp":{"op":"OpGt","lhs":{"remainingTime":{}},"rhs":{"const":{"val":"12s"}}}}]}},"multidot":{"spellId":{"spellId":55360},"maxDots":10,"maxOverlap":{"const":{"val":"0ms"}}}}},
+        {"action":{"condition":{"cmp":{"op":"OpLe","lhs":{"remainingTime":{}},"rhs":{"spellCastTime":{"spellId":{"spellId":42859}}}}},"castSpell":{"spellId":{"spellId":42873}}}},
+        {"action":{"condition":{"cmp":{"op":"OpLe","lhs":{"remainingTime":{}},"rhs":{"const":{"val":"4s"}}}},"castSpell":{"spellId":{"spellId":42859}}}},
+        {"action":{"castSpell":{"spellId":{"spellId":42833}}}}
+      ]
+    },
+    "reactionTimeMs": 200,
+    "distanceFromTarget": 20,
+    "healingModel": {
+    },
+    "nibelungAverageCasts": 11
+  },
+  "encounter": {
+    "duration": 180,
+    "durationVariation": 5,
+    "executeProportion20": 0.2,
+    "executeProportion25": 0.25,
+    "executeProportion35": 0.35,
+    "targets": [
+      {
+        "level": 83,
+        "mobType": "MobTypeGiant",
+        "stats": [0,0,0,0,0,0,0,0,0,0,0,805,0,0,0,0,0,0,0,0,10643,0,0,0,76,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+        "minBaseDamage": 65000,
+        "swingSpeed": 1.5
+      }
+    ]
+  },
+  "epWeightsStats": {
+    "stats": [0,0,0,0.48,0.42,1,0.09,0.38,0.58,0.94,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    "pseudoStats": [0,0,0,0,0,0,0]
+  },
+  "epRatios": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0
+  ]
+}

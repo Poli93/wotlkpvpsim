@@ -807,6 +807,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestHoly-Burst-Default"
+ value: {
+  tps: 112.79293
+  hps: 5484.68636
+ }
+}
+dps_results: {
  key: "TestHoly-Settings-Undead-p1_holy-Holy-holy-FullBuffs-LongMultiTarget"
  value: {
   tps: 760.68654

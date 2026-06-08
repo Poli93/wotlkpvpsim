@@ -825,6 +825,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestBlood-Burst-Default"
+ value: {
+  dps: 18455.2674
+  tps: 7710.32694
+ }
+}
+dps_results: {
  key: "TestBlood-Settings-Human-p3_blood-Basic-blood_dps-FullBuffs-LongMultiTarget"
  value: {
   dps: 27544.90042

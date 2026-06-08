@@ -1,0 +1,160 @@
+{
+  "settings": {
+    "iterations": 3000,
+    "phase": 5,
+    "showDamageMetrics": true,
+    "faction": "Alliance",
+    "filters": {
+      "oneHandedWeapons": true,
+      "twoHandedWeapons": true
+    }
+  },
+  "raidBuffs": {
+    "giftOfTheWild": "TristateEffectImproved",
+    "arcaneBrilliance": true,
+    "divineSpirit": true,
+    "battleShout": "TristateEffectImproved",
+    "leaderOfThePack": "TristateEffectImproved",
+    "totemOfWrath": true,
+    "demonicPactSp": 500,
+    "moonkinAura": "TristateEffectImproved",
+    "wrathOfAirTotem": true,
+    "sanctifiedRetribution": true
+  },
+  "debuffs": {
+    "judgementOfWisdom": true,
+    "misery": true,
+    "faerieFire": "TristateEffectImproved",
+    "curseOfElements": true,
+    "totemOfWrath": true,
+    "shadowMastery": true,
+    "bloodFrenzy": true,
+    "sunderArmor": true,
+    "curseOfWeakness": "TristateEffectRegular"
+  },
+  "partyBuffs": {
+  },
+  "player": {
+    "name": "Player",
+    "race": "RaceOrc",
+    "class": "ClassShaman",
+    "equipment": {
+      "items": [
+        {"id":51242,"enchant":3817,"gems":[41398,40118]},
+        {"id":51890,"gems":[40118]},
+        {"id":51240,"enchant":3808,"gems":[40128]},
+        {"id":50653,"enchant":3831,"gems":[40128]},
+        {"id":51244,"enchant":3832,"gems":[40118,49110]},
+        {"id":51914,"enchant":3845,"gems":[40118,0]},
+        {"id":50619,"enchant":3604,"gems":[40128,40159,0]},
+        {"id":50993,"gems":[42150,42150,42150]},
+        {"id":51241,"enchant":3823,"gems":[40118,40159]},
+        {"id":50711,"enchant":3606,"gems":[40128,40128]},
+        {"id":50604,"gems":[40128]},
+        {"id":50402,"gems":[40128]},
+        {"id":50355},
+        {"id":50343},
+        {"id":50692,"enchant":3789,"gems":[40128]},
+        {"id":50710,"enchant":3789,"gems":[40128]},
+        {"id":50458}
+      ]
+    },
+    "consumes": {
+      "flask": "FlaskOfEndlessRage",
+      "food": "FoodFishFeast",
+      "defaultPotion": "PotionOfSpeed"
+    },
+    "bonusStats": {
+      "stats": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+      "pseudoStats": [0,0,0,0,0,0,0]
+    },
+    "itemSwap": {
+    },
+    "buffs": {
+      "blessingOfKings": true,
+      "blessingOfWisdom": "TristateEffectImproved",
+      "blessingOfMight": "TristateEffectImproved",
+      "judgementsOfTheWise": true
+    },
+    "enhancementShaman": {
+      "options": {
+        "shield": "LightningShield",
+        "syncType": "Auto",
+        "imbueMh": "WindfuryWeapon",
+        "imbueOh": "FlametongueWeapon",
+        "totems": {
+          "earth": "StrengthOfEarthTotem",
+          "air": "WindfuryTotem",
+          "fire": "MagmaTotem",
+          "water": "ManaSpringTotem",
+          "useFireElemental": true
+        }
+      }
+    },
+    "talentsString": "053030152-30405003105021333031131031051",
+    "glyphs": {
+      "major1": 41530,
+      "major2": 41532,
+      "major3": 45771
+    },
+    "profession1": "Engineering",
+    "profession2": "Jewelcrafting",
+    "cooldowns": {
+    },
+    "rotation": {
+      "type": "TypeAPL",
+      "prepullActions": [
+        {"action":{"castSpell":{"spellId":{"spellId":66842}}},"doAtValue":{"const":{"val":"-3s"}}},
+        {"action":{"castSpell":{"spellId":{"otherId":"OtherActionPotion"}}},"doAtValue":{"const":{"val":"-1s"}}}
+      ],
+      "priorityList": [
+        {"action":{"castSpell":{"spellId":{"spellId":51533}}}},
+        {"action":{"castSpell":{"spellId":{"spellId":2825,"tag":-1}}}},
+        {"action":{"castSpell":{"spellId":{"spellId":2825}}}},
+        {"action":{"autocastOtherCooldowns":{}}},
+        {"action":{"condition":{"cmp":{"op":"OpEq","lhs":{"auraNumStacks":{"auraId":{"spellId":53817}}},"rhs":{"const":{"val":"5"}}}},"castSpell":{"spellId":{"spellId":49238}}}},
+        {"action":{"condition":{"and":{"vals":[{"cmp":{"op":"OpGe","lhs":{"auraNumStacks":{"auraId":{"spellId":53817}}},"rhs":{"const":{"val":"3"}}}},{"cmp":{"op":"OpLt","lhs":{"math":{"op":"OpAdd","lhs":{"const":{"val":"300ms"}},"rhs":{"spellCastTime":{"spellId":{"spellId":49238}}}}},"rhs":{"autoTimeToNext":{}}}}]}},"castSpell":{"spellId":{"spellId":49238}}}},
+        {"action":{"castSpell":{"spellId":{"spellId":17364}}}},
+        {"action":{"condition":{"cmp":{"op":"OpLe","lhs":{"dotRemainingTime":{"spellId":{"spellId":49233}}},"rhs":{"const":{"val":"0s"}}}},"castSpell":{"spellId":{"spellId":49233}}}},
+        {"action":{"castSpell":{"spellId":{"spellId":49231}}}},
+        {"action":{"condition":{"cmp":{"op":"OpLt","lhs":{"totemRemainingTime":{"totemType":"Water"}},"rhs":{"const":{"val":"20s"}}}},"castSpell":{"spellId":{"spellId":66842}}}},
+        {"action":{"condition":{"and":{"vals":[{"cmp":{"op":"OpLe","lhs":{"dotRemainingTime":{"spellId":{"spellId":58734}}},"rhs":{"const":{"val":"100ms"}}}},{"not":{"val":{"auraIsActive":{"auraId":{"spellId":2894}}}}}]}},"castSpell":{"spellId":{"spellId":58734}}}},
+        {"action":{"castSpell":{"spellId":{"spellId":61657}}}},
+        {"action":{"condition":{"not":{"val":{"auraIsActive":{"auraId":{"spellId":49281}}}}},"castSpell":{"spellId":{"spellId":49281}}}},
+        {"action":{"castSpell":{"spellId":{"spellId":60103}}}}
+      ]
+    },
+    "reactionTimeMs": 200,
+    "healingModel": {
+    },
+    "nibelungAverageCasts": 11
+  },
+  "encounter": {
+    "duration": 180,
+    "durationVariation": 5,
+    "executeProportion20": 0.2,
+    "executeProportion25": 0.25,
+    "executeProportion35": 0.35,
+    "targets": [
+      {
+        "level": 83,
+        "mobType": "MobTypeGiant",
+        "stats": [0,0,0,0,0,0,0,0,0,0,0,805,0,0,0,0,0,0,0,0,10643,0,0,0,76,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+        "minBaseDamage": 65000,
+        "swingSpeed": 1.5
+      }
+    ]
+  },
+  "epWeightsStats": {
+    "stats": [1.1,1.59,0,1.48,0,1.13,0,0,0.91,0.37,0,1,1.38,0.81,1.61,0.48,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    "pseudoStats": [5.21,2.21,0,0,0,0,0]
+  },
+  "epRatios": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0
+  ]
+}

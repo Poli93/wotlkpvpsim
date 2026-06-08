@@ -138,6 +138,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecRestorationShaman, {
 			Presets.TankHealingTalents,
 		],
 		rotations: [
+			Presets.ROTATION_DEFAULT,
 		],
 		// Preset gear configurations that the user can quickly select.
 		gear: [
@@ -150,7 +151,8 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecRestorationShaman, {
 	},
 
 	autoRotation: (_player: Player<Spec.SpecRestorationShaman>): APLRotation => {
-		return APLRotation.create();
+		//return APLRotation.create();
+		return Presets.ROTATION_DEFAULT.rotation.rotation!;
 	},
 
 	raidSimPresets: [

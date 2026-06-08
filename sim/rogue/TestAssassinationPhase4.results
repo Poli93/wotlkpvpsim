@@ -1,0 +1,2142 @@
+character_stats_results: {
+ key: "TestAssassinationPhase4-CharacterStats-Default"
+ value: {
+  final_stats: 398.2
+  final_stats: 2528.9
+  final_stats: 2419.45
+  final_stats: 191.4
+  final_stats: 246.994
+  final_stats: 500
+  final_stats: 109
+  final_stats: 543.15997
+  final_stats: 1378.52994
+  final_stats: 411
+  final_stats: 0
+  final_stats: 7674.81
+  final_stats: 575.94994
+  final_stats: 3125.33537
+  final_stats: 411
+  final_stats: 467
+  final_stats: 212
+  final_stats: 0
+  final_stats: 0
+  final_stats: 0
+  final_stats: 12093.3
+  final_stats: 4301
+  final_stats: 0
+  final_stats: 0
+  final_stats: 0
+  final_stats: 0
+  final_stats: 0
+  final_stats: 0
+  final_stats: 31618.5
+  final_stats: 75
+  final_stats: 75
+  final_stats: 75
+  final_stats: 75
+  final_stats: 130
+  final_stats: 0
+  final_stats: 0
+  final_stats: 0
+  final_stats: 0
+  final_stats: 0
+  final_stats: 0
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-Althor'sAbacus-50359"
+ value: {
+  dps: 12001.14848
+  tps: 8520.81542
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-Althor'sAbacus-50366"
+ value: {
+  dps: 12001.14848
+  tps: 8520.81542
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-AshtongueTalismanofLethality-32492"
+ value: {
+  dps: 12024.61143
+  tps: 8537.47412
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-AustereEarthsiegeDiamond"
+ value: {
+  dps: 12535.60131
+  tps: 8900.27693
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-Bandit'sInsignia-40371"
+ value: {
+  dps: 12259.65466
+  tps: 8704.35481
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-BaubleofTrueBlood-50354"
+ value: {
+  dps: 12001.21108
+  tps: 8520.85987
+  hps: 92.0505
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-BaubleofTrueBlood-50726"
+ value: {
+  dps: 12001.21108
+  tps: 8520.85987
+  hps: 92.0505
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-BeamingEarthsiegeDiamond"
+ value: {
+  dps: 12569.98617
+  tps: 8924.69018
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-BlackBruise-50035"
+ value: {
+  dps: 11786.28956
+  tps: 8368.26559
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-BlackBruise-50692"
+ value: {
+  dps: 11907.73329
+  tps: 8454.49063
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-BlessedRegaliaofUndeadCleansing"
+ value: {
+  dps: 7823.54018
+  tps: 5554.71353
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-BonescytheBattlegear"
+ value: {
+  dps: 9020.48677
+  tps: 6404.54561
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-BracingEarthsiegeDiamond"
+ value: {
+  dps: 12535.60131
+  tps: 8722.27139
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-ChaoticSkyflareDiamond"
+ value: {
+  dps: 12841.4259
+  tps: 9117.41239
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-CorpseTongueCoin-50349"
+ value: {
+  dps: 12001.14848
+  tps: 8520.81542
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-CorpseTongueCoin-50352"
+ value: {
+  dps: 12001.14848
+  tps: 8520.81542
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-CorrodedSkeletonKey-50356"
+ value: {
+  dps: 12001.14848
+  tps: 8520.81542
+  hps: 64
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-DarkmoonCard:Berserker!-42989"
+ value: {
+  dps: 12080.40448
+  tps: 8577.08718
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-DarkmoonCard:Death-42990"
+ value: {
+  dps: 12142.95031
+  tps: 8621.49472
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-DarkmoonCard:Greatness-44255"
+ value: {
+  dps: 12155.84936
+  tps: 8630.65305
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-Death'sChoice-47464"
+ value: {
+  dps: 12593.60409
+  tps: 8941.45891
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-DeathKnight'sAnguish-38212"
+ value: {
+  dps: 12094.8579
+  tps: 8587.34911
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-Deathbringer'sWill-50362"
+ value: {
+  dps: 12659.04384
+  tps: 8987.92113
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-Deathbringer'sWill-50363"
+ value: {
+  dps: 12672.85648
+  tps: 8997.7281
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-Defender'sCode-40257"
+ value: {
+  dps: 12001.14848
+  tps: 8520.81542
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-DestructiveSkyflareDiamond"
+ value: {
+  dps: 12589.62024
+  tps: 8938.63037
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-DislodgedForeignObject-50348"
+ value: {
+  dps: 12387.5003
+  tps: 8795.12522
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-DislodgedForeignObject-50353"
+ value: {
+  dps: 12301.46992
+  tps: 8734.04364
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-EffulgentSkyflareDiamond"
+ value: {
+  dps: 12535.60131
+  tps: 8900.27693
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-EmberSkyflareDiamond"
+ value: {
+  dps: 12535.60131
+  tps: 8900.27693
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-EnigmaticSkyflareDiamond"
+ value: {
+  dps: 12569.98617
+  tps: 8924.69018
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-EnigmaticStarflareDiamond"
+ value: {
+  dps: 12557.39027
+  tps: 8915.74709
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-EphemeralSnowflake-50260"
+ value: {
+  dps: 12232.18801
+  tps: 8684.85349
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-EssenceofGossamer-37220"
+ value: {
+  dps: 12001.14848
+  tps: 8520.81542
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-EternalEarthsiegeDiamond"
+ value: {
+  dps: 12535.60131
+  tps: 8900.27693
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-ExtractofNecromanticPower-40373"
+ value: {
+  dps: 12139.5843
+  tps: 8619.10486
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-EyeoftheBroodmother-45308"
+ value: {
+  dps: 12083.47007
+  tps: 8579.26375
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-Figurine-SapphireOwl-42413"
+ value: {
+  dps: 12001.14848
+  tps: 8520.81542
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-ForethoughtTalisman-40258"
+ value: {
+  dps: 12001.14848
+  tps: 8520.81542
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-ForgeEmber-37660"
+ value: {
+  dps: 12089.55309
+  tps: 8583.58269
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-ForlornSkyflareDiamond"
+ value: {
+  dps: 12535.60131
+  tps: 8900.27693
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-ForlornStarflareDiamond"
+ value: {
+  dps: 12535.60131
+  tps: 8900.27693
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-FuryoftheFiveFlights-40431"
+ value: {
+  dps: 12336.52772
+  tps: 8758.93468
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-FuturesightRune-38763"
+ value: {
+  dps: 12001.14848
+  tps: 8520.81542
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-Gladiator'sVestments"
+ value: {
+  dps: 8996.09493
+  tps: 6387.2274
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-GlowingTwilightScale-54573"
+ value: {
+  dps: 12001.14848
+  tps: 8520.81542
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-GlowingTwilightScale-54589"
+ value: {
+  dps: 12001.14848
+  tps: 8520.81542
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-GnomishLightningGenerator-41121"
+ value: {
+  dps: 12151.58
+  tps: 8627.6218
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-Heartpierce-49982"
+ value: {
+  dps: 12822.44249
+  tps: 9103.93417
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-Heartpierce-50641"
+ value: {
+  dps: 12822.44249
+  tps: 9103.93417
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-IllustrationoftheDragonSoul-40432"
+ value: {
+  dps: 12001.14848
+  tps: 8520.81542
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-ImpassiveSkyflareDiamond"
+ value: {
+  dps: 12569.98617
+  tps: 8924.69018
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-ImpassiveStarflareDiamond"
+ value: {
+  dps: 12557.39027
+  tps: 8915.74709
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-IncisorFragment-37723"
+ value: {
+  dps: 12265.01918
+  tps: 8708.16362
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-InsightfulEarthsiegeDiamond"
+ value: {
+  dps: 12535.60131
+  tps: 8900.27693
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-InvigoratingEarthsiegeDiamond"
+ value: {
+  dps: 12581.98846
+  tps: 8933.21181
+  hps: 16.54701
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-Lavanthor'sTalisman-37872"
+ value: {
+  dps: 12001.14848
+  tps: 8520.81542
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-MajesticDragonFigurine-40430"
+ value: {
+  dps: 12001.14848
+  tps: 8520.81542
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-MeteoriteWhetstone-37390"
+ value: {
+  dps: 12293.93691
+  tps: 8728.6952
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-NevermeltingIceCrystal-50259"
+ value: {
+  dps: 12002.87611
+  tps: 8522.04204
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-OfferingofSacrifice-37638"
+ value: {
+  dps: 12001.14848
+  tps: 8520.81542
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-PersistentEarthshatterDiamond"
+ value: {
+  dps: 12573.15282
+  tps: 8926.9385
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-PersistentEarthsiegeDiamond"
+ value: {
+  dps: 12581.98846
+  tps: 8933.21181
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-PetrifiedScarab-21685"
+ value: {
+  dps: 12001.14848
+  tps: 8520.81542
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-PetrifiedTwilightScale-54571"
+ value: {
+  dps: 12001.14848
+  tps: 8520.81542
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-PetrifiedTwilightScale-54591"
+ value: {
+  dps: 12001.14848
+  tps: 8520.81542
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-PowerfulEarthshatterDiamond"
+ value: {
+  dps: 12535.60131
+  tps: 8900.27693
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-PowerfulEarthsiegeDiamond"
+ value: {
+  dps: 12535.60131
+  tps: 8900.27693
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-PurifiedShardoftheGods"
+ value: {
+  dps: 12001.14848
+  tps: 8520.81542
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-ReignoftheDead-47316"
+ value: {
+  dps: 12253.78396
+  tps: 8700.18661
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-ReignoftheDead-47477"
+ value: {
+  dps: 12284.92401
+  tps: 8722.29605
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-RelentlessEarthsiegeDiamond"
+ value: {
+  dps: 12822.44249
+  tps: 9103.93417
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-RevitalizingSkyflareDiamond"
+ value: {
+  dps: 12535.60131
+  tps: 8900.27693
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-RuneofRepulsion-40372"
+ value: {
+  dps: 12001.14848
+  tps: 8520.81542
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-SealofthePantheon-36993"
+ value: {
+  dps: 12001.14848
+  tps: 8520.81542
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-Shadowblade'sBattlegear"
+ value: {
+  dps: 11141.71466
+  tps: 7910.61741
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-ShinyShardoftheGods"
+ value: {
+  dps: 12001.14848
+  tps: 8520.81542
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-Sindragosa'sFlawlessFang-50361"
+ value: {
+  dps: 12001.14848
+  tps: 8520.81542
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-Slayer'sArmor"
+ value: {
+  dps: 6582.20475
+  tps: 4673.36538
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-SliverofPureIce-50339"
+ value: {
+  dps: 12001.14848
+  tps: 8520.81542
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-SliverofPureIce-50346"
+ value: {
+  dps: 12001.14848
+  tps: 8520.81542
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-SoulPreserver-37111"
+ value: {
+  dps: 12001.14848
+  tps: 8520.81542
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-SouloftheDead-40382"
+ value: {
+  dps: 12088.95945
+  tps: 8583.16121
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-SparkofLife-37657"
+ value: {
+  dps: 12133.13517
+  tps: 8614.52597
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-SphereofRedDragon'sBlood-37166"
+ value: {
+  dps: 12279.10862
+  tps: 8718.16712
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-StormshroudArmor"
+ value: {
+  dps: 8303.7584
+  tps: 5895.66847
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-SwiftSkyflareDiamond"
+ value: {
+  dps: 12581.98846
+  tps: 8933.21181
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-SwiftStarflareDiamond"
+ value: {
+  dps: 12573.15282
+  tps: 8926.9385
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-SwiftWindfireDiamond"
+ value: {
+  dps: 12557.69043
+  tps: 8915.96021
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-TalismanofTrollDivinity-37734"
+ value: {
+  dps: 12001.14848
+  tps: 8520.81542
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-TearsoftheVanquished-47215"
+ value: {
+  dps: 12001.14848
+  tps: 8520.81542
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-TerrorbladeBattlegear"
+ value: {
+  dps: 9275.08911
+  tps: 6585.31327
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-TheFistsofFury"
+ value: {
+  dps: 10042.28512
+  tps: 7130.02244
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-TheGeneral'sHeart-45507"
+ value: {
+  dps: 12001.14848
+  tps: 8520.81542
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-ThunderingSkyflareDiamond"
+ value: {
+  dps: 12609.06064
+  tps: 8952.43306
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-TinyAbominationinaJar-50351"
+ value: {
+  dps: 12724.25834
+  tps: 9034.22342
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-TirelessSkyflareDiamond"
+ value: {
+  dps: 12535.60131
+  tps: 8900.27693
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-TirelessStarflareDiamond"
+ value: {
+  dps: 12535.60131
+  tps: 8900.27693
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-TomeofArcanePhenomena-36972"
+ value: {
+  dps: 12082.01802
+  tps: 8578.23279
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-TrenchantEarthshatterDiamond"
+ value: {
+  dps: 12535.60131
+  tps: 8900.27693
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-TrenchantEarthsiegeDiamond"
+ value: {
+  dps: 12535.60131
+  tps: 8900.27693
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-UndeadSlayer'sBlessedArmor"
+ value: {
+  dps: 8221.91545
+  tps: 5837.55997
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-VanCleef'sBattlegear"
+ value: {
+  dps: 9398.62229
+  tps: 6673.02182
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-AllItems-WingedTalisman-37844"
+ value: {
+  dps: 11994.36059
+  tps: 8515.99602
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Average-Default"
+ value: {
+  dps: 12781.61151
+  tps: 9074.94417
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Burst-Default"
+ value: {
+  dps: 16943.68445
+  tps: 12030.01596
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-Assassination-mutilate-FullBuffs-LongMultiTarget"
+ value: {
+  dps: 13482.02759
+  tps: 9572.23959
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-Assassination-mutilate-FullBuffs-LongSingleTarget"
+ value: {
+  dps: 13482.02759
+  tps: 9572.23959
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-Assassination-mutilate-FullBuffs-ShortSingleTarget"
+ value: {
+  dps: 15464.26954
+  tps: 10979.63137
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-Assassination-mutilate-NoBuffs-LongMultiTarget"
+ value: {
+  dps: 7135.85092
+  tps: 5066.45415
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-Assassination-mutilate-NoBuffs-LongSingleTarget"
+ value: {
+  dps: 7135.85092
+  tps: 5066.45415
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-Assassination-mutilate-NoBuffs-ShortSingleTarget"
+ value: {
+  dps: 7421.7018
+  tps: 5269.40828
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-Assassination-mutilate_expose-FullBuffs-LongMultiTarget"
+ value: {
+  dps: 13039.06582
+  tps: 9257.73673
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-Assassination-mutilate_expose-FullBuffs-LongSingleTarget"
+ value: {
+  dps: 13039.06582
+  tps: 9257.73673
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-Assassination-mutilate_expose-FullBuffs-ShortSingleTarget"
+ value: {
+  dps: 15083.21123
+  tps: 10709.07998
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-Assassination-mutilate_expose-NoBuffs-LongMultiTarget"
+ value: {
+  dps: 7100.61247
+  tps: 5041.43486
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-Assassination-mutilate_expose-NoBuffs-LongSingleTarget"
+ value: {
+  dps: 7100.61247
+  tps: 5041.43486
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-Assassination-mutilate_expose-NoBuffs-ShortSingleTarget"
+ value: {
+  dps: 7367.38136
+  tps: 5230.84077
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-Assassination-rupture_mutilate-FullBuffs-LongMultiTarget"
+ value: {
+  dps: 13425.75144
+  tps: 9532.28352
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-Assassination-rupture_mutilate-FullBuffs-LongSingleTarget"
+ value: {
+  dps: 13425.75144
+  tps: 9532.28352
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-Assassination-rupture_mutilate-FullBuffs-ShortSingleTarget"
+ value: {
+  dps: 15450.37813
+  tps: 10969.76848
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-Assassination-rupture_mutilate-NoBuffs-LongMultiTarget"
+ value: {
+  dps: 7048.4638
+  tps: 5004.4093
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-Assassination-rupture_mutilate-NoBuffs-LongSingleTarget"
+ value: {
+  dps: 7048.4638
+  tps: 5004.4093
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-Assassination-rupture_mutilate-NoBuffs-ShortSingleTarget"
+ value: {
+  dps: 7323.98497
+  tps: 5200.02933
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-Assassination-rupture_mutilate_expose-FullBuffs-LongMultiTarget"
+ value: {
+  dps: 12822.44249
+  tps: 9103.93417
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-Assassination-rupture_mutilate_expose-FullBuffs-LongSingleTarget"
+ value: {
+  dps: 12822.44249
+  tps: 9103.93417
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-Assassination-rupture_mutilate_expose-FullBuffs-ShortSingleTarget"
+ value: {
+  dps: 14964.3731
+  tps: 10624.7049
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-Assassination-rupture_mutilate_expose-NoBuffs-LongMultiTarget"
+ value: {
+  dps: 6909.21958
+  tps: 4905.5459
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-Assassination-rupture_mutilate_expose-NoBuffs-LongSingleTarget"
+ value: {
+  dps: 6909.21958
+  tps: 4905.5459
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-Assassination-rupture_mutilate_expose-NoBuffs-ShortSingleTarget"
+ value: {
+  dps: 7148.1603
+  tps: 5075.19381
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Deadly OH Deadly-mutilate-FullBuffs-LongMultiTarget"
+ value: {
+  dps: 9591.46699
+  tps: 6809.94156
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Deadly OH Deadly-mutilate-FullBuffs-LongSingleTarget"
+ value: {
+  dps: 9591.46699
+  tps: 6809.94156
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Deadly OH Deadly-mutilate-FullBuffs-ShortSingleTarget"
+ value: {
+  dps: 11119.94101
+  tps: 7895.15812
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Deadly OH Deadly-mutilate-NoBuffs-LongMultiTarget"
+ value: {
+  dps: 5143.25476
+  tps: 3651.71088
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Deadly OH Deadly-mutilate-NoBuffs-LongSingleTarget"
+ value: {
+  dps: 5143.25476
+  tps: 3651.71088
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Deadly OH Deadly-mutilate-NoBuffs-ShortSingleTarget"
+ value: {
+  dps: 5495.64556
+  tps: 3901.90835
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Deadly OH Deadly-mutilate_expose-FullBuffs-LongMultiTarget"
+ value: {
+  dps: 9228.58252
+  tps: 6552.29359
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Deadly OH Deadly-mutilate_expose-FullBuffs-LongSingleTarget"
+ value: {
+  dps: 9228.58252
+  tps: 6552.29359
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Deadly OH Deadly-mutilate_expose-FullBuffs-ShortSingleTarget"
+ value: {
+  dps: 10770.81186
+  tps: 7647.27642
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Deadly OH Deadly-mutilate_expose-NoBuffs-LongMultiTarget"
+ value: {
+  dps: 5184.99873
+  tps: 3681.3491
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Deadly OH Deadly-mutilate_expose-NoBuffs-LongSingleTarget"
+ value: {
+  dps: 5184.99873
+  tps: 3681.3491
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Deadly OH Deadly-mutilate_expose-NoBuffs-ShortSingleTarget"
+ value: {
+  dps: 5518.03118
+  tps: 3917.80214
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Deadly OH Deadly-rupture_mutilate-FullBuffs-LongMultiTarget"
+ value: {
+  dps: 9730.58359
+  tps: 6908.71435
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Deadly OH Deadly-rupture_mutilate-FullBuffs-LongSingleTarget"
+ value: {
+  dps: 9730.58359
+  tps: 6908.71435
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Deadly OH Deadly-rupture_mutilate-FullBuffs-ShortSingleTarget"
+ value: {
+  dps: 11235.32087
+  tps: 7977.07781
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Deadly OH Deadly-rupture_mutilate-NoBuffs-LongMultiTarget"
+ value: {
+  dps: 5164.06678
+  tps: 3666.48741
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Deadly OH Deadly-rupture_mutilate-NoBuffs-LongSingleTarget"
+ value: {
+  dps: 5164.06678
+  tps: 3666.48741
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Deadly OH Deadly-rupture_mutilate-NoBuffs-ShortSingleTarget"
+ value: {
+  dps: 5496.27637
+  tps: 3902.35622
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Deadly OH Deadly-rupture_mutilate_expose-FullBuffs-LongMultiTarget"
+ value: {
+  dps: 9276.73482
+  tps: 6586.48172
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Deadly OH Deadly-rupture_mutilate_expose-FullBuffs-LongSingleTarget"
+ value: {
+  dps: 9276.73482
+  tps: 6586.48172
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Deadly OH Deadly-rupture_mutilate_expose-FullBuffs-ShortSingleTarget"
+ value: {
+  dps: 10817.7498
+  tps: 7680.60236
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Deadly OH Deadly-rupture_mutilate_expose-NoBuffs-LongMultiTarget"
+ value: {
+  dps: 5129.41928
+  tps: 3641.88769
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Deadly OH Deadly-rupture_mutilate_expose-NoBuffs-LongSingleTarget"
+ value: {
+  dps: 5129.41928
+  tps: 3641.88769
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Deadly OH Deadly-rupture_mutilate_expose-NoBuffs-ShortSingleTarget"
+ value: {
+  dps: 5416.10043
+  tps: 3845.43131
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Instant OH Deadly-mutilate-FullBuffs-LongMultiTarget"
+ value: {
+  dps: 12931.02666
+  tps: 9181.02893
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Instant OH Deadly-mutilate-FullBuffs-LongSingleTarget"
+ value: {
+  dps: 12931.02666
+  tps: 9181.02893
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Instant OH Deadly-mutilate-FullBuffs-ShortSingleTarget"
+ value: {
+  dps: 14869.93898
+  tps: 10557.65667
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Instant OH Deadly-mutilate-NoBuffs-LongMultiTarget"
+ value: {
+  dps: 6857.96501
+  tps: 4869.15516
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Instant OH Deadly-mutilate-NoBuffs-LongSingleTarget"
+ value: {
+  dps: 6857.96501
+  tps: 4869.15516
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Instant OH Deadly-mutilate-NoBuffs-ShortSingleTarget"
+ value: {
+  dps: 7126.29179
+  tps: 5059.66717
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Instant OH Deadly-mutilate_expose-FullBuffs-LongMultiTarget"
+ value: {
+  dps: 12478.48301
+  tps: 8859.72294
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Instant OH Deadly-mutilate_expose-FullBuffs-LongSingleTarget"
+ value: {
+  dps: 12478.48301
+  tps: 8859.72294
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Instant OH Deadly-mutilate_expose-FullBuffs-ShortSingleTarget"
+ value: {
+  dps: 14467.20504
+  tps: 10271.71558
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Instant OH Deadly-mutilate_expose-NoBuffs-LongMultiTarget"
+ value: {
+  dps: 6825.96128
+  tps: 4846.43251
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Instant OH Deadly-mutilate_expose-NoBuffs-LongSingleTarget"
+ value: {
+  dps: 6825.96128
+  tps: 4846.43251
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Instant OH Deadly-mutilate_expose-NoBuffs-ShortSingleTarget"
+ value: {
+  dps: 7070.54922
+  tps: 5020.08995
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Instant OH Deadly-rupture_mutilate-FullBuffs-LongMultiTarget"
+ value: {
+  dps: 12907.78192
+  tps: 9164.52516
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Instant OH Deadly-rupture_mutilate-FullBuffs-LongSingleTarget"
+ value: {
+  dps: 12907.78192
+  tps: 9164.52516
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Instant OH Deadly-rupture_mutilate-FullBuffs-ShortSingleTarget"
+ value: {
+  dps: 14882.47183
+  tps: 10566.555
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Instant OH Deadly-rupture_mutilate-NoBuffs-LongMultiTarget"
+ value: {
+  dps: 6782.74819
+  tps: 4815.75121
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Instant OH Deadly-rupture_mutilate-NoBuffs-LongSingleTarget"
+ value: {
+  dps: 6782.74819
+  tps: 4815.75121
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Instant OH Deadly-rupture_mutilate-NoBuffs-ShortSingleTarget"
+ value: {
+  dps: 7053.79948
+  tps: 5008.19763
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Instant OH Deadly-rupture_mutilate_expose-FullBuffs-LongMultiTarget"
+ value: {
+  dps: 12308.57895
+  tps: 8739.09105
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Instant OH Deadly-rupture_mutilate_expose-FullBuffs-LongSingleTarget"
+ value: {
+  dps: 12308.57895
+  tps: 8739.09105
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Instant OH Deadly-rupture_mutilate_expose-FullBuffs-ShortSingleTarget"
+ value: {
+  dps: 14340.61002
+  tps: 10181.83312
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Instant OH Deadly-rupture_mutilate_expose-NoBuffs-LongMultiTarget"
+ value: {
+  dps: 6639.42224
+  tps: 4713.98979
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Instant OH Deadly-rupture_mutilate_expose-NoBuffs-LongSingleTarget"
+ value: {
+  dps: 6639.42224
+  tps: 4713.98979
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Instant OH Deadly-rupture_mutilate_expose-NoBuffs-ShortSingleTarget"
+ value: {
+  dps: 6851.11844
+  tps: 4864.29409
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Instant OH Instant-mutilate-FullBuffs-LongMultiTarget"
+ value: {
+  dps: 6360.76428
+  tps: 4516.14264
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Instant OH Instant-mutilate-FullBuffs-LongSingleTarget"
+ value: {
+  dps: 6360.76428
+  tps: 4516.14264
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Instant OH Instant-mutilate-FullBuffs-ShortSingleTarget"
+ value: {
+  dps: 6087.45918
+  tps: 4322.09602
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Instant OH Instant-mutilate-NoBuffs-LongMultiTarget"
+ value: {
+  dps: 3136.89105
+  tps: 2227.19264
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Instant OH Instant-mutilate-NoBuffs-LongSingleTarget"
+ value: {
+  dps: 3136.89105
+  tps: 2227.19264
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Instant OH Instant-mutilate-NoBuffs-ShortSingleTarget"
+ value: {
+  dps: 2692.03432
+  tps: 1911.34437
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Instant OH Instant-mutilate_expose-FullBuffs-LongMultiTarget"
+ value: {
+  dps: 7231.70254
+  tps: 5134.5088
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Instant OH Instant-mutilate_expose-FullBuffs-LongSingleTarget"
+ value: {
+  dps: 7231.70254
+  tps: 5134.5088
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Instant OH Instant-mutilate_expose-FullBuffs-ShortSingleTarget"
+ value: {
+  dps: 8503.01435
+  tps: 6037.14019
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Instant OH Instant-mutilate_expose-NoBuffs-LongMultiTarget"
+ value: {
+  dps: 3853.97732
+  tps: 2736.3239
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Instant OH Instant-mutilate_expose-NoBuffs-LongSingleTarget"
+ value: {
+  dps: 3853.97732
+  tps: 2736.3239
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Instant OH Instant-mutilate_expose-NoBuffs-ShortSingleTarget"
+ value: {
+  dps: 3925.36827
+  tps: 2787.01147
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Instant OH Instant-rupture_mutilate-FullBuffs-LongMultiTarget"
+ value: {
+  dps: 8293.54145
+  tps: 5888.41443
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Instant OH Instant-rupture_mutilate-FullBuffs-LongSingleTarget"
+ value: {
+  dps: 8293.54145
+  tps: 5888.41443
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Instant OH Instant-rupture_mutilate-FullBuffs-ShortSingleTarget"
+ value: {
+  dps: 9520.6368
+  tps: 6759.65213
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Instant OH Instant-rupture_mutilate-NoBuffs-LongMultiTarget"
+ value: {
+  dps: 4233.21064
+  tps: 3005.57955
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Instant OH Instant-rupture_mutilate-NoBuffs-LongSingleTarget"
+ value: {
+  dps: 4233.21064
+  tps: 3005.57955
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Instant OH Instant-rupture_mutilate-NoBuffs-ShortSingleTarget"
+ value: {
+  dps: 4342.02355
+  tps: 3082.83672
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Instant OH Instant-rupture_mutilate_expose-FullBuffs-LongMultiTarget"
+ value: {
+  dps: 8719.44231
+  tps: 6190.80404
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Instant OH Instant-rupture_mutilate_expose-FullBuffs-LongSingleTarget"
+ value: {
+  dps: 8719.44231
+  tps: 6190.80404
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Instant OH Instant-rupture_mutilate_expose-FullBuffs-ShortSingleTarget"
+ value: {
+  dps: 10113.27533
+  tps: 7180.42549
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Instant OH Instant-rupture_mutilate_expose-NoBuffs-LongMultiTarget"
+ value: {
+  dps: 4720.50166
+  tps: 3351.55618
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Instant OH Instant-rupture_mutilate_expose-NoBuffs-LongSingleTarget"
+ value: {
+  dps: 4720.50166
+  tps: 3351.55618
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Human-p4_assassination-MH Instant OH Instant-rupture_mutilate_expose-NoBuffs-ShortSingleTarget"
+ value: {
+  dps: 4871.61559
+  tps: 3458.84707
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-Assassination-mutilate-FullBuffs-LongMultiTarget"
+ value: {
+  dps: 13524.85579
+  tps: 9602.64761
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-Assassination-mutilate-FullBuffs-LongSingleTarget"
+ value: {
+  dps: 13524.85579
+  tps: 9602.64761
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-Assassination-mutilate-FullBuffs-ShortSingleTarget"
+ value: {
+  dps: 15597.97203
+  tps: 11074.56014
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-Assassination-mutilate-NoBuffs-LongMultiTarget"
+ value: {
+  dps: 7165.72775
+  tps: 5087.6667
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-Assassination-mutilate-NoBuffs-LongSingleTarget"
+ value: {
+  dps: 7165.72775
+  tps: 5087.6667
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-Assassination-mutilate-NoBuffs-ShortSingleTarget"
+ value: {
+  dps: 7478.6886
+  tps: 5309.8689
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-Assassination-mutilate_expose-FullBuffs-LongMultiTarget"
+ value: {
+  dps: 13096.80355
+  tps: 9298.73052
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-Assassination-mutilate_expose-FullBuffs-LongSingleTarget"
+ value: {
+  dps: 13096.80355
+  tps: 9298.73052
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-Assassination-mutilate_expose-FullBuffs-ShortSingleTarget"
+ value: {
+  dps: 15219.47576
+  tps: 10805.82779
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-Assassination-mutilate_expose-NoBuffs-LongMultiTarget"
+ value: {
+  dps: 7125.48573
+  tps: 5059.09487
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-Assassination-mutilate_expose-NoBuffs-LongSingleTarget"
+ value: {
+  dps: 7125.48573
+  tps: 5059.09487
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-Assassination-mutilate_expose-NoBuffs-ShortSingleTarget"
+ value: {
+  dps: 7423.08098
+  tps: 5270.38749
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-Assassination-rupture_mutilate-FullBuffs-LongMultiTarget"
+ value: {
+  dps: 13473.56405
+  tps: 9566.23048
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-Assassination-rupture_mutilate-FullBuffs-LongSingleTarget"
+ value: {
+  dps: 13473.56405
+  tps: 9566.23048
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-Assassination-rupture_mutilate-FullBuffs-ShortSingleTarget"
+ value: {
+  dps: 15565.13472
+  tps: 11051.24565
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-Assassination-rupture_mutilate-NoBuffs-LongMultiTarget"
+ value: {
+  dps: 7075.06474
+  tps: 5023.29597
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-Assassination-rupture_mutilate-NoBuffs-LongSingleTarget"
+ value: {
+  dps: 7075.06474
+  tps: 5023.29597
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-Assassination-rupture_mutilate-NoBuffs-ShortSingleTarget"
+ value: {
+  dps: 7384.77023
+  tps: 5243.18686
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-Assassination-rupture_mutilate_expose-FullBuffs-LongMultiTarget"
+ value: {
+  dps: 12885.31861
+  tps: 9148.57621
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-Assassination-rupture_mutilate_expose-FullBuffs-LongSingleTarget"
+ value: {
+  dps: 12885.31861
+  tps: 9148.57621
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-Assassination-rupture_mutilate_expose-FullBuffs-ShortSingleTarget"
+ value: {
+  dps: 15072.25346
+  tps: 10701.29995
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-Assassination-rupture_mutilate_expose-NoBuffs-LongMultiTarget"
+ value: {
+  dps: 6918.18129
+  tps: 4911.90872
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-Assassination-rupture_mutilate_expose-NoBuffs-LongSingleTarget"
+ value: {
+  dps: 6918.18129
+  tps: 4911.90872
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-Assassination-rupture_mutilate_expose-NoBuffs-ShortSingleTarget"
+ value: {
+  dps: 7198.89928
+  tps: 5111.21849
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Deadly OH Deadly-mutilate-FullBuffs-LongMultiTarget"
+ value: {
+  dps: 9622.22876
+  tps: 6831.78242
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Deadly OH Deadly-mutilate-FullBuffs-LongSingleTarget"
+ value: {
+  dps: 9622.22876
+  tps: 6831.78242
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Deadly OH Deadly-mutilate-FullBuffs-ShortSingleTarget"
+ value: {
+  dps: 11214.68814
+  tps: 7962.42858
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Deadly OH Deadly-mutilate-NoBuffs-LongMultiTarget"
+ value: {
+  dps: 5166.20324
+  tps: 3668.0043
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Deadly OH Deadly-mutilate-NoBuffs-LongSingleTarget"
+ value: {
+  dps: 5166.20324
+  tps: 3668.0043
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Deadly OH Deadly-mutilate-NoBuffs-ShortSingleTarget"
+ value: {
+  dps: 5542.22408
+  tps: 3934.97909
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Deadly OH Deadly-mutilate_expose-FullBuffs-LongMultiTarget"
+ value: {
+  dps: 9275.3987
+  tps: 6585.53308
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Deadly OH Deadly-mutilate_expose-FullBuffs-LongSingleTarget"
+ value: {
+  dps: 9275.3987
+  tps: 6585.53308
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Deadly OH Deadly-mutilate_expose-FullBuffs-ShortSingleTarget"
+ value: {
+  dps: 10874.87495
+  tps: 7721.16121
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Deadly OH Deadly-mutilate_expose-NoBuffs-LongMultiTarget"
+ value: {
+  dps: 5206.76301
+  tps: 3696.80174
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Deadly OH Deadly-mutilate_expose-NoBuffs-LongSingleTarget"
+ value: {
+  dps: 5206.76301
+  tps: 3696.80174
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Deadly OH Deadly-mutilate_expose-NoBuffs-ShortSingleTarget"
+ value: {
+  dps: 5563.24541
+  tps: 3949.90424
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Deadly OH Deadly-rupture_mutilate-FullBuffs-LongMultiTarget"
+ value: {
+  dps: 9760.09408
+  tps: 6929.6668
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Deadly OH Deadly-rupture_mutilate-FullBuffs-LongSingleTarget"
+ value: {
+  dps: 9760.09408
+  tps: 6929.6668
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Deadly OH Deadly-rupture_mutilate-FullBuffs-ShortSingleTarget"
+ value: {
+  dps: 11317.38728
+  tps: 8035.34497
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Deadly OH Deadly-rupture_mutilate-NoBuffs-LongMultiTarget"
+ value: {
+  dps: 5184.09576
+  tps: 3680.70799
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Deadly OH Deadly-rupture_mutilate-NoBuffs-LongSingleTarget"
+ value: {
+  dps: 5184.09576
+  tps: 3680.70799
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Deadly OH Deadly-rupture_mutilate-NoBuffs-ShortSingleTarget"
+ value: {
+  dps: 5543.29174
+  tps: 3935.73714
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Deadly OH Deadly-rupture_mutilate_expose-FullBuffs-LongMultiTarget"
+ value: {
+  dps: 9321.60337
+  tps: 6618.33839
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Deadly OH Deadly-rupture_mutilate_expose-FullBuffs-LongSingleTarget"
+ value: {
+  dps: 9321.60337
+  tps: 6618.33839
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Deadly OH Deadly-rupture_mutilate_expose-FullBuffs-ShortSingleTarget"
+ value: {
+  dps: 10909.9
+  tps: 7746.029
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Deadly OH Deadly-rupture_mutilate_expose-NoBuffs-LongMultiTarget"
+ value: {
+  dps: 5136.6705
+  tps: 3647.03606
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Deadly OH Deadly-rupture_mutilate_expose-NoBuffs-LongSingleTarget"
+ value: {
+  dps: 5136.6705
+  tps: 3647.03606
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Deadly OH Deadly-rupture_mutilate_expose-NoBuffs-ShortSingleTarget"
+ value: {
+  dps: 5459.08475
+  tps: 3875.95017
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Instant OH Deadly-mutilate-FullBuffs-LongMultiTarget"
+ value: {
+  dps: 12978.09213
+  tps: 9214.44541
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Instant OH Deadly-mutilate-FullBuffs-LongSingleTarget"
+ value: {
+  dps: 12978.09213
+  tps: 9214.44541
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Instant OH Deadly-mutilate-FullBuffs-ShortSingleTarget"
+ value: {
+  dps: 14996.1229
+  tps: 10647.24726
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Instant OH Deadly-mutilate-NoBuffs-LongMultiTarget"
+ value: {
+  dps: 6889.49583
+  tps: 4891.54204
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Instant OH Deadly-mutilate-NoBuffs-LongSingleTarget"
+ value: {
+  dps: 6889.49583
+  tps: 4891.54204
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Instant OH Deadly-mutilate-NoBuffs-ShortSingleTarget"
+ value: {
+  dps: 7182.21114
+  tps: 5099.36991
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Instant OH Deadly-mutilate_expose-FullBuffs-LongMultiTarget"
+ value: {
+  dps: 12551.60187
+  tps: 8911.63733
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Instant OH Deadly-mutilate_expose-FullBuffs-LongSingleTarget"
+ value: {
+  dps: 12551.60187
+  tps: 8911.63733
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Instant OH Deadly-mutilate_expose-FullBuffs-ShortSingleTarget"
+ value: {
+  dps: 14597.11009
+  tps: 10363.94816
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Instant OH Deadly-mutilate_expose-NoBuffs-LongMultiTarget"
+ value: {
+  dps: 6855.89595
+  tps: 4867.68612
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Instant OH Deadly-mutilate_expose-NoBuffs-LongSingleTarget"
+ value: {
+  dps: 6855.89595
+  tps: 4867.68612
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Instant OH Deadly-mutilate_expose-NoBuffs-ShortSingleTarget"
+ value: {
+  dps: 7122.07242
+  tps: 5056.67141
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Instant OH Deadly-rupture_mutilate-FullBuffs-LongMultiTarget"
+ value: {
+  dps: 12945.04493
+  tps: 9190.9819
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Instant OH Deadly-rupture_mutilate-FullBuffs-LongSingleTarget"
+ value: {
+  dps: 12945.04493
+  tps: 9190.9819
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Instant OH Deadly-rupture_mutilate-FullBuffs-ShortSingleTarget"
+ value: {
+  dps: 14981.59254
+  tps: 10636.93071
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Instant OH Deadly-rupture_mutilate-NoBuffs-LongMultiTarget"
+ value: {
+  dps: 6807.60042
+  tps: 4833.3963
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Instant OH Deadly-rupture_mutilate-NoBuffs-LongSingleTarget"
+ value: {
+  dps: 6807.60042
+  tps: 4833.3963
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Instant OH Deadly-rupture_mutilate-NoBuffs-ShortSingleTarget"
+ value: {
+  dps: 7111.80152
+  tps: 5049.37908
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Instant OH Deadly-rupture_mutilate_expose-FullBuffs-LongMultiTarget"
+ value: {
+  dps: 12354.79017
+  tps: 8771.90102
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Instant OH Deadly-rupture_mutilate_expose-FullBuffs-LongSingleTarget"
+ value: {
+  dps: 12354.79017
+  tps: 8771.90102
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Instant OH Deadly-rupture_mutilate_expose-FullBuffs-ShortSingleTarget"
+ value: {
+  dps: 14453.06777
+  tps: 10261.67812
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Instant OH Deadly-rupture_mutilate_expose-NoBuffs-LongMultiTarget"
+ value: {
+  dps: 6647.4323
+  tps: 4719.67693
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Instant OH Deadly-rupture_mutilate_expose-NoBuffs-LongSingleTarget"
+ value: {
+  dps: 6647.4323
+  tps: 4719.67693
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Instant OH Deadly-rupture_mutilate_expose-NoBuffs-ShortSingleTarget"
+ value: {
+  dps: 6902.18131
+  tps: 4900.54873
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Instant OH Instant-mutilate-FullBuffs-LongMultiTarget"
+ value: {
+  dps: 6392.53207
+  tps: 4538.69777
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Instant OH Instant-mutilate-FullBuffs-LongSingleTarget"
+ value: {
+  dps: 6392.53207
+  tps: 4538.69777
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Instant OH Instant-mutilate-FullBuffs-ShortSingleTarget"
+ value: {
+  dps: 6154.77489
+  tps: 4369.89017
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Instant OH Instant-mutilate-NoBuffs-LongMultiTarget"
+ value: {
+  dps: 3154.00241
+  tps: 2239.34171
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Instant OH Instant-mutilate-NoBuffs-LongSingleTarget"
+ value: {
+  dps: 3154.00241
+  tps: 2239.34171
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Instant OH Instant-mutilate-NoBuffs-ShortSingleTarget"
+ value: {
+  dps: 2721.24657
+  tps: 1932.08506
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Instant OH Instant-mutilate_expose-FullBuffs-LongMultiTarget"
+ value: {
+  dps: 7264.02467
+  tps: 5157.45752
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Instant OH Instant-mutilate_expose-FullBuffs-LongSingleTarget"
+ value: {
+  dps: 7264.02467
+  tps: 5157.45752
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Instant OH Instant-mutilate_expose-FullBuffs-ShortSingleTarget"
+ value: {
+  dps: 8570.61124
+  tps: 6085.13398
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Instant OH Instant-mutilate_expose-NoBuffs-LongMultiTarget"
+ value: {
+  dps: 3872.40442
+  tps: 2749.40714
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Instant OH Instant-mutilate_expose-NoBuffs-LongSingleTarget"
+ value: {
+  dps: 3872.40442
+  tps: 2749.40714
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Instant OH Instant-mutilate_expose-NoBuffs-ShortSingleTarget"
+ value: {
+  dps: 3956.78509
+  tps: 2809.31742
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Instant OH Instant-rupture_mutilate-FullBuffs-LongMultiTarget"
+ value: {
+  dps: 8329.06747
+  tps: 5913.63791
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Instant OH Instant-rupture_mutilate-FullBuffs-LongSingleTarget"
+ value: {
+  dps: 8329.06747
+  tps: 5913.63791
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Instant OH Instant-rupture_mutilate-FullBuffs-ShortSingleTarget"
+ value: {
+  dps: 9596.95318
+  tps: 6813.83676
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Instant OH Instant-rupture_mutilate-NoBuffs-LongMultiTarget"
+ value: {
+  dps: 4253.40866
+  tps: 3019.92015
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Instant OH Instant-rupture_mutilate-NoBuffs-LongSingleTarget"
+ value: {
+  dps: 4253.40866
+  tps: 3019.92015
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Instant OH Instant-rupture_mutilate-NoBuffs-ShortSingleTarget"
+ value: {
+  dps: 4377.60287
+  tps: 3108.09804
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Instant OH Instant-rupture_mutilate_expose-FullBuffs-LongMultiTarget"
+ value: {
+  dps: 8755.76892
+  tps: 6216.59593
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Instant OH Instant-rupture_mutilate_expose-FullBuffs-LongSingleTarget"
+ value: {
+  dps: 8755.76892
+  tps: 6216.59593
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Instant OH Instant-rupture_mutilate_expose-FullBuffs-ShortSingleTarget"
+ value: {
+  dps: 10189.90519
+  tps: 7234.83268
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Instant OH Instant-rupture_mutilate_expose-NoBuffs-LongMultiTarget"
+ value: {
+  dps: 4742.2571
+  tps: 3367.00254
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Instant OH Instant-rupture_mutilate_expose-NoBuffs-LongSingleTarget"
+ value: {
+  dps: 4742.2571
+  tps: 3367.00254
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-Settings-Orc-p4_assassination-MH Instant OH Instant-rupture_mutilate_expose-NoBuffs-ShortSingleTarget"
+ value: {
+  dps: 4911.53246
+  tps: 3487.18805
+ }
+}
+dps_results: {
+ key: "TestAssassinationPhase4-SwitchInFrontOfTarget-Default"
+ value: {
+  dps: 11337.12349
+  tps: 8049.35768
+ }
+}

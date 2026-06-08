@@ -1088,6 +1088,14 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestFeralTank-Burst-Default"
+ value: {
+  dps: 2919.39402
+  tps: 6619.43142
+  dtps: 147.21903
+ }
+}
+dps_results: {
  key: "TestFeralTank-Settings-Tauren-p1-Default-default-FullBuffs-LongMultiTarget"
  value: {
   dps: 4607.22639
