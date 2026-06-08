@@ -214,14 +214,14 @@ dps_results: {
 dps_results: {
  key: "TestDiscPhase4-AllItems-DislodgedForeignObject-50348"
  value: {
-  tps: 18.45223
+  tps: 18.39276
   hps: 5100.09432
  }
 }
 dps_results: {
  key: "TestDiscPhase4-AllItems-DislodgedForeignObject-50353"
  value: {
-  tps: 18.40463
+  tps: 18.31542
   hps: 5088.91963
  }
 }
@@ -256,8 +256,8 @@ dps_results: {
 dps_results: {
  key: "TestDiscPhase4-AllItems-EphemeralSnowflake-50260"
  value: {
-  tps: 18.60459
-  hps: 5096.0157
+  tps: 19.3422
+  hps: 5088.89841
  }
 }
 dps_results: {
@@ -348,14 +348,14 @@ dps_results: {
  key: "TestDiscPhase4-AllItems-Gladiator'sInvestiture"
  value: {
   tps: 12.84892
-  hps: 4794.4579
+  hps: 4796.0995
  }
 }
 dps_results: {
  key: "TestDiscPhase4-AllItems-Gladiator'sRaiment"
  value: {
   tps: 15.27235
-  hps: 5054.55545
+  hps: 5055.92498
  }
 }
 dps_results: {
