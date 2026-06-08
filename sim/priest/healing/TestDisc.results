@@ -308,7 +308,7 @@ dps_results: {
 dps_results: {
  key: "TestDisc-AllItems-EphemeralSnowflake-50260"
  value: {
-  tps: 18.30173
+  tps: 18.33768
   hps: 3603.63774
  }
 }
@@ -889,14 +889,14 @@ dps_results: {
 dps_results: {
  key: "TestDisc-Settings-Undead-p1_disc-Disc-disc-NoBuffs-LongMultiTarget"
  value: {
-  tps: 365.33292
+  tps: 364.33895
   hps: 3123.50578
  }
 }
 dps_results: {
  key: "TestDisc-Settings-Undead-p1_disc-Disc-disc-NoBuffs-LongSingleTarget"
  value: {
-  tps: 18.26665
+  tps: 18.21695
   hps: 3123.50578
  }
 }

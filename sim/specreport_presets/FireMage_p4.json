@@ -61,7 +61,9 @@
       "food": "FoodFirecrackerSalmon",
       "defaultPotion": "PotionOfSpeed",
       "prepopPotion": "PotionOfSpeed",
-      "defaultConjured": "ConjuredFlameCap"
+      "defaultConjured": "ConjuredFlameCap",
+      "thermalSapper": true,
+      "fillerExplosive": "ExplosiveSaroniteBomb"
     },
     "bonusStats": {
       "stats": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
@@ -83,13 +85,14 @@
         }
       }
     },
-    "talentsString": "23002303310003-0055030012303330053120300351",
+    "talentsString": "00502303310003-0055030012303330053120300351-",
     "glyphs": {
-      "major1": 42739,
+      "major1": 45737,
       "major2": 42751,
-      "major3": 45737,
-      "minor1": 43339,
-      "minor2": 43364
+      "major3": 42739,
+      "minor1": 43364,
+      "minor2": 43339,
+      "minor3": 43360
     },
     "profession1": "Engineering",
     "profession2": "Tailoring",
@@ -98,7 +101,9 @@
     "rotation": {
       "type": "TypeAPL",
       "prepullActions": [
-        {"action":{"castSpell":{"spellId":{"spellId":55342}}},"doAtValue":{"const":{"val":"-2s"}}},
+        {"action":{"castSpell":{"spellId":{"spellId":42925,"tag":8}}},"doAtValue":{"const":{"val":"-5s"}}},
+        {"action":{"castSpell":{"spellId":{"spellId":42926,"tag":9}}},"doAtValue":{"const":{"val":"-3s"}}},
+        {"action":{"castSpell":{"spellId":{"spellId":55342}}},"doAtValue":{"const":{"val":"-1s"}}},
         {"action":{"castSpell":{"spellId":{"otherId":"OtherActionPotion"}}},"doAtValue":{"const":{"val":"-1s"}}}
       ],
       "priorityList": [
