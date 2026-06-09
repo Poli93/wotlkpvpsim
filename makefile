@@ -240,23 +240,24 @@ update-tests:
 spec-reports:
 	go test --tags=with_db -run '/Burst|/Average' $$(go list ./sim/... 2>/dev/null | grep -vE '/(web|wasm|lib|core|common|encounters)$$') || true
 
-# Merge the per-spec .report files into the JSON snapshot embedded in the wowsimcli binary,
-# so the standalone exe can print the full cross-spec report with no checkout present.
-.PHONY: embed-reports
-embed-reports: spec-reports
-	go run ./cmd/wowsimcli specreport --dir ./sim --merge-out cmd/wowsimcli/cmd/embedded_reports.json
+# Build the TEST-SUITE specreport snapshot (standardized full-buff configs) into the binary's
+# 'tests' source. View it with 'wowsimcli specreport --source tests'. Run when the sim engine changes.
+.PHONY: spec-report-tests
+spec-report-tests: spec-reports
+	go run ./cmd/wowsimcli specreport --dir ./sim --merge-out cmd/wowsimcli/cmd/embedded_tests.json
 
 # Print the cross-spec comparison from live .report files in ./sim (run 'make spec-reports' first).
 .PHONY: spec-report
 spec-report:
 	go run ./cmd/wowsimcli specreport --dir ./sim
 
-# Build the embedded chart from the UI presets: runs every IndividualSimSettings JSON exported into
-# sim/specreport_presets/ (BiS gear + rotation + buffs + encounter straight from the sim UI), so the
-# specreport reproduces the community presets exactly. Re-run after exporting/updating a preset.
+# Build the PRESET specreport snapshot from the UI presets exported into sim/specreport_presets/
+# (BiS gear + rotation + buffs + encounter straight from the sim UI), so the chart reproduces the
+# community presets exactly. This is the default source ('wowsimcli specreport'). Re-run after
+# exporting/updating a preset.
 .PHONY: spec-report-presets
 spec-report-presets:
-	go run --tags=with_db ./cmd/wowsimcli specreport --build-presets sim/specreport_presets --merge-out cmd/wowsimcli/cmd/embedded_reports.json
+	go run --tags=with_db ./cmd/wowsimcli specreport --build-presets sim/specreport_presets --merge-out cmd/wowsimcli/cmd/embedded_presets.json
 
 .PHONY: fmt
 fmt: tsfmt

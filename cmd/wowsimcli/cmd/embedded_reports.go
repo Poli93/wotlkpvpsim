@@ -2,9 +2,14 @@ package cmd
 
 import _ "embed"
 
-// embeddedReportsJSON is a snapshot of every spec's performance profile, merged into a single JSON
-// array at build time via `make embed-reports`. It lets the standalone wowsimcli binary print the
-// full cross-spec report without a checkout present. Regenerate it whenever cutting a release.
-//
-//go:embed embedded_reports.json
-var embeddedReportsJSON []byte
+// Two embedded specreport snapshots, so the released binary can show either source (see --source):
+//   - presets: built from the UI presets in sim/specreport_presets/ via 'make spec-report-presets'
+//     (matches what players run in the sim UI). This is the default.
+//   - tests:   built from the Go test-suite profiles via 'make spec-report-tests'
+//     (standardized full-buff configs; useful for dev/regression comparison).
+
+//go:embed embedded_presets.json
+var embeddedPresetsJSON []byte
+
+//go:embed embedded_tests.json
+var embeddedTestsJSON []byte

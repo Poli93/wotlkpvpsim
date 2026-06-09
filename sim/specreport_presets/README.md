@@ -21,13 +21,15 @@ UI's numbers exactly, instead of the (drifted) test-suite configs.
    ```
 
    This runs every JSON here (sustain on the preset's own encounter + a short cooldowns-on-pull burst)
-   and writes the profiles into `cmd/wowsimcli/cmd/embedded_reports.json`, which the `specreport`
-   command and the released binary read.
+   and writes the profiles into `cmd/wowsimcli/cmd/embedded_presets.json`, which the `specreport`
+   command and the released binary read by default (`--source presets`).
 
 > **Note:** `make spec-report-presets` writes the chart from **only** the presets in this folder
 > (a full replacement). Export every spec you want on the chart before running it, or those specs
-> won't appear. (Until the full set is exported, the committed `embedded_reports.json` still holds the
-> older test-suite-derived data, so the chart isn't empty.)
+> won't appear.
+
+The other source — the standardized Go test-suite profiles — lives in `embedded_tests.json` (built by
+`make spec-report-tests`). View it with `wowsimcli specreport --source tests`.
 
 ## Notes
 

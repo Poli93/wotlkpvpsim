@@ -27,6 +27,7 @@ var (
 	srPhase        string
 	srState        string
 	srBuildPresets string
+	srSource       string
 )
 
 var specReportCmd = &cobra.Command{
@@ -41,11 +42,12 @@ var specReportCmd = &cobra.Command{
 func init() {
 	specReportCmd.Flags().StringVar(&srDir, "dir", "", "read live .report files from this directory instead of the embedded snapshot")
 	specReportCmd.Flags().IntVar(&srTop, "top", 50, "number of entries in the global top-abilities tables")
-	specReportCmd.Flags().StringVar(&srMergeOut, "merge-out", "", "merge the --dir reports into this JSON file and exit (used by 'make embed-reports')")
+	specReportCmd.Flags().StringVar(&srMergeOut, "merge-out", "", "write merged profiles to this JSON file and exit (used by 'make spec-report-presets' / 'make spec-report-tests')")
 	specReportCmd.Flags().StringVar(&srBuildPresets, "build-presets", "", "run every IndividualSimSettings JSON in this dir and write profiles to --merge-out (the UI-preset source of the chart)")
 	specReportCmd.Flags().StringVar(&srFormat, "format", "table", "output format: table | csv | tsv (csv/tsv put each value in its own spreadsheet cell)")
 	specReportCmd.Flags().StringVar(&srPhase, "phase", "all", "content phase to show: all | 1 | 2 | 3 | 4 | 5")
 	specReportCmd.Flags().StringVar(&srState, "state", "all", "which spec chart(s) to show: all | sustain | burst")
+	specReportCmd.Flags().StringVar(&srSource, "source", "presets", "which embedded data to show: presets (UI presets) | tests (test-suite profiles)")
 }
 
 func specReportMain(cmd *cobra.Command, args []string) {
@@ -74,7 +76,10 @@ func specReportMain(cmd *cobra.Command, args []string) {
 		if srDir != "" {
 			log.Fatalf("no .report files found under %q — run 'make spec-reports' first to generate them", srDir)
 		}
-		log.Fatalf("no embedded reports in this binary — rebuild with 'make embed-reports' (or pass --dir to read a checkout)")
+		if srSource == "tests" || srSource == "test" || srSource == "suite" {
+			log.Fatalf("no embedded test-suite data — run 'make spec-report-tests' to build it")
+		}
+		log.Fatalf("no embedded preset data — run 'make spec-report-presets' to build it")
 	}
 
 	suffix := ""
@@ -133,12 +138,20 @@ func filterByPhase(profiles []*core.SpecProfile, phase int) []*core.SpecProfile 
 	return out
 }
 
-// loadProfiles reads from --dir if set, otherwise from the embedded snapshot.
+// loadProfiles reads from --dir if set, otherwise from the embedded snapshot chosen by --source.
 func loadProfiles() []*core.SpecProfile {
-	if srDir == "" {
-		return parseProfileArray(embeddedReportsJSON, "<embedded>")
+	if srDir != "" {
+		return walkProfiles(srDir)
 	}
-	return walkProfiles(srDir)
+	switch srSource {
+	case "tests", "test", "suite":
+		return parseProfileArray(embeddedTestsJSON, "<embedded tests>")
+	case "presets", "preset", "":
+		return parseProfileArray(embeddedPresetsJSON, "<embedded presets>")
+	default:
+		log.Fatalf("invalid --source %q: want presets | tests", srSource)
+		return nil
+	}
 }
 
 func walkProfiles(dir string) []*core.SpecProfile {
