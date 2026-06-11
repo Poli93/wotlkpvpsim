@@ -65,8 +65,13 @@ func (hunter *Hunter) registerSteadyShotSpell() {
 			IgnoreHaste: true, // Hunter GCD is locked at 1.5s
 			ModifyCast: func(sim *core.Simulation, spell *core.Spell, cast *core.Cast) {
 				cast.CastTime = spell.CastTime()
-				if cast.CastTime > 0 {
-					//hunter.AutoAttacks.DelayMeleeBy(sim, cast.CastTime)
+				// Pause the melee swing for the duration of the cast, but only if auto
+				// attacks are actually running. Guarding on IsEnabled() (and recording
+				// it) keeps this balanced with the EnableMeleeSwing in ApplyEffects: a
+				// prepull cast (autos disabled) must not later re-enable, or it adds a
+				// duplicate swing to the queue that then fires mid-cast.
+				if cast.CastTime > 0 && hunter.AutoAttacks.IsEnabled() {
+					hunter.meleeWeavePaused = true
 					hunter.AutoAttacks.CancelMeleeSwing(sim)
 				}
 			},
@@ -87,9 +92,13 @@ func (hunter *Hunter) registerSteadyShotSpell() {
 		ThreatMultiplier: 1,
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			// 2. The exact millisecond the cast finishes, re-enable auto swings.
-			// Any swings that finished their background timer during the cast will instantly fire right now.
-			hunter.AutoAttacks.EnableMeleeSwing(sim)
+			// 2. The exact millisecond the cast finishes, re-enable auto swings, but
+			// only if this cast actually paused them (see ModifyCast). Any swing that
+			// finished its background timer during the cast fires instantly now.
+			if hunter.meleeWeavePaused {
+				hunter.meleeWeavePaused = false
+				hunter.AutoAttacks.EnableMeleeSwing(sim)
+			}
 
 			baseDamage := 0.1*spell.RangedAttackPower(target) +
 				hunter.AutoAttacks.Ranged().BaseDamage(sim)*2.8/hunter.AutoAttacks.Ranged().SwingSpeed +

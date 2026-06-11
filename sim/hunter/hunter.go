@@ -44,6 +44,11 @@ type Hunter struct {
 	// The most recent time at which moving could have started, for trap weaving.
 	mayMoveAt time.Duration
 
+	// True while a Steady Shot cast has paused the melee auto swing (meleeweave).
+	// Used to keep CancelMeleeSwing/EnableMeleeSwing balanced so the swing is not
+	// added back twice (which would leave a duplicate that fires mid-cast).
+	meleeWeavePaused bool
+
 	AspectOfTheDragonhawk *core.Spell
 	AspectOfTheViper      *core.Spell
 
@@ -154,6 +159,7 @@ func (hunter *Hunter) Initialize() {
 
 func (hunter *Hunter) Reset(_ *core.Simulation) {
 	hunter.mayMoveAt = 0
+	hunter.meleeWeavePaused = false
 	hunter.DistanceFromTarget = hunter.rangedDistance
 
 	// disable/enable on Reset
