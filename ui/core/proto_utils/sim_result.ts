@@ -709,8 +709,17 @@ export class ActionMetrics {
 		return this.data.isMelee;
 	}
 
+	// Primary spell school of this action, used for UI bar coloring.
+	get spellSchool() {
+		return this.data.spellSchool;
+	}
+
 	get damage() {
 		return this.combinedMetrics.damage;
+	}
+
+	get healing() {
+		return this.combinedMetrics.healing;
 	}
 
 	get dps() {
@@ -863,6 +872,14 @@ export class ActionMetrics {
 		return this.combinedMetrics.glancePercent;
 	}
 
+	get hits() {
+		return this.combinedMetrics.hits;
+	}
+
+	get crits() {
+		return this.combinedMetrics.crits;
+	}
+
 	forTarget(filter?: SimResultFilter): ActionMetrics {
 		const unitIndex = this.unit!.getTargetIndex(filter);
 		if (unitIndex == null) {
@@ -923,6 +940,7 @@ export class ActionMetrics {
 			actionId,
 			ActionMetricsProto.create({
 				isMelee: firstAction.isMeleeAction,
+				spellSchool: firstAction.data.spellSchool,
 				targets: mergedTargets.map(t => t.data),
 			}),
 			firstAction.resultData);
@@ -981,6 +999,10 @@ export class TargetedActionMetrics {
 
 	get dps() {
 		return this.data.damage / this.iterations / this.duration;
+	}
+
+	get healing() {
+		return (this.data.healing + this.data.shielding) / this.iterations;
 	}
 
 	get hps() {
@@ -1091,6 +1113,14 @@ export class TargetedActionMetrics {
 
 	get glancePercent() {
 		return (this.data.glances / (this.hitAttempts || 1)) * 100;
+	}
+
+	get hits() {
+		return this.data.hits / this.iterations;
+	}
+
+	get crits() {
+		return this.data.crits / this.iterations;
 	}
 
 	// Merges an array of metrics into a single metric.

@@ -246,6 +246,30 @@ func (ss SpellSchool) ResistanceStat() stats.Stat {
 	}
 }
 
+// Converts the (possibly multi-school) bitmask into a single proto SpellSchool
+// enum value, used for UI coloring. Picks the first matching school, mirroring
+// the SchoolIndex precedence used elsewhere.
+func (ss SpellSchool) ToProto() proto.SpellSchool {
+	switch {
+	case ss.Matches(SpellSchoolPhysical):
+		return proto.SpellSchool_SpellSchoolPhysical
+	case ss.Matches(SpellSchoolArcane):
+		return proto.SpellSchool_SpellSchoolArcane
+	case ss.Matches(SpellSchoolFire):
+		return proto.SpellSchool_SpellSchoolFire
+	case ss.Matches(SpellSchoolFrost):
+		return proto.SpellSchool_SpellSchoolFrost
+	case ss.Matches(SpellSchoolHoly):
+		return proto.SpellSchool_SpellSchoolHoly
+	case ss.Matches(SpellSchoolNature):
+		return proto.SpellSchool_SpellSchoolNature
+	case ss.Matches(SpellSchoolShadow):
+		return proto.SpellSchool_SpellSchoolShadow
+	default:
+		return proto.SpellSchool_SpellSchoolPhysical
+	}
+}
+
 func SpellSchoolFromProto(p proto.SpellSchool) SpellSchool {
 	switch p {
 	case proto.SpellSchool_SpellSchoolPhysical:
