@@ -8,6 +8,9 @@ ui/*/index.html
 .idea
 .history
 
+# Claude Code local config / state
+.claude/
+
 # binaries
 dist
 binary_dist

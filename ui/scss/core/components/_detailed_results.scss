@@ -200,3 +200,131 @@ tr:not(.parent-metric) .expand-toggle {
 .parent-metric:not(.expand) .fa-caret-right {
 	display: none;
 }
+
+// --- Damage/Healing bar UI (ported from Cataclysm detailed results) ---
+
+// Spell school colors, used to color the damage/healing bars.
+$spell-school-colors: (
+	physical: #e5cc80,
+	arcane: #8ff2ff,
+	fire: #eb4561,
+	frost: #4a80ff,
+	holy: #ffff8f,
+	nature: #d1fa99,
+	shadow: #b8a8f0,
+);
+
+@each $label, $value in $spell-school-colors {
+	.bg-spell-school-#{$label} {
+		background: $value !important;
+	}
+	.text-spell-school-#{$label} {
+		color: $value !important;
+	}
+}
+
+// The primary "Damage done" / "Healing done" column hosting the bar.
+.metrics-table-cell--primary-metric {
+	min-width: 220px;
+	width: 30%;
+}
+
+.metrics-total {
+	--total-percentage-width: 7ch;
+	--total-amount-width: 7ch;
+	--total-bar-min-width: 50px;
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	width: 100%;
+	min-width: calc(var(--total-percentage-width) + var(--total-amount-width) + var(--total-bar-min-width));
+}
+
+.metrics-total-percentage {
+	flex-shrink: 0;
+	width: var(--total-percentage-width);
+	text-align: left;
+}
+
+.metrics-total-amount {
+	flex-shrink: 0;
+	width: var(--total-amount-width);
+	text-align: right;
+}
+
+.metrics-total-bar {
+	position: absolute;
+	left: var(--total-percentage-width);
+	right: var(--total-amount-width);
+	height: 65%;
+	background-color: rgba(255, 255, 255, 0.07);
+	border-radius: 2px;
+	overflow: hidden;
+}
+
+.metrics-total-bar-fill {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: var(--percentage);
+	height: 100%;
+	background-color: currentColor;
+	border-radius: 2px;
+}
+
+// Hover tooltip tables (Cata-style breakdowns on the combined damage tables).
+.tippy-box[data-theme~='metrics-table'] {
+	background-color: rgba(0, 0, 0, 0.95);
+	border: 1px solid $border-color;
+	color: #fff;
+
+	.tippy-content {
+		padding: .4rem .6rem;
+	}
+
+	.tippy-arrow {
+		color: rgba(0, 0, 0, 0.95);
+	}
+
+	.metrics-table {
+		width: auto;
+		margin: 0;
+	}
+
+	.metrics-table-header-row {
+		border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+	}
+
+	.metrics-table-header-cell {
+		padding: .1rem .5rem;
+		cursor: default;
+		text-align: center;
+	}
+
+	.metrics-table-body tr {
+		border-bottom: 0;
+	}
+
+	.metrics-table-body tr:hover {
+		background-color: transparent;
+	}
+
+	.metrics-table-body td {
+		padding: .1rem .5rem;
+		white-space: nowrap;
+	}
+
+	.metrics-table-body td:first-child {
+		text-align: left;
+	}
+
+	.metrics-total {
+		min-width: 130px;
+	}
+
+	.metrics-table-group-header th {
+		padding-top: .25rem;
+		opacity: .8;
+	}
+}

@@ -6,18 +6,15 @@ import { SimUI } from '../sim_ui';
 import { Component } from './component';
 import { AuraMetricsTable } from './detailed_results/aura_metrics';
 import { CastMetricsTable } from './detailed_results/cast_metrics';
-// import { DamageMetricsTable } from './detailed_results/damage_metrics';
+import { DamageMetricsTable } from './detailed_results/damage_metrics';
+import { DamageTakenMetricsTable } from './detailed_results/damage_taken_metrics';
 import { DpsHistogram } from './detailed_results/dps_histogram';
-import { DtpsMeleeMetricsTable } from './detailed_results/dtps_melee_metrics';
-import { DtpsSpellMetricsTable } from './detailed_results/dtps_spell_metrics';
 import { HealingMetricsTable } from './detailed_results/healing_metrics';
 import { LogRunner } from './detailed_results/log_runner';
-import { MeleeMetricsTable } from './detailed_results/melee_metrics';
 import { PlayerDamageMetricsTable } from './detailed_results/player_damage';
 import { ResourceMetricsTable } from './detailed_results/resource_metrics';
 import { SimResultData } from './detailed_results/result_component';
 import { ResultsFilter } from './detailed_results/results_filter';
-import { SpellMetricsTable } from './detailed_results/spell_metrics';
 import { Timeline } from './detailed_results/timeline';
 import { ToplineResults } from './detailed_results/topline_results';
 import { RaidSimResultsManager } from './raid_sim_action';
@@ -142,11 +139,7 @@ const layoutHTML = `
 				</div>
 			</div>
 			<div class="dr-row single-player-only">
-				<div class="melee-metrics">
-				</div>
-			</div>
-			<div class="dr-row single-player-only">
-				<div class="spell-metrics">
+				<div class="combined-damage-metrics">
 				</div>
 			</div>
 			<div class="dr-row dps-histogram">
@@ -164,11 +157,7 @@ const layoutHTML = `
 		</div>
 		<div id="damageTakenTab" class="tab-pane dr-tab-content damage-taken-content fade">
 			<div class="dr-row single-player-only">
-				<div class="dtps-melee-metrics">
-				</div>
-			</div>
-			<div class="dr-row single-player-only">
-				<div class="dtps-spell-metrics">
+				<div class="combined-damage-taken-metrics">
 				</div>
 			</div>
 			<div class="dr-row damage-taken-histogram single-player-only">
@@ -257,17 +246,8 @@ export abstract class DetailedResults extends Component {
 			parent: this.rootElem.getElementsByClassName('cast-metrics')[0] as HTMLElement,
 			resultsEmitter: this.resultsEmitter,
 		});
-		// damage metrics workground
-		/* const damageMetrics = new DamageMetricsTable({
-			parent: this.rootElem.getElementsByClassName('damage-metrics')[0] as HTMLElement,
-			resultsEmitter: this.resultsEmitter,
-		}); */ 
-		const meleeMetrics = new MeleeMetricsTable({
-			parent: this.rootElem.getElementsByClassName('melee-metrics')[0] as HTMLElement,
-			resultsEmitter: this.resultsEmitter,
-		});
-		const spellMetrics = new SpellMetricsTable({
-			parent: this.rootElem.getElementsByClassName('spell-metrics')[0] as HTMLElement,
+		const damageMetrics = new DamageMetricsTable({
+			parent: this.rootElem.getElementsByClassName('combined-damage-metrics')[0] as HTMLElement,
 			resultsEmitter: this.resultsEmitter,
 		});
 		const healingMetrics = new HealingMetricsTable({
@@ -301,12 +281,8 @@ export abstract class DetailedResults extends Component {
 			resultsEmitter: this.resultsEmitter,
 		});
 
-		const dtpsMeleeMetrics = new DtpsMeleeMetricsTable({
-			parent: this.rootElem.getElementsByClassName('dtps-melee-metrics')[0] as HTMLElement,
-			resultsEmitter: this.resultsEmitter,
-		});
-		const dtpsSpellMetrics = new DtpsSpellMetricsTable({
-			parent: this.rootElem.getElementsByClassName('dtps-spell-metrics')[0] as HTMLElement,
+		const damageTakenMetrics = new DamageTakenMetricsTable({
+			parent: this.rootElem.getElementsByClassName('combined-damage-taken-metrics')[0] as HTMLElement,
 			resultsEmitter: this.resultsEmitter,
 		});
 

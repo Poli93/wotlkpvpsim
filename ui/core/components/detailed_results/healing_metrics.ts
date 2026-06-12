@@ -1,11 +1,28 @@
 import { ActionMetrics, SimResult, SimResultFilter } from '../../proto_utils/sim_result.js';
+import { sum } from '../../utils.js';
 
 import { ColumnSortType, MetricsTable } from './metrics_table.js';
+import { MetricsTotalBar } from './metrics_total_bar.js';
 import { ResultComponent, ResultComponentConfig, SimResultData } from './result_component.js';
 
 export class HealingMetricsTable extends MetricsTable<ActionMetrics> {
+	private maxValue = 0;
+	private totalValue = 0;
+
 	constructor(config: ResultComponentConfig) {
 		config.rootCssClass = 'healing-metrics-root';
+
+		config.resultsEmitter.on((_, resultData) => {
+			const merged = resultData
+				? this.getGroupedMetrics(resultData)
+						.filter(group => group.length)
+						.map(group => this.mergeMetrics(group))
+				: [];
+			const values = merged.map(metric => metric.healing);
+			this.maxValue = values.length ? Math.max(...values) : 0;
+			this.totalValue = sum(values);
+		});
+
 		super(config, [
 			MetricsTable.nameCellConfig((metric: ActionMetrics) => {
 				return {
@@ -13,6 +30,24 @@ export class HealingMetricsTable extends MetricsTable<ActionMetrics> {
 					actionId: metric.actionId,
 				};
 			}),
+			{
+				name: 'Healing done',
+				tooltip: 'Total Healing Done',
+				headerCellClass: 'metrics-table-cell--primary-metric',
+				columnClass: 'metrics-table-cell--primary-metric',
+				getValue: (metric: ActionMetrics) => metric.healing,
+				fillCell: (metric: ActionMetrics, cellElem: HTMLElement) => {
+					cellElem.appendChild(
+						MetricsTotalBar({
+							spellSchool: metric.spellSchool,
+							percentage: this.totalValue > 0 ? (metric.healing / this.totalValue) * 100 : 0,
+							max: this.maxValue,
+							total: metric.healing,
+							value: metric.healing,
+						}),
+					);
+				},
+			},
 			{
 				name: 'Casts',
 				tooltip: 'Casts',

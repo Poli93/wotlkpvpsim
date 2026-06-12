@@ -117,6 +117,9 @@ type CharacterIterationMetrics struct {
 type ActionMetrics struct {
 	IsMelee bool // True if melee action, false if spell action.
 
+	// Primary spell school of this action, used for UI coloring.
+	SpellSchool proto.SpellSchool
+
 	// Metrics for this action, for each possible target.
 	Targets []TargetedActionMetrics
 }
@@ -133,9 +136,10 @@ func (actionMetrics *ActionMetrics) ToProto(actionID ActionID) *proto.ActionMetr
 	}
 
 	return &proto.ActionMetrics{
-		Id:      actionID.ToProto(),
-		IsMelee: actionMetrics.IsMelee,
-		Targets: targetMetrics,
+		Id:          actionID.ToProto(),
+		IsMelee:     actionMetrics.IsMelee,
+		SpellSchool: actionMetrics.SpellSchool,
+		Targets:     targetMetrics,
 	}
 }
 
@@ -301,7 +305,10 @@ func (unitMetrics *UnitMetrics) addSpellMetrics(spell *Spell, actionID ActionID,
 	actionMetrics, ok := unitMetrics.actions[actionID]
 
 	if !ok {
-		actionMetrics = &ActionMetrics{IsMelee: spell.Flags.Matches(SpellFlagMeleeMetrics)}
+		actionMetrics = &ActionMetrics{
+			IsMelee:     spell.Flags.Matches(SpellFlagMeleeMetrics),
+			SpellSchool: spell.SpellSchool.ToProto(),
+		}
 		unitMetrics.actions[actionID] = actionMetrics
 	}
 

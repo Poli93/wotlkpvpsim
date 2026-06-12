@@ -46,6 +46,50 @@ export function sum(arr: Array<number>): number {
 	return arr.reduce((total, cur) => total + cur, 0);
 }
 
+export interface NumberFormatOptions extends Intl.NumberFormatOptions {
+	// String to render when the value is not a finite number.
+	fallbackString?: string;
+}
+
+// Formats a number in compact notation, e.g. 1234567 -> "1.23M".
+export function formatToCompactNumber(value: number, options?: NumberFormatOptions): string {
+	if (!isFinite(value)) {
+		return options?.fallbackString ?? '-';
+	}
+	const { fallbackString, ...formatOptions } = options ?? {};
+	return new Intl.NumberFormat('en-US', {
+		notation: 'compact',
+		maximumFractionDigits: 2,
+		...formatOptions,
+	}).format(value);
+}
+
+// Formats a plain number, e.g. 1234.5 -> "1,234.5".
+export function formatToNumber(value: number, options?: NumberFormatOptions): string {
+	if (!isFinite(value)) {
+		return options?.fallbackString ?? '-';
+	}
+	const { fallbackString, ...formatOptions } = options ?? {};
+	return new Intl.NumberFormat('en-US', {
+		maximumFractionDigits: 2,
+		...formatOptions,
+	}).format(value);
+}
+
+// Formats a number as a percentage string, e.g. 12.3456 -> "12.35%".
+export function formatToPercent(value: number, options?: NumberFormatOptions): string {
+	if (!isFinite(value)) {
+		return options?.fallbackString ?? '-';
+	}
+	const { fallbackString, ...formatOptions } = options ?? {};
+	return (
+		new Intl.NumberFormat('en-US', {
+			maximumFractionDigits: 2,
+			...formatOptions,
+		}).format(value) + '%'
+	);
+}
+
 // Returns the index of maximum value, or null if empty.
 export function maxIndex(arr: Array<number>): number | null {
 	return arr.reduce((cur, v, i, arr) => v > arr[cur] ? i : cur, 0);
