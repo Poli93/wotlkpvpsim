@@ -114,9 +114,11 @@ func (paladin *Paladin) registerSealOfVengeanceSpellAndAura() {
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			// i = 1 + 0.22 * HolP + 0.14 * AP
+			// Warmane uses a different formula
+			// i = 1 + 0.2426 * HolP + 0.1494 * AP
 			baseDamage := 1 +
-				.22*spell.SpellPower() +
-				.14*spell.MeleeAttackPower()
+				.2426*spell.SpellPower() +
+				.1494*spell.MeleeAttackPower()
 
 			// i = i * (1 + (0.10 * stacks))
 			baseDamage *= 1 + .1*float64(dotSpell.Dot(target).GetStacks())
