@@ -95,6 +95,7 @@ type UnitMetrics struct {
 	// Aggregate values. These are updated after each iteration.
 	numItersDead int32
 	oomTimeSum   float64
+	agentCasts   int32 // total APL button presses across all iterations (for APM); never reset per-iteration
 	actions      map[ActionID]*ActionMetrics
 	resources    []*ResourceMetrics
 }
@@ -509,6 +510,7 @@ func (unitMetrics *UnitMetrics) ToProto() *proto.UnitMetrics {
 		Tto:           unitMetrics.tto.ToProto(),
 		SecondsOomAvg: unitMetrics.oomTimeSum / n,
 		ChanceOfDeath: float64(unitMetrics.numItersDead) / n,
+		AgentCasts:    unitMetrics.agentCasts,
 	}
 
 	protoMetrics.Actions = make([]*proto.ActionMetrics, 0, len(unitMetrics.actions))

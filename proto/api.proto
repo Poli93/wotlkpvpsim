@@ -254,6 +254,10 @@ message UnitMetrics {
 	// Chance (0-1) representing probability of death. Used for tank sims.
 	double chance_of_death = 12;
 
+	// Total agent-initiated casts (APL button presses) summed across all iterations.
+	// Excludes procs, auto-attacks, and resource events. Used for actions-per-minute.
+	int32 agent_casts = 18;
+
 	repeated ActionMetrics actions = 5;
 	repeated AuraMetrics auras = 6;
 	repeated ResourceMetrics resources = 10;

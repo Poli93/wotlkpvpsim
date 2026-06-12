@@ -59,6 +59,42 @@ func SummarizeActions(unit *proto.UnitMetrics, iterations int32, duration float6
 	return rows
 }
 
+// SummarizeUnitActivity computes rotation-level activity for a unit:
+//   - apm: agent-initiated actions per minute — the buttons the rotation actually presses.
+//     Sourced from the unit's agent_casts counter, which the sim increments only for
+//     APL-castable spells (SpellFlagAPL). This correctly includes off-GCD player abilities
+//     like Heroic Strike, Cleave, and Maul, while excluding procs (Elemental Overload,
+//     Deep Wounds, poisons), auto-attacks, and resource events.
+//   - downtimePercent: % of the fight the GCD sat idle (not casting/on-GCD/channeling).
+//     Derived from cast_time_ms, the spell "effective time" (max of GCD and cast time);
+//     off-GCD effects record zero, so they don't affect it. Note: channeled fillers only
+//     record their GCD, not the full channel, so channel-heavy casters read high here.
+func SummarizeUnitActivity(unit *proto.UnitMetrics, iterations int32, duration float64) (apm, downtimePercent float64) {
+	if iterations <= 0 {
+		iterations = 1
+	}
+	if duration <= 0 {
+		duration = 1
+	}
+
+	var totalCastMs float64
+	for _, action := range unit.GetActions() {
+		for _, t := range action.GetTargets() {
+			totalCastMs += t.GetCastTimeMs()
+		}
+	}
+
+	iter := float64(iterations)
+	apm = (float64(unit.GetAgentCasts()) / iter) / duration * 60.0
+
+	activeSeconds := (totalCastMs / iter) / 1000.0
+	downtimePercent = (1 - activeSeconds/duration) * 100
+	if downtimePercent < 0 {
+		downtimePercent = 0
+	}
+	return apm, downtimePercent
+}
+
 func summarizeAction(action *proto.ActionMetrics, iterations int32, duration float64) ActionSummary {
 	var damage, threat, healing, castTimeMs float64
 	var casts, hitAttempts int32

@@ -37,6 +37,8 @@ type SpecProfile struct {
 	BurstDPS   float64         `json:"burstDPS"`
 	BurstTPS   float64         `json:"burstTPS"`
 	BurstHPS   float64         `json:"burstHPS"`
+	APM        float64         `json:"apm"`             // sustain actions per minute
+	Downtime   float64         `json:"downtimePercent"` // sustain % of the fight the GCD is idle
 	Actions    []ProfileAction `json:"actions"`
 }
 
@@ -139,6 +141,9 @@ func (testSuite *IndividualTestSuite) recordProfile(testName string, rsr *proto.
 	testSuite.profile.SustainHPS = toFixed(hps, storagePrecision)
 
 	duration := result.GetAvgIterationDuration()
+	apm, downtime := SummarizeUnitActivity(player, rsr.SimOptions.GetIterations(), duration)
+	testSuite.profile.APM = toFixed(apm, storagePrecision)
+	testSuite.profile.Downtime = toFixed(downtime, storagePrecision)
 	rows := SummarizeActions(player, rsr.SimOptions.GetIterations(), duration)
 	testSuite.profile.Actions = profileActions(rows)
 }

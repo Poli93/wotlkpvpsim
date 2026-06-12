@@ -62,6 +62,9 @@ func ProfileFromSettings(label string, phase int, s *proto.IndividualSimSettings
 	profile.SustainDPS = toFixed(sustain.RaidMetrics.Dps.Avg, storagePrecision)
 	profile.SustainTPS = toFixed(sPlayer.Threat.Avg, storagePrecision)
 	profile.SustainHPS = toFixed(sPlayer.Hps.Avg, storagePrecision)
+	apm, downtime := SummarizeUnitActivity(sPlayer, iterations, sustain.GetAvgIterationDuration())
+	profile.APM = toFixed(apm, storagePrecision)
+	profile.Downtime = toFixed(downtime, storagePrecision)
 	profile.Actions = profileActions(SummarizeActions(sPlayer, iterations, sustain.GetAvgIterationDuration()))
 
 	// Burst — same setup on a short cooldowns-on-pull window.

@@ -102,6 +102,29 @@ func specReportMain(cmd *cobra.Command, args []string) {
 	printGlobalAbilities(profiles, "dps", srTop)
 	printGlobalAbilities(profiles, "dpet", srTop)
 	printGlobalAbilities(profiles, "hpct", srTop)
+
+	printSpecRanking(profiles, "Highest APM (actions per minute)"+suffix, "APM",
+		func(p *core.SpecProfile) float64 { return p.APM })
+	printSpecRanking(profiles, "Most rotation downtime (idle GCD %)"+suffix, "Downtime%",
+		func(p *core.SpecProfile) float64 { return p.Downtime })
+	if srFormat == "table" {
+		fmt.Println("Note: downtime is GCD-idle time measured from cast time only. Channeled fillers")
+		fmt.Println("(Mind Flay, Mind Sear, Drain Soul) record just their GCD, not the full channel,")
+		fmt.Println("so channel-heavy casters (notably Shadow Priest) read artificially high here.")
+	}
+}
+
+// printSpecRanking prints specs sorted (desc) by a single metric — e.g. APM or downtime.
+func printSpecRanking(profiles []*core.SpecProfile, title, valueHeader string, valueOf func(*core.SpecProfile) float64) {
+	sorted := make([]*core.SpecProfile, len(profiles))
+	copy(sorted, profiles)
+	sort.SliceStable(sorted, func(i, j int) bool { return valueOf(sorted[i]) > valueOf(sorted[j]) })
+
+	rows := make([][]string, 0, len(sorted))
+	for _, p := range sorted {
+		rows = append(rows, []string{p.Spec, phaseLabel(p.Phase), num(valueOf(p))})
+	}
+	render(title, []string{"Spec", "Phase", valueHeader}, rows)
 }
 
 // parseConditioning validates --phase/--state and returns the phase to filter to (-1 = all),

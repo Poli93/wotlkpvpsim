@@ -197,6 +197,9 @@ func (paladin *Paladin) registerSealOfVengeanceSpellAndAura() {
 			}
 
 			dotApplicableSpells := []*core.Spell{
+				// needs further research on proc flags in OG 3.3.5, including links
+				// https://web.archive.org/web/20101107231701/http://elitistjerks.com/f76/t68951-retribution_updated_3_3_a/#post1336759
+				// https://web.archive.org/web/20101107221856/http://www.worldofwarcraft.com/patchnotes/patch3p2.html
 				paladin.HammerOfTheRighteous,
 				// https://www.wowhead.com/wotlk/news/retribution-paladin-buffs-coming-soon-for-wotlk-classic-331316
 				//paladin.CrusaderStrike,

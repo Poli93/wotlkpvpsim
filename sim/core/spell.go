@@ -530,6 +530,13 @@ func (spell *Spell) applyEffects(sim *Simulation, target *Unit) {
 	spell.SpellMetrics[target.UnitIndex].Casts++
 	spell.casts++
 
+	// Count agent-initiated rotational presses for APM. APL-castable spells (including
+	// off-GCD on-next-swing abilities like Heroic Strike/Cleave/Maul) carry SpellFlagAPL;
+	// procs, auto-attacks, and resource events do not, so they're naturally excluded.
+	if spell.Flags.Matches(SpellFlagAPL) {
+		spell.Unit.Metrics.agentCasts++
+	}
+
 	spell.ApplyEffects(sim, target, spell)
 }
 
