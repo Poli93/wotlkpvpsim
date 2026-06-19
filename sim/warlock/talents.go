@@ -36,6 +36,7 @@ func (warlock *Warlock) ApplyTalents() {
 	warlock.AddStat(stats.SpellCrit, float64(warlock.Talents.Backlash)*core.CritRatingPerCritChance)
 
 	warlock.applyDeathsEmbrace()
+	warlock.applyFelSynergy()
 
 	// Fel Vitality
 	if warlock.Talents.FelVitality > 0 {
@@ -628,4 +629,46 @@ func (warlock *Warlock) setupDemonicPact() {
 			//}
 		},
 	})
+}
+
+func (warlock *Warlock) applyFelSynergy() {
+	if warlock.Talents.FelSynergy == 0 || warlock.Pet == nil {
+		return
+	}
+
+	procChance := 0.5 * float64(warlock.Talents.FelSynergy)
+
+	warlock.felSynergyHeal = warlock.RegisterSpell(core.SpellConfig{
+		ActionID:    core.ActionID{SpellID: 54181},
+		SpellSchool: core.SpellSchoolHoly,
+		ProcMask:    core.ProcMaskSpellHealing,
+		Flags:       core.SpellFlagNoOnCastComplete | core.SpellFlagHelpful,
+
+		DamageMultiplier: 1,
+		ThreatMultiplier: 0,
+	})
+
+	procTracker := warlock.RegisterAura(core.Aura{
+		Label:    "Fel Synergy Proc",
+		ActionID: core.ActionID{SpellID: 54181},
+		Duration: time.Millisecond,
+	})
+
+	core.MakePermanent(warlock.RegisterAura(core.Aura{
+		Label: "Fel Synergy Passive",
+		OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
+			if !spell.ProcMask.Matches(core.ProcMaskSpellDamage) || result.Damage <= 0 {
+				return
+			}
+
+			if procChance == 1.0 || sim.Proc(procChance, "Fel Synergy") {
+				baseHealing := result.Damage * 0.15
+
+				procTracker.Activate(sim)
+
+				//warlock.felSynergyHeal.CalcAndDealHealing(sim, &warlock.Pet.Unit, baseHealing, warlock.felSynergyHeal.OutcomeAlwaysHit)
+				spell.CalcAndDealHealing(sim, &warlock.Pet.Unit, baseHealing, spell.OutcomeAlwaysHit)
+			}
+		},
+	}))
 }

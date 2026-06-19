@@ -44,6 +44,7 @@ type Warlock struct {
 	CurseOfAgony         *core.Spell
 	CurseOfDoom          *core.Spell
 	Seed                 *core.Spell
+	felSynergyHeal       *core.Spell
 	SeedDamageTracker    []float64
 
 	ShadowEmbraceAuras     core.AuraArray
