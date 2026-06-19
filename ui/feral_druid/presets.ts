@@ -94,6 +94,7 @@ export const DefaultOptions = FeralDruidOptions.create({
 	latencyMs: 100,
 	assumeBleedActive: true,
 	bearWeaveType: FeralDruid_Rotation_BearweaveType.None,
+	giftOfTheWildTargets: 30,
 });
 
 export const DefaultConsumes = Consumes.create({

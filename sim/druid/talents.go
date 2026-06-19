@@ -542,8 +542,9 @@ func (druid *Druid) applyOmenOfClarity() {
 				if druid.GiftOfTheWild.IsEqual(spell) { // Add Gift of the Wild
 					// the above comment says it's 0.0875 * (1-0.924) which apparently is out-dated,
 					// there is no longer an instant suppression factor
-					// we assume 30 targets (25man + pets)
-					chanceToProc = 1 - math.Pow(1-chanceToProc, 30)
+					// Assume druid.GiftOfTheWildTargets targets are hit (defaults to
+					// 30 = 25man + pets, but user-configurable via "GotW Raid Targets").
+					chanceToProc = 1 - math.Pow(1-chanceToProc, float64(druid.GiftOfTheWildTargets))
 
 				} /* else {
 					chanceToProc *= 0.666

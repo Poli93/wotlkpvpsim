@@ -72,6 +72,13 @@ export const FlowerWeaveActive = InputHelpers.makeSpecOptionsBooleanInput<Spec.S
 	extraCssClasses: ['within-raid-sim-hide'],
 })
 
+export const GiftOfTheWildTargets = InputHelpers.makeSpecOptionsNumberInput<Spec.SpecFeralDruid>({
+	fieldName: 'giftOfTheWildTargets',
+	label: 'GotW Targets',
+	labelTooltip: 'Number of targets to assume hit by Gift of the Wild when computing its Omen of Clarity proc chance (relevant for Flowerweaving). Defaults to 30 (25-man raid + pets). Leave at 0 or 30 to use the default.',
+	extraCssClasses: ['within-raid-sim-hide'],
+})
+
 function ShouldShowAdvParamST(player: Player<Spec.SpecFeralDruid>): boolean {
 	let rot = player.getSimpleRotation();
 	return rot.manualParams && rot.rotationType == AplType.SingleTarget;

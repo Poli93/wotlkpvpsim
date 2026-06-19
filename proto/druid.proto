@@ -205,6 +205,9 @@ message FeralDruid {
 	Rotation.BearweaveType bear_weave_type = 5;
 	bool snek_weave_active = 6;
 	bool flower_weave_active = 7;
+	// Number of targets to assume hit by Gift of the Wild when computing its
+	// Omen of Clarity proc chance. 0 falls back to the default (30 = 25man + pets).
+	int32 gift_of_the_wild_targets = 8;
   }
   Options options = 3;
 }

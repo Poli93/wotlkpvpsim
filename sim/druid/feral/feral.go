@@ -43,6 +43,12 @@ func NewFeralDruid(character *core.Character, options *proto.Player) *FeralDruid
 	cat.BearWeaveType = feralOptions.Options.BearWeaveType
 	cat.SnekWeaveActive = feralOptions.Options.SnekWeaveActive
 	cat.FlowerWeaveActive = feralOptions.Options.FlowerWeaveActive
+
+	// "GotW Raid Targets" setting drives the Gift of the Wild Omen of Clarity
+	// proc chance. 0 (unset) keeps the default of 30 from druid.New().
+	if feralOptions.Options.GiftOfTheWildTargets > 0 {
+		cat.GiftOfTheWildTargets = feralOptions.Options.GiftOfTheWildTargets
+	}
 	cat.maxRipTicks = cat.MaxRipTicks()
 
 	cat.EnableEnergyBar(100.0)

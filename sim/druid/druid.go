@@ -31,6 +31,9 @@ type Druid struct {
 	BearWeaveType            proto.FeralDruid_Rotation_BearweaveType
 	SnekWeaveActive          bool
 	FlowerWeaveActive        bool
+	// Number of targets to assume hit by Gift of the Wild when computing its
+	// Omen of Clarity proc chance. Defaults to 30 (25-man raid + pets).
+	GiftOfTheWildTargets int32
 
 	ReplaceBearMHFunc core.ReplaceMHSwing
 
@@ -292,6 +295,9 @@ func New(char *core.Character, form DruidForm, selfBuffs SelfBuffs, talents stri
 		Talents:      &proto.DruidTalents{},
 		StartingForm: form,
 		form:         form,
+		// Default assumption: 25-man raid + pets. Overridden by spec options
+		// (e.g. Feral's "GotW Raid Targets" setting) when provided.
+		GiftOfTheWildTargets: 30,
 	}
 	core.FillTalentsProto(druid.Talents.ProtoReflect(), talents, TalentTreeSizes)
 	druid.EnableManaBar()
