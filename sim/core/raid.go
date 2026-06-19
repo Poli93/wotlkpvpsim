@@ -127,6 +127,46 @@ type Raid struct {
 	replenishmentUnits         []*Unit   // All units who can receive replenishment.
 	curReplenishmentUnits      [][]*Unit // Units that currently have replenishment active, separated by source.
 	leftoverReplenishmentUnits []*Unit   // Units without replenishment currently active.
+
+	// Leader of the Pack: when an actual feral/guardian druid is present, the
+	// raid-wide +5% melee crit is modeled as a dynamic aura that follows the
+	// druid's form rather than a static stat.
+	leaderOfThePackAuras []*Aura // Per-member LotP crit auras, toggled together.
+	lotpDynamicProviders int32   // Druids that provide LotP dynamically (set in GetRaidBuffs).
+	lotpActiveProviders  int32   // Providers currently in cat/bear form.
+	lotpResetting        bool    // True while resetting, to ignore form-change noise.
+}
+
+// RegisterLeaderOfThePackProvider records that an actual feral/guardian druid is
+// present and will provide LotP dynamically. Called from the druid's AddRaidBuffs.
+func (raid *Raid) RegisterLeaderOfThePackProvider() {
+	raid.lotpDynamicProviders++
+}
+
+// ChangeLeaderOfThePackProvider is called when a providing druid enters (+1) or
+// leaves (-1) cat/bear form. The raid-wide crit aura is active whenever at least
+// one provider is in form.
+func (raid *Raid) ChangeLeaderOfThePackProvider(sim *Simulation, delta int32) {
+	if raid.lotpResetting {
+		// Reset noise; the post-reset baseline is set in Raid.reset.
+		return
+	}
+	if delta > 0 {
+		raid.lotpActiveProviders += delta
+		if raid.lotpActiveProviders == delta {
+			for _, aura := range raid.leaderOfThePackAuras {
+				aura.Activate(sim)
+			}
+		}
+	} else {
+		raid.lotpActiveProviders += delta
+		if raid.lotpActiveProviders <= 0 {
+			raid.lotpActiveProviders = 0
+			for _, aura := range raid.leaderOfThePackAuras {
+				aura.Deactivate(sim)
+			}
+		}
+	}
 }
 
 func (raid *Raid) GetActiveUnits() []*Unit {
@@ -223,6 +263,8 @@ func (raid *Raid) GetRaidBuffs(baseRaidBuffs *proto.RaidBuffs) *proto.RaidBuffs 
 	if baseRaidBuffs != nil {
 		raidBuffs = baseRaidBuffs
 	}
+	// Recomputed below as each providing druid is visited via AddRaidBuffs.
+	raid.lotpDynamicProviders = 0
 	for _, party := range raid.Parties {
 		for _, player := range party.Players {
 			player.AddRaidBuffs(raidBuffs)
@@ -350,12 +392,27 @@ func (raid *Raid) GetPlayerFromUnitIndex(unitIndex int32) Agent {
 }
 
 func (raid *Raid) reset(sim *Simulation) {
+	// Ignore form-change callbacks fired while units reset; the LotP baseline is
+	// set deterministically below, after every unit has reset.
+	raid.lotpResetting = true
+	raid.lotpActiveProviders = 0
+
 	raid.resetReplenishment(sim)
 	for _, party := range raid.Parties {
 		party.reset(sim)
 	}
 	raid.dpsMetrics.reset()
 	raid.hpsMetrics.reset()
+
+	// Every dynamic LotP provider (feral/guardian druid) starts in cat/bear form,
+	// so the raid-wide crit aura begins active. In-combat form changes adjust this.
+	raid.lotpResetting = false
+	raid.lotpActiveProviders = raid.lotpDynamicProviders
+	if raid.lotpActiveProviders > 0 {
+		for _, aura := range raid.leaderOfThePackAuras {
+			aura.Activate(sim)
+		}
+	}
 }
 
 func (raid *Raid) doneIteration(sim *Simulation) {

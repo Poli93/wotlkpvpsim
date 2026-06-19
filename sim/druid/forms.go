@@ -149,6 +149,10 @@ func (druid *Druid) registerCatFormSpell() {
 			}
 
 			if !druid.Env.MeasuringStats {
+				if druid.Talents.LeaderOfThePack {
+					druid.Env.Raid.ChangeLeaderOfThePackProvider(sim, 1)
+				}
+
 				druid.AutoAttacks.SetReplaceMHSwing(nil)
 				druid.AutoAttacks.EnableAutoSwing(sim)
 				druid.manageCooldownsEnabled()
@@ -181,6 +185,10 @@ func (druid *Druid) registerCatFormSpell() {
 			}
 
 			if !druid.Env.MeasuringStats {
+				if druid.Talents.LeaderOfThePack {
+					druid.Env.Raid.ChangeLeaderOfThePackProvider(sim, -1)
+				}
+
 				druid.AutoAttacks.SetReplaceMHSwing(nil)
 				druid.AutoAttacks.EnableAutoSwing(sim)
 				druid.manageCooldownsEnabled()
@@ -292,6 +300,10 @@ func (druid *Druid) registerBearFormSpell() {
 			druid.GainHealth(sim, healthFrac*druid.MaxHealth()-druid.CurrentHealth(), healthMetrics)
 
 			if !druid.Env.MeasuringStats {
+				if druid.Talents.LeaderOfThePack {
+					druid.Env.Raid.ChangeLeaderOfThePackProvider(sim, 1)
+				}
+
 				druid.AutoAttacks.SetReplaceMHSwing(druid.ReplaceBearMHFunc)
 				druid.AutoAttacks.EnableAutoSwing(sim)
 
@@ -324,6 +336,10 @@ func (druid *Druid) registerBearFormSpell() {
 			druid.RemoveHealth(sim, druid.CurrentHealth()-healthFrac*druid.MaxHealth())
 
 			if !druid.Env.MeasuringStats {
+				if druid.Talents.LeaderOfThePack {
+					druid.Env.Raid.ChangeLeaderOfThePackProvider(sim, -1)
+				}
+
 				druid.AutoAttacks.SetReplaceMHSwing(nil)
 				druid.AutoAttacks.EnableAutoSwing(sim)
 
