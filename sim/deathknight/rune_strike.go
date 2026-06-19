@@ -38,6 +38,7 @@ func (dk *Deathknight) newRuneStrikeSpell(isMH bool) *core.Spell {
 
 		BonusCritRating: (dk.annihilationCritBonus() + runeStrikeGlyphCritBonus) * core.CritRatingPerCritChance,
 		DamageMultiplier: 1.5 *
+			core.TernaryFloat64(isMH, 1, dk.nervesOfColdSteelBonus()) *
 			dk.darkrunedPlateRuneStrikeDamageBonus(),
 		CritMultiplier:   dk.DefaultMeleeCritMultiplier(),
 		ThreatMultiplier: 1.75,
@@ -47,15 +48,19 @@ func (dk *Deathknight) newRuneStrikeSpell(isMH bool) *core.Spell {
 			var outcomeApplier core.OutcomeApplier
 
 			if isMH {
+				// The 0.15*AP bonus is added once, outside the 1.5 weapon-damage multiplier.
+				// Since DamageMultiplier (1.5) is applied to baseDamage, use 0.10 here so the
+				// effective AP coefficient is 1.5*0.10 = 0.15, matching the server/DrDamage.
 				baseDamage = 0 +
-					0.15*spell.MeleeAttackPower() +
+					0.10*spell.MeleeAttackPower() +
 					spell.Unit.MHWeaponDamage(sim, spell.MeleeAttackPower()) +
 					spell.BonusWeaponDamage()
 
 				outcomeApplier = spell.OutcomeMeleeSpecialNoBlockDodgeParry
 			} else {
+				// The off-hand hit gets NO separate AP bonus; it still scales with AP through
+				// OHWeaponDamage (0.5 * (base + speed/14*AP)). Matches the server/DrDamage.
 				baseDamage = 0 +
-					0.15*spell.MeleeAttackPower() +
 					spell.Unit.OHWeaponDamage(sim, spell.MeleeAttackPower()) +
 					spell.BonusWeaponDamage()
 
@@ -133,7 +138,8 @@ func (dk *Deathknight) registerDrwRuneStrikeSpell() {
 		ThreatMultiplier: 1.75,
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			baseDamage := 0.15*spell.MeleeAttackPower() + dk.DrwWeaponDamage(sim, spell)
+			// 0.10*AP inside the 1.5 multiplier -> effective 0.15*AP, matching the server/DrDamage.
+			baseDamage := 0.10*spell.MeleeAttackPower() + dk.DrwWeaponDamage(sim, spell)
 			spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMeleeSpecialNoBlockDodgeParry)
 		},
 	})

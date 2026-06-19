@@ -22,7 +22,7 @@ export class SocialLinks extends Component {
 	static buildGitHubLink(): Element {
 		const anchor = (
 			<a
-				href="https://github.com/wowsims/wotlk"
+				href="https://github.com/Poli93/poli93.github.io/releases"
 				target="_blank"
 				className="github-link link-alt"
 				dataset={{ bsToggle: 'tooltip', bsTitle: 'GitHub' }}>

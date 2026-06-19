@@ -827,16 +827,16 @@ dps_results: {
 dps_results: {
  key: "TestBloodTank-Average-Default"
  value: {
-  dps: 2474.96995
-  tps: 8549.04591
+  dps: 2399.7914
+  tps: 8276.25112
   dtps: 257.74455
  }
 }
 dps_results: {
  key: "TestBloodTank-Burst-Default"
  value: {
-  dps: 4103.97166
-  tps: 9825.59376
+  dps: 3985.21304
+  tps: 9394.66324
   dtps: 361.21357
  }
 }
@@ -1011,8 +1011,8 @@ dps_results: {
 dps_results: {
  key: "TestBloodTank-SwitchInFrontOfTarget-Default"
  value: {
-  dps: 2491.62455
-  tps: 8387.25317
+  dps: 2424.76943
+  tps: 8144.661
   dtps: 242.99311
  }
 }

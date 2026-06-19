@@ -911,16 +911,16 @@ dps_results: {
 dps_results: {
  key: "TestBloodTankPhase4-Average-Default"
  value: {
-  dps: 3734.86794
-  tps: 13745.95732
+  dps: 3597.64432
+  tps: 13248.02425
   dtps: 136.51706
  }
 }
 dps_results: {
  key: "TestBloodTankPhase4-Burst-Default"
  value: {
-  dps: 5831.55813
-  tps: 17730.47895
+  dps: 5628.2099
+  tps: 16992.60445
   dtps: 192.78462
  }
 }
@@ -1095,8 +1095,8 @@ dps_results: {
 dps_results: {
  key: "TestBloodTankPhase4-SwitchInFrontOfTarget-Default"
  value: {
-  dps: 3723.93521
-  tps: 13384.65053
+  dps: 3600.2628
+  tps: 12935.88974
   dtps: 125.36193
  }
 }
