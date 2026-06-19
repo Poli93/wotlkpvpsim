@@ -76,10 +76,25 @@ func applyBuffEffects(agent Agent, raidBuffs *proto.RaidBuffs, partyBuffs *proto
 		character.PseudoStats.RangedSpeedMultiplier *= 1.03
 	}
 
-	if raidBuffs.LeaderOfThePack > 0 || raidBuffs.Rampage {
+	if raidBuffs.Rampage {
+		// Rampage is an always-on +5% melee crit buff. It's the same non-stacking
+		// effect as Leader of the Pack, so it's applied here as a flat stat.
 		character.AddStats(stats.Stats{
 			stats.MeleeCrit: 5 * CritRatingPerCritChance,
 		})
+	} else if raidBuffs.LeaderOfThePack > 0 {
+		if character.Type != PetUnit && character.Env.Raid.lotpDynamicProviders > 0 {
+			// An actual feral/guardian druid is present in the raid, so model LotP
+			// dynamically: it's only active while a providing druid is in cat/bear
+			// form. Leaving form drops the +5% crit for the whole raid.
+			registerLeaderOfThePackAura(character)
+		} else {
+			// Individual sim, manually-configured raid buff, or pets: there is no
+			// actual druid whose form we can track, so assume the buff is always up.
+			character.AddStats(stats.Stats{
+				stats.MeleeCrit: 5 * CritRatingPerCritChance,
+			})
+		}
 		if raidBuffs.LeaderOfThePack == proto.TristateEffect_TristateEffectImproved {
 			// TODO: healing aura from imp LotP
 		}
@@ -334,6 +349,31 @@ func applyBuffEffects(agent Agent, raidBuffs *proto.RaidBuffs, partyBuffs *proto
 	if individualBuffs.FocusMagic {
 		FocusMagicAura(nil, &character.Unit)
 	}
+}
+
+const LeaderOfThePackAuraLabel = "Leader of the Pack"
+
+// registerLeaderOfThePackAura sets up the dynamic +5% melee crit aura on a raid
+// member. The aura is toggled by the providing druid(s) entering/leaving cat or
+// bear form via Raid.changeLeaderOfThePackProvider, and is collected into
+// Raid.leaderOfThePackAuras so the whole raid can be toggled at once.
+func registerLeaderOfThePackAura(character *Character) {
+	aura := character.GetOrRegisterAura(Aura{
+		Label:    LeaderOfThePackAuraLabel,
+		ActionID: ActionID{SpellID: 17007},
+		Duration: NeverExpires,
+		// Counted in the character-stats (paper-doll) snapshot like other raid
+		// buffs, even though it's toggled dynamically by the druid's form at runtime.
+		BuildPhase: CharacterBuildPhaseBuffs,
+		OnGain: func(_ *Aura, sim *Simulation) {
+			character.AddStatDynamic(sim, stats.MeleeCrit, 5*CritRatingPerCritChance)
+		},
+		OnExpire: func(_ *Aura, sim *Simulation) {
+			character.AddStatDynamic(sim, stats.MeleeCrit, -5*CritRatingPerCritChance)
+		},
+	})
+	raid := character.Env.Raid
+	raid.leaderOfThePackAuras = append(raid.leaderOfThePackAuras, aura)
 }
 
 // Applies buffs to pets.
