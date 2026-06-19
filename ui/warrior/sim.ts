@@ -156,6 +156,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecWarrior, {
 			WarriorInputs.StartingRage,
 			WarriorInputs.StanceSnapshot,
 			WarriorInputs.DisableExpertiseGemming,
+			WarriorInputs.DisableHSOffhandSpecialMiss,
 			OtherInputs.TankAssignment,
 			OtherInputs.InFrontOfTarget,
 		],

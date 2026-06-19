@@ -107,7 +107,10 @@ func (warrior *Warrior) makeQueueSpellsAndAura(srcSpell *core.Spell) *core.Spell
 			if warrior.curQueueAura != nil {
 				warrior.curQueueAura.Deactivate(sim)
 			}
-			warrior.PseudoStats.DisableDWMissPenalty = true
+			// Heroic Strike / Cleave queue lets off-hand white swings use the
+			// special-attack miss chance (8%) instead of the dual-wield white
+			// miss (27%). The DisableHSOffhandMissBug input turns this off.
+			warrior.PseudoStats.DisableDWMissPenalty = !warrior.DisableHSOffhandMissBug
 			warrior.curQueueAura = aura
 			warrior.curQueuedAutoSpell = srcSpell
 		},

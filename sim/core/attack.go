@@ -8,6 +8,11 @@ import (
 	"github.com/wowsims/wotlk/sim/core/stats"
 )
 
+// DisableMeleeDesyncForTesting, when true, skips the off-hand desync that
+// StopMeleeUntil normally applies after an unglyphed Shattering Throw / Heroic
+// Throw with equal MH/OH swing speeds. Investigation/QA knob only.
+var DisableMeleeDesyncForTesting = false
+
 // ReplaceMHSwing is called right before a main hand auto attack fires.
 // It must never return nil, but either a replacement spell or the passed in regular mhSwingSpell.
 // This allows for abilities that convert a white attack into a yellow attack.
@@ -662,7 +667,7 @@ func (aa *AutoAttacks) StopMeleeUntil(sim *Simulation, readyAt time.Duration, de
 
 	if aa.IsDualWielding {
 		aa.oh.swingAt = readyAt + aa.oh.curSwingDuration
-		if desyncOH {
+		if desyncOH && !DisableMeleeDesyncForTesting {
 			// Used by warrior to desync offhand after unglyphed Shattering Throw.
 			aa.oh.swingAt += aa.oh.curSwingDuration / 2
 		}
