@@ -46,745 +46,848 @@ character_stats_results: {
 dps_results: {
  key: "TestDemonology-AllItems-Althor'sAbacus-50359"
  value: {
-  dps: 13439.83301
-  tps: 11720.14119
+  dps: 13428.63958
+  tps: 11709.07667
+  hps: 1610.83842
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-Althor'sAbacus-50366"
  value: {
-  dps: 13493.60786
-  tps: 11767.99298
+  dps: 13486.71282
+  tps: 11761.14424
+  hps: 1637.73102
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-AshtongueTalismanofShadows-32493"
  value: {
-  dps: 13270.00576
-  tps: 11568.7887
+  dps: 13268.95854
+  tps: 11568.23405
+  hps: 1435.55447
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-AustereEarthsiegeDiamond"
  value: {
-  dps: 13533.85548
-  tps: 11803.50179
+  dps: 13530.39731
+  tps: 11800.34488
+  hps: 1466.38209
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-Bandit'sInsignia-40371"
  value: {
-  dps: 13085.74323
-  tps: 11404.0754
+  dps: 13078.39706
+  tps: 11397.08499
+  hps: 1413.79211
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-BaubleofTrueBlood-50354"
  value: {
-  dps: 13083.28619
-  tps: 11393.12031
-  hps: 102.23666
+  dps: 13087.91471
+  tps: 11398.20544
+  hps: 1518.75333
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-BaubleofTrueBlood-50726"
  value: {
-  dps: 13121.15057
-  tps: 11430.68366
-  hps: 102.21095
+  dps: 13118.42582
+  tps: 11427.55554
+  hps: 1523.68324
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-BeamingEarthsiegeDiamond"
  value: {
-  dps: 13581.15692
-  tps: 11853.58702
+  dps: 13576.63633
+  tps: 11848.70889
+  hps: 1473.80764
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-BlessedRegaliaofUndeadCleansing"
  value: {
-  dps: 9881.88421
-  tps: 8466.03388
+  dps: 9880.88762
+  tps: 8465.00767
+  hps: 1001.98993
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-BracingEarthsiegeDiamond"
  value: {
-  dps: 13580.5699
-  tps: 11610.85842
+  dps: 13579.88779
+  tps: 11610.24255
+  hps: 1473.46387
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-ChaoticSkyflareDiamond"
  value: {
-  dps: 13895.36656
-  tps: 12165.88006
+  dps: 13895.87643
+  tps: 12166.60528
+  hps: 1520.66417
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-CorpseTongueCoin-50349"
  value: {
-  dps: 13085.74323
-  tps: 11404.0754
+  dps: 13078.39706
+  tps: 11397.08499
+  hps: 1413.79211
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-CorpseTongueCoin-50352"
  value: {
-  dps: 13085.74323
-  tps: 11404.0754
+  dps: 13078.39706
+  tps: 11397.08499
+  hps: 1413.79211
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-CorrodedSkeletonKey-50356"
  value: {
-  dps: 13171.11781
-  tps: 11484.27294
-  hps: 64
+  dps: 13164.74719
+  tps: 11477.85629
+  hps: 1488.59225
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-DarkCoven'sRegalia"
  value: {
-  dps: 12736.09304
-  tps: 11089.08223
+  dps: 12730.20537
+  tps: 11083.02235
+  hps: 1373.50917
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-DarkmoonCard:Berserker!-42989"
  value: {
-  dps: 13250.65736
-  tps: 11568.98954
+  dps: 13242.94639
+  tps: 11561.63432
+  hps: 1438.11951
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-DarkmoonCard:Death-42990"
  value: {
-  dps: 13345.32906
-  tps: 11663.73887
+  dps: 13344.02094
+  tps: 11662.73839
+  hps: 1442.01988
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-DarkmoonCard:Greatness-44255"
  value: {
-  dps: 13184.49924
-  tps: 11495.40523
+  dps: 13199.67752
+  tps: 11511.12808
+  hps: 1432.1792
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-Death'sChoice-47464"
  value: {
-  dps: 13085.74323
-  tps: 11404.0754
+  dps: 13078.39706
+  tps: 11397.08499
+  hps: 1413.79211
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-DeathKnight'sAnguish-38212"
  value: {
-  dps: 13133.32919
-  tps: 11451.66137
+  dps: 13125.98302
+  tps: 11444.67095
+  hps: 1421.09164
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-Deathbringer'sWill-50362"
  value: {
-  dps: 13085.74323
-  tps: 11404.0754
+  dps: 13078.39706
+  tps: 11397.08499
+  hps: 1413.79211
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-Deathbringer'sWill-50363"
  value: {
-  dps: 13085.74323
-  tps: 11404.0754
+  dps: 13078.39706
+  tps: 11397.08499
+  hps: 1413.79211
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-DeathbringerGarb"
  value: {
-  dps: 10585.21374
-  tps: 9068.29769
+  dps: 10577.33548
+  tps: 9060.35587
+  hps: 1082.49408
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-Defender'sCode-40257"
  value: {
-  dps: 13085.74323
-  tps: 11404.0754
+  dps: 13078.39706
+  tps: 11397.08499
+  hps: 1413.79211
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-DestructiveSkyflareDiamond"
  value: {
-  dps: 13561.06231
-  tps: 11831.57582
+  dps: 13561.59375
+  tps: 11832.3226
+  hps: 1471.19735
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-DislodgedForeignObject-50353"
  value: {
-  dps: 13828.49505
-  tps: 12104.84968
+  dps: 13832.2006
+  tps: 12108.5381
+  hps: 1512.49319
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-EffulgentSkyflareDiamond"
  value: {
-  dps: 13533.85548
-  tps: 11803.50179
+  dps: 13530.39731
+  tps: 11800.34488
+  hps: 1466.38209
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-EmberSkyflareDiamond"
  value: {
-  dps: 13640.2851
-  tps: 11906.22489
+  dps: 13629.27705
+  tps: 11895.50853
+  hps: 1480.19066
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-EnigmaticSkyflareDiamond"
  value: {
-  dps: 13555.37071
-  tps: 11825.88422
+  dps: 13555.90215
+  tps: 11826.631
+  hps: 1470.34693
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-EnigmaticStarflareDiamond"
  value: {
-  dps: 13546.33243
-  tps: 11816.84594
+  dps: 13546.86545
+  tps: 11817.59429
+  hps: 1469.31262
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-EphemeralSnowflake-50260"
  value: {
-  dps: 13285.1238
-  tps: 11603.17489
+  dps: 13297.97183
+  tps: 11617.67881
+  hps: 1441.75322
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-EssenceofGossamer-37220"
  value: {
-  dps: 13133.64096
-  tps: 11450.25577
+  dps: 13122.35456
+  tps: 11439.48921
+  hps: 1419.9505
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-EternalEarthsiegeDiamond"
  value: {
-  dps: 13524.62241
-  tps: 11795.13591
+  dps: 13525.05096
+  tps: 11795.77981
+  hps: 1466.26874
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-ExtractofNecromanticPower-40373"
  value: {
-  dps: 13310.51719
-  tps: 11628.85927
+  dps: 13304.25212
+  tps: 11622.94004
+  hps: 1435.39702
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-EyeoftheBroodmother-45308"
  value: {
-  dps: 13499.37886
-  tps: 11791.61875
+  dps: 13495.06025
+  tps: 11787.41353
+  hps: 1466.65993
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-Figurine-SapphireOwl-42413"
  value: {
-  dps: 13098.63554
-  tps: 11413.59258
+  dps: 13103.58868
+  tps: 11419.03315
+  hps: 1418.04356
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-ForethoughtTalisman-40258"
  value: {
-  dps: 13326.92322
-  tps: 11622.28157
+  dps: 13331.91487
+  tps: 11627.11297
+  hps: 1443.00871
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-ForgeEmber-37660"
  value: {
-  dps: 13373.07443
-  tps: 11672.33829
+  dps: 13380.05079
+  tps: 11680.1073
+  hps: 1451.88534
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-ForlornSkyflareDiamond"
  value: {
-  dps: 13580.5699
-  tps: 11845.51948
+  dps: 13579.88779
+  tps: 11844.89322
+  hps: 1473.46387
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-ForlornStarflareDiamond"
  value: {
-  dps: 13554.31026
-  tps: 11820.26866
+  dps: 13558.12398
+  tps: 11824.40802
+  hps: 1470.09541
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-FuryoftheFiveFlights-40431"
  value: {
-  dps: 13085.74323
-  tps: 11404.0754
+  dps: 13078.39706
+  tps: 11397.08499
+  hps: 1413.79211
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-FuturesightRune-38763"
  value: {
-  dps: 13289.17762
-  tps: 11590.72271
+  dps: 13278.24299
+  tps: 11579.7084
+  hps: 1435.81549
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-Gladiator'sFelshroud"
  value: {
-  dps: 10638.97431
-  tps: 9104.82575
+  dps: 10640.59767
+  tps: 9106.75087
+  hps: 1083.8188
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-GlowingTwilightScale-54573"
  value: {
-  dps: 13459.89932
-  tps: 11736.93924
+  dps: 13461.65441
+  tps: 11739.09656
+  hps: 1513.04746
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-GlowingTwilightScale-54589"
  value: {
-  dps: 13505.21478
-  tps: 11776.9848
+  dps: 13503.79754
+  tps: 11774.91386
+  hps: 1524.23771
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-GnomishLightningGenerator-41121"
  value: {
-  dps: 13268.64787
-  tps: 11586.98005
+  dps: 13267.62592
+  tps: 11586.31384
+  hps: 1432.1563
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-Gul'dan'sRegalia"
  value: {
-  dps: 11027.13855
-  tps: 9333.35748
+  dps: 11026.09184
+  tps: 9332.55599
+  hps: 1105.50529
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-IllustrationoftheDragonSoul-40432"
  value: {
-  dps: 13477.0967
-  tps: 11752.01073
+  dps: 13478.35538
+  tps: 11753.70214
+  hps: 1460.10154
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-ImpassiveSkyflareDiamond"
  value: {
-  dps: 13555.37071
-  tps: 11825.88422
+  dps: 13555.90215
+  tps: 11826.631
+  hps: 1470.34693
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-ImpassiveStarflareDiamond"
  value: {
-  dps: 13546.33243
-  tps: 11816.84594
+  dps: 13546.86545
+  tps: 11817.59429
+  hps: 1469.31262
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-IncisorFragment-37723"
  value: {
-  dps: 13086.2018
-  tps: 11402.8286
+  dps: 13066.85856
+  tps: 11383.3612
+  hps: 1410.40291
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-InsightfulEarthsiegeDiamond"
  value: {
-  dps: 13611.30516
-  tps: 11882.97247
+  dps: 13612.02874
+  tps: 11884.1339
+  hps: 1478.91206
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-InvigoratingEarthsiegeDiamond"
  value: {
-  dps: 13524.62241
-  tps: 11795.13591
+  dps: 13525.05096
+  tps: 11795.77981
+  hps: 1466.26874
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-Lavanthor'sTalisman-37872"
  value: {
-  dps: 13085.74323
-  tps: 11404.0754
+  dps: 13078.39706
+  tps: 11397.08499
+  hps: 1413.79211
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-MajesticDragonFigurine-40430"
  value: {
-  dps: 13333.19544
-  tps: 11627.21379
+  dps: 13335.63968
+  tps: 11629.7998
+  hps: 1443.67505
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-MaleficRaiment"
  value: {
-  dps: 8385.33479
-  tps: 7064.52987
+  dps: 8395.83407
+  tps: 7075.12217
+  hps: 863.3642
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-MeteoriteWhetstone-37390"
  value: {
-  dps: 13202.39291
-  tps: 11520.72508
+  dps: 13194.70902
+  tps: 11513.39694
+  hps: 1431.20897
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-NevermeltingIceCrystal-50259"
  value: {
-  dps: 13333.68749
-  tps: 11626.48254
+  dps: 13336.33379
+  tps: 11629.63567
+  hps: 1441.40205
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-OfferingofSacrifice-37638"
  value: {
-  dps: 13085.74323
-  tps: 11404.0754
+  dps: 13078.39706
+  tps: 11397.08499
+  hps: 1413.79211
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-PersistentEarthshatterDiamond"
  value: {
-  dps: 13524.62241
-  tps: 11795.13591
+  dps: 13525.05096
+  tps: 11795.77981
+  hps: 1466.26874
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-PersistentEarthsiegeDiamond"
  value: {
-  dps: 13524.62241
-  tps: 11795.13591
+  dps: 13525.05096
+  tps: 11795.77981
+  hps: 1466.26874
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-PetrifiedScarab-21685"
  value: {
-  dps: 13085.74323
-  tps: 11404.0754
+  dps: 13078.39706
+  tps: 11397.08499
+  hps: 1413.79211
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-PetrifiedTwilightScale-54571"
  value: {
-  dps: 13085.74323
-  tps: 11404.0754
+  dps: 13078.39706
+  tps: 11397.08499
+  hps: 1413.79211
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-PetrifiedTwilightScale-54591"
  value: {
-  dps: 13085.74323
-  tps: 11404.0754
+  dps: 13078.39706
+  tps: 11397.08499
+  hps: 1413.79211
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-PlagueheartGarb"
  value: {
-  dps: 10320.96287
-  tps: 8829.52947
+  dps: 10315.62711
+  tps: 8824.65089
+  hps: 1051.47691
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-PowerfulEarthshatterDiamond"
  value: {
-  dps: 13530.62773
-  tps: 11800.78363
+  dps: 13532.17878
+  tps: 11802.54307
+  hps: 1467.10743
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-PowerfulEarthsiegeDiamond"
  value: {
-  dps: 13533.85548
-  tps: 11803.50179
+  dps: 13530.39731
+  tps: 11800.34488
+  hps: 1466.38209
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-PurifiedShardoftheGods"
  value: {
-  dps: 13085.74323
-  tps: 11404.0754
+  dps: 13078.39706
+  tps: 11397.08499
+  hps: 1413.79211
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-ReignoftheDead-47316"
  value: {
-  dps: 13631.87749
-  tps: 11918.72728
+  dps: 13624.01288
+  tps: 11910.83884
+  hps: 1444.03769
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-ReignoftheDead-47477"
  value: {
-  dps: 13694.55821
-  tps: 11977.56369
+  dps: 13690.42222
+  tps: 11973.77999
+  hps: 1447.36859
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-RelentlessEarthsiegeDiamond"
  value: {
-  dps: 13861.85091
-  tps: 12132.36441
+  dps: 13862.24863
+  tps: 12132.97748
+  hps: 1516.21895
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-RevitalizingSkyflareDiamond"
  value: {
-  dps: 13528.29806
-  tps: 11798.57901
+  dps: 13532.68823
+  tps: 11803.29809
+  hps: 1467.61557
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-RuneofRepulsion-40372"
  value: {
-  dps: 13085.74323
-  tps: 11404.0754
+  dps: 13078.39706
+  tps: 11397.08499
+  hps: 1413.79211
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-SealofthePantheon-36993"
  value: {
-  dps: 13085.74323
-  tps: 11404.0754
+  dps: 13078.39706
+  tps: 11397.08499
+  hps: 1413.79211
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-ShinyShardoftheGods"
  value: {
-  dps: 13110.79466
-  tps: 11419.92929
+  dps: 13101.69489
+  tps: 11411.63617
+  hps: 1417.65208
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-Sindragosa'sFlawlessFang-50361"
  value: {
-  dps: 13171.11781
-  tps: 11484.27294
+  dps: 13164.74719
+  tps: 11477.85629
+  hps: 1424.59225
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-SliverofPureIce-50339"
  value: {
-  dps: 13439.5743
-  tps: 11724.82667
+  dps: 13425.97449
+  tps: 11712.05885
+  hps: 1455.85246
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-SliverofPureIce-50346"
  value: {
-  dps: 13482.12747
-  tps: 11764.5617
+  dps: 13478.4006
+  tps: 11761.16522
+  hps: 1463.78689
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-SoulPreserver-37111"
  value: {
-  dps: 13235.67472
-  tps: 11538.68541
+  dps: 13237.91278
+  tps: 11541.4712
+  hps: 1431.49587
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-SouloftheDead-40382"
  value: {
-  dps: 13270.13487
-  tps: 11587.62334
+  dps: 13266.95613
+  tps: 11585.21817
+  hps: 1444.65226
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-SparkofLife-37657"
  value: {
-  dps: 13261.16452
-  tps: 11572.24418
+  dps: 13256.59599
+  tps: 11567.53883
+  hps: 1439.54616
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-SphereofRedDragon'sBlood-37166"
  value: {
-  dps: 13113.3706
-  tps: 11414.95251
+  dps: 13100.16016
+  tps: 11401.75222
+  hps: 1413.32211
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-SwiftSkyflareDiamond"
  value: {
-  dps: 13524.62241
-  tps: 11795.13591
+  dps: 13525.05096
+  tps: 11795.77981
+  hps: 1466.26874
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-SwiftStarflareDiamond"
  value: {
-  dps: 13524.62241
-  tps: 11795.13591
+  dps: 13525.05096
+  tps: 11795.77981
+  hps: 1466.26874
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-SwiftWindfireDiamond"
  value: {
-  dps: 13524.62241
-  tps: 11795.13591
+  dps: 13525.05096
+  tps: 11795.77981
+  hps: 1466.26874
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-TalismanofTrollDivinity-37734"
  value: {
-  dps: 13186.70915
-  tps: 11494.9349
+  dps: 13182.56787
+  tps: 11491.02432
+  hps: 1425.28439
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-TearsoftheVanquished-47215"
  value: {
-  dps: 13105.4367
-  tps: 11415.75613
+  dps: 13111.03599
+  tps: 11421.59312
+  hps: 1418.43413
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-TheGeneral'sHeart-45507"
  value: {
-  dps: 13085.74323
-  tps: 11404.0754
+  dps: 13078.39706
+  tps: 11397.08499
+  hps: 1413.79211
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-ThunderingSkyflareDiamond"
  value: {
-  dps: 13524.62241
-  tps: 11795.13591
+  dps: 13525.05096
+  tps: 11795.77981
+  hps: 1466.26874
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-TinyAbominationinaJar-50351"
  value: {
-  dps: 13087.97646
-  tps: 11384.12416
+  dps: 13083.07432
+  tps: 11379.61686
+  hps: 1411.0315
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-TinyAbominationinaJar-50706"
  value: {
-  dps: 13087.97646
-  tps: 11384.12416
+  dps: 13083.07432
+  tps: 11379.61686
+  hps: 1411.0315
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-TirelessSkyflareDiamond"
  value: {
-  dps: 13580.5699
-  tps: 11845.51948
+  dps: 13579.88779
+  tps: 11844.89322
+  hps: 1473.46387
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-TirelessStarflareDiamond"
  value: {
-  dps: 13554.31026
-  tps: 11820.26866
+  dps: 13558.12398
+  tps: 11824.40802
+  hps: 1470.09541
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-TomeofArcanePhenomena-36972"
  value: {
-  dps: 13320.85777
-  tps: 11623.88358
+  dps: 13314.9258
+  tps: 11617.92481
+  hps: 1442.3047
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-TrenchantEarthshatterDiamond"
  value: {
-  dps: 13554.31026
-  tps: 11820.26866
+  dps: 13558.12398
+  tps: 11824.40802
+  hps: 1470.09541
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-TrenchantEarthsiegeDiamond"
  value: {
-  dps: 13580.5699
-  tps: 11845.51948
+  dps: 13579.88779
+  tps: 11844.89322
+  hps: 1473.46387
  }
 }
 dps_results: {
  key: "TestDemonology-AllItems-WingedTalisman-37844"
  value: {
-  dps: 13224.52676
-  tps: 11520.23886
+  dps: 13229.94894
+  tps: 11525.5136
+  hps: 1426.8591
  }
 }
 dps_results: {
  key: "TestDemonology-Average-Default"
  value: {
-  dps: 14020.52321
-  tps: 12279.82008
+  dps: 14020.27958
+  tps: 12279.69572
+  hps: 1534.24401
  }
 }
 dps_results: {
  key: "TestDemonology-Burst-Default"
  value: {
-  dps: 20509.7637
-  tps: 18204.45409
+  dps: 20511.12384
+  tps: 18205.66355
+  hps: 2294.11249
  }
 }
 dps_results: {
  key: "TestDemonology-Settings-Orc-p4_demo-Demonology Warlock-demo-FullBuffs-LongMultiTarget"
  value: {
-  dps: 17195.63187
-  tps: 17221.02964
+  dps: 17199.1337
+  tps: 17223.88474
+  hps: 1527.58348
  }
 }
 dps_results: {
  key: "TestDemonology-Settings-Orc-p4_demo-Demonology Warlock-demo-FullBuffs-LongSingleTarget"
  value: {
-  dps: 13895.36656
-  tps: 12165.88006
+  dps: 13895.87643
+  tps: 12166.60528
+  hps: 1520.66417
  }
 }
 dps_results: {
  key: "TestDemonology-Settings-Orc-p4_demo-Demonology Warlock-demo-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 15896.61258
-  tps: 13875.63342
+  dps: 15897.62888
+  tps: 13876.60328
+  hps: 1731.91477
  }
 }
 dps_results: {
  key: "TestDemonology-Settings-Orc-p4_demo-Demonology Warlock-demo-NoBuffs-LongMultiTarget"
  value: {
-  dps: 10943.83743
-  tps: 12799.5313
+  dps: 10926.29024
+  tps: 12774.55023
+  hps: 936.0315
  }
 }
 dps_results: {
  key: "TestDemonology-Settings-Orc-p4_demo-Demonology Warlock-demo-NoBuffs-LongSingleTarget"
  value: {
-  dps: 8313.55323
-  tps: 7706.08866
+  dps: 8317.13906
+  tps: 7709.60542
+  hps: 922.98582
  }
 }
 dps_results: {
  key: "TestDemonology-Settings-Orc-p4_demo-Demonology Warlock-demo-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 8379.57179
-  tps: 7628.44685
+  dps: 8378.8622
+  tps: 7627.94063
+  hps: 930.45067
  }
 }
 dps_results: {
  key: "TestDemonology-SwitchInFrontOfTarget-Default"
  value: {
-  dps: 13765.18367
-  tps: 12183.81693
+  dps: 13773.99347
+  tps: 12193.38442
+  hps: 1525.42323
  }
 }
