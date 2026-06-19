@@ -63,11 +63,20 @@ func (shaman *Shaman) registerShamanisticRageCD() {
 		},
 	})
 
-	shaman.AddMajorCooldown(core.MajorCooldown{
+	mcd := core.MajorCooldown{
 		Spell: spell,
 		Type:  core.CooldownTypeMana,
 		ShouldActivate: func(sim *core.Simulation, character *core.Character) bool {
 			return character.CurrentManaPercent() <= 0.2
 		},
-	})
+	}
+	if t10Bonus {
+		// With the T10 2pc bonus Shamanistic Rage grants a 12% damage buff, making it
+		// a DPS cooldown that should be used on cooldown rather than held for mana.
+		// Otherwise mana-saving talents (e.g. Elemental Focus) perversely reduce DPS by
+		// reducing how often mana drops low enough to trigger it.
+		mcd.Type = core.CooldownTypeDPS
+		mcd.ShouldActivate = nil
+	}
+	shaman.AddMajorCooldown(mcd)
 }
