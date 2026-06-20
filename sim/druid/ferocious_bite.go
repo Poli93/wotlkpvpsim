@@ -7,8 +7,6 @@ import (
 )
 
 func (druid *Druid) registerFerociousBiteSpell() {
-	dmgPerComboPoint := 290.0 + core.TernaryFloat64(druid.Ranged().ID == 25667, 14, 0)
-
 	druid.FerociousBite = druid.RegisterSpell(Cat, core.SpellConfig{
 		ActionID:    core.ActionID{SpellID: 48577},
 		SpellSchool: core.SpellSchoolPhysical,
@@ -45,7 +43,7 @@ func (druid *Druid) registerFerociousBiteSpell() {
 
 			baseDamage := 120.0 +
 				sim.RandomFloat("Ferocious Bite")*140.0 +
-				dmgPerComboPoint*comboPoints +
+				druid.ferociousBiteDmgPerComboPoint()*comboPoints +
 				excessEnergy*(9.4+attackPower/410) +
 				attackPower*0.07*comboPoints
 

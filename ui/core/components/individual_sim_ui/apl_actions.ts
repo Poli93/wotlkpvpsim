@@ -29,6 +29,8 @@ import {
 	APLActionTriggerICD,
 	APLActionItemSwap,
 	APLActionItemSwap_SwapSet as ItemSwapSet,
+	APLActionRelicSwap,
+	APLActionRelicSwap_SwapSet as RelicSwapSet,
 	APLActionCustomRotation,
 	APLActionCatOptimalRotationAction,
 
@@ -37,7 +39,7 @@ import {
 
 import { isHealingSpec } from '../../proto_utils/utils.js';
 import { EventID } from '../../typed_event.js';
-import { itemSwapEnabledSpecs } from '../../individual_sim_ui.js';
+import { itemSwapEnabledSpecs, relicSwapEnabledSpecs } from '../../individual_sim_ui.js';
 import { Input, InputConfig } from '../input.js';
 import { Player } from '../../player.js';
 import { TextDropdownPicker } from '../dropdown_picker.js';
@@ -265,6 +267,22 @@ function itemSwapSetFieldConfig(field: string): AplHelpers.APLPickerBuilderField
 			values: [
 				{ value: ItemSwapSet.Main, label: 'Main' },
 				{ value: ItemSwapSet.Swap1, label: 'Swapped' },
+			],
+		}),
+	};
+}
+
+function relicSwapSetFieldConfig(field: string): AplHelpers.APLPickerBuilderFieldConfig<any, any> {
+	return {
+		field: field,
+		newValue: () => RelicSwapSet.Swap1,
+		factory: (parent, player, config) => new TextDropdownPicker(parent, player, {
+			...config,
+			defaultLabel: 'None',
+			equals: (a, b) => a == b,
+			values: [
+				{ value: RelicSwapSet.Main, label: 'Main' },
+				{ value: RelicSwapSet.Swap1, label: 'Swapped' },
 			],
 		}),
 	};
@@ -639,6 +657,16 @@ const actionKindFactories: {[f in NonNullable<APLActionKind>]: ActionKindConfig<
 		newValue: () => APLActionItemSwap.create(),
 		fields: [
 			itemSwapSetFieldConfig('swapSet'),
+		],
+	}),
+	['relicSwap']: inputBuilder({
+		label: 'Ranged Slot Swap',
+		submenu: ['Misc'],
+		shortDescription: 'Swaps the ranged slot item (idol/libram/totem/sigil), using the ranged slot swap set specified in Settings.',
+		includeIf: (player: Player<any>, isPrepull: boolean) => relicSwapEnabledSpecs.includes(player.spec),
+		newValue: () => APLActionRelicSwap.create(),
+		fields: [
+			relicSwapSetFieldConfig('swapSet'),
 		],
 	}),
 

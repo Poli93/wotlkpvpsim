@@ -46,7 +46,7 @@ import { ActionId } from './proto_utils/action_id.js';
 import { EquippedItem, getWeaponDPS } from './proto_utils/equipped_item.js';
 
 import { playerTalentStringToProto } from './talents/factory.js';
-import { Gear, ItemSwapGear } from './proto_utils/gear.js';
+import { Gear, ItemSwapGear, RelicSwapGear } from './proto_utils/gear.js';
 import {
 	isUnrestrictedGem,
 	gemMatchesSocket,
@@ -250,6 +250,9 @@ export class Player<SpecType extends Spec> {
 	//private bulkEquipmentSpec: BulkEquipmentSpec = BulkEquipmentSpec.create();
 	private enableItemSwap: boolean = false;
 	private itemSwapGear: ItemSwapGear = new ItemSwapGear({});
+	private enableRelicSwap: boolean = false;
+	private relicSwapGear: RelicSwapGear = new RelicSwapGear({});
+	private swapReactionTime: number = 0;
 	private race: Race;
 	private profession1: Profession = 0;
 	private profession2: Profession = 0;
@@ -290,6 +293,7 @@ export class Player<SpecType extends Spec> {
 	readonly bonusStatsChangeEmitter = new TypedEvent<void>('PlayerBonusStats');
 	readonly gearChangeEmitter = new TypedEvent<void>('PlayerGear');
 	readonly itemSwapChangeEmitter = new TypedEvent<void>('PlayerItemSwap');
+	readonly relicSwapChangeEmitter = new TypedEvent<void>('PlayerRelicSwap');
 	readonly professionChangeEmitter = new TypedEvent<void>('PlayerProfession');
 	readonly raceChangeEmitter = new TypedEvent<void>('PlayerRace');
 	readonly rotationChangeEmitter = new TypedEvent<void>('PlayerRotation');
@@ -341,6 +345,7 @@ export class Player<SpecType extends Spec> {
 			this.bonusStatsChangeEmitter,
 			this.gearChangeEmitter,
 			this.itemSwapChangeEmitter,
+			this.relicSwapChangeEmitter,
 			this.professionChangeEmitter,
 			this.raceChangeEmitter,
 			this.rotationChangeEmitter,
@@ -654,6 +659,50 @@ export class Player<SpecType extends Spec> {
 
 		this.itemSwapGear = newItemSwapGear;
 		this.itemSwapChangeEmitter.emit(eventID);
+	}
+
+	getEnableRelicSwap(): boolean {
+		return this.enableRelicSwap;
+	}
+
+	setEnableRelicSwap(eventID: EventID, newEnableRelicSwap: boolean) {
+		if (newEnableRelicSwap == this.enableRelicSwap)
+			return;
+
+		this.enableRelicSwap = newEnableRelicSwap;
+		this.relicSwapChangeEmitter.emit(eventID);
+	}
+
+	equipRelicSwapItem(eventID: EventID, slot: ItemSlot, newItem: EquippedItem | null) {
+		this.setRelicSwapGear(eventID, this.relicSwapGear.withEquippedItem(slot, newItem, this.canDualWield2H()));
+	}
+
+	getRelicSwapItem(slot: ItemSlot): EquippedItem | null {
+		return this.relicSwapGear.getEquippedItem(slot);
+	}
+
+	getRelicSwapGear(): RelicSwapGear {
+		return this.relicSwapGear;
+	}
+
+	setRelicSwapGear(eventID: EventID, newRelicSwapGear: RelicSwapGear) {
+		if (newRelicSwapGear.equals(this.relicSwapGear))
+			return;
+
+		this.relicSwapGear = newRelicSwapGear;
+		this.relicSwapChangeEmitter.emit(eventID);
+	}
+
+	getSwapReactionTime(): number {
+		return this.swapReactionTime;
+	}
+
+	setSwapReactionTime(eventID: EventID, newSwapReactionTime: number) {
+		if (newSwapReactionTime == this.swapReactionTime)
+			return;
+
+		this.swapReactionTime = newSwapReactionTime;
+		this.miscOptionsChangeEmitter.emit(eventID);
 	}
 
 	/*
@@ -1391,7 +1440,8 @@ export class Player<SpecType extends Spec> {
 	private toDatabase(): SimDatabase {
 		const dbGear = this.getGear().toDatabase()
 		const dbItemSwapGear = this.getItemSwapGear().toDatabase();
-		return Database.mergeSimDatabases(dbGear, dbItemSwapGear);
+		const dbRelicSwapGear = this.getRelicSwapGear().toDatabase();
+		return Database.mergeSimDatabases(Database.mergeSimDatabases(dbGear, dbItemSwapGear), dbRelicSwapGear);
 	}
 
 	toProto(forExport?: boolean, forSimming?: boolean, exportCategories?: Array<SimSettingCategories>): PlayerProto {
@@ -1413,6 +1463,8 @@ export class Player<SpecType extends Spec> {
 				bonusStats: this.getBonusStats().toProto(),
 				enableItemSwap: this.getEnableItemSwap(),
 				itemSwap: this.getItemSwapGear().toProto(),
+				enableRelicSwap: this.getEnableRelicSwap(),
+				relicSwap: this.getRelicSwapGear().toProto(),
 			});
 		}
 		if (exportCategory(SimSettingCategories.Talents)) {
@@ -1439,6 +1491,7 @@ export class Player<SpecType extends Spec> {
 				profession1: this.getProfession1(),
 				profession2: this.getProfession2(),
 				reactionTimeMs: this.getReactionTime(),
+				swapReactionTimeMs: this.getSwapReactionTime(),
 				channelClipDelayMs: this.getChannelClipDelay(),
 				inFrontOfTarget: this.getInFrontOfTarget(),
 				distanceFromTarget: this.getDistanceFromTarget(),
@@ -1473,6 +1526,8 @@ export class Player<SpecType extends Spec> {
 				this.setGear(eventID, proto.equipment ? this.sim.db.lookupEquipmentSpec(proto.equipment) : new Gear({}));
 				this.setEnableItemSwap(eventID, proto.enableItemSwap);
 				this.setItemSwapGear(eventID, proto.itemSwap ? this.sim.db.lookupItemSwap(proto.itemSwap) : new ItemSwapGear({}));
+				this.setEnableRelicSwap(eventID, proto.enableRelicSwap);
+				this.setRelicSwapGear(eventID, proto.relicSwap ? this.sim.db.lookupRelicSwap(proto.relicSwap) : new RelicSwapGear({}));
 				this.setBonusStats(eventID, Stats.fromProto(proto.bonusStats || UnitStats.create()));
 				//this.setBulkEquipmentSpec(eventID, BulkEquipmentSpec.create()); // Do not persist the bulk equipment settings.
 			}
@@ -1499,6 +1554,7 @@ export class Player<SpecType extends Spec> {
 				this.setProfession1(eventID, proto.profession1);
 				this.setProfession2(eventID, proto.profession2);
 				this.setReactionTime(eventID, proto.reactionTimeMs);
+				this.setSwapReactionTime(eventID, proto.swapReactionTimeMs);
 				this.setChannelClipDelay(eventID, proto.channelClipDelayMs);
 				this.setInFrontOfTarget(eventID, proto.inFrontOfTarget);
 				this.setDistanceFromTarget(eventID, proto.distanceFromTarget);
@@ -1525,7 +1581,10 @@ export class Player<SpecType extends Spec> {
 		TypedEvent.freezeAllAndDo(() => {
 			this.setEnableItemSwap(eventID, false);
 			this.setItemSwapGear(eventID, new ItemSwapGear({}));
+			this.setEnableRelicSwap(eventID, false);
+			this.setRelicSwapGear(eventID, new RelicSwapGear({}));
 			this.setReactionTime(eventID, 200);
+			this.setSwapReactionTime(eventID, 200);
 			this.setInFrontOfTarget(eventID, isTankSpec(this.spec));
 			this.setDisableAutoAttacks(eventID, false);
 			this.setHealingModel(eventID, HealingModel.create({

@@ -7,13 +7,6 @@ import (
 )
 
 func (druid *Druid) registerLacerateSpell() {
-	tickDamage := 320.0 / 5
-	initialDamage := 88.0
-	if druid.Ranged().ID == 27744 { // Idol of Ursoc
-		tickDamage += 8
-		initialDamage += 8
-	}
-
 	initialDamageMul := 1 *
 		core.TernaryFloat64(druid.HasSetBonus(ItemSetLasherweaveBattlegear, 2), 1.2, 1) *
 		core.TernaryFloat64(druid.HasSetBonus(ItemSetDreamwalkerBattlegear, 2), 1.05, 1)
@@ -54,7 +47,7 @@ func (druid *Druid) registerLacerateSpell() {
 			TickLength:    time.Second * 3,
 
 			OnSnapshot: func(sim *core.Simulation, target *core.Unit, dot *core.Dot, isRollover bool) {
-				dot.SnapshotBaseDamage = tickDamage + 0.01*dot.Spell.MeleeAttackPower()
+				dot.SnapshotBaseDamage = druid.lacerateTickDamage() + 0.01*dot.Spell.MeleeAttackPower()
 				dot.SnapshotBaseDamage *= float64(dot.Aura.GetStacks())
 
 				if !isRollover {
@@ -74,7 +67,7 @@ func (druid *Druid) registerLacerateSpell() {
 		},
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			baseDamage := initialDamage + 0.01*spell.MeleeAttackPower()
+			baseDamage := druid.lacerateInitialDamage() + 0.01*spell.MeleeAttackPower()
 			if druid.BleedCategories.Get(target).AnyActive() {
 				baseDamage *= 1.3
 			}

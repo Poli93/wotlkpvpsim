@@ -311,6 +311,117 @@ var ItemSetMalfurionsBattlegear = core.NewItemSet(core.ItemSet{
 	},
 })
 
+// registerRelicEffect makes an idol's proc/buff aura active only while that idol is
+// equipped in the ranged (relic) slot. It replaces core.MakePermanent for relic effects:
+//   - When relic swapping is unused, the idol is always equipped, so the aura activates on
+//     every reset exactly like a permanent aura.
+//   - When the idol is swapped in/out via the Relic Swap widget, the buff is added/removed
+//     as it enters/leaves the slot (the previous idol's buff is removed, the new one applied).
+//
+// Reset ordering is handled by RelicSwap.reset: the per-iteration un-swap re-fires the swap
+// callbacks after auras have reset, leaving the correct idol active.
+func (druid *Druid) registerRelicEffect(itemID int32, aura *core.Aura) *core.Aura {
+	aura.Duration = core.NeverExpires
+
+	// A relic held in the swap set must not contribute to the gear-phase stat snapshot
+	// (e.g. Idol of the Raven Goddess's flat crit) - it only applies once swapped in.
+	if druid.Ranged().ID != itemID {
+		aura.BuildPhase = core.CharacterBuildPhaseNone
+	}
+
+	aura.OnReset = func(aura *core.Aura, sim *core.Simulation) {
+		if druid.Ranged().ID == itemID {
+			aura.Activate(sim)
+		}
+	}
+	druid.RegisterOnRelicSwap(func(sim *core.Simulation) {
+		if druid.Ranged().ID == itemID {
+			aura.Activate(sim)
+		} else {
+			aura.Deactivate(sim)
+		}
+	})
+	return aura
+}
+
+// Idol-dependent flat spell bonuses, read live from the relic slot so they react to a
+// mid-fight relic swap instead of being snapshotted once at spell registration. Each spell's
+// ApplyEffects / Dot snapshot calls these instead of capturing the value in a closure.
+
+// Shred: Idol of the Wild (29390, +88) and Idol of the Ravenous Beast (40713, +203).
+func (druid *Druid) shredFlatDamageBonus() float64 {
+	return (666 +
+		core.TernaryFloat64(druid.Ranged().ID == 29390, 88, 0) +
+		core.TernaryFloat64(druid.Ranged().ID == 40713, 203, 0)) / 2.25
+}
+
+// Rip combo-point coefficient: Idol of Feral Shadows (28372, +7) and Idol of Worship (39757, +21).
+func (druid *Druid) ripComboPointCoeff() float64 {
+	coeff := 93.0
+	switch druid.Ranged().ID {
+	case 28372: // Idol of Feral Shadows
+		coeff += 7
+	case 39757: // Idol of Worship
+		coeff += 21
+	}
+	return coeff
+}
+
+// Ferocious Bite damage per combo point: Idol of the Corruptor... (25667, +14).
+func (druid *Druid) ferociousBiteDmgPerComboPoint() float64 {
+	return 290.0 + core.TernaryFloat64(druid.Ranged().ID == 25667, 14, 0)
+}
+
+// Lacerate initial + tick damage: Idol of Ursoc (27744, +8 to each).
+func (druid *Druid) lacerateInitialDamage() float64 {
+	return 88.0 + core.TernaryFloat64(druid.Ranged().ID == 27744, 8, 0)
+}
+
+func (druid *Druid) lacerateTickDamage() float64 {
+	return 320.0/5 + core.TernaryFloat64(druid.Ranged().ID == 27744, 8, 0)
+}
+
+// Maul flat base damage: Idol of Brutality (23198, +50) and Idol of Perspicacious Attacks (38365, +120).
+func (druid *Druid) maulFlatBaseDamage() float64 {
+	dmg := 578.0
+	switch druid.Ranged().ID {
+	case 23198: // Idol of Brutality
+		dmg += 50
+	case 38365: // Idol of Perspicacious Attacks
+		dmg += 120
+	}
+	return dmg
+}
+
+// Swipe (Bear) flat base damage: Idol of Brutality (23198, +10) and Idol of Perspicacious Attacks (38365, +24).
+func (druid *Druid) swipeBearFlatBaseDamage() float64 {
+	dmg := 108.0
+	switch druid.Ranged().ID {
+	case 23198: // Idol of Brutality
+		dmg += 10
+	case 38365: // Idol of Perspicacious Attacks
+		dmg += 24
+	}
+	return dmg
+}
+
+// Wrath flat damage: Idol of the Avenger (31025, +25) and Idol of Steadfast Renewal (40712, +70).
+func (druid *Druid) wrathIdolFlatDamage() float64 {
+	return core.TernaryFloat64(druid.Ranged().ID == IdolAvenger, 25, 0) +
+		core.TernaryFloat64(druid.Ranged().ID == IdolSteadfastRenewal, 70, 0)
+}
+
+// Starfire idol spell power: Ivory Moongoddess (27518, +55) and Shooting Star (40321, +165).
+func (druid *Druid) starfireIdolSpellPower() float64 {
+	return core.TernaryFloat64(druid.Ranged().ID == 27518, 55, 0) +
+		core.TernaryFloat64(druid.Ranged().ID == 40321, 165, 0)
+}
+
+// Insect Swarm idol spell power: Idol of the Crying Wind (45270, +374).
+func (druid *Druid) insectSwarmIdolSpellPower() float64 {
+	return core.TernaryFloat64(druid.Ranged().ID == CryingWind, 374, 0)
+}
+
 func init() {
 
 	core.NewItemEffect(32486, func(agent core.Agent) {
@@ -354,7 +465,7 @@ func init() {
 
 		procAura := druid.NewTemporaryStatsAura("Idol of the White Stag Proc", core.ActionID{SpellID: 41037}, stats.Stats{stats.AttackPower: 94}, time.Second*20)
 
-		core.MakePermanent(druid.RegisterAura(core.Aura{
+		druid.registerRelicEffect(32257, druid.RegisterAura(core.Aura{
 			Label: "Idol of the White Stag",
 			OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 				if druid.IsMangle(spell) {
@@ -369,12 +480,8 @@ func init() {
 
 		procAura := druid.NewTemporaryStatsAura("Idol of the Unseen Moon Proc", core.ActionID{SpellID: 43740}, stats.Stats{stats.SpellPower: 140}, time.Second*10)
 
-		druid.RegisterAura(core.Aura{
-			Label:    "Idol of the Unseen Moon",
-			Duration: core.NeverExpires,
-			OnReset: func(aura *core.Aura, sim *core.Simulation) {
-				aura.Activate(sim)
-			},
+		druid.registerRelicEffect(33510, druid.RegisterAura(core.Aura{
+			Label: "Idol of the Unseen Moon",
 			OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 				if !result.Landed() {
 					return
@@ -387,7 +494,7 @@ func init() {
 					procAura.Activate(sim)
 				}
 			},
-		})
+		}))
 	})
 
 	// This Idol is badly listed on Wowhead, not accessible from UI
@@ -404,7 +511,7 @@ func init() {
 			BonusPerStack: stats.Stats{stats.SpellCrit: 44},
 		})
 
-		core.MakePermanent(druid.RegisterAura(core.Aura{
+		druid.registerRelicEffect(50457, druid.RegisterAura(core.Aura{
 			Label: "Idol of the Lunar Eclipse",
 			OnPeriodicDamageDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 				if !druid.Moonfire.IsEqual(spell) && !druid.InsectSwarm.IsEqual(spell) {
@@ -419,7 +526,7 @@ func init() {
 
 	core.NewItemEffect(32387, func(agent core.Agent) {
 		druid := agent.(DruidAgent).GetDruid()
-		core.MakePermanent(druid.RegisterAura(core.Aura{
+		druid.registerRelicEffect(32387, druid.RegisterAura(core.Aura{
 			Label:      "Idol of the Raven Goddess",
 			BuildPhase: core.CharacterBuildPhaseGear,
 			OnGain: func(aura *core.Aura, sim *core.Simulation) {
@@ -447,7 +554,7 @@ func init() {
 		// Proc chances based on testing by druid discord
 		procChanceBear := 0.50
 		procChanceCat := 1.0
-		core.MakePermanent(druid.RegisterAura(core.Aura{
+		druid.registerRelicEffect(45509, druid.RegisterAura(core.Aura{
 			Label: "Idol of the Corruptor",
 			OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 				if !result.Landed() {
@@ -485,7 +592,7 @@ func init() {
 		catAura.Icd = &icd
 		procChance := 0.7
 
-		core.MakePermanent(druid.RegisterAura(core.Aura{
+		druid.registerRelicEffect(47668, druid.RegisterAura(core.Aura{
 			Label: "Idol of Mutilation",
 			OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 				if !result.Landed() {
@@ -523,7 +630,7 @@ func init() {
 			BonusPerStack: stats.Stats{stats.Agility: 44},
 		})
 
-		core.MakePermanent(druid.RegisterAura(core.Aura{
+		druid.registerRelicEffect(50456, druid.RegisterAura(core.Aura{
 			Label: "Idol of the Crying Moon",
 			OnPeriodicDamageDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 				if !druid.Rake.IsEqual(spell) && !druid.Lacerate.IsEqual(spell) {
@@ -539,7 +646,7 @@ func init() {
 		druid := agent.(DruidAgent).GetDruid()
 		procAura := druid.NewTemporaryStatsAura("Vengeful Gladiator's Idol of Resolve Proc", core.ActionID{ItemID: 33947}, stats.Stats{stats.Resilience: 34}, time.Second*6)
 
-		core.MakePermanent(druid.RegisterAura(core.Aura{
+		druid.registerRelicEffect(33947, druid.RegisterAura(core.Aura{
 			Label: "Vengeful Gladiator's Idol of Resolve",
 			OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 				if !result.Landed() || !druid.IsMangle(spell) {
@@ -554,7 +661,7 @@ func init() {
 		druid := agent.(DruidAgent).GetDruid()
 		procAura := druid.NewTemporaryStatsAura("Brutal Gladiator's Idol of Resolve Proc", core.ActionID{ItemID: 35019}, stats.Stats{stats.Resilience: 39}, time.Second*6)
 
-		core.MakePermanent(druid.RegisterAura(core.Aura{
+		druid.registerRelicEffect(35019, druid.RegisterAura(core.Aura{
 			Label: "Brutal Gladiator's Idol of Resolve",
 			OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 				if !result.Landed() || !druid.IsMangle(spell) {
@@ -574,7 +681,7 @@ func init() {
 		}
 		procAura.Icd = &icd
 
-		core.MakePermanent(druid.RegisterAura(core.Aura{
+		druid.registerRelicEffect(47670, druid.RegisterAura(core.Aura{
 			Label: "Idol of Lunar Fury",
 			OnPeriodicDamageDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 				if druid.Moonfire.IsEqual(spell) && icd.IsReady(sim) && sim.RandomFloat("lunar fire") < 0.7 {
@@ -605,7 +712,7 @@ func init() {
 			druid := agent.(DruidAgent).GetDruid()
 			procAura := druid.NewTemporaryStatsAura(label+" Proc", core.ActionID{SpellID: spellId}, stats.Stats{stats.AttackPower: atkPwr}, time.Second*time.Duration(numSeconds))
 
-			core.MakePermanent(druid.RegisterAura(core.Aura{
+			druid.registerRelicEffect(itemId, druid.RegisterAura(core.Aura{
 				Label: label,
 				OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 					if result.Landed() && druid.IsMangle(spell) {

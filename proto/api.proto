@@ -30,6 +30,13 @@ message Player {
 	bool enable_item_swap = 46;
 	ItemSwap item_swap = 45;
 
+	// Relic-slot swapping (idol / libram / totem / sigil). Separate subsystem from item_swap.
+	bool enable_relic_swap = 49;
+	RelicSwap relic_swap = 50;
+	// Player reaction time (0-300ms) added on top of an in-combat relic swap that is performed
+	// while already mid-GCD. A fresh relic swap instead costs a full swap GCD.
+	int32 swap_reaction_time_ms = 51;
+
 	IndividualBuffs buffs = 15;
 
 	oneof spec {

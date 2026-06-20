@@ -11,10 +11,6 @@ func (druid *Druid) registerStarfireSpell() {
 	spellCoeff := 1.0
 	bonusCoeff := 0.04 * float64(druid.Talents.WrathOfCenarius)
 
-	idolSpellPower := 0 +
-		core.TernaryFloat64(druid.Ranged().ID == 27518, 55, 0) + // Ivory Moongoddess
-		core.TernaryFloat64(druid.Ranged().ID == 40321, 165, 0) // Shooting Star
-
 	hasGlyph := druid.HasMajorGlyph(proto.DruidMajorGlyph_GlyphOfStarfire)
 
 	starfireGlyphSpell := druid.RegisterSpell(Humanoid|Moonkin, core.SpellConfig{
@@ -58,7 +54,7 @@ func (druid *Druid) registerStarfireSpell() {
 		ThreatMultiplier: 1,
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			baseDamage := sim.Roll(1038, 1222) + ((spell.SpellPower() + idolSpellPower) * spellCoeff) + (spell.SpellPower() * bonusCoeff)
+			baseDamage := sim.Roll(1038, 1222) + ((spell.SpellPower() + druid.starfireIdolSpellPower()) * spellCoeff) + (spell.SpellPower() * bonusCoeff)
 			result := spell.CalcDamage(sim, target, baseDamage, spell.OutcomeMagicHitAndCrit)
 			if result.Landed() && hasGlyph {
 				starfireGlyphSpell.Cast(sim, target)

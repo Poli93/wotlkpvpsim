@@ -46,6 +46,15 @@ type Character struct {
 	//Item Swap Handler
 	ItemSwap ItemSwap
 
+	// Relic (idol/libram/totem/sigil) swap handler.
+	RelicSwap RelicSwap
+	// GCD imposed by an in-combat relic swap. Defaults to GCDDefault (1.5s, haste-independent);
+	// energy users (rogue, feral) lower it to GCDMin (1.0s) at init, and the DK toggles it
+	// with Unholy Presence.
+	RelicSwapGCD time.Duration
+	// Player reaction time (0-300ms) added to a relic swap queued while already mid-GCD.
+	RelicSwapReactionTime time.Duration
+
 	// Consumables this Character will be using.
 	Consumes *proto.Consumes
 
@@ -186,6 +195,12 @@ func NewCharacter(party *Party, partyIndex int, player *proto.Player) Character 
 
 	if player.EnableItemSwap && player.ItemSwap != nil {
 		character.enableItemSwap(player.ItemSwap, character.DefaultMeleeCritMultiplier(), character.DefaultMeleeCritMultiplier(), 0)
+	}
+
+	character.RelicSwapGCD = GCDDefault
+	character.RelicSwapReactionTime = min(300*time.Millisecond, max(0, time.Duration(player.SwapReactionTimeMs)*time.Millisecond))
+	if player.EnableRelicSwap && player.RelicSwap != nil {
+		character.enableRelicSwap(player.RelicSwap)
 	}
 
 	return character
@@ -370,6 +385,23 @@ func (character *Character) applyItemEffects(agent Agent) {
 			}
 		}
 	}
+
+	// Register the effect (and gem/enchant effects) of the relic held in the swap set, so the
+	// idol/libram/etc that gets swapped in mid-fight has its effect aura available to toggle.
+	if character.RelicSwap.IsEnabled() {
+		relic := character.RelicSwap.unEquippedRelic
+		if applyItemEffect, ok := itemEffects[relic.ID]; ok {
+			applyItemEffect(agent)
+		}
+		for _, g := range relic.Gems {
+			if applyGemEffect, ok := itemEffects[g.ID]; ok {
+				applyGemEffect(agent)
+			}
+		}
+		if applyEnchantEffect, ok := enchantEffects[relic.Enchant.EffectID]; ok {
+			applyEnchantEffect(agent)
+		}
+	}
 }
 
 func (character *Character) AddPet(pet PetAgent) {
@@ -450,6 +482,7 @@ func (character *Character) AddPartyBuffs(partyBuffs *proto.PartyBuffs) {
 func (character *Character) initialize(agent Agent) {
 	character.majorCooldownManager.initialize(character)
 	character.ItemSwap.initialize(character)
+	character.RelicSwap.initialize(character)
 
 	character.gcdAction = &PendingAction{
 		Priority: ActionPriorityGCD,
@@ -529,6 +562,7 @@ func (character *Character) reset(sim *Simulation, agent Agent) {
 	character.Unit.reset(sim, agent)
 	character.majorCooldownManager.reset(sim)
 	character.ItemSwap.reset(sim)
+	character.RelicSwap.reset(sim)
 	character.CurrentTarget = character.defaultTarget
 
 	agent.Reset(sim)

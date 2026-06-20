@@ -6,13 +6,6 @@ import (
 )
 
 func (druid *Druid) registerMaulSpell() {
-	flatBaseDamage := 578.0
-	if druid.Ranged().ID == 23198 { // Idol of Brutality
-		flatBaseDamage += 50
-	} else if druid.Ranged().ID == 38365 { // Idol of Perspicacious Attacks
-		flatBaseDamage += 120
-	}
-
 	numHits := core.TernaryInt32(druid.HasMajorGlyph(proto.DruidMajorGlyph_GlyphOfMaul) && druid.Env.GetNumTargets() > 1, 2, 1)
 
 	druid.Maul = druid.RegisterSpell(Bear, core.SpellConfig{
@@ -47,7 +40,7 @@ func (druid *Druid) registerMaulSpell() {
 
 			curTarget := target
 			for hitIndex := int32(0); hitIndex < numHits; hitIndex++ {
-				baseDamage := flatBaseDamage +
+				baseDamage := druid.maulFlatBaseDamage() +
 					spell.Unit.MHWeaponDamage(sim, spell.MeleeAttackPower()) +
 					spell.BonusWeaponDamage()
 				baseDamage *= modifier
