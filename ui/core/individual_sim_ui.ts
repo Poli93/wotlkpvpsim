@@ -136,6 +136,9 @@ export interface IndividualSimUIConfig<SpecType extends Spec> extends PlayerConf
 	itemSwapSlots?: Array<ItemSlot>;
 	itemSwapCustomInputs?: Array<IconInputs.IconInputConfig<Player<SpecType>, any>>;
 
+	// Relic (idol/libram/totem/sigil) swapping. Set the relic slot(s) where it's supported.
+	relicSwapSlots?: Array<ItemSlot>;
+
 	// For when extra sections are needed (e.g. Shaman totems)
 	customSections?: Array<
 		(parentElem: HTMLElement, simUI: IndividualSimUI<SpecType>) => ContentBlock
@@ -161,6 +164,7 @@ export function registerSpecConfig<SpecType extends Spec>(
 }
 
 export const itemSwapEnabledSpecs: Array<Spec> = [];
+export const relicSwapEnabledSpecs: Array<Spec> = [];
 
 export interface Settings {
 	raidBuffs: RaidBuffs;
@@ -210,6 +214,13 @@ export abstract class IndividualSimUI<SpecType extends Spec> extends SimUI {
 			!itemSwapEnabledSpecs.includes(player.spec)
 		) {
 			itemSwapEnabledSpecs.push(player.spec);
+		}
+
+		if (
+			(config.relicSwapSlots || []).length > 0 &&
+			!relicSwapEnabledSpecs.includes(player.spec)
+		) {
+			relicSwapEnabledSpecs.push(player.spec);
 		}
 
 		this.addWarning({

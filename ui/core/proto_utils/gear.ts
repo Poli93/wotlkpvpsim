@@ -1,4 +1,4 @@
-import { EquipmentSpec, ItemSwap } from '../proto/common.js';
+import { EquipmentSpec, ItemSwap, RelicSwap } from '../proto/common.js';
 import { GemColor } from '../proto/common.js';
 import { ItemSlot } from '../proto/common.js';
 import { ItemSpec } from '../proto/common.js';
@@ -383,6 +383,33 @@ export class ItemSwapGear extends BaseGear {
 			mhItem: this.gear[ItemSlot.ItemSlotMainHand]?.asSpec(),
 			ohItem: this.gear[ItemSlot.ItemSlotOffHand]?.asSpec(),
 			rangedItem: this.gear[ItemSlot.ItemSlotRanged]?.asSpec(),
+		})
+	}
+}
+
+/**
+ * Represents a relic (idol / libram / totem / sigil) swap set. Only the ranged/relic slot
+ * is used.
+ *
+ * This is an immutable type.
+ */
+export class RelicSwapGear extends BaseGear {
+
+	constructor(gear: Partial<InternalGear>) {
+		super(gear);
+	}
+
+	getItemSlots(): ItemSlot[] {
+		return [ItemSlot.ItemSlotRanged];
+	}
+
+	withEquippedItem(newSlot: ItemSlot, newItem: EquippedItem | null, canDualWield2H: boolean): RelicSwapGear {
+		return new RelicSwapGear(this.withEquippedItemInternal(newSlot, newItem, canDualWield2H));
+	}
+
+	toProto(): RelicSwap {
+		return RelicSwap.create({
+			relicItem: this.gear[ItemSlot.ItemSlotRanged]?.asSpec(),
 		})
 	}
 }

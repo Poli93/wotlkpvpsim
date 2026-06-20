@@ -367,7 +367,7 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) (bool, time.Duration) {
 
 	// Additionally, don't Rake if the current Shred DPE is higher due to
 	// trinket procs etc.
-	if rotation.RakeDpeCheck && rakeNow {
+	if cat.rakeDpeCheck() && rakeNow {
 		rakeDpe, shredDpe := cat.calcBuilderDpe(sim)
 		rakeNow = (rakeDpe > shredDpe)
 	}
@@ -757,9 +757,23 @@ type FeralDruidRotation struct {
 	LacerateTime       time.Duration
 	SnekWeave          bool
 	FlowerWeave        bool
-	RakeDpeCheck       bool
+}
 
-	AoeMangleBuilder bool
+// Idol-dependent rotation behaviour. These read the currently-equipped idol live so they
+// stay correct when the idol is swapped mid-fight via the Relic Swap widget, rather than
+// being snapshotted once at setup.
+
+// aoeMangleBuilder reports whether the AoE builder should be Mangle instead of Rake, which
+// is the case while Idol of the Corruptor (45509) or Idol of Mutilation (47668) is equipped.
+func (cat *FeralDruid) aoeMangleBuilder() bool {
+	idol := cat.Ranged().ID
+	return idol == 45509 || idol == 47668
+}
+
+// rakeDpeCheck reports whether to gate Rake behind a DPE check vs Shred. It's skipped while
+// Idol of the Crying Moon (50456) is equipped, since that idol favours Rake unconditionally.
+func (cat *FeralDruid) rakeDpeCheck() bool {
+	return cat.Ranged().ID != 50456
 }
 
 func (cat *FeralDruid) setupRotation(rotation *proto.FeralDruid_Rotation) {
@@ -781,8 +795,6 @@ func (cat *FeralDruid) setupRotation(rotation *proto.FeralDruid_Rotation) {
 	} else {
 		rotation.FlowerWeave = false
 	}
-
-	equipedIdol := cat.Ranged().ID
 
 	cat.Rotation = FeralDruidRotation{
 		RotationType:       rotation.RotationType,
@@ -806,9 +818,6 @@ func (cat *FeralDruid) setupRotation(rotation *proto.FeralDruid_Rotation) {
 		SnekWeave: rotation.SnekWeave,
 		//FlowerWeave: core.Ternary(rotation.RotationType == proto.FeralDruid_Rotation_Aoe, rotation.FlowerWeave, false),
 		FlowerWeave: rotation.FlowerWeave,
-		// Use mangle if idol of corruptor or mutilation equipped
-		AoeMangleBuilder: equipedIdol == 45509 || equipedIdol == 47668,
-		RakeDpeCheck:     equipedIdol != 50456,
 	}
 	cat.prepopOoc = rotation.PrePopOoc
 

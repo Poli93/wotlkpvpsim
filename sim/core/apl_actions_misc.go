@@ -196,6 +196,47 @@ func (action *APLActionItemSwap) String() string {
 	return fmt.Sprintf("Item Swap(%s)", action.swapSet)
 }
 
+type APLActionRelicSwap struct {
+	defaultAPLActionImpl
+	character *Character
+	swapSet   proto.APLActionRelicSwap_SwapSet
+}
+
+func (rot *APLRotation) newActionRelicSwap(config *proto.APLActionRelicSwap) APLActionImpl {
+	if config.SwapSet == proto.APLActionRelicSwap_Unknown {
+		rot.ValidationWarning("Unknown relic swap set")
+		return nil
+	}
+
+	character := rot.unit.Env.Raid.GetPlayerFromUnit(rot.unit).GetCharacter()
+	if !character.RelicSwap.IsEnabled() {
+		if config.SwapSet != proto.APLActionRelicSwap_Main {
+			rot.ValidationWarning("No relic swap set configured in Settings.")
+		}
+		return nil
+	}
+
+	return &APLActionRelicSwap{
+		character: character,
+		swapSet:   config.SwapSet,
+	}
+}
+func (action *APLActionRelicSwap) IsReady(sim *Simulation) bool {
+	return (action.swapSet == proto.APLActionRelicSwap_Main) == action.character.RelicSwap.IsSwapped()
+}
+func (action *APLActionRelicSwap) Execute(sim *Simulation) {
+	if sim.Log != nil {
+		action.character.Log(sim, "Relic Swap to set %s", action.swapSet)
+	}
+
+	// SwapRelic simply toggles which relic is equipped; swapping back to the main set and
+	// swapping to the alternate set are the same operation.
+	action.character.RelicSwap.SwapRelic(sim)
+}
+func (action *APLActionRelicSwap) String() string {
+	return fmt.Sprintf("Relic Swap(%s)", action.swapSet)
+}
+
 type APLActionCustomRotation struct {
 	defaultAPLActionImpl
 	unit  *Unit

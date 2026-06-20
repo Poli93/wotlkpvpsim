@@ -43,7 +43,7 @@ message APLListItem {
     APLAction action = 3; // The action to be performed.
 }
 
-// NextIndex: 20
+// NextIndex: 25
 message APLAction {
     APLValue condition = 1; // If set, action will only execute if value is true or != 0.
 
@@ -82,6 +82,7 @@ message APLAction {
         APLActionResetSwing reset_swing = 21;
         APLActionStopAttack stop_attack = 22;
         APLActionStopAttackUntil stop_attack_until = 23;
+        APLActionRelicSwap relic_swap = 24;
     }
 }
 
@@ -276,6 +277,17 @@ message APLActionItemSwap {
     }
 
     // The set to swap to.
+    SwapSet swap_set = 1;
+}
+
+message APLActionRelicSwap {
+    enum SwapSet {
+        Unknown = 0;
+        Main = 1;
+        Swap1 = 2;
+    }
+
+    // The relic set to swap to.
     SwapSet swap_set = 1;
 }
 

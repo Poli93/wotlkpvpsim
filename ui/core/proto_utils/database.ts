@@ -6,6 +6,7 @@ import {
 	ItemSwap,
 	PresetEncounter,
 	PresetTarget,
+	RelicSwap,
 	SimDatabase,
 } from '../proto/common.js';
 import {
@@ -25,7 +26,7 @@ import {
 } from './utils.js';
 import { gemEligibleForSocket, gemMatchesSocket } from './gems.js';
 import { EquippedItem } from './equipped_item.js';
-import { Gear, ItemSwapGear } from './gear.js';
+import { Gear, ItemSwapGear, RelicSwapGear } from './gear.js';
 import { CHARACTER_LEVEL } from '../constants/mechanics.js';
 import { distinct } from '../utils.js';
 
@@ -224,6 +225,12 @@ export class Database {
 			[ItemSlot.ItemSlotMainHand]: itemSwap.mhItem ? this.lookupItemSpec(itemSwap.mhItem): null,
 			[ItemSlot.ItemSlotOffHand]: itemSwap.ohItem ? this.lookupItemSpec(itemSwap.ohItem): null,
 			[ItemSlot.ItemSlotRanged]: itemSwap.rangedItem ? this.lookupItemSpec(itemSwap.rangedItem): null,
+		});
+	}
+
+	lookupRelicSwap(relicSwap: RelicSwap): RelicSwapGear {
+		return new RelicSwapGear({
+			[ItemSlot.ItemSlotRanged]: relicSwap.relicItem ? this.lookupItemSpec(relicSwap.relicItem): null,
 		});
 	}
 

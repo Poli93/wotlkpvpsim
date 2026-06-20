@@ -22,8 +22,9 @@ func (cat *FeralDruid) doAoeRotation(sim *core.Simulation) (bool, time.Duration)
 
 	useBuilder := curCp == 0 && (!cat.SavageRoarAura.IsActive() || cat.SavageRoarAura.RemainingDuration(sim) <= time.Second)
 
-	mangleNow := useBuilder && rotation.AoeMangleBuilder
-	rakeNow := useBuilder && !rotation.AoeMangleBuilder
+	aoeMangleBuilder := cat.aoeMangleBuilder()
+	mangleNow := useBuilder && aoeMangleBuilder
+	rakeNow := useBuilder && !aoeMangleBuilder
 
 	ffThresh := 87.0
 	if cat.BerserkAura.IsActive() {
@@ -73,7 +74,7 @@ func (cat *FeralDruid) doAoeRotation(sim *core.Simulation) (bool, time.Duration)
 		if curCp == 0 && cat.SavageRoarAura.RemainingDuration(sim) > time.Second {
 			expireTime := cat.SavageRoarAura.ExpiresAt() - time.Second
 			if cat.FaerieFire.TimeToReady(sim) > expireTime-sim.CurrentTime {
-				builderCost := core.Ternary(rotation.AoeMangleBuilder, cat.MangleCat.DefaultCast.Cost, cat.Rake.DefaultCast.Cost)
+				builderCost := core.Ternary(aoeMangleBuilder, cat.MangleCat.DefaultCast.Cost, cat.Rake.DefaultCast.Cost)
 				builderCost = core.Ternary(cat.berserkExpectedAt(sim, expireTime), builderCost*0.5, builderCost)
 				pendingPool.addAction(expireTime, builderCost)
 			}

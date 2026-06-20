@@ -7,13 +7,6 @@ import (
 )
 
 func (druid *Druid) registerSwipeBearSpell() {
-	flatBaseDamage := 108.0
-	if druid.Ranged().ID == 23198 { // Idol of Brutality
-		flatBaseDamage += 10
-	} else if druid.Ranged().ID == 38365 { // Idol of Perspicacious Attacks
-		flatBaseDamage += 24
-	}
-
 	lbdm := core.TernaryFloat64(druid.HasSetBonus(ItemSetLasherweaveBattlegear, 2), 1.2, 1.0)
 	thdm := core.TernaryFloat64(druid.HasSetBonus(ItemSetThunderheartHarness, 4), 1.15, 1.0)
 	fidm := 1.0 + 0.1*float64(druid.Talents.FeralInstinct)
@@ -39,7 +32,7 @@ func (druid *Druid) registerSwipeBearSpell() {
 		ThreatMultiplier: 1,
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			baseDamage := flatBaseDamage + 0.063*spell.MeleeAttackPower()
+			baseDamage := druid.swipeBearFlatBaseDamage() + 0.063*spell.MeleeAttackPower()
 			baseDamage *= sim.Encounter.AOECapMultiplier()
 			for _, aoeTarget := range sim.Encounter.TargetUnits {
 				spell.CalcAndDealDamage(sim, aoeTarget, baseDamage, spell.OutcomeMeleeSpecialHitAndCrit)

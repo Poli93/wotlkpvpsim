@@ -896,6 +896,13 @@ message ItemSwap {
 	ItemSpec ranged_item = 3;
 }
 
+// Swap set for the relic slot (idol / libram / totem / sigil). This is a separate
+// subsystem from ItemSwap (weapons): it occupies only the ranged/relic slot and uses a
+// different in-combat GCD model (see Player.swap_reaction_time_ms).
+message RelicSwap {
+	ItemSpec relic_item = 1;
+}
+
 message Duration {
 	double ms = 1;
 }

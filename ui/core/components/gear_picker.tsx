@@ -370,6 +370,82 @@ export class IconItemSwapPicker extends Component {
 	}
 }
 
+// Relic-slot variant of IconItemSwapPicker, backed by the Player's separate relic swap set.
+export class IconRelicSwapPicker extends Component {
+	private readonly iconAnchor: HTMLAnchorElement;
+	private readonly socketsContainerElem: HTMLElement;
+	private readonly player: Player<any>;
+	private readonly slot: ItemSlot;
+
+	// All items and enchants that are eligible for this slot
+	private _items: Array<Item> = [];
+	private _enchants: Array<Enchant> = [];
+
+	constructor(parent: HTMLElement, simUI: SimUI, player: Player<any>, slot: ItemSlot) {
+		super(parent, 'icon-picker-root');
+		this.rootElem.classList.add('icon-picker');
+		this.player = player;
+		this.slot = slot;
+
+		this.iconAnchor = document.createElement('a');
+		this.iconAnchor.classList.add('icon-picker-button');
+		this.iconAnchor.target = '_blank';
+		this.rootElem.prepend(this.iconAnchor);
+
+		this.socketsContainerElem = document.createElement('div');
+		this.socketsContainerElem.classList.add('item-picker-sockets-container');
+		this.iconAnchor.appendChild(this.socketsContainerElem);
+
+		player.sim.waitForInit().then(() => {
+			this._items = this.player.getItems(slot);
+			this._enchants = this.player.getEnchants(slot);
+			const gearData = {
+				equipItem: (eventID: EventID, newItem: EquippedItem | null) => {
+					player.equipRelicSwapItem(eventID, this.slot, newItem);
+				},
+				getEquippedItem: () => player.getRelicSwapItem(this.slot),
+				changeEvent: player.relicSwapChangeEmitter,
+			};
+
+			this.iconAnchor.addEventListener('click', (event: Event) => {
+				event.preventDefault();
+				new SelectorModal(simUI.rootElem, simUI, this.player, {
+					selectedTab: SelectorModalTabs.Items,
+					slot: this.slot,
+					equippedItem: this.player.getRelicSwapGear().getEquippedItem(slot),
+					eligibleItems: this._items,
+					eligibleEnchants: this._enchants,
+					gearData: gearData,
+				});
+			});
+		});
+
+		player.relicSwapChangeEmitter.on(() => {
+			this.update(player.getRelicSwapGear().getEquippedItem(slot));
+		});
+	}
+
+	update(newItem: EquippedItem | null) {
+		this.iconAnchor.style.backgroundImage = `url('${getEmptySlotIconUrl(this.slot)}')`;
+		this.iconAnchor.removeAttribute('data-wowhead');
+		this.iconAnchor.href = '#';
+		this.socketsContainerElem.innerText = '';
+
+		if (newItem) {
+			this.iconAnchor.classList.add('active');
+
+			newItem.asActionId().fillAndSet(this.iconAnchor, true, true);
+			this.player.setWowheadData(newItem, this.iconAnchor);
+
+			newItem.allSocketColors().forEach((socketColor, gemIdx) => {
+				this.socketsContainerElem.appendChild(createGemContainer(socketColor, newItem.gems[gemIdx]));
+			});
+		} else {
+			this.iconAnchor.classList.remove('active');
+		}
+	}
+}
+
 export interface GearData {
 	equipItem: (eventID: EventID, equippedItem: EquippedItem | null) => void;
 	getEquippedItem: () => EquippedItem | null;

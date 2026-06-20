@@ -16,6 +16,7 @@ import { Input } from '../input';
 import * as BuffDebuffInputs from '../inputs/buffs_debuffs';
 import { relevantStatOptions } from '../inputs/stat_options';
 import { ItemSwapPicker } from '../item_swap_picker';
+import { RelicSwapPicker } from '../relic_swap_picker';
 import { MultiIconPicker } from '../multi_icon_picker';
 import { NumberPicker } from '../number_picker';
 import { SavedDataManager } from '../saved_data_manager';
@@ -172,7 +173,8 @@ export class SettingsTab extends SimTab {
 		const settings = this.simUI.individualConfig.otherInputs?.inputs.filter(inputs => !inputs.extraCssClasses?.includes('within-raid-sim-hide') || true);
 
 		const swapSlots = this.simUI.individualConfig.itemSwapSlots || [];
-		if (settings.length > 0 || swapSlots.length > 0) {
+		const relicSwapSlots = this.simUI.individualConfig.relicSwapSlots || [];
+		if (settings.length > 0 || swapSlots.length > 0 || relicSwapSlots.length > 0) {
 			const contentBlock = new ContentBlock(this.column2, 'other-settings', {
 				header: { title: 'Other' },
 			});
@@ -188,6 +190,12 @@ export class SettingsTab extends SimTab {
 				const _itemSwapPicker = new ItemSwapPicker(contentBlock.bodyElement, this.simUI, this.simUI.player, {
 					itemSlots: swapSlots,
 					customIconInputs: this.simUI.individualConfig.itemSwapCustomInputs,
+				});
+			}
+
+			if (relicSwapSlots.length > 0) {
+				const _relicSwapPicker = new RelicSwapPicker(contentBlock.bodyElement, this.simUI, this.simUI.player, {
+					itemSlots: relicSwapSlots,
 				});
 			}
 		}
