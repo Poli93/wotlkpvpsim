@@ -1080,7 +1080,9 @@ export class TargetedActionMetrics {
 	}
 
 	get missPercent() {
-		return (this.data.misses / (this.data.casts || 1)) * 100;
+		//return (this.data.misses / (this.data.casts || 1)) * 100;
+		// changed to hitAttempts instead of casts to fix Whirlwind OH miss skyrocketing
+		return (this.data.misses / (this.hitAttempts || 1)) * 100;
 	}
 
 	get dodges() {
