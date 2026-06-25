@@ -41,9 +41,16 @@ func (dk *Deathknight) NewArmyGhoulPet(_ int) *GhoulPet {
 
 	armyGhoulPetBaseStats := stats.Stats{
 		stats.Stamina:     159,
-		stats.Agility:     856,
-		stats.Strength:    0,
+		stats.Agility:     22,
+		stats.Strength:    22,
 		stats.AttackPower: -20,
+		// Flat placeholder crit. In-game the Army ghoul crits ~5% at low gear (counted
+		// from combat logs) but scales up with the master's gear by an unknown mechanism
+		// -- NOT 1:1 master crit (that was a GetCritChance artifact, a player-only API).
+		// 9.98% is the pre-rework value (the old 856-Agi crit). It over-states low-gear
+		// crit but is a better middle-ground for raid gear, where no one sits at 5%.
+		// Replace with the real scaling model once the crit sweep is done.
+		stats.MeleeCrit: 9.98 * core.CritRatingPerCritChance,
 
 		stats.MeleeHit:  -nocsHit * core.MeleeHitRatingPerHitChance,
 		stats.Expertise: -nocsHit * PetExpertiseScale * core.ExpertisePerQuarterPercentReduction,
@@ -55,33 +62,28 @@ func (dk *Deathknight) NewArmyGhoulPet(_ int) *GhoulPet {
 	}
 
 	ghoulPet.PseudoStats.DamageTakenMultiplier *= 0.1
+	ghoulPet.PseudoStats.DamageDealtMultiplier *= 0.85 // server's ~0.85 pet-damage modifier
 	ghoulPet.PseudoStats.MeleeHasteRatingPerHastePercent = dk.PseudoStats.MeleeHasteRatingPerHastePercent
 
 	dk.SetupGhoul(ghoulPet)
 
 	ghoulPet.EnableAutoAttacks(ghoulPet, core.AutoAttackOptions{
 		MainHand: core.Weapon{
-			BaseDamageMin: 30,
-			BaseDamageMax: 74,
-			// added psuedo delay to AoTD auto attacks
-			SwingSpeed:        2,
-			CritMultiplier:    2,
-			AttackPowerPerDPS: 17.5,
+			// Real in-game weapon, reverse-engineered from UnitDamage. The server applies
+			// its ~0.85 pet-damage modifier (DamageDealtMultiplier above), so:
+			//   UnitDamage = (roll(153.93,200.99) + AP*2/14) * 0.85, with real AP ~24.
+			BaseDamageMin:  153.93,
+			BaseDamageMax:  200.99,
+			SwingSpeed:     2,
+			CritMultiplier: 2,
 		},
 		AutoSwingMelee: true,
 	})
 
-	ghoulPet.AutoAttacks.MHConfig().ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-		baseDamage := spell.Unit.MHWeaponDamage(sim, spell.MeleeAttackPower()) +
-			spell.BonusWeaponDamage()
-
-		spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMeleeWhite)
-		ghoulPet.AutoAttacks.DelayMeleeBy(sim, 200*time.Millisecond)
-	}
-
 	ghoulPet.AddStatDependency(stats.Strength, stats.AttackPower, 1)
 	ghoulPet.AddStatDependency(stats.Agility, stats.AttackPower, 1)
-	ghoulPet.AddStatDependency(stats.Agility, stats.MeleeCrit, core.CritRatingPerCritChance/85.5)
+	// No Agility->crit: at the real 22 Agi it's only ~0.26%, so crit comes from the
+	// flat base above (placeholder) rather than the pet's Agility.
 
 	// command doesn't apply to army ghoul
 	if dk.Race == proto.Race_RaceOrc {
@@ -111,23 +113,29 @@ func (dk *Deathknight) NewGhoulPet(permanent bool) *GhoulPet {
 	}
 
 	ghoulPet := &GhoulPet{
-		Pet:     core.NewPet("Ghoul", &dk.Character, ghoulPetBaseStats, dk.ghoulStatInheritance(), permanent, !permanent),
+		Pet:     core.NewPet("Ghoul", &dk.Character, ghoulPetBaseStats, dk.ghoulStatInheritance(permanent), permanent, !permanent),
 		dkOwner: dk,
 	}
 
 	// NightOfTheDead
 	ghoulPet.PseudoStats.DamageTakenMultiplier *= 1.0 - float64(dk.Talents.NightOfTheDead)*0.45
+	ghoulPet.PseudoStats.DamageDealtMultiplier *= 0.85 // server's ~0.85 pet-damage modifier
 	ghoulPet.PseudoStats.MeleeHasteRatingPerHastePercent = dk.PseudoStats.MeleeHasteRatingPerHastePercent
 
 	dk.SetupGhoul(ghoulPet)
 
 	ghoulPet.EnableAutoAttacks(ghoulPet, core.AutoAttackOptions{
 		MainHand: core.Weapon{
-			BaseDamageMin:     50,
-			BaseDamageMax:     90,
-			SwingSpeed:        2,
-			CritMultiplier:    2,
-			AttackPowerPerDPS: 17.5,
+			// Raw weapon reverse-engineered from in-game UnitDamage. The server then
+			// applies its ~0.85 pet-damage modifier (DamageDealtMultiplier below), so:
+			//   UnitDamage = (roll(92.4,140.0) + AP*2/14) * 0.85.
+			// With the 0.70 STR inheritance (+ 0.22 AP for the temporary ghoul; see
+			// ghoulStatInheritance), this matches in-game UnitDamage across the full
+			// range tested (verified to 826 STR / 2588 AP).
+			BaseDamageMin:  92.4,
+			BaseDamageMax:  140.0,
+			SwingSpeed:     2,
+			CritMultiplier: 2,
 		},
 		AutoSwingMelee: true,
 	})
@@ -188,7 +196,8 @@ func (ghoulPet *GhoulPet) ExecuteCustomRotation(sim *core.Simulation) {
 
 func (ghoulPet *GhoulPet) enable(sim *core.Simulation) {
 	if ghoulPet.IsGuardian() {
-		// changed to 0.8 to emulate delay in AoTD attacks (too much AA reduction, need to add delay to Claw as well)
+		// Army ghouls swing at a clean 2.0s; their startup delay is modeled via
+		// armyGhoulSpawnDelay on summon, not by slowing their attacks.
 		ghoulPet.PseudoStats.MeleeSpeedMultiplier = 1 // guardians are not affected by raid buffs
 		ghoulPet.MultiplyMeleeSpeed(sim, ghoulPet.dkOwner.PseudoStats.MeleeSpeedMultiplier)
 
@@ -209,7 +218,7 @@ func (ghoulPet *GhoulPet) enable(sim *core.Simulation) {
 	})
 }
 
-func (dk *Deathknight) ghoulStatInheritance() core.PetStatInheritance {
+func (dk *Deathknight) ghoulStatInheritance(permanent bool) core.PetStatInheritance {
 	ravenousDead := 1.0 + 0.2*float64(dk.Talents.RavenousDead)
 	glyphBonus := 0.0
 	if dk.HasMajorGlyph(proto.DeathknightMajorGlyph_GlyphOfTheGhoul) {
@@ -221,7 +230,7 @@ func (dk *Deathknight) ghoulStatInheritance() core.PetStatInheritance {
 	return func(ownerStats stats.Stats) stats.Stats {
 		ownerHitChance := ownerStats[stats.MeleeHit] / core.MeleeHitRatingPerHitChance
 
-		return stats.Stats{
+		inherited := stats.Stats{
 			stats.Stamina:  ownerStats[stats.Stamina] * baseStatsScale,
 			stats.Strength: ownerStats[stats.Strength] * baseStatsScale,
 
@@ -231,6 +240,15 @@ func (dk *Deathknight) ghoulStatInheritance() core.PetStatInheritance {
 
 			stats.MeleeHaste: ownerStats[stats.MeleeHaste],
 		}
+
+		if !permanent {
+			// The temporary Raise Dead ghoul also inherits a flat 0.22 of the master's
+			// AP (verified in-game via its UnitAttackPower posBuff, out to 826 STR /
+			// 2588 AP). The permanent Master-of-Ghouls ghoul does NOT get this channel.
+			inherited[stats.AttackPower] = ownerStats[stats.AttackPower] * 0.22
+		}
+
+		return inherited
 	}
 }
 
@@ -239,8 +257,12 @@ func (dk *Deathknight) armyGhoulStatInheritance() core.PetStatInheritance {
 		ownerHitChance := ownerStats[stats.MeleeHit] / core.MeleeHitRatingPerHitChance
 
 		return stats.Stats{
-			stats.Stamina:     ownerStats[stats.Stamina] * 0.2,
-			stats.AttackPower: ownerStats[stats.AttackPower] * 0.065,
+			stats.Stamina: ownerStats[stats.Stamina] * 0.2,
+			// AP inheritance reverse-engineered from in-game UnitDamage (Army hides this
+			// in a non-displayed buff). Data brackets it ~0.054-0.057; we use 0.05525
+			// (= 0.065 * 0.85), which sits inside that range. (Old code used 0.065, which
+			// over-scales now that the 0.85 pet modifier is applied separately.)
+			stats.AttackPower: ownerStats[stats.AttackPower] * 0.05525,
 
 			// revert rounding hit rating to match 3.3.5
 			stats.MeleeHit:  math.Floor(ownerHitChance) * core.MeleeHitRatingPerHitChance,
@@ -252,20 +274,11 @@ func (dk *Deathknight) armyGhoulStatInheritance() core.PetStatInheritance {
 }
 
 func (ghoulPet *GhoulPet) registerClaw() *core.Spell {
-	isArmy := ghoulPet.Name == "Army of the Dead"
+	// Claw is gated only by its 1s GCD and the ghoul's energy (40 cost, 10/s
+	// regen). This reproduces the combat-log cadence: an opening burst from the
+	// full energy bar, then ~one Claw per 4s once energy-starved. Army ghouls
+	// previously used a hard 4s cooldown to fake this, which suppressed the burst.
 	gcdDuration := time.Second
-
-	var cdConfig core.Cooldown
-
-	// hackfix
-	if isArmy {
-		//gcdDuration += 400 * time.Millisecond
-
-		cdConfig = core.Cooldown{
-			Timer:    ghoulPet.NewTimer(),
-			Duration: 4 * time.Second,
-		}
-	}
 
 	return ghoulPet.RegisterSpell(core.SpellConfig{
 		ActionID:    core.ActionID{SpellID: 47468},
@@ -282,7 +295,6 @@ func (ghoulPet *GhoulPet) registerClaw() *core.Spell {
 			DefaultCast: core.Cast{
 				GCD: gcdDuration,
 			},
-			CD:          cdConfig,
 			IgnoreHaste: true,
 		},
 

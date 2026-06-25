@@ -6,6 +6,13 @@ import (
 	"github.com/wowsims/wotlk/sim/core"
 )
 
+// On the server, army ghouls burrow up and path to their target before they
+// engage. Measured at ~5s from combat logs, during which the ghoul deals no
+// damage. This delay counts against the ghoul's 40s lifetime (so each ghoul is
+// only active for ~35s). Without it the sim front-loads ~5s of ghoul damage per
+// ghoul that doesn't happen in-game.
+const armyGhoulSpawnDelay = time.Second * 5
+
 func (dk *Deathknight) registerArmyOfTheDeadCD() {
 	var ghoulIndex = 0
 	aotdAura := dk.RegisterAura(core.Aura{
@@ -23,7 +30,14 @@ func (dk *Deathknight) registerArmyOfTheDeadCD() {
 				NumTicks: 8,
 				Period:   time.Millisecond * 500,
 				OnAction: func(sim *core.Simulation) {
-					dk.ArmyGhoul[ghoulIndex].EnableWithTimeout(sim, dk.ArmyGhoul[ghoulIndex], time.Second*40)
+					ghoul := dk.ArmyGhoul[ghoulIndex]
+					ghoul.EnableWithTimeout(sim, ghoul, time.Second*40)
+
+					// Hold off auto-attacks and Claw until the ghoul has emerged
+					// and pathed to the target (see armyGhoulSpawnDelay).
+					ghoul.SetGCDTimer(sim, sim.CurrentTime+armyGhoulSpawnDelay)
+					ghoul.AutoAttacks.StopMeleeUntil(sim, sim.CurrentTime+armyGhoulSpawnDelay, false)
+
 					ghoulIndex++
 				},
 				CleanUp: func(sim *core.Simulation) {
