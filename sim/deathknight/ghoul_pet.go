@@ -44,12 +44,13 @@ func (dk *Deathknight) NewArmyGhoulPet(_ int) *GhoulPet {
 		stats.Agility:     22,
 		stats.Strength:    22,
 		stats.AttackPower: -20,
-		// Placeholder ~5% base crit. In-game the Army ghoul crits ~4.3-5.2% at low gear
-		// (counted from combat logs), but appears to scale with the master's gear by an
-		// unknown mechanism -- NOT 1:1 master crit (that was a GetCritChance artifact, a
-		// player-only API). Pending a crit sweep; this flat value will under-crit at high
-		// gear.
-		stats.MeleeCrit: 5 * core.CritRatingPerCritChance,
+		// Flat placeholder crit. In-game the Army ghoul crits ~5% at low gear (counted
+		// from combat logs) but scales up with the master's gear by an unknown mechanism
+		// -- NOT 1:1 master crit (that was a GetCritChance artifact, a player-only API).
+		// 9.98% is the pre-rework value (the old 856-Agi crit). It over-states low-gear
+		// crit but is a better middle-ground for raid gear, where no one sits at 5%.
+		// Replace with the real scaling model once the crit sweep is done.
+		stats.MeleeCrit: 9.98 * core.CritRatingPerCritChance,
 
 		stats.MeleeHit:  -nocsHit * core.MeleeHitRatingPerHitChance,
 		stats.Expertise: -nocsHit * PetExpertiseScale * core.ExpertisePerQuarterPercentReduction,
@@ -112,7 +113,7 @@ func (dk *Deathknight) NewGhoulPet(permanent bool) *GhoulPet {
 	}
 
 	ghoulPet := &GhoulPet{
-		Pet:     core.NewPet("Ghoul", &dk.Character, ghoulPetBaseStats, dk.ghoulStatInheritance(), permanent, !permanent),
+		Pet:     core.NewPet("Ghoul", &dk.Character, ghoulPetBaseStats, dk.ghoulStatInheritance(permanent), permanent, !permanent),
 		dkOwner: dk,
 	}
 
@@ -128,8 +129,9 @@ func (dk *Deathknight) NewGhoulPet(permanent bool) *GhoulPet {
 			// Raw weapon reverse-engineered from in-game UnitDamage. The server then
 			// applies its ~0.85 pet-damage modifier (DamageDealtMultiplier below), so:
 			//   UnitDamage = (roll(92.4,140.0) + AP*2/14) * 0.85.
-			// With the 0.70 STR + 0.22 AP inheritance, this matches in-game UnitDamage
-			// across the full range tested (verified to 826 STR / 2588 AP).
+			// With the 0.70 STR inheritance (+ 0.22 AP for the temporary ghoul; see
+			// ghoulStatInheritance), this matches in-game UnitDamage across the full
+			// range tested (verified to 826 STR / 2588 AP).
 			BaseDamageMin:  92.4,
 			BaseDamageMax:  140.0,
 			SwingSpeed:     2,
@@ -216,7 +218,7 @@ func (ghoulPet *GhoulPet) enable(sim *core.Simulation) {
 	})
 }
 
-func (dk *Deathknight) ghoulStatInheritance() core.PetStatInheritance {
+func (dk *Deathknight) ghoulStatInheritance(permanent bool) core.PetStatInheritance {
 	ravenousDead := 1.0 + 0.2*float64(dk.Talents.RavenousDead)
 	glyphBonus := 0.0
 	if dk.HasMajorGlyph(proto.DeathknightMajorGlyph_GlyphOfTheGhoul) {
@@ -228,7 +230,7 @@ func (dk *Deathknight) ghoulStatInheritance() core.PetStatInheritance {
 	return func(ownerStats stats.Stats) stats.Stats {
 		ownerHitChance := ownerStats[stats.MeleeHit] / core.MeleeHitRatingPerHitChance
 
-		return stats.Stats{
+		inherited := stats.Stats{
 			stats.Stamina:  ownerStats[stats.Stamina] * baseStatsScale,
 			stats.Strength: ownerStats[stats.Strength] * baseStatsScale,
 
@@ -238,6 +240,15 @@ func (dk *Deathknight) ghoulStatInheritance() core.PetStatInheritance {
 
 			stats.MeleeHaste: ownerStats[stats.MeleeHaste],
 		}
+
+		if !permanent {
+			// The temporary Raise Dead ghoul also inherits a flat 0.22 of the master's
+			// AP (verified in-game via its UnitAttackPower posBuff, out to 826 STR /
+			// 2588 AP). The permanent Master-of-Ghouls ghoul does NOT get this channel.
+			inherited[stats.AttackPower] = ownerStats[stats.AttackPower] * 0.22
+		}
+
+		return inherited
 	}
 }
 
@@ -248,10 +259,9 @@ func (dk *Deathknight) armyGhoulStatInheritance() core.PetStatInheritance {
 		return stats.Stats{
 			stats.Stamina: ownerStats[stats.Stamina] * 0.2,
 			// AP inheritance reverse-engineered from in-game UnitDamage (Army hides this
-			// in a non-displayed buff). Data brackets it 0.054 (clean fixed-STR pair) to
-			// 0.057 (full-range fit); 0.055 is the working value. Refine with a fixed-STR
-			// AP sweep. (Was 0.065, which the in-game damage shows is too high.)
-			// 0.065 * 0.85 = 0.05525
+			// in a non-displayed buff). Data brackets it ~0.054-0.057; we use 0.05525
+			// (= 0.065 * 0.85), which sits inside that range. (Old code used 0.065, which
+			// over-scales now that the 0.85 pet modifier is applied separately.)
 			stats.AttackPower: ownerStats[stats.AttackPower] * 0.05525,
 
 			// revert rounding hit rating to match 3.3.5
