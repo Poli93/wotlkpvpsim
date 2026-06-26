@@ -99,6 +99,7 @@ func specReportMain(cmd *cobra.Command, args []string) {
 		printSpecTable(profiles, "burst", "Spec comparison — sorted by burst DPS"+suffix)
 	}
 	printGlobalAbilities(profiles, "tps", srTop)
+	printGlobalAbilities(profiles, "tph", srTop)
 	printGlobalAbilities(profiles, "dps", srTop)
 	printGlobalAbilities(profiles, "dpet", srTop)
 	printGlobalAbilities(profiles, "hpct", srTop)
@@ -374,7 +375,13 @@ func printGlobalAbilities(profiles []*core.SpecProfile, metric string, top int) 
 			if value <= 0 {
 				continue
 			}
-			entries = append(entries, entry{spec: p.Spec, phase: p.Phase, label: a.Label, value: value})
+			// On the threat-per-hit chart, periodic abilities (DoTs/channels) show their per-tick
+			// threat, labelled "(tick)" so it isn't mistaken for a direct hit's full threat.
+			label := a.Label
+			if metric == "tph" && a.Periodic {
+				label = a.Label + " (tick)"
+			}
+			entries = append(entries, entry{spec: p.Spec, phase: p.Phase, label: label, value: value})
 		}
 	}
 	sort.SliceStable(entries, func(i, j int) bool { return entries[i].value > entries[j].value })
@@ -436,6 +443,8 @@ func actionMetric(a core.ProfileAction, metric string) float64 {
 	switch metric {
 	case "tps":
 		return a.TPS
+	case "tph":
+		return a.TPH
 	case "dpet":
 		return a.DPET
 	case "hps":

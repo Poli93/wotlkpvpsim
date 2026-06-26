@@ -38,7 +38,7 @@ func (priest *Priest) registerPrayerOfHealingSpell() {
 			(1 + .02*float64(priest.Talents.FocusedPower)) *
 			(1 + .02*float64(priest.Talents.DivineProvidence)),
 		CritMultiplier:   priest.DefaultHealingCritMultiplier(),
-		ThreatMultiplier: 1 - []float64{0, .07, .14, .20}[priest.Talents.SilentResolve],
+		ThreatMultiplier: 0.5 - []float64{0, .07, .14, .20}[priest.Talents.SilentResolve],
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			targetAgent := target.Env.Raid.GetPlayerFromUnitIndex(target.UnitIndex)
@@ -63,7 +63,7 @@ func (priest *Priest) registerPrayerOfHealingSpell() {
 			Flags:       core.SpellFlagNoOnCastComplete | core.SpellFlagHelpful,
 
 			DamageMultiplier: priest.PrayerOfHealing.DamageMultiplier * 0.2 / 2,
-			ThreatMultiplier: 1 - []float64{0, .07, .14, .20}[priest.Talents.SilentResolve],
+			ThreatMultiplier: 0.5 - []float64{0, .07, .14, .20}[priest.Talents.SilentResolve],
 
 			Hot: core.DotConfig{
 				Aura: core.Aura{

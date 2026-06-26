@@ -16,12 +16,15 @@ import (
 
 // ProfileAction is one ability's contribution in a spec performance profile.
 type ProfileAction struct {
-	Label string  `json:"label"`
-	DPS   float64 `json:"dps"`
-	TPS   float64 `json:"tps"`
-	DPET  float64 `json:"dpet"`
-	HPS   float64 `json:"hps"`
-	HPCT  float64 `json:"hpct"`
+	Label    string  `json:"label"`
+	DPS      float64 `json:"dps"`
+	TPS      float64 `json:"tps"`
+	TPH      float64 `json:"tph"`      // threat per hit/tick (single-instance threat, not a rate)
+	TPHFull  float64 `json:"tphFull"`  // threat per full application (periodic abilities only)
+	Periodic bool    `json:"periodic"` // DoT/channel: TPH is one tick, TPHFull one full application
+	DPET     float64 `json:"dpet"`
+	HPS      float64 `json:"hps"`
+	HPCT     float64 `json:"hpct"`
 }
 
 // SpecProfile is the cross-spec performance summary written to "<SuiteName>.report" alongside
@@ -152,12 +155,15 @@ func profileActions(rows []ActionSummary) []ProfileAction {
 	out := make([]ProfileAction, 0, len(rows))
 	for _, r := range rows {
 		out = append(out, ProfileAction{
-			Label: r.Label,
-			DPS:   toFixed(r.DPS, storagePrecision),
-			TPS:   toFixed(r.TPS, storagePrecision),
-			DPET:  toFixed(r.DPET, storagePrecision),
-			HPS:   toFixed(r.HPS, storagePrecision),
-			HPCT:  toFixed(r.HPCT, storagePrecision),
+			Label:    r.Label,
+			DPS:      toFixed(r.DPS, storagePrecision),
+			TPS:      toFixed(r.TPS, storagePrecision),
+			TPH:      toFixed(r.TPH, storagePrecision),
+			TPHFull:  toFixed(r.TPHFull, storagePrecision),
+			Periodic: r.Periodic,
+			DPET:     toFixed(r.DPET, storagePrecision),
+			HPS:      toFixed(r.HPS, storagePrecision),
+			HPCT:     toFixed(r.HPCT, storagePrecision),
 		})
 	}
 	return out

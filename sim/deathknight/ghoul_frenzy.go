@@ -35,7 +35,7 @@ func (dk *Deathknight) registerGhoulFrenzySpell() {
 		},
 
 		DamageMultiplier: 1,
-		ThreatMultiplier: 1,
+		ThreatMultiplier: 0.5,
 
 		Hot: core.DotConfig{
 			SelfOnly: true,

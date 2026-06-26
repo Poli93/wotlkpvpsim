@@ -10,20 +10,25 @@ import (
 // combined across all of its targets. The formulas mirror the detailed-results UI
 // (see ui/core/proto_utils/sim_result.ts TargetedActionMetrics).
 type ActionSummary struct {
-	Label string
-	DPS   float64
-	TPS   float64
-	DPET  float64 // damage per execute time (damage per cast / cast time)
-	HPS   float64 // healing + shielding per second
-	HPCT  float64 // healing per cast time (healing per cast / cast time)
-	Casts float64
+	Label    string
+	DPS      float64
+	TPS      float64
+	TPH      float64 // threat per hit/tick (total threat / landed hits) — single-instance threat
+	TPHFull  float64 // threat per full application (total threat / casts) — only set for periodic abilities
+	Periodic bool    // true for DoTs/channels (>1.5 landed hits per cast); TPH is a tick, TPHFull a full application
+	DPET     float64 // damage per execute time (damage per cast / cast time)
+	HPS      float64 // healing + shielding per second
+	HPCT     float64 // healing per cast time (healing per cast / cast time)
+	Casts    float64
 }
 
-// Metric returns the named metric (dps|tps|dpet|hps|hpct|casts) from a summary, defaulting to DPS.
+// Metric returns the named metric (dps|tps|tph|dpet|hps|hpct|casts) from a summary, defaulting to DPS.
 func (a ActionSummary) Metric(name string) float64 {
 	switch name {
 	case "tps":
 		return a.TPS
+	case "tph":
+		return a.TPH
 	case "dpet":
 		return a.DPET
 	case "hps":
@@ -97,7 +102,7 @@ func SummarizeUnitActivity(unit *proto.UnitMetrics, iterations int32, duration f
 
 func summarizeAction(action *proto.ActionMetrics, iterations int32, duration float64) ActionSummary {
 	var damage, threat, healing, castTimeMs float64
-	var casts, hitAttempts int32
+	var casts, hitAttempts, landedHits int32
 	for _, t := range action.GetTargets() {
 		damage += t.GetDamage()
 		threat += t.GetThreat()
@@ -106,6 +111,9 @@ func summarizeAction(action *proto.ActionMetrics, iterations int32, duration flo
 		casts += t.GetCasts()
 		hitAttempts += t.GetMisses() + t.GetDodges() + t.GetParries() +
 			t.GetBlocks() + t.GetGlances() + t.GetCrits() + t.GetHits()
+		// Landed = events that actually dealt damage/threat. Each DoT tick counts as a hit,
+		// so dividing threat by this gives per-instance threat rather than a whole-DoT total.
+		landedHits += t.GetBlocks() + t.GetGlances() + t.GetCrits() + t.GetHits()
 	}
 
 	iter := float64(iterations)
@@ -121,6 +129,22 @@ func summarizeAction(action *proto.ActionMetrics, iterations int32, duration flo
 		TPS:   threat / iter / duration,
 		HPS:   healing / iter / duration,
 		Casts: castsPerIter,
+	}
+
+	if landedHits > 0 {
+		// Threat per hit = total threat / landed hits (a single-instance figure, not a rate),
+		// so high-threat-per-hit abilities like Icy Touch rank above spammy low-threat ones.
+		// Using landed hits (incl. each DoT tick) keeps long DoTs from inflating to a full-fight total.
+		row.TPH = threat / float64(landedHits)
+	}
+	// Periodic abilities (DoTs/channels) land many hits per cast. For these we also expose the
+	// per-application total (threat / casts) so a single Corruption/Mind Flay cast can be compared
+	// to a direct hit. Detection by landed-hits-per-cast is reliable in the single-target sim.
+	// Caveat: DoTs kept up by refresh mechanics (e.g. Affliction Corruption) recast rarely, so their
+	// per-application figure can read high — it spans more than one nominal duration.
+	if casts > 0 && float64(landedHits)/float64(casts) > 1.5 {
+		row.Periodic = true
+		row.TPHFull = threat / float64(casts)
 	}
 
 	if castsPerIter > 0 {

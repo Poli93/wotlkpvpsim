@@ -25,7 +25,7 @@ func (priest *Priest) registerRenewSpell() {
 				.05 * float64(priest.Talents.EmpoweredRenew) *
 				core.TernaryFloat64(priest.HasSetBonus(ItemSetZabrasRaiment, 4), 1.1, 1),
 			CritMultiplier:   priest.DefaultHealingCritMultiplier(),
-			ThreatMultiplier: 1 - []float64{0, .07, .14, .20}[priest.Talents.SilentResolve],
+			ThreatMultiplier: 0.5 - []float64{0, .07, .14, .20}[priest.Talents.SilentResolve],
 
 			ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 				baseHealing := 280 + spellCoeff*spell.HealingPower(target)
@@ -51,7 +51,7 @@ func (priest *Priest) registerRenewSpell() {
 		},
 
 		DamageMultiplier: priest.renewHealingMultiplier(),
-		ThreatMultiplier: 1 - []float64{0, .07, .14, .20}[priest.Talents.SilentResolve],
+		ThreatMultiplier: 0.5 - []float64{0, .07, .14, .20}[priest.Talents.SilentResolve],
 
 		Hot: core.DotConfig{
 			Aura: core.Aura{
