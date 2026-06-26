@@ -41,6 +41,9 @@ func (priest *Priest) ApplyTalents() {
 
 	if priest.Talents.Shadowform {
 		priest.PseudoStats.SchoolDamageDealtMultiplier[stats.SchoolIndexShadow] *= 1.15
+		// Shadowform reduces all threat caused by 30%. Applied globally (like Salvation) so it
+		// covers every shadow ability — Mind Flay, Mind Sear, Mind Blast, and the DoTs.
+		priest.PseudoStats.ThreatMultiplier *= 0.7
 	}
 
 	if priest.Talents.SpiritualGuidance > 0 {
