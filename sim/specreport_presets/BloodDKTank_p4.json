@@ -1,0 +1,173 @@
+{
+  "settings": {
+    "iterations": 3000,
+    "phase": 5,
+    "showDamageMetrics": true,
+    "showThreatMetrics": true,
+    "faction": "Alliance",
+    "filters": {
+      "oneHandedWeapons": true,
+      "twoHandedWeapons": true
+    }
+  },
+  "raidBuffs": {
+    "giftOfTheWild": "TristateEffectImproved",
+    "powerWordFortitude": "TristateEffectImproved",
+    "strengthOfEarthTotem": "TristateEffectImproved",
+    "abominationsMight": true,
+    "leaderOfThePack": "TristateEffectRegular",
+    "icyTalons": true,
+    "swiftRetribution": true,
+    "sanctifiedRetribution": true,
+    "bloodlust": true,
+    "devotionAura": "TristateEffectImproved",
+    "stoneskinTotem": "TristateEffectImproved",
+    "retributionAura": true
+  },
+  "debuffs": {
+    "judgementOfLight": true,
+    "misery": true,
+    "faerieFire": "TristateEffectRegular",
+    "ebonPlaguebringer": true,
+    "heartOfTheCrusader": true,
+    "bloodFrenzy": true,
+    "mangle": true,
+    "sunderArmor": true,
+    "demoralizingShout": "TristateEffectImproved",
+    "frostFever": "TristateEffectImproved",
+    "insectSwarm": true
+  },
+  "tanks": [
+    {
+      "type": "Player"
+    }
+  ],
+  "partyBuffs": {
+  },
+  "player": {
+    "name": "Player",
+    "race": "RaceBloodElf",
+    "class": "ClassDeathknight",
+    "equipment": {
+      "items": [
+        {"id":50640,"enchant":3878,"gems":[41380,40130]},
+        {"id":50682,"gems":[40119]},
+        {"id":51309,"enchant":3852,"gems":[40119]},
+        {"id":50718,"enchant":3294,"gems":[40119]},
+        {"id":51305,"enchant":3297,"gems":[40119,40119]},
+        {"id":51901,"enchant":3757,"gems":[40119,0]},
+        {"id":51307,"enchant":3860,"gems":[40119,0]},
+        {"id":50691,"gems":[40119,40119,40119]},
+        {"id":51308,"enchant":3327,"gems":[40119,40119]},
+        {"id":50625,"enchant":3606,"gems":[40119,40119]},
+        {"id":50404,"gems":[40119]},
+        {"id":50622,"gems":[40119]},
+        {"id":50344},
+        {"id":50364},
+        {"id":50735,"enchant":3847,"gems":[40119,40119,40119]},
+        {},
+        {"id":50462}
+      ]
+    },
+    "consumes": {
+      "flask": "FlaskOfStoneblood",
+      "food": "FoodDragonfinFilet",
+      "defaultPotion": "IndestructiblePotion",
+      "prepopPotion": "IndestructiblePotion",
+      "preprepopPotion": "IndestructiblePotion"
+    },
+    "bonusStats": {
+      "stats": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+      "pseudoStats": [0,0,0,0,0,0,0]
+    },
+    "itemSwap": {
+    },
+    "relicSwap": {
+    },
+    "swapReactionTimeMs": 200,
+    "buffs": {
+      "blessingOfKings": true,
+      "blessingOfMight": "TristateEffectImproved",
+      "blessingOfSanctuary": true
+    },
+    "tankDeathknight": {
+      "options": {
+      }
+    },
+    "talentsString": "005512153330030320102013-3050505000023-005",
+    "glyphs": {
+      "major1": 45805,
+      "major2": 43550,
+      "major3": 43538,
+      "minor1": 43544,
+      "minor2": 43535,
+      "minor3": 43673
+    },
+    "profession1": "Engineering",
+    "profession2": "Jewelcrafting",
+    "cooldowns": {
+    },
+    "rotation": {
+      "type": "TypeAPL",
+      "prepullActions": [
+        {"action":{"castSpell":{"spellId":{"spellId":48263}}},"doAtValue":{"const":{"val":"-10s"}}},
+        {"action":{"castSpell":{"spellId":{"spellId":42650}}},"doAtValue":{"const":{"val":"-6s"}}},
+        {"action":{"castSpell":{"spellId":{"otherId":"OtherActionPotion"}}},"doAtValue":{"const":{"val":"-1s"}}}
+      ],
+      "priorityList": [
+        {"action":{"autocastOtherCooldowns":{}}},
+        {"action":{"condition":{"cmp":{"op":"OpLe","lhs":{"currentHealthPercent":{}},"rhs":{"const":{"val":"40%"}}}},"castSpell":{"spellId":{"spellId":48792}}}},
+        {"action":{"condition":{"cmp":{"op":"OpLe","lhs":{"currentHealthPercent":{}},"rhs":{"const":{"val":"40%"}}}},"castSpell":{"spellId":{"spellId":55233}}}},
+        {"action":{"condition":{"cmp":{"op":"OpLe","lhs":{"currentHealthPercent":{}},"rhs":{"const":{"val":"60%"}}}},"castSpell":{"spellId":{"spellId":48982}}}},
+        {"action":{"condition":{"cmp":{"op":"OpLe","lhs":{"currentHealthPercent":{}},"rhs":{"const":{"val":"60%"}}}},"castSpell":{"spellId":{"spellId":48707}}}},
+        {"action":{"condition":{"cmp":{"op":"OpLe","lhs":{"currentHealthPercent":{}},"rhs":{"const":{"val":"60%"}}}},"castSpell":{"spellId":{"spellId":48743}}}},
+        {"action":{"condition":{"cmp":{"op":"OpGe","lhs":{"currentRunicPower":{}},"rhs":{"const":{"val":"40"}}}},"castSpell":{"spellId":{"spellId":56815}}}},
+        {"action":{"condition":{"not":{"val":{"dotIsActive":{"spellId":{"spellId":55095}}}}},"castSpell":{"spellId":{"spellId":59131}}}},
+        {"action":{"condition":{"not":{"val":{"dotIsActive":{"spellId":{"spellId":55078}}}}},"castSpell":{"spellId":{"spellId":49921,"tag":1}}}},
+        {"action":{"condition":{"cmp":{"op":"OpLe","lhs":{"dotRemainingTime":{"spellId":{"spellId":55078}}},"rhs":{"const":{"val":"3s"}}}},"castSpell":{"spellId":{"spellId":50842}}}},
+        {"action":{"condition":{"and":{"vals":[{"cmp":{"op":"OpGt","lhs":{"currentNonDeathRuneCount":{"runeType":"RuneFrost"}},"rhs":{"const":{"val":"0"}}}},{"cmp":{"op":"OpGt","lhs":{"currentNonDeathRuneCount":{"runeType":"RuneUnholy"}},"rhs":{"const":{"val":"0"}}}}]}},"castSpell":{"spellId":{"spellId":49924,"tag":1}}}},
+        {"action":{"condition":{"cmp":{"op":"OpGt","lhs":{"currentRuneCount":{"runeType":"RuneDeath"}},"rhs":{"const":{"val":"0"}}}},"castSpell":{"spellId":{"spellId":59131}}}},
+        {"action":{"condition":{"or":{"vals":[{"cmp":{"op":"OpGt","lhs":{"currentNonDeathRuneCount":{"runeType":"RuneBlood"}},"rhs":{"const":{"val":"1"}}}},{"spellIsReady":{"spellId":{"spellId":47568}}}]}},"castSpell":{"spellId":{"spellId":49930,"tag":1}}}},
+        {"action":{"castSpell":{"spellId":{"spellId":46584}}}},
+        {"action":{"castSpell":{"spellId":{"spellId":47568}}}},
+        {"action":{"condition":{"cmp":{"op":"OpGe","lhs":{"currentRunicPower":{}},"rhs":{"const":{"val":"80"}}}},"castSpell":{"spellId":{"spellId":49895}}}}
+      ]
+    },
+    "reactionTimeMs": 200,
+    "inFrontOfTarget": true,
+    "healingModel": {
+      "hps": 7583.333333333333,
+      "cadenceSeconds": 2.25,
+      "burstWindow": 6
+    },
+    "nibelungAverageCasts": 11
+  },
+  "encounter": {
+    "duration": 180,
+    "durationVariation": 5,
+    "executeProportion20": 0.2,
+    "executeProportion25": 0.25,
+    "executeProportion35": 0.35,
+    "targets": [
+      {
+        "level": 83,
+        "mobType": "MobTypeGiant",
+        "stats": [0,0,0,0,0,0,0,0,0,0,0,805,0,0,0,0,0,0,0,0,10643,0,0,0,76,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+        "minBaseDamage": 65000,
+        "swingSpeed": 1.5
+      }
+    ]
+  },
+  "epWeightsStats": {
+    "stats": [0.33,0.6,1,0,0,0,0,0,0,0,0,0.06,0.67,0.28,0.21,0.19,0.67,0,0,0,0.05,0,0.8,0,0,0.7,0.58,0,0,0,0,0,0,0,0.03,0,0,0,0,0],
+    "pseudoStats": [3.1,0,0,0,0,0,0]
+  },
+  "epRatios": [
+    0,
+    0,
+    1,
+    1,
+    0,
+    0
+  ]
+}

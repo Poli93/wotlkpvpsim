@@ -79,7 +79,10 @@ func (paladin *Paladin) registerHolyLightSpell() {
 				}
 				candidates := make([]Candidate, 0, len(targets))
 				for _, unit := range targets {
-					if unit == target {
+					// Skip the primary target and any unit without a health bar — only units
+					// with health (e.g. healing target dummies) are valid splash targets, and
+					// CurrentHealthPercent would nil-deref on a bar-less unit.
+					if unit == target || !unit.HasHealthBar() {
 						continue
 					}
 					candidates = append(candidates, Candidate{Unit: unit, HPP: unit.CurrentHealthPercent()})

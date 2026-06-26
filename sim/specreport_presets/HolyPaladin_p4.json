@@ -1,0 +1,163 @@
+{
+  "settings": {
+    "iterations": 3000,
+    "phase": 5,
+    "showHealingMetrics": true,
+    "faction": "Alliance",
+    "filters": {
+      "oneHandedWeapons": true,
+      "twoHandedWeapons": true
+    }
+  },
+  "raidBuffs": {
+    "giftOfTheWild": "TristateEffectImproved",
+    "powerWordFortitude": "TristateEffectImproved",
+    "strengthOfEarthTotem": "TristateEffectImproved",
+    "arcaneBrilliance": true,
+    "unleashedRage": true,
+    "leaderOfThePack": "TristateEffectRegular",
+    "icyTalons": true,
+    "totemOfWrath": true,
+    "demonicPactSp": 500,
+    "swiftRetribution": true,
+    "moonkinAura": "TristateEffectRegular",
+    "sanctifiedRetribution": true,
+    "manaSpringTotem": "TristateEffectRegular",
+    "shadowProtection": true,
+    "bloodlust": true,
+    "thorns": "TristateEffectImproved",
+    "devotionAura": "TristateEffectImproved"
+  },
+  "debuffs": {
+    "judgementOfWisdom": true,
+    "judgementOfLight": true,
+    "misery": true,
+    "faerieFire": "TristateEffectImproved",
+    "ebonPlaguebringer": true,
+    "totemOfWrath": true,
+    "shadowMastery": true,
+    "bloodFrenzy": true,
+    "mangle": true,
+    "exposeArmor": true,
+    "sunderArmor": true,
+    "vindication": true,
+    "thunderClap": "TristateEffectImproved",
+    "insectSwarm": true
+  },
+  "partyBuffs": {
+  },
+  "player": {
+    "name": "Player",
+    "race": "RaceBloodElf",
+    "class": "ClassPaladin",
+    "equipment": {
+      "items": [
+        {"id":51272,"enchant":3820,"gems":[41401,49110]},
+        {"id":51871,"gems":[40123]},
+        {"id":51273,"enchant":3810,"gems":[40123]},
+        {"id":51826,"enchant":3831,"gems":[40123]},
+        {"id":50680,"enchant":3832,"gems":[42148,42148,42148]},
+        {"id":50687,"enchant":1119,"gems":[40123,0]},
+        {"id":50703,"enchant":3604,"gems":[40123,40123,0]},
+        {"id":51919,"gems":[40123,40123,40123]},
+        {"id":49891,"enchant":3721,"gems":[40123,40123,40123]},
+        {"id":51920,"enchant":3606,"gems":[40123,40123]},
+        {"id":50610,"gems":[40123]},
+        {"id":50400,"gems":[40123]},
+        {"id":46051},
+        {"id":37111},
+        {"id":46017,"enchant":2666},
+        {"id":50616,"enchant":1128,"gems":[40123]},
+        {"id":40705}
+      ]
+    },
+    "consumes": {
+      "flask": "FlaskOfTheFrostWyrm",
+      "food": "FoodFishFeast",
+      "defaultPotion": "RunicManaPotion"
+    },
+    "bonusStats": {
+      "stats": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+      "pseudoStats": [0,0,0,0,0,0,0]
+    },
+    "itemSwap": {
+    },
+    "relicSwap": {
+    },
+    "swapReactionTimeMs": 200,
+    "buffs": {
+      "blessingOfKings": true,
+      "blessingOfWisdom": "TristateEffectImproved",
+      "blessingOfMight": "TristateEffectImproved",
+      "blessingOfSanctuary": true
+    },
+    "holyPaladin": {
+      "options": {
+        "judgement": "NoJudgement",
+        "aura": "DevotionAura"
+      }
+    },
+    "talentsString": "50350151020013053100515221-50023131203",
+    "glyphs": {
+      "major1": 41106,
+      "major2": 41109,
+      "major3": 45741,
+      "minor1": 43368,
+      "minor2": 43367,
+      "minor3": 43365
+    },
+    "profession1": "Engineering",
+    "profession2": "Jewelcrafting",
+    "cooldowns": {
+    },
+    "rotation": {
+      "type": "TypeAPL",
+      "prepullActions": [
+        {"action":{"castSpell":{"spellId":{"spellId":20166}}},"doAtValue":{"const":{"val":"-3s"}}},
+        {"action":{"castSpell":{"spellId":{"spellId":48782}}},"doAtValue":{"const":{"val":"-1s"}},"hide":true}
+      ],
+      "priorityList": [
+        {"action":{"condition":{"cmp":{"op":"OpLe","lhs":{"auraRemainingTime":{"sourceUnit":{"type":"CurrentTarget"},"auraId":{"spellId":53563}}},"rhs":{"const":{"val":"2500ms"}}}},"castSpell":{"spellId":{"spellId":53563}}}},
+        {"action":{"condition":{"and":{"vals":[{"cmp":{"op":"OpLe","lhs":{"currentManaPercent":{}},"rhs":{"const":{"val":"75%"}}}}]}},"castSpell":{"spellId":{"spellId":54428}}}},
+        {"action":{"condition":{"auraIsActive":{"auraId":{"spellId":54428}}},"castSpell":{"spellId":{"spellId":54758}}}},
+        {"action":{"condition":{"not":{"val":{"auraIsActive":{"auraId":{"spellId":54155}}}}},"castSpell":{"spellId":{"spellId":53408},"target":{"type":"Target"}}}},
+        {"action":{"condition":{"cmp":{"op":"OpLe","lhs":{"spellCpm":{"spellId":{"spellId":48782}}},"rhs":{"const":{"val":"25"}}}},"castSpell":{"spellId":{"spellId":48782}}}}
+      ]
+    },
+    "reactionTimeMs": 200,
+    "healingModel": {
+      "hps": 7583.333333333333,
+      "cadenceSeconds": 2.25
+    },
+    "nibelungAverageCasts": 11
+  },
+  "encounter": {
+    "duration": 180,
+    "durationVariation": 5,
+    "executeProportion20": 0.2,
+    "executeProportion25": 0.25,
+    "executeProportion35": 0.35,
+    "targets": [
+      {
+        "level": 83,
+        "mobType": "MobTypeGiant",
+        "stats": [0,0,0,0,0,0,0,0,0,0,0,805,0,0,0,0,0,0,0,0,10643,0,0,0,76,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+        "minBaseDamage": 65000,
+        "swingSpeed": 1.5
+      }
+    ]
+  },
+  "targetDummies": 9,
+  "epWeightsStats": {
+    "stats": [0,0,0,0.38,0.34,1,0,0,0.69,0.77,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    "pseudoStats": [0,0,0,0,0,0,0]
+  },
+  "epRatios": [
+    0,
+    1,
+    0,
+    0,
+    0,
+    0
+  ]
+}

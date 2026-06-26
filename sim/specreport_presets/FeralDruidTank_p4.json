@@ -1,0 +1,169 @@
+{
+  "settings": {
+    "iterations": 3000,
+    "phase": 5,
+    "showDamageMetrics": true,
+    "showThreatMetrics": true,
+    "faction": "Alliance",
+    "filters": {
+      "oneHandedWeapons": true,
+      "twoHandedWeapons": true
+    }
+  },
+  "raidBuffs": {
+    "giftOfTheWild": "TristateEffectImproved",
+    "powerWordFortitude": "TristateEffectImproved",
+    "strengthOfEarthTotem": "TristateEffectImproved",
+    "battleShout": "TristateEffectImproved",
+    "unleashedRage": true,
+    "windfuryTotem": "TristateEffectImproved",
+    "moonkinAura": "TristateEffectImproved",
+    "arcaneEmpowerment": true,
+    "shadowProtection": true,
+    "bloodlust": true,
+    "thorns": "TristateEffectImproved"
+  },
+  "debuffs": {
+    "faerieFire": "TristateEffectImproved",
+    "ebonPlaguebringer": true,
+    "masterPoisoner": true,
+    "shadowMastery": true,
+    "savageCombat": true,
+    "exposeArmor": true,
+    "frostFever": "TristateEffectImproved"
+  },
+  "tanks": [
+    {
+      "type": "Player"
+    }
+  ],
+  "partyBuffs": {
+    "heroicPresence": true
+  },
+  "player": {
+    "name": "Player",
+    "race": "RaceTauren",
+    "class": "ClassDruid",
+    "equipment": {
+      "items": [
+        {"id":51296,"enchant":3878,"gems":[41380,40119]},
+        {"id":50682,"gems":[40130]},
+        {"id":51299,"enchant":3852,"gems":[40119]},
+        {"id":50466,"enchant":3294,"gems":[40119]},
+        {"id":50656,"enchant":3330,"gems":[40119,40119,40119]},
+        {"id":50670,"enchant":3850,"gems":[40119,0]},
+        {"id":51295,"enchant":3860,"gems":[40119,0]},
+        {"id":50707,"gems":[40119,40119,40119]},
+        {"id":51297,"enchant":3822,"gems":[40119,40119]},
+        {"id":50607,"enchant":3606,"gems":[40119,40119]},
+        {"id":50622,"gems":[40119]},
+        {"id":50404,"gems":[40119]},
+        {"id":47088},
+        {"id":50364},
+        {"id":51432,"enchant":3870,"gems":[40119,40119]},
+        {},
+        {"id":50456}
+      ]
+    },
+    "consumes": {
+      "battleElixir": "GurusElixir",
+      "guardianElixir": "GiftOfArthas",
+      "food": "FoodBlackenedDragonfin",
+      "defaultPotion": "IndestructiblePotion",
+      "prepopPotion": "IndestructiblePotion",
+      "defaultConjured": "ConjuredHealthstone",
+      "thermalSapper": true,
+      "fillerExplosive": "ExplosiveSaroniteBomb"
+    },
+    "bonusStats": {
+      "stats": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+      "pseudoStats": [0,0,0,0,0,0,0]
+    },
+    "itemSwap": {
+    },
+    "relicSwap": {
+    },
+    "swapReactionTimeMs": 200,
+    "buffs": {
+      "blessingOfKings": true,
+      "blessingOfMight": "TristateEffectImproved",
+      "renewedHope": true
+    },
+    "feralTankDruid": {
+      "options": {
+        "innervateTarget": {
+        },
+        "startingRage": 20
+      }
+    },
+    "talentsString": "-503232132322010353120300313511-20350001",
+    "glyphs": {
+      "major1": 40897,
+      "major2": 46372,
+      "major3": 40896,
+      "minor1": 43334,
+      "minor2": 43332,
+      "minor3": 43331
+    },
+    "profession1": "Engineering",
+    "profession2": "Jewelcrafting",
+    "cooldowns": {
+    },
+    "rotation": {
+      "type": "TypeAPL",
+      "prepullActions": [
+        {"action":{"castSpell":{"spellId":{"otherId":"OtherActionPotion"}}},"doAtValue":{"const":{"val":"-1s"}}}
+      ],
+      "priorityList": [
+        {"action":{"schedule":{"schedule":"0s","innerAction":{"castSpell":{"spellId":{"itemId":42641}}}}}},
+        {"action":{"autocastOtherCooldowns":{}}},
+        {"action":{"condition":{"and":{"vals":[{"cmp":{"op":"OpEq","lhs":{"auraNumStacks":{"sourceUnit":{"type":"CurrentTarget"},"auraId":{"spellId":48568}}},"rhs":{"const":{"val":"5"}}}},{"cmp":{"op":"OpLe","lhs":{"dotRemainingTime":{"spellId":{"spellId":48568}}},"rhs":{"const":{"val":"1.5s"}}}}]}},"castSpell":{"spellId":{"spellId":48568}}}},
+        {"action":{"condition":{"auraShouldRefresh":{"auraId":{"spellId":48560},"maxOverlap":{"const":{"val":"1.5s"}}}},"castSpell":{"spellId":{"spellId":48560}}}},
+        {"action":{"castSpell":{"spellId":{"spellId":48564}}}},
+        {"action":{"condition":{"and":{"vals":[{"gcdIsReady":{}},{"not":{"val":{"spellIsReady":{"spellId":{"spellId":48564}}}}},{"cmp":{"op":"OpLt","lhs":{"spellTimeToReady":{"spellId":{"spellId":48564}}},"rhs":{"const":{"val":"1.0s"}}}}]}},"wait":{"duration":{"spellTimeToReady":{"spellId":{"spellId":48564}}}}}},
+        {"action":{"castSpell":{"spellId":{"spellId":16857}}}},
+        {"action":{"condition":{"and":{"vals":[{"gcdIsReady":{}},{"not":{"val":{"spellIsReady":{"spellId":{"spellId":48564}}}}},{"cmp":{"op":"OpLt","lhs":{"spellTimeToReady":{"spellId":{"spellId":48564}}},"rhs":{"const":{"val":"1.5s"}}}}]}},"wait":{"duration":{"spellTimeToReady":{"spellId":{"spellId":48564}}}}}},
+        {"action":{"condition":{"or":{"vals":[{"cmp":{"op":"OpLt","lhs":{"auraNumStacks":{"sourceUnit":{"type":"CurrentTarget"},"auraId":{"spellId":48568}}},"rhs":{"const":{"val":"5"}}}},{"cmp":{"op":"OpLe","lhs":{"dotRemainingTime":{"spellId":{"spellId":48568}}},"rhs":{"const":{"val":"8s"}}}}]}},"castSpell":{"spellId":{"spellId":48568}}}},
+        {"action":{"condition":{"cmp":{"op":"OpGe","lhs":{"currentRage":{}},"rhs":{"const":{"val":"40"}}}},"castSpell":{"spellId":{"spellId":48562}}}},
+        {"action":{"condition":{"cmp":{"op":"OpGe","lhs":{"currentRage":{}},"rhs":{"const":{"val":"25"}}}},"castSpell":{"spellId":{"spellId":48480,"tag":1}}}},
+        {"action":{"condition":{"and":{"vals":[{"gcdIsReady":{}},{"not":{"val":{"spellIsReady":{"spellId":{"spellId":16857}}}}},{"cmp":{"op":"OpLt","lhs":{"spellTimeToReady":{"spellId":{"spellId":16857}}},"rhs":{"const":{"val":"1.5s"}}}}]}},"wait":{"duration":{"spellTimeToReady":{"spellId":{"spellId":16857}}}}}}
+      ]
+    },
+    "reactionTimeMs": 200,
+    "inFrontOfTarget": true,
+    "healingModel": {
+      "hps": 7583.333333333333,
+      "cadenceSeconds": 2.25,
+      "burstWindow": 6
+    },
+    "nibelungAverageCasts": 11
+  },
+  "encounter": {
+    "duration": 180,
+    "durationVariation": 5,
+    "executeProportion20": 0.2,
+    "executeProportion25": 0.25,
+    "executeProportion35": 0.35,
+    "targets": [
+      {
+        "level": 83,
+        "mobType": "MobTypeGiant",
+        "stats": [0,0,0,0,0,0,0,0,0,0,0,805,0,0,0,0,0,0,0,0,10643,0,0,0,76,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+        "minBaseDamage": 65000,
+        "swingSpeed": 1.5
+      }
+    ]
+  },
+  "epWeightsStats": {
+    "stats": [2.3786,4.4974,7.3021,0,0,0,0,0,0,0,0,1,2.9282,1.5143,2.0983,1.584,2.6597,0,0,0,3.5665,0,1.8171,0,0,2.0196,0,0,0.4465,0,0,0,0,0,0.5187,0,0,0,0,0],
+    "pseudoStats": [0,0,0,0,0,0,0]
+  },
+  "epRatios": [
+    0,
+    0,
+    1,
+    1,
+    0,
+    0
+  ]
+}

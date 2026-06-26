@@ -1,0 +1,175 @@
+{
+  "settings": {
+    "iterations": 3000,
+    "phase": 5,
+    "showDamageMetrics": true,
+    "showThreatMetrics": true,
+    "faction": "Alliance",
+    "filters": {
+      "oneHandedWeapons": true,
+      "twoHandedWeapons": true
+    }
+  },
+  "raidBuffs": {
+    "giftOfTheWild": "TristateEffectImproved",
+    "powerWordFortitude": "TristateEffectImproved",
+    "strengthOfEarthTotem": "TristateEffectImproved",
+    "arcaneBrilliance": true,
+    "unleashedRage": true,
+    "leaderOfThePack": "TristateEffectRegular",
+    "icyTalons": true,
+    "totemOfWrath": true,
+    "demonicPactSp": 500,
+    "swiftRetribution": true,
+    "moonkinAura": "TristateEffectRegular",
+    "sanctifiedRetribution": true,
+    "manaSpringTotem": "TristateEffectRegular",
+    "shadowProtection": true,
+    "bloodlust": true,
+    "thorns": "TristateEffectImproved",
+    "devotionAura": "TristateEffectImproved"
+  },
+  "debuffs": {
+    "judgementOfWisdom": true,
+    "judgementOfLight": true,
+    "misery": true,
+    "faerieFire": "TristateEffectImproved",
+    "ebonPlaguebringer": true,
+    "totemOfWrath": true,
+    "shadowMastery": true,
+    "bloodFrenzy": true,
+    "mangle": true,
+    "exposeArmor": true,
+    "sunderArmor": true,
+    "vindication": true,
+    "thunderClap": "TristateEffectImproved",
+    "insectSwarm": true
+  },
+  "tanks": [
+    {
+      "type": "Player"
+    }
+  ],
+  "partyBuffs": {
+  },
+  "player": {
+    "name": "Player",
+    "race": "RaceBloodElf",
+    "class": "ClassPaladin",
+    "equipment": {
+      "items": [
+        {"id":50640,"enchant":3818,"gems":[41380,40141]},
+        {"id":50682,"gems":[40119]},
+        {"id":50660,"enchant":3852,"gems":[40167,40119]},
+        {"id":50718,"enchant":3605,"gems":[40119]},
+        {"id":51265,"enchant":3297,"gems":[40141,40119]},
+        {"id":51901,"enchant":3850,"gems":[40119,0]},
+        {"id":51267,"enchant":3860,"gems":[40119,0]},
+        {"id":50991,"enchant":3601,"gems":[40141,40119,40119]},
+        {"id":49904,"enchant":3822,"gems":[40119,40119,40119]},
+        {"id":50625,"enchant":3606,"gems":[40119,40119]},
+        {"id":50642,"gems":[40119]},
+        {"id":50622,"gems":[40119]},
+        {"id":50364},
+        {"id":50344},
+        {"id":51893,"enchant":3788,"gems":[40119]},
+        {"id":50729,"enchant":1071,"gems":[40119]},
+        {"id":47661}
+      ]
+    },
+    "consumes": {
+      "flask": "FlaskOfStoneblood",
+      "food": "FoodDragonfinFilet",
+      "defaultPotion": "IndestructiblePotion",
+      "prepopPotion": "IndestructiblePotion"
+    },
+    "bonusStats": {
+      "stats": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+      "pseudoStats": [0,0,0,0,0,0,0]
+    },
+    "itemSwap": {
+    },
+    "relicSwap": {
+    },
+    "swapReactionTimeMs": 200,
+    "buffs": {
+      "blessingOfKings": true,
+      "blessingOfWisdom": "TristateEffectImproved",
+      "blessingOfMight": "TristateEffectImproved",
+      "blessingOfSanctuary": true
+    },
+    "protectionPaladin": {
+      "options": {
+        "aura": "RetributionAura"
+      }
+    },
+    "talentsString": "-05005135200132311333312321-511302012003",
+    "glyphs": {
+      "major1": 43869,
+      "major2": 41100,
+      "major3": 45745,
+      "minor1": 43368,
+      "minor2": 43367,
+      "minor3": 43365
+    },
+    "profession1": "Engineering",
+    "profession2": "Jewelcrafting",
+    "cooldowns": {
+    },
+    "rotation": {
+      "type": "TypeAPL",
+      "prepullActions": [
+        {"action":{"castSpell":{"spellId":{"spellId":48952}}},"doAtValue":{"const":{"val":"-3s"}}},
+        {"action":{"castSpell":{"spellId":{"spellId":54428}}},"doAtValue":{"const":{"val":"-1500ms"}}},
+        {"action":{"castSpell":{"spellId":{"otherId":"OtherActionPotion"}}},"doAtValue":{"const":{"val":"-1s"}}}
+      ],
+      "priorityList": [
+        {"action":{"autocastOtherCooldowns":{}}},
+        {"action":{"condition":{"cmp":{"op":"OpLe","lhs":{"spellTimeToReady":{"spellId":{"spellId":53595}}},"rhs":{"const":{"val":"3s"}}}},"castSpell":{"spellId":{"spellId":61411}}}},
+        {"action":{"condition":{"cmp":{"op":"OpLe","lhs":{"spellTimeToReady":{"spellId":{"spellId":61411}}},"rhs":{"const":{"val":"3s"}}}},"castSpell":{"spellId":{"spellId":53595}}}},
+        {"action":{"castSpell":{"spellId":{"spellId":48806}}}},
+        {"action":{"condition":{"and":{"vals":[{"gcdIsReady":{}},{"not":{"val":{"spellIsReady":{"spellId":{"spellId":61411}}}}},{"not":{"val":{"spellIsReady":{"spellId":{"spellId":53595}}}}},{"cmp":{"op":"OpLe","lhs":{"min":{"vals":[{"spellTimeToReady":{"spellId":{"spellId":61411}}},{"spellTimeToReady":{"spellId":{"spellId":53595}}}]}},"rhs":{"const":{"val":"350ms"}}}}]}},"wait":{"duration":{"min":{"vals":[{"spellTimeToReady":{"spellId":{"spellId":61411}}},{"spellTimeToReady":{"spellId":{"spellId":53595}}}]}}}}},
+        {"action":{"castSpell":{"spellId":{"spellId":48819}}}},
+        {"action":{"castSpell":{"spellId":{"spellId":48952}}}},
+        {"action":{"castSpell":{"spellId":{"spellId":53408}}}},
+        {"action":{"condition":{"and":{"vals":[{"gcdIsReady":{}},{"not":{"val":{"spellIsReady":{"spellId":{"spellId":61411}}}}},{"not":{"val":{"spellIsReady":{"spellId":{"spellId":53595}}}}},{"not":{"val":{"spellIsReady":{"spellId":{"spellId":48819}}}}},{"not":{"val":{"spellIsReady":{"spellId":{"spellId":48952}}}}},{"not":{"val":{"spellIsReady":{"spellId":{"spellId":53408}}}}}]}},"wait":{"duration":{"min":{"vals":[{"spellTimeToReady":{"spellId":{"spellId":61411}}},{"spellTimeToReady":{"spellId":{"spellId":53595}}},{"spellTimeToReady":{"spellId":{"spellId":48819}}},{"spellTimeToReady":{"spellId":{"spellId":48952}}},{"spellTimeToReady":{"spellId":{"spellId":53408}}}]}}}}}
+      ]
+    },
+    "reactionTimeMs": 200,
+    "inFrontOfTarget": true,
+    "healingModel": {
+      "hps": 7583.333333333333,
+      "cadenceSeconds": 2.25,
+      "burstWindow": 6
+    },
+    "nibelungAverageCasts": 11
+  },
+  "encounter": {
+    "duration": 180,
+    "durationVariation": 5,
+    "executeProportion20": 0.2,
+    "executeProportion25": 0.25,
+    "executeProportion35": 0.35,
+    "targets": [
+      {
+        "level": 83,
+        "mobType": "MobTypeGiant",
+        "stats": [0,0,0,0,0,0,0,0,0,0,0,805,0,0,0,0,0,0,0,0,10643,0,0,0,76,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+        "minBaseDamage": 65000,
+        "swingSpeed": 1.5
+      }
+    ]
+  },
+  "epWeightsStats": {
+    "stats": [1,0.62,1.14,0,0,0.13,0,0,0,0,0,0.26,0.79,0.3,0.17,0.04,0.69,0,0,0,0.07,0,0.54,0.52,0.28,0.46,0.61,0,0,0,0,0,0,0,0.06,0,0,0,0,0],
+    "pseudoStats": [3.33,0,0,0,0,0,0]
+  },
+  "epRatios": [
+    0,
+    0,
+    1,
+    1,
+    0,
+    0
+  ]
+}

@@ -1,0 +1,144 @@
+{
+  "settings": {
+    "iterations": 3000,
+    "phase": 5,
+    "showHealingMetrics": true,
+    "faction": "Alliance",
+    "filters": {
+      "oneHandedWeapons": true,
+      "twoHandedWeapons": true
+    }
+  },
+  "raidBuffs": {
+    "giftOfTheWild": "TristateEffectImproved",
+    "powerWordFortitude": "TristateEffectImproved",
+    "strengthOfEarthTotem": "TristateEffectImproved",
+    "arcaneBrilliance": true,
+    "divineSpirit": true,
+    "trueshotAura": true,
+    "leaderOfThePack": "TristateEffectImproved",
+    "icyTalons": true,
+    "totemOfWrath": true,
+    "demonicPactSp": 500,
+    "moonkinAura": "TristateEffectImproved",
+    "wrathOfAirTotem": true,
+    "sanctifiedRetribution": true,
+    "bloodlust": true
+  },
+  "debuffs": {
+    "totemOfWrath": true
+  },
+  "partyBuffs": {
+  },
+  "player": {
+    "name": "Player",
+    "race": "RaceTroll",
+    "class": "ClassPriest",
+    "equipment": {
+      "items": [
+        {"id":51178,"enchant":3820,"gems":[41401,40134]},
+        {"id":50700,"gems":[40113]},
+        {"id":51175,"enchant":3810,"gems":[40113]},
+        {"id":47551,"enchant":3859,"gems":[40113]},
+        {"id":51176,"enchant":3832,"gems":[40113,40151]},
+        {"id":51918,"enchant":3758,"gems":[40113,0]},
+        {"id":51179,"enchant":3246,"gems":[40113,0]},
+        {"id":50702,"gems":[40113,40113,40113]},
+        {"id":51823,"enchant":3721,"gems":[40113,40113,40113]},
+        {"id":51850,"enchant":3606,"gems":[40113,40113]},
+        {"id":50720,"gems":[40113]},
+        {"id":50400,"gems":[40113]},
+        {"id":50366},
+        {"id":47059},
+        {"id":51944,"enchant":3834,"gems":[40113]},
+        {"id":51922,"gems":[40113]},
+        {"id":50631,"gems":[40113]}
+      ]
+    },
+    "consumes": {
+      "flask": "FlaskOfTheFrostWyrm",
+      "food": "FoodFishFeast",
+      "defaultPotion": "RunicManaInjector",
+      "prepopPotion": "PotionOfWildMagic"
+    },
+    "bonusStats": {
+      "stats": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+      "pseudoStats": [0,0,0,0,0,0,0]
+    },
+    "itemSwap": {
+    },
+    "relicSwap": {
+    },
+    "swapReactionTimeMs": 200,
+    "buffs": {
+      "blessingOfKings": true,
+      "blessingOfWisdom": "TristateEffectImproved",
+      "vampiricTouch": true
+    },
+    "healingPriest": {
+      "options": {
+        "useInnerFire": true,
+        "useShadowfiend": true,
+        "powerInfusionTarget": {
+        },
+        "rapturesPerMinute": 5
+      }
+    },
+    "talentsString": "0503203130300512301313231251-2351010303",
+    "glyphs": {
+      "major1": 42408,
+      "major2": 42400,
+      "major3": 45756,
+      "minor1": 43371,
+      "minor2": 43374,
+      "minor3": 43342
+    },
+    "profession1": "Engineering",
+    "profession2": "Leatherworking",
+    "cooldowns": {
+    },
+    "rotation": {
+      "type": "TypeAPL",
+      "priorityList": [
+        {"action":{"autocastOtherCooldowns":{}}},
+        {"action":{"condition":{"cmp":{"op":"OpLt","lhs":{"spellCpm":{"spellId":{"spellId":48066}}},"rhs":{"const":{"val":"18"}}}},"multishield":{"spellId":{"spellId":48066},"maxShields":10,"maxOverlap":{"const":{"val":"0ms"}}}}},
+        {"action":{"condition":{"cmp":{"op":"OpLt","lhs":{"spellCpm":{"spellId":{"spellId":53007}}},"rhs":{"const":{"val":"4"}}}},"castSpell":{"spellId":{"spellId":53007}}}},
+        {"action":{"condition":{"cmp":{"op":"OpLt","lhs":{"spellCpm":{"spellId":{"spellId":48113}}},"rhs":{"const":{"val":"2"}}}},"castSpell":{"spellId":{"spellId":48113}}}},
+        {"action":{"condition":{"cmp":{"op":"OpLt","lhs":{"spellCpm":{"spellId":{"spellId":48063}}},"rhs":{"const":{"val":"1"}}}},"castSpell":{"spellId":{"spellId":48063}}}}
+      ]
+    },
+    "reactionTimeMs": 200,
+    "healingModel": {
+    },
+    "nibelungAverageCasts": 11
+  },
+  "encounter": {
+    "duration": 180,
+    "durationVariation": 5,
+    "executeProportion20": 0.2,
+    "executeProportion25": 0.25,
+    "executeProportion35": 0.35,
+    "targets": [
+      {
+        "level": 83,
+        "mobType": "MobTypeGiant",
+        "stats": [0,0,0,0,0,0,0,0,0,0,0,805,0,0,0,0,0,0,0,0,10643,0,0,0,76,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+        "minBaseDamage": 65000,
+        "swingSpeed": 1.5
+      }
+    ]
+  },
+  "targetDummies": 9,
+  "epWeightsStats": {
+    "stats": [0,0,0,2.73,1.63,1,2.05,0,0.75,0.28,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    "pseudoStats": [0,0,0,0,0,0,0]
+  },
+  "epRatios": [
+    0,
+    1,
+    0,
+    0,
+    0,
+    0
+  ]
+}

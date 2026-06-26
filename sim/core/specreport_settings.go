@@ -33,6 +33,11 @@ func ProfileFromSettings(label string, phase int, s *proto.IndividualSimSettings
 		)
 		raid.Tanks = s.GetTanks()
 		raid.TargetDummies = s.GetTargetDummies()
+		// Target dummies (e.g. the allies a healer heals) are placed into raid party slots.
+		// SinglePlayerRaidProto only creates one party (5 slots), so a healer preset that
+		// requests more dummies than fit panics NewRaid with "Raid is full". Pad with empty
+		// parties so the player + dummies fit, mirroring the UI's multi-party raid.
+		ensurePartyCapacity(raid, 1+int(raid.TargetDummies))
 		return raid
 	}
 
@@ -81,4 +86,19 @@ func ProfileFromSettings(label string, phase int, s *proto.IndividualSimSettings
 	profile.BurstHPS = toFixed(bPlayer.Hps.Avg, storagePrecision)
 
 	return profile, nil
+}
+
+// ensurePartyCapacity pads raid.Parties with empty parties so it can hold neededSlots units
+// (5 slots per party, capped at 5 parties / 25 slots, matching NewRaid's dummy limit). The
+// player's own party (party 0) and its buffs are left untouched; the extra parties only
+// provide slots for target dummies. NumActiveParties is synced so NewRaid sees them all.
+func ensurePartyCapacity(raid *proto.Raid, neededSlots int) {
+	wantParties := (neededSlots + 4) / 5 // ceil(neededSlots / 5)
+	if wantParties > 5 {
+		wantParties = 5
+	}
+	for len(raid.Parties) < wantParties {
+		raid.Parties = append(raid.Parties, &proto.Party{})
+	}
+	raid.NumActiveParties = int32(len(raid.Parties))
 }
