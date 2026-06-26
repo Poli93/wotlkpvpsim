@@ -154,6 +154,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecWarrior, {
 	otherInputs: {
 		inputs: [
 			WarriorInputs.StartingRage,
+			WarriorInputs.EnrageUptime,
 			WarriorInputs.StanceSnapshot,
 			WarriorInputs.DisableExpertiseGemming,
 			WarriorInputs.DisableHSOffhandSpecialMiss,

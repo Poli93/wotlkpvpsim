@@ -155,6 +155,10 @@ message Warrior {
 		WarriorShout shout = 3;
 		bool stance_snapshot = 6;
 		bool disable_expertise_gemming = 7;
+		// Average uptime (0-1) of the Enrage talent's physical-damage buff.
+		// Enrage procs from being struck by a crit, which isn't modeled, so the
+		// uptime is supplied manually (mirrors Balance Druid's Owlkin Frenzy).
+		float enrage_uptime = 8;
 		// When true, disables the Heroic Strike / Cleave off-hand "special miss"
 		// mechanic (queuing HS/Cleave normally lets off-hand white swings use the
 		// 8% special miss instead of the 27% dual-wield white miss). Defaults to

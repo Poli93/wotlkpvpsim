@@ -49,6 +49,13 @@ export const DisableHSOffhandSpecialMiss = InputHelpers.makeSpecOptionsBooleanIn
 		'Disables Desyncing for the Heroic Strike / Cleave bug where queuing the ability lets off-hand white swings use the 8% special miss chance instead of the 27% dual-wield white miss chance. Leave unchecked to match live/Warmane behavior.',
 });
 
+export const EnrageUptime = InputHelpers.makeSpecOptionsNumberInput<Spec.SpecWarrior>({
+	fieldName: 'enrageUptime',
+	label: 'Enrage Uptime (%)',
+	labelTooltip: 'Average percentage of the fight that the Enrage talent buff is active.',
+	percent: true,
+});
+
 export const ShoutPicker = InputHelpers.makeSpecOptionsEnumIconInput<Spec.SpecWarrior, WarriorShout>({
 	fieldName: 'shout',
 	values: [

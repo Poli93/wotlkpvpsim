@@ -53,6 +53,7 @@ func (warrior *Warrior) ApplyTalents() {
 	warrior.applyBloodFrenzy()
 	warrior.applyUnbridledWrath()
 	warrior.applyFlurry()
+	warrior.applyEnrage()
 	warrior.applyWreckingCrew()
 	warrior.applyShieldSpecialization()
 	warrior.registerDeathWishCD()
@@ -563,6 +564,36 @@ func (warrior *Warrior) applyFlurry() {
 			}
 		},
 	})
+}
+
+// Enrage (Fury talent): being struck by a crit increases physical damage done
+// by 5% per point for 12 sec. The warrior taking damage isn't modeled, so the
+// proc is approximated with a fixed average uptime supplied via the UI, exactly
+// like Balance Druid's Owlkin Frenzy.
+func (warrior *Warrior) applyEnrage() {
+	if warrior.Talents.Enrage == 0 {
+		return
+	}
+
+	bonus := 1 + 0.05*float64(warrior.Talents.Enrage)
+
+	warrior.EnrageAura = warrior.RegisterAura(core.Aura{
+		Label:    "Enrage (Talent)",
+		ActionID: core.ActionID{SpellID: 12880},
+		Duration: time.Second * 12,
+		OnGain: func(aura *core.Aura, sim *core.Simulation) {
+			aura.Unit.PseudoStats.SchoolDamageDealtMultiplier[stats.SchoolIndexPhysical] *= bonus
+		},
+		OnExpire: func(aura *core.Aura, sim *core.Simulation) {
+			aura.Unit.PseudoStats.SchoolDamageDealtMultiplier[stats.SchoolIndexPhysical] /= bonus
+		},
+	})
+
+	if warrior.EnrageUptime > 0 {
+		warrior.Env.RegisterPreFinalizeEffect(func() {
+			core.ApplyFixedUptimeAura(warrior.EnrageAura, warrior.EnrageUptime, time.Second*5, 0)
+		})
+	}
 }
 
 func (warrior *Warrior) applyWreckingCrew() {

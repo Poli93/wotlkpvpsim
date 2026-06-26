@@ -15,6 +15,9 @@ type WarriorInputs struct {
 	// When true, disables the Heroic Strike / Cleave off-hand "special miss"
 	// mechanic. See heroic_strike_cleave.go for details.
 	DisableHSOffhandMissBug bool
+	// Average uptime (0-1) of the Enrage talent buff, supplied manually since
+	// the warrior taking damage isn't modeled.
+	EnrageUptime float64
 }
 
 const (
@@ -97,6 +100,7 @@ type Warrior struct {
 	BloodsurgeAura  *core.Aura
 	SuddenDeathAura *core.Aura
 	ShieldBlockAura *core.Aura
+	EnrageAura      *core.Aura
 
 	DemoralizingShoutAuras core.AuraArray
 	ChargeAuras            core.AuraArray
