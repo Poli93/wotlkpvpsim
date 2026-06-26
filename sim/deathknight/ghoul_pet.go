@@ -262,7 +262,8 @@ func (dk *Deathknight) armyGhoulStatInheritance() core.PetStatInheritance {
 			// in a non-displayed buff). Data brackets it ~0.054-0.057; we use 0.05525
 			// (= 0.065 * 0.85), which sits inside that range. (Old code used 0.065, which
 			// over-scales now that the 0.85 pet modifier is applied separately.)
-			stats.AttackPower: ownerStats[stats.AttackPower] * 0.05525,
+			// 0.056617 from reversing logs
+			stats.AttackPower: ownerStats[stats.AttackPower] * 0.056617,
 
 			// revert rounding hit rating to match 3.3.5
 			stats.MeleeHit:  math.Floor(ownerHitChance) * core.MeleeHitRatingPerHitChance,
