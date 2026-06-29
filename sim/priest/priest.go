@@ -103,13 +103,7 @@ func (priest *Priest) HasMinorGlyph(glyph proto.PriestMinorGlyph) bool {
 	return priest.HasGlyph(int32(glyph))
 }
 
-func (priest *Priest) AddRaidBuffs(raidBuffs *proto.RaidBuffs) {
-	raidBuffs.ShadowProtection = true
-	raidBuffs.DivineSpirit = true
-
-	raidBuffs.PowerWordFortitude = max(raidBuffs.PowerWordFortitude, core.MakeTristateValue(
-		true,
-		priest.Talents.ImprovedPowerWordFortitude == 2))
+func (priest *Priest) AddRaidBuffs(_ *proto.RaidBuffs) {
 }
 
 func (priest *Priest) AddPartyBuffs(_ *proto.PartyBuffs) {

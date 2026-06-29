@@ -981,22 +981,22 @@ dps_results: {
 dps_results: {
  key: "TestFeralPhase4Mangleweave-Settings-Tauren-p4-Mangleweave-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 8681.10215
-  tps: 8083.00479
+  dps: 8527.45831
+  tps: 7735.22597
  }
 }
 dps_results: {
  key: "TestFeralPhase4Mangleweave-Settings-Tauren-p4-Mangleweave-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 8681.10215
-  tps: 8003.64812
+  dps: 8527.45831
+  tps: 7661.64847
  }
 }
 dps_results: {
  key: "TestFeralPhase4Mangleweave-Settings-Tauren-p4-Mangleweave-default-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 9851.44229
-  tps: 9533.07014
+  dps: 9741.47114
+  tps: 9404.97766
  }
 }
 dps_results: {

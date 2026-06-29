@@ -791,22 +791,22 @@ dps_results: {
 dps_results: {
  key: "TestFrost-Settings-Troll-p3_frost_horde-Frost-frost-NoBuffs-LongMultiTarget"
  value: {
-  dps: 5042.2732
-  tps: 4375.58657
+  dps: 5017.51453
+  tps: 4353.76206
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Troll-p3_frost_horde-Frost-frost-NoBuffs-LongSingleTarget"
  value: {
-  dps: 5042.2732
-  tps: 4051.60114
+  dps: 5017.51453
+  tps: 4029.38412
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Troll-p3_frost_horde-Frost-frost-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 5678.82202
-  tps: 4538.34622
+  dps: 5669.70269
+  tps: 4530.28793
  }
 }
 dps_results: {
@@ -830,13 +830,13 @@ dps_results: {
 dps_results: {
  key: "TestFrost-Settings-Troll-p3_frost_horde-Frost-frost_aoe-NoBuffs-LongMultiTarget"
  value: {
-  dps: 543.26535
+  dps: 543.0581
  }
 }
 dps_results: {
  key: "TestFrost-Settings-Troll-p3_frost_horde-Frost-frost_aoe-NoBuffs-LongSingleTarget"
  value: {
-  dps: 543.26535
+  dps: 543.0581
  }
 }
 dps_results: {

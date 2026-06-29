@@ -987,22 +987,22 @@ dps_results: {
 dps_results: {
  key: "TestBalancePhase3-Settings-Tauren-p3_alliance-Default-basic_p3-NoBuffs-LongMultiTarget"
  value: {
-  dps: 6178.41313
-  tps: 6991.4218
+  dps: 5776.05312
+  tps: 6507.34981
  }
 }
 dps_results: {
  key: "TestBalancePhase3-Settings-Tauren-p3_alliance-Default-basic_p3-NoBuffs-LongSingleTarget"
  value: {
-  dps: 4169.06729
-  tps: 4042.67756
+  dps: 3961.68293
+  tps: 3832.50721
  }
 }
 dps_results: {
  key: "TestBalancePhase3-Settings-Tauren-p3_alliance-Default-basic_p3-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 7831.15568
-  tps: 7486.72957
+  dps: 7785.8559
+  tps: 7439.78864
  }
 }
 dps_results: {

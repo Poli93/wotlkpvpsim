@@ -981,22 +981,22 @@ dps_results: {
 dps_results: {
  key: "TestFeralPhase4Flowerweave-Settings-Tauren-p4-Flowerweave-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 8805.52552
-  tps: 7125.41183
+  dps: 8558.75619
+  tps: 6829.20538
  }
 }
 dps_results: {
  key: "TestFeralPhase4Flowerweave-Settings-Tauren-p4-Flowerweave-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 8805.52552
-  tps: 6372.43045
+  dps: 8558.75619
+  tps: 6178.56165
  }
 }
 dps_results: {
  key: "TestFeralPhase4Flowerweave-Settings-Tauren-p4-Flowerweave-default-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 9895.13987
-  tps: 7129.97696
+  dps: 9737.41139
+  tps: 7011.55056
  }
 }
 dps_results: {

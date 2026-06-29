@@ -980,22 +980,22 @@ dps_results: {
 dps_results: {
  key: "TestBalancePhase4-Settings-Tauren-p4_alliance-Default-basic_p3-NoBuffs-LongMultiTarget"
  value: {
-  dps: 14407.99331
-  tps: 16864.71917
+  dps: 13804.40682
+  tps: 16024.64849
  }
 }
 dps_results: {
  key: "TestBalancePhase4-Settings-Tauren-p4_alliance-Default-basic_p3-NoBuffs-LongSingleTarget"
  value: {
-  dps: 10317.79781
-  tps: 10289.89844
+  dps: 10054.12202
+  tps: 10019.47755
  }
 }
 dps_results: {
  key: "TestBalancePhase4-Settings-Tauren-p4_alliance-Default-basic_p3-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 10713.08315
-  tps: 10459.28047
+  dps: 10649.43271
+  tps: 10392.3619
  }
 }
 dps_results: {

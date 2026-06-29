@@ -1122,22 +1122,22 @@ dps_results: {
 dps_results: {
  key: "TestFeralTankPhase4-Settings-Tauren-p4-Default-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 4110.1722
-  tps: 9349.54091
+  dps: 4033.82626
+  tps: 9206.84815
  }
 }
 dps_results: {
  key: "TestFeralTankPhase4-Settings-Tauren-p4-Default-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 2540.02693
-  tps: 5221.40706
+  dps: 2507.49356
+  tps: 5151.02038
  }
 }
 dps_results: {
  key: "TestFeralTankPhase4-Settings-Tauren-p4-Default-default-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 2206.99666
-  tps: 4718.59149
+  dps: 2196.8509
+  tps: 4688.11384
  }
 }
 dps_results: {

@@ -152,7 +152,9 @@ func applyBuffEffects(agent Agent, raidBuffs *proto.RaidBuffs, partyBuffs *proto
 	}
 
 	if raidBuffs.CommandingShout > 0 {
-		MakePermanent(CommandingShoutAura(&character.Unit, GetTristateValueInt32(raidBuffs.CommandingShout, 0, 5), 0, false))
+		csAura := CommandingShoutAura(&character.Unit, GetTristateValueInt32(raidBuffs.CommandingShout, 0, 5), 0, false)
+		csAura.BuildPhase = CharacterBuildPhaseBuffs
+		MakePermanent(csAura)
 	}
 	if raidBuffs.BloodPact > 0 {
 		MakePermanent(BloodPactAura(&character.Unit, GetTristateValueInt32(raidBuffs.BloodPact, 0, 3)))
@@ -255,7 +257,9 @@ func applyBuffEffects(agent Agent, raidBuffs *proto.RaidBuffs, partyBuffs *proto
 	}
 
 	if raidBuffs.BattleShout > 0 {
-		MakePermanent(BattleShoutAura(&character.Unit, GetTristateValueInt32(raidBuffs.BattleShout, 0, 5), 0, false))
+		bsAura := BattleShoutAura(&character.Unit, GetTristateValueInt32(raidBuffs.BattleShout, 0, 5), 0, false)
+		bsAura.BuildPhase = CharacterBuildPhaseBuffs
+		MakePermanent(bsAura)
 	}
 	if individualBuffs.BlessingOfMight > 0 {
 		MakePermanent(BlessingOfMightAura(&character.Unit, GetTristateValueInt32(individualBuffs.BlessingOfMight, 0, 2)))
@@ -1492,10 +1496,13 @@ func spellPowerBonusEffect(aura *Aura, spellPowerBonus float64) *ExclusiveEffect
 
 func BattleShoutAura(unit *Unit, commandingPresencePts int32, boomingVoicePts int32, minorGlyph bool) *Aura {
 	aura := unit.GetOrRegisterAura(Aura{
-		Label:      "Battle Shout",
-		ActionID:   ActionID{SpellID: 47436},
-		Duration:   time.Duration(float64(time.Minute*2)*(1+0.25*float64(boomingVoicePts))) + TernaryDuration(minorGlyph, 2*time.Minute, 0),
-		BuildPhase: CharacterBuildPhaseBuffs,
+		Label:    "Battle Shout",
+		ActionID: ActionID{SpellID: 47436},
+		Duration: time.Duration(float64(time.Minute*2)*(1+0.25*float64(boomingVoicePts))) + TernaryDuration(minorGlyph, 2*time.Minute, 0),
+		// NOTE: BuildPhase is intentionally NOT set here. This constructor is also used for
+		// the warrior's own castable Battle Shout, which must only contribute when actually
+		// cast in combat. The raid-buff version sets BuildPhase explicitly (see applyBuffEffects)
+		// so the paper-doll snapshot reflects it only when the raid buff is enabled.
 	})
 	attackPowerBonusEffect(aura, math.Floor(550*(1+0.05*float64(commandingPresencePts))))
 	return aura
@@ -1535,10 +1542,11 @@ func attackPowerBonusEffect(aura *Aura, apBonus float64) *ExclusiveEffect {
 
 func CommandingShoutAura(unit *Unit, commandingPresencePts int32, boomingVoicePts int32, minorGlyph bool) *Aura {
 	aura := unit.GetOrRegisterAura(Aura{
-		Label:      "Commanding Shout",
-		ActionID:   ActionID{SpellID: 47440},
-		Duration:   time.Duration(float64(time.Minute*2)*(1+0.25*float64(boomingVoicePts))) + TernaryDuration(minorGlyph, 2*time.Minute, 0),
-		BuildPhase: CharacterBuildPhaseBuffs,
+		Label:    "Commanding Shout",
+		ActionID: ActionID{SpellID: 47440},
+		Duration: time.Duration(float64(time.Minute*2)*(1+0.25*float64(boomingVoicePts))) + TernaryDuration(minorGlyph, 2*time.Minute, 0),
+		// NOTE: BuildPhase intentionally unset here; see BattleShoutAura for the rationale.
+		// The raid-buff version sets it explicitly in applyBuffEffects.
 	})
 	healthBonusEffect(aura, 2255*(1+0.05*float64(commandingPresencePts)))
 	return aura

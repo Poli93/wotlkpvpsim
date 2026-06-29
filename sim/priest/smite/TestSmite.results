@@ -847,22 +847,22 @@ dps_results: {
 dps_results: {
  key: "TestSmite-Settings-Undead-p1-Basic-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 899.22774
-  tps: 841.37943
+  dps: 871.29958
+  tps: 818.36464
  }
 }
 dps_results: {
  key: "TestSmite-Settings-Undead-p1-Basic-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 899.22774
-  tps: 747.61592
+  dps: 871.29958
+  tps: 724.60112
  }
 }
 dps_results: {
  key: "TestSmite-Settings-Undead-p1-Basic-default-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 2599.16262
-  tps: 2196.10613
+  dps: 2584.47138
+  tps: 2183.80446
  }
 }
 dps_results: {

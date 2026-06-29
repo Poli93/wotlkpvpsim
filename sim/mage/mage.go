@@ -101,8 +101,6 @@ func (mage *Mage) HasMinorGlyph(glyph proto.MageMinorGlyph) bool {
 }
 
 func (mage *Mage) AddRaidBuffs(raidBuffs *proto.RaidBuffs) {
-	raidBuffs.ArcaneBrilliance = true
-
 	if mage.Talents.ArcaneEmpowerment == 3 {
 		raidBuffs.ArcaneEmpowerment = true
 	}

@@ -1062,24 +1062,24 @@ dps_results: {
 dps_results: {
  key: "TestUnholy-Settings-Human-p3_uh_dw-Basic-uh_2h_ss-NoBuffs-LongMultiTarget"
  value: {
-  dps: 6388.07863
-  tps: 4486.61801
+  dps: 5888.65288
+  tps: 4133.53721
   hps: 27.1496
  }
 }
 dps_results: {
  key: "TestUnholy-Settings-Human-p3_uh_dw-Basic-uh_2h_ss-NoBuffs-LongSingleTarget"
  value: {
-  dps: 4764.52244
-  tps: 3115.54628
+  dps: 4479.58557
+  tps: 2941.7084
   hps: 27.1496
  }
 }
 dps_results: {
  key: "TestUnholy-Settings-Human-p3_uh_dw-Basic-uh_2h_ss-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 5988.08211
-  tps: 3456.04138
+  dps: 5669.70581
+  tps: 3267.50117
   hps: 135.748
  }
 }
@@ -1110,24 +1110,24 @@ dps_results: {
 dps_results: {
  key: "TestUnholy-Settings-Human-p3_uh_dw-Basic-uh_dnd_aoe-NoBuffs-LongMultiTarget"
  value: {
-  dps: 34126.14846
-  tps: 36590.91583
+  dps: 32247.00308
+  tps: 34663.44709
   hps: 152.30926
  }
 }
 dps_results: {
  key: "TestUnholy-Settings-Human-p3_uh_dw-Basic-uh_dnd_aoe-NoBuffs-LongSingleTarget"
  value: {
-  dps: 5401.94387
-  tps: 4060.68148
+  dps: 5080.03743
+  tps: 3837.52554
   hps: 152.03776
  }
 }
 dps_results: {
  key: "TestUnholy-Settings-Human-p3_uh_dw-Basic-uh_dnd_aoe-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 6558.53991
-  tps: 4346.53198
+  dps: 6198.50923
+  tps: 4108.62207
   hps: 217.1968
  }
 }
@@ -1158,24 +1158,24 @@ dps_results: {
 dps_results: {
  key: "TestUnholy-Settings-Human-p3_uh_dw-Basic-unholy_dw_ss-NoBuffs-LongMultiTarget"
  value: {
-  dps: 18013.45663
-  tps: 22288.74752
+  dps: 16954.56675
+  tps: 21086.69655
   hps: 152.30926
  }
 }
 dps_results: {
  key: "TestUnholy-Settings-Human-p3_uh_dw-Basic-unholy_dw_ss-NoBuffs-LongSingleTarget"
  value: {
-  dps: 5541.91195
-  tps: 4172.85987
+  dps: 5214.52368
+  tps: 3945.33741
   hps: 152.03776
  }
 }
 dps_results: {
  key: "TestUnholy-Settings-Human-p3_uh_dw-Basic-unholy_dw_ss-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 6596.5303
-  tps: 4387.34277
+  dps: 6233.94854
+  tps: 4141.88147
   hps: 217.1968
  }
 }
@@ -1206,24 +1206,24 @@ dps_results: {
 dps_results: {
  key: "TestUnholy-Settings-Orc-p3_uh_dw-Basic-uh_2h_ss-NoBuffs-LongMultiTarget"
  value: {
-  dps: 6463.56551
-  tps: 4507.60993
+  dps: 5954.82102
+  tps: 4149.50015
   hps: 27.1648
  }
 }
 dps_results: {
  key: "TestUnholy-Settings-Orc-p3_uh_dw-Basic-uh_2h_ss-NoBuffs-LongSingleTarget"
  value: {
-  dps: 4833.56091
-  tps: 3128.96554
+  dps: 4542.05437
+  tps: 2952.79494
   hps: 27.1648
  }
 }
 dps_results: {
  key: "TestUnholy-Settings-Orc-p3_uh_dw-Basic-uh_2h_ss-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 6129.08135
-  tps: 3450.73462
+  dps: 5800.54196
+  tps: 3261.32492
   hps: 135.824
  }
 }
@@ -1254,24 +1254,24 @@ dps_results: {
 dps_results: {
  key: "TestUnholy-Settings-Orc-p3_uh_dw-Basic-uh_dnd_aoe-NoBuffs-LongMultiTarget"
  value: {
-  dps: 34580.55256
-  tps: 37052.19582
+  dps: 32648.85933
+  tps: 35085.01341
   hps: 152.39453
  }
 }
 dps_results: {
  key: "TestUnholy-Settings-Orc-p3_uh_dw-Basic-uh_dnd_aoe-NoBuffs-LongSingleTarget"
  value: {
-  dps: 5479.4804
-  tps: 4073.03501
+  dps: 5148.66321
+  tps: 3847.87794
   hps: 152.12288
  }
 }
 dps_results: {
  key: "TestUnholy-Settings-Orc-p3_uh_dw-Basic-uh_dnd_aoe-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 6730.78776
-  tps: 4379.16135
+  dps: 6372.95221
+  tps: 4148.55554
   hps: 217.3184
  }
 }
@@ -1302,24 +1302,24 @@ dps_results: {
 dps_results: {
  key: "TestUnholy-Settings-Orc-p3_uh_dw-Basic-unholy_dw_ss-NoBuffs-LongMultiTarget"
  value: {
-  dps: 18131.23381
-  tps: 22372.23626
+  dps: 17055.68313
+  tps: 21161.87218
   hps: 152.66618
  }
 }
 dps_results: {
  key: "TestUnholy-Settings-Orc-p3_uh_dw-Basic-unholy_dw_ss-NoBuffs-LongSingleTarget"
  value: {
-  dps: 5606.36135
-  tps: 4184.58474
+  dps: 5272.3974
+  tps: 3956.82229
   hps: 152.12288
  }
 }
 dps_results: {
  key: "TestUnholy-Settings-Orc-p3_uh_dw-Basic-unholy_dw_ss-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 6772.48495
-  tps: 4411.4823
+  dps: 6420.09282
+  tps: 4184.16132
   hps: 217.3184
  }
 }

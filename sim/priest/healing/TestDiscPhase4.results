@@ -844,21 +844,21 @@ dps_results: {
 dps_results: {
  key: "TestDiscPhase4-Settings-Undead-p4_disc-Disc-disc-NoBuffs-LongMultiTarget"
  value: {
-  tps: 311.9692
+  tps: 314.75876
   hps: 4512.94721
  }
 }
 dps_results: {
  key: "TestDiscPhase4-Settings-Undead-p4_disc-Disc-disc-NoBuffs-LongSingleTarget"
  value: {
-  tps: 15.59846
+  tps: 15.73794
   hps: 4512.94721
  }
 }
 dps_results: {
  key: "TestDiscPhase4-Settings-Undead-p4_disc-Disc-disc-NoBuffs-ShortSingleTarget"
  value: {
-  tps: 15.43387
+  tps: 15.61065
   hps: 4553.44878
  }
 }

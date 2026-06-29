@@ -105,6 +105,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecDeathknight, {
 			strengthOfEarthTotem: TristateEffect.TristateEffectImproved,
 			icyTalons: true,
 			abominationsMight: true,
+			hornOfWinter: true,
 			leaderOfThePack: TristateEffect.TristateEffectRegular,
 			sanctifiedRetribution: true,
 			bloodlust: true,

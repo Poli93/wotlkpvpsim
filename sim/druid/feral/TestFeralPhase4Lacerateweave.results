@@ -981,22 +981,22 @@ dps_results: {
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-Settings-Tauren-p4-Lacerateweave-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 8753.07152
-  tps: 8195.25874
+  dps: 8569.56327
+  tps: 7728.99281
  }
 }
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-Settings-Tauren-p4-Lacerateweave-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 8753.07152
-  tps: 8106.11708
+  dps: 8569.56327
+  tps: 7650.06365
  }
 }
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-Settings-Tauren-p4-Lacerateweave-default-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 9909.19514
-  tps: 9447.04609
+  dps: 9800.07848
+  tps: 9324.71847
  }
 }
 dps_results: {

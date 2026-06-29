@@ -798,22 +798,22 @@ dps_results: {
 dps_results: {
  key: "TestFrostFirePhase2-Settings-Troll-p2_ffb-Fire-frostfire-NoBuffs-LongMultiTarget"
  value: {
-  dps: 6094.70857
-  tps: 6652.67043
+  dps: 6055.95691
+  tps: 6594.79053
  }
 }
 dps_results: {
  key: "TestFrostFirePhase2-Settings-Troll-p2_ffb-Fire-frostfire-NoBuffs-LongSingleTarget"
  value: {
-  dps: 3674.85933
-  tps: 2936.72969
+  dps: 3584.38849
+  tps: 2863.25131
  }
 }
 dps_results: {
  key: "TestFrostFirePhase2-Settings-Troll-p2_ffb-Fire-frostfire-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 4362.74502
-  tps: 3397.61862
+  dps: 4357.66137
+  tps: 3393.03772
  }
 }
 dps_results: {

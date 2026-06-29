@@ -988,22 +988,22 @@ dps_results: {
 dps_results: {
  key: "TestFeralAplBearweave-Settings-Tauren-p3-Bearweave-Default-lacerateweaving-NoBuffs-LongMultiTarget"
  value: {
-  dps: 5616.69167
-  tps: 6419.8456
+  dps: 5358.04796
+  tps: 6062.56322
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-Settings-Tauren-p3-Bearweave-Default-lacerateweaving-NoBuffs-LongSingleTarget"
  value: {
-  dps: 5616.69167
-  tps: 6272.19977
+  dps: 5358.04796
+  tps: 5916.46906
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-Settings-Tauren-p3-Bearweave-Default-lacerateweaving-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 6675.03011
-  tps: 6347.21799
+  dps: 6557.15021
+  tps: 6216.1596
  }
 }
 dps_results: {

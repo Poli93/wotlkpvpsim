@@ -798,22 +798,22 @@ dps_results: {
 dps_results: {
  key: "TestFrostPhase2-Settings-Troll-p2_frost-Frost-frost-NoBuffs-LongMultiTarget"
  value: {
-  dps: 4033.01456
-  tps: 3501.70851
+  dps: 4017.38602
+  tps: 3502.00548
  }
 }
 dps_results: {
  key: "TestFrostPhase2-Settings-Troll-p2_frost-Frost-frost-NoBuffs-LongSingleTarget"
  value: {
-  dps: 4033.01456
-  tps: 3177.14172
+  dps: 4017.38602
+  tps: 3164.09717
  }
 }
 dps_results: {
  key: "TestFrostPhase2-Settings-Troll-p2_frost-Frost-frost-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 4600.4049
-  tps: 3599.92472
+  dps: 4587.98255
+  tps: 3589.35559
  }
 }
 dps_results: {
@@ -837,13 +837,13 @@ dps_results: {
 dps_results: {
  key: "TestFrostPhase2-Settings-Troll-p2_frost-Frost-frost_aoe-NoBuffs-LongMultiTarget"
  value: {
-  dps: 497.41033
+  dps: 497.19805
  }
 }
 dps_results: {
  key: "TestFrostPhase2-Settings-Troll-p2_frost-Frost-frost_aoe-NoBuffs-LongSingleTarget"
  value: {
-  dps: 497.41033
+  dps: 497.19805
  }
 }
 dps_results: {

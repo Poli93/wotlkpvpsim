@@ -798,22 +798,22 @@ dps_results: {
 dps_results: {
  key: "TestFirePhase2-Settings-Troll-p2_fire-Fire-fire-NoBuffs-LongMultiTarget"
  value: {
-  dps: 17642.45996
-  tps: 17103.99454
+  dps: 17575.54445
+  tps: 17050.83615
  }
 }
 dps_results: {
  key: "TestFirePhase2-Settings-Troll-p2_fire-Fire-fire-NoBuffs-LongSingleTarget"
  value: {
-  dps: 3445.90707
-  tps: 2749.56756
+  dps: 3293.51309
+  tps: 2626.81259
  }
 }
 dps_results: {
  key: "TestFirePhase2-Settings-Troll-p2_fire-Fire-fire-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 5075.0742
-  tps: 3963.67662
+  dps: 5071.08371
+  tps: 3960.46246
  }
 }
 dps_results: {
@@ -840,22 +840,22 @@ dps_results: {
 dps_results: {
  key: "TestFirePhase2-Settings-Troll-p2_fire-Fire-fire_aoe-NoBuffs-LongMultiTarget"
  value: {
-  dps: 28016.43552
-  tps: 24372.78215
+  dps: 27933.01639
+  tps: 24309.75478
  }
 }
 dps_results: {
  key: "TestFirePhase2-Settings-Troll-p2_fire-Fire-fire_aoe-NoBuffs-LongSingleTarget"
  value: {
-  dps: 1377.59602
-  tps: 1093.74185
+  dps: 1358.72019
+  tps: 1079.12694
  }
 }
 dps_results: {
  key: "TestFirePhase2-Settings-Troll-p2_fire-Fire-fire_aoe-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 2543.38936
-  tps: 1993.69639
+  dps: 2532.1816
+  tps: 1984.61583
  }
 }
 dps_results: {

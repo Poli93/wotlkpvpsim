@@ -987,22 +987,22 @@ dps_results: {
 dps_results: {
  key: "TestBalance-Settings-Tauren-p1-Default-basic_p3-NoBuffs-LongMultiTarget"
  value: {
-  dps: 2982.70656
-  tps: 3254.54071
+  dps: 2794.01802
+  tps: 3015.41308
  }
 }
 dps_results: {
  key: "TestBalance-Settings-Tauren-p1-Default-basic_p3-NoBuffs-LongSingleTarget"
  value: {
-  dps: 2143.71091
-  tps: 2039.13576
+  dps: 1948.92794
+  tps: 1841.82135
  }
 }
 dps_results: {
  key: "TestBalance-Settings-Tauren-p1-Default-basic_p3-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 5303.87643
-  tps: 5041.95034
+  dps: 5244.52258
+  tps: 4980.82382
  }
 }
 dps_results: {
@@ -1029,22 +1029,22 @@ dps_results: {
 dps_results: {
  key: "TestBalance-Settings-Tauren-p2-Default-basic_p3-NoBuffs-LongMultiTarget"
  value: {
-  dps: 3742.31758
-  tps: 4114.5274
+  dps: 3599.42079
+  tps: 3925.85239
  }
 }
 dps_results: {
  key: "TestBalance-Settings-Tauren-p2-Default-basic_p3-NoBuffs-LongSingleTarget"
  value: {
-  dps: 2764.71526
-  tps: 2652.52467
+  dps: 2483.75341
+  tps: 2367.81636
  }
 }
 dps_results: {
  key: "TestBalance-Settings-Tauren-p2-Default-basic_p3-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 5950.59462
-  tps: 5661.6161
+  dps: 5884.33639
+  tps: 5593.03862
  }
 }
 dps_results: {
@@ -1071,22 +1071,22 @@ dps_results: {
 dps_results: {
  key: "TestBalance-Settings-Tauren-p3_alliance-Default-basic_p3-NoBuffs-LongMultiTarget"
  value: {
-  dps: 7232.01421
-  tps: 8246.00877
+  dps: 6792.24205
+  tps: 7702.11749
  }
 }
 dps_results: {
  key: "TestBalance-Settings-Tauren-p3_alliance-Default-basic_p3-NoBuffs-LongSingleTarget"
  value: {
-  dps: 5124.96486
-  tps: 5030.84385
+  dps: 4623.61752
+  tps: 4523.61862
  }
 }
 dps_results: {
  key: "TestBalance-Settings-Tauren-p3_alliance-Default-basic_p3-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 7750.71774
-  tps: 7462.86053
+  dps: 7707.14194
+  tps: 7417.43987
  }
 }
 dps_results: {

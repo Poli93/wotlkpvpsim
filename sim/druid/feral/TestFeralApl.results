@@ -988,22 +988,22 @@ dps_results: {
 dps_results: {
  key: "TestFeralApl-Settings-Tauren-p3-Default-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 5959.41424
-  tps: 4231.18411
+  dps: 5867.12309
+  tps: 4165.6574
  }
 }
 dps_results: {
  key: "TestFeralApl-Settings-Tauren-p3-Default-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 5959.41424
-  tps: 4231.18411
+  dps: 5867.12309
+  tps: 4165.6574
  }
 }
 dps_results: {
  key: "TestFeralApl-Settings-Tauren-p3-Default-default-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 6755.69653
-  tps: 4796.54453
+  dps: 6657.1852
+  tps: 4726.60149
  }
 }
 dps_results: {

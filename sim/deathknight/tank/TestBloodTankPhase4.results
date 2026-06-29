@@ -948,22 +948,22 @@ dps_results: {
 dps_results: {
  key: "TestBloodTankPhase4-Settings-Human-p4_blood-Basic-blood_aggro-NoBuffs-LongMultiTarget"
  value: {
-  dps: 1959.60212
-  tps: 4408.26057
+  dps: 1852.24829
+  tps: 4160.71474
  }
 }
 dps_results: {
  key: "TestBloodTankPhase4-Settings-Human-p4_blood-Basic-blood_aggro-NoBuffs-LongSingleTarget"
  value: {
-  dps: 1959.60212
-  tps: 4408.26057
+  dps: 1852.24829
+  tps: 4160.71474
  }
 }
 dps_results: {
  key: "TestBloodTankPhase4-Settings-Human-p4_blood-Basic-blood_aggro-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 2665.41919
-  tps: 4582.22542
+  dps: 2541.34399
+  tps: 4330.10721
  }
 }
 dps_results: {
@@ -990,22 +990,22 @@ dps_results: {
 dps_results: {
  key: "TestBloodTankPhase4-Settings-Human-p4_blood-Basic-blood_icy_touch-NoBuffs-LongMultiTarget"
  value: {
-  dps: 6115.84279
-  tps: 14646.88602
+  dps: 5748.80237
+  tps: 13783.25762
  }
 }
 dps_results: {
  key: "TestBloodTankPhase4-Settings-Human-p4_blood-Basic-blood_icy_touch-NoBuffs-LongSingleTarget"
  value: {
-  dps: 1973.46015
-  tps: 6060.28999
+  dps: 1865.36011
+  tps: 5733.44616
  }
 }
 dps_results: {
  key: "TestBloodTankPhase4-Settings-Human-p4_blood-Basic-blood_icy_touch-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 2653.66211
-  tps: 6323.22064
+  dps: 2529.11454
+  tps: 5985.38463
  }
 }
 dps_results: {
@@ -1032,22 +1032,22 @@ dps_results: {
 dps_results: {
  key: "TestBloodTankPhase4-Settings-Orc-p4_blood-Basic-blood_aggro-NoBuffs-LongMultiTarget"
  value: {
-  dps: 1978.91467
-  tps: 4436.30514
+  dps: 1872.09159
+  tps: 4190.55845
  }
 }
 dps_results: {
  key: "TestBloodTankPhase4-Settings-Orc-p4_blood-Basic-blood_aggro-NoBuffs-LongSingleTarget"
  value: {
-  dps: 1978.91467
-  tps: 4436.30514
+  dps: 1872.09159
+  tps: 4190.55845
  }
 }
 dps_results: {
  key: "TestBloodTankPhase4-Settings-Orc-p4_blood-Basic-blood_aggro-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 2708.82523
-  tps: 4632.69041
+  dps: 2583.52949
+  tps: 4379.64732
  }
 }
 dps_results: {
@@ -1074,22 +1074,22 @@ dps_results: {
 dps_results: {
  key: "TestBloodTankPhase4-Settings-Orc-p4_blood-Basic-blood_icy_touch-NoBuffs-LongMultiTarget"
  value: {
-  dps: 6167.5428
-  tps: 14758.44833
+  dps: 5800.69202
+  tps: 13895.90914
  }
 }
 dps_results: {
  key: "TestBloodTankPhase4-Settings-Orc-p4_blood-Basic-blood_icy_touch-NoBuffs-LongSingleTarget"
  value: {
-  dps: 1992.74648
-  tps: 6104.36961
+  dps: 1884.85993
+  tps: 5778.66056
  }
 }
 dps_results: {
  key: "TestBloodTankPhase4-Settings-Orc-p4_blood-Basic-blood_icy_touch-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 2693.76428
-  tps: 6397.47922
+  dps: 2569.86565
+  tps: 6062.53548
  }
 }
 dps_results: {

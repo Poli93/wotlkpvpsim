@@ -1062,24 +1062,24 @@ dps_results: {
 dps_results: {
  key: "TestUnholyPhase4-Settings-Human-p4_uh_dw-Basic-uh_2h_ss-NoBuffs-LongMultiTarget"
  value: {
-  dps: 7434.38708
-  tps: 5310.22036
+  dps: 6934.04506
+  tps: 4952.69321
   hps: 32.5456
  }
 }
 dps_results: {
  key: "TestUnholyPhase4-Settings-Human-p4_uh_dw-Basic-uh_2h_ss-NoBuffs-LongSingleTarget"
  value: {
-  dps: 5523.74663
-  tps: 3709.82441
+  dps: 5220.6938
+  tps: 3518.96067
   hps: 32.5456
  }
 }
 dps_results: {
  key: "TestUnholyPhase4-Settings-Human-p4_uh_dw-Basic-uh_2h_ss-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 6670.05542
-  tps: 4103.37931
+  dps: 6339.90507
+  tps: 3897.27078
   hps: 162.728
  }
 }
@@ -1110,24 +1110,24 @@ dps_results: {
 dps_results: {
  key: "TestUnholyPhase4-Settings-Human-p4_uh_dw-Basic-uh_dnd_aoe-NoBuffs-LongMultiTarget"
  value: {
-  dps: 37251.49958
-  tps: 40730.55285
+  dps: 35305.59704
+  tps: 38711.44304
   hps: 182.58082
  }
 }
 dps_results: {
  key: "TestUnholyPhase4-Settings-Human-p4_uh_dw-Basic-uh_dnd_aoe-NoBuffs-LongSingleTarget"
  value: {
-  dps: 6353.89072
-  tps: 4912.92394
+  dps: 6010.4146
+  tps: 4666.17786
   hps: 182.25536
  }
 }
 dps_results: {
  key: "TestUnholyPhase4-Settings-Human-p4_uh_dw-Basic-uh_dnd_aoe-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 7567.77277
-  tps: 5411.5765
+  dps: 7177.30983
+  tps: 5133.62258
   hps: 260.3648
  }
 }
@@ -1158,24 +1158,24 @@ dps_results: {
 dps_results: {
  key: "TestUnholyPhase4-Settings-Human-p4_uh_dw-Basic-unholy_dw_ss-NoBuffs-LongMultiTarget"
  value: {
-  dps: 21012.37171
-  tps: 25994.47873
+  dps: 19905.1516
+  tps: 24724.59322
   hps: 183.55718
  }
 }
 dps_results: {
  key: "TestUnholyPhase4-Settings-Human-p4_uh_dw-Basic-unholy_dw_ss-NoBuffs-LongSingleTarget"
  value: {
-  dps: 6426.91582
-  tps: 4972.85469
+  dps: 6085.26507
+  tps: 4726.5733
   hps: 183.55718
  }
 }
 dps_results: {
  key: "TestUnholyPhase4-Settings-Human-p4_uh_dw-Basic-unholy_dw_ss-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 7559.37387
-  tps: 5421.7868
+  dps: 7178.46866
+  tps: 5147.66212
   hps: 266.87392
  }
 }
@@ -1206,24 +1206,24 @@ dps_results: {
 dps_results: {
  key: "TestUnholyPhase4-Settings-Orc-p4_uh_dw-Basic-uh_2h_ss-NoBuffs-LongMultiTarget"
  value: {
-  dps: 7587.27813
-  tps: 5384.11926
+  dps: 7069.5639
+  tps: 5016.9405
   hps: 32.5608
  }
 }
 dps_results: {
  key: "TestUnholyPhase4-Settings-Orc-p4_uh_dw-Basic-uh_2h_ss-NoBuffs-LongSingleTarget"
  value: {
-  dps: 5635.19864
-  tps: 3749.59845
+  dps: 5326.04568
+  tps: 3557.28873
   hps: 32.5608
  }
 }
 dps_results: {
  key: "TestUnholyPhase4-Settings-Orc-p4_uh_dw-Basic-uh_2h_ss-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 6843.84285
-  tps: 4124.35235
+  dps: 6498.45854
+  tps: 3910.19722
   hps: 162.804
  }
 }
@@ -1254,24 +1254,24 @@ dps_results: {
 dps_results: {
  key: "TestUnholyPhase4-Settings-Orc-p4_uh_dw-Basic-uh_dnd_aoe-NoBuffs-LongMultiTarget"
  value: {
-  dps: 37398.72663
-  tps: 40807.19281
+  dps: 35531.08787
+  tps: 38861.95437
   hps: 181.68926
  }
 }
 dps_results: {
  key: "TestUnholyPhase4-Settings-Orc-p4_uh_dw-Basic-uh_dnd_aoe-NoBuffs-LongSingleTarget"
  value: {
-  dps: 6446.2497
-  tps: 4954.4753
+  dps: 6097.60721
+  tps: 4706.10587
   hps: 182.34048
  }
 }
 dps_results: {
  key: "TestUnholyPhase4-Settings-Orc-p4_uh_dw-Basic-uh_dnd_aoe-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 7694.51371
-  tps: 5431.11586
+  dps: 7314.65006
+  tps: 5169.10436
   hps: 260.4864
  }
 }
@@ -1302,24 +1302,24 @@ dps_results: {
 dps_results: {
  key: "TestUnholyPhase4-Settings-Orc-p4_uh_dw-Basic-unholy_dw_ss-NoBuffs-LongMultiTarget"
  value: {
-  dps: 21173.39534
-  tps: 26130.22483
+  dps: 20060.08347
+  tps: 24858.86693
   hps: 182.66609
  }
 }
 dps_results: {
  key: "TestUnholyPhase4-Settings-Orc-p4_uh_dw-Basic-unholy_dw_ss-NoBuffs-LongSingleTarget"
  value: {
-  dps: 6552.2119
-  tps: 5035.74318
+  dps: 6199.22067
+  tps: 4783.58268
   hps: 182.9917
  }
 }
 dps_results: {
  key: "TestUnholyPhase4-Settings-Orc-p4_uh_dw-Basic-unholy_dw_ss-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 7717.26454
-  tps: 5483.89838
+  dps: 7342.69116
+  tps: 5220.34758
   hps: 260.4864
  }
 }

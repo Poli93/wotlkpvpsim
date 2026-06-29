@@ -851,22 +851,22 @@ dps_results: {
 dps_results: {
  key: "TestHolyPhase4-Settings-Undead-p4_holy-Holy-holy-NoBuffs-LongMultiTarget"
  value: {
-  tps: 172.4544
-  hps: 3494.67139
+  tps: 168.4544
+  hps: 3354.76589
  }
 }
 dps_results: {
  key: "TestHolyPhase4-Settings-Undead-p4_holy-Holy-holy-NoBuffs-LongSingleTarget"
  value: {
-  tps: 8.62272
-  hps: 3494.67139
+  tps: 8.42272
+  hps: 3354.76589
  }
 }
 dps_results: {
  key: "TestHolyPhase4-Settings-Undead-p4_holy-Holy-holy-NoBuffs-ShortSingleTarget"
  value: {
   tps: 4.75
-  hps: 5366.4789
+  hps: 5341.8906
  }
 }
 dps_results: {

@@ -791,22 +791,22 @@ dps_results: {
 dps_results: {
  key: "TestFrostFirePhase4-Settings-Troll-p4_ffb_horde-Fire-frostfire-NoBuffs-LongMultiTarget"
  value: {
-  dps: 10875.81458
-  tps: 11017.69726
+  dps: 10848.20034
+  tps: 10975.97479
  }
 }
 dps_results: {
  key: "TestFrostFirePhase4-Settings-Troll-p4_ffb_horde-Fire-frostfire-NoBuffs-LongSingleTarget"
  value: {
-  dps: 6371.88853
-  tps: 5094.01002
+  dps: 6163.70865
+  tps: 4926.2306
  }
 }
 dps_results: {
  key: "TestFrostFirePhase4-Settings-Troll-p4_ffb_horde-Fire-frostfire-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 8700.21424
-  tps: 6848.68949
+  dps: 8695.78665
+  tps: 6845.05053
  }
 }
 dps_results: {

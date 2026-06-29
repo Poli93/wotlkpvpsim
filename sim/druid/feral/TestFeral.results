@@ -995,22 +995,22 @@ dps_results: {
 dps_results: {
  key: "TestFeral-Settings-Tauren-p1-Bearweave-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 4125.47246
-  tps: 2929.08545
+  dps: 4048.20153
+  tps: 2874.22309
  }
 }
 dps_results: {
  key: "TestFeral-Settings-Tauren-p1-Bearweave-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 4125.47246
-  tps: 2929.08545
+  dps: 4048.20153
+  tps: 2874.22309
  }
 }
 dps_results: {
  key: "TestFeral-Settings-Tauren-p1-Bearweave-default-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 4608.94661
-  tps: 3272.35209
+  dps: 4530.78179
+  tps: 3216.85507
  }
 }
 dps_results: {
@@ -1037,22 +1037,22 @@ dps_results: {
 dps_results: {
  key: "TestFeral-Settings-Tauren-p1-Default-NoBleed-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 4123.23097
-  tps: 2927.49399
+  dps: 4049.36212
+  tps: 2875.04711
  }
 }
 dps_results: {
  key: "TestFeral-Settings-Tauren-p1-Default-NoBleed-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 4123.23097
-  tps: 2927.49399
+  dps: 4049.36212
+  tps: 2875.04711
  }
 }
 dps_results: {
  key: "TestFeral-Settings-Tauren-p1-Default-NoBleed-default-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 4609.22763
-  tps: 3272.55162
+  dps: 4530.18457
+  tps: 3216.43105
  }
 }
 dps_results: {
@@ -1079,22 +1079,22 @@ dps_results: {
 dps_results: {
  key: "TestFeral-Settings-Tauren-p1-Default-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 4125.47246
-  tps: 2929.08545
+  dps: 4048.20153
+  tps: 2874.22309
  }
 }
 dps_results: {
  key: "TestFeral-Settings-Tauren-p1-Default-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 4125.47246
-  tps: 2929.08545
+  dps: 4048.20153
+  tps: 2874.22309
  }
 }
 dps_results: {
  key: "TestFeral-Settings-Tauren-p1-Default-default-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 4608.94661
-  tps: 3272.35209
+  dps: 4530.78179
+  tps: 3216.85507
  }
 }
 dps_results: {
@@ -1121,22 +1121,22 @@ dps_results: {
 dps_results: {
  key: "TestFeral-Settings-Tauren-p1-Flower-Aoe-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 4123.23097
-  tps: 2927.49399
+  dps: 4049.36212
+  tps: 2875.04711
  }
 }
 dps_results: {
  key: "TestFeral-Settings-Tauren-p1-Flower-Aoe-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 4123.23097
-  tps: 2927.49399
+  dps: 4049.36212
+  tps: 2875.04711
  }
 }
 dps_results: {
  key: "TestFeral-Settings-Tauren-p1-Flower-Aoe-default-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 4609.22763
-  tps: 3272.55162
+  dps: 4530.18457
+  tps: 3216.43105
  }
 }
 dps_results: {

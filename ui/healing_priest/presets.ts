@@ -102,6 +102,7 @@ export const DefaultRaidBuffs = RaidBuffs.create({
 	strengthOfEarthTotem: TristateEffect.TristateEffectImproved,
 	arcaneBrilliance: true,
 	divineSpirit: true,
+	shadowProtection: true,
 	trueshotAura: true,
 	leaderOfThePack: TristateEffect.TristateEffectImproved,
 	icyTalons: true,

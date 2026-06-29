@@ -939,22 +939,22 @@ dps_results: {
 dps_results: {
  key: "TestBlood-Settings-Human-p3_blood-Basic-blood_dps-NoBuffs-LongMultiTarget"
  value: {
-  dps: 14102.29216
-  tps: 7763.96136
+  dps: 13409.92723
+  tps: 7378.33156
  }
 }
 dps_results: {
  key: "TestBlood-Settings-Human-p3_blood-Basic-blood_dps-NoBuffs-LongSingleTarget"
  value: {
-  dps: 6237.7696
-  tps: 3131.60769
+  dps: 5946.51492
+  tps: 2980.88348
  }
 }
 dps_results: {
  key: "TestBlood-Settings-Human-p3_blood-Basic-blood_dps-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 7563.31064
-  tps: 3333.01501
+  dps: 7234.75438
+  tps: 3175.90498
  }
 }
 dps_results: {
@@ -981,22 +981,22 @@ dps_results: {
 dps_results: {
  key: "TestBlood-Settings-Orc-p3_blood-Basic-blood_dps-NoBuffs-LongMultiTarget"
  value: {
-  dps: 14196.27928
-  tps: 7780.56662
+  dps: 13501.38007
+  tps: 7394.88165
  }
 }
 dps_results: {
  key: "TestBlood-Settings-Orc-p3_blood-Basic-blood_dps-NoBuffs-LongSingleTarget"
  value: {
-  dps: 6313.96045
-  tps: 3142.93451
+  dps: 6019.23132
+  tps: 2991.65219
  }
 }
 dps_results: {
  key: "TestBlood-Settings-Orc-p3_blood-Basic-blood_dps-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 7709.1648
-  tps: 3359.61325
+  dps: 7376.24617
+  tps: 3202.20539
  }
 }
 dps_results: {

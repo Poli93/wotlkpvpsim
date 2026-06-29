@@ -798,22 +798,22 @@ dps_results: {
 dps_results: {
  key: "TestArcanePhase1-Settings-Troll-p1_arcane-Arcane-arcane-NoBuffs-LongMultiTarget"
  value: {
-  dps: 3581.16245
-  tps: 3429.92931
+  dps: 3516.0827
+  tps: 3342.43008
  }
 }
 dps_results: {
  key: "TestArcanePhase1-Settings-Troll-p1_arcane-Arcane-arcane-NoBuffs-LongSingleTarget"
  value: {
-  dps: 3581.16245
-  tps: 2173.70967
+  dps: 3516.0827
+  tps: 2132.94653
  }
 }
 dps_results: {
  key: "TestArcanePhase1-Settings-Troll-p1_arcane-Arcane-arcane-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 4975.49601
-  tps: 2936.1531
+  dps: 4932.99471
+  tps: 2910.26427
  }
 }
 dps_results: {
@@ -840,22 +840,22 @@ dps_results: {
 dps_results: {
  key: "TestArcanePhase1-Settings-Troll-p1_arcane-Arcane-arcane_aoe-NoBuffs-LongMultiTarget"
  value: {
-  dps: 15266.57105
-  tps: 9394.65767
+  dps: 15202.60222
+  tps: 9370.57233
  }
 }
 dps_results: {
  key: "TestArcanePhase1-Settings-Troll-p1_arcane-Arcane-arcane_aoe-NoBuffs-LongSingleTarget"
  value: {
-  dps: 732.91815
-  tps: 480.82692
+  dps: 721.32699
+  tps: 471.1354
  }
 }
 dps_results: {
  key: "TestArcanePhase1-Settings-Troll-p1_arcane-Arcane-arcane_aoe-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 1484.06283
-  tps: 922.88877
+  dps: 1476.22415
+  tps: 918.54487
  }
 }
 dps_results: {

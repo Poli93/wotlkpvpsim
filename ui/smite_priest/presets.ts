@@ -67,6 +67,7 @@ export const DefaultRaidBuffs = RaidBuffs.create({
 	giftOfTheWild: TristateEffect.TristateEffectImproved,
 	arcaneBrilliance: true,
 	divineSpirit: true,
+	shadowProtection: true,
 	totemOfWrath: true,
 	moonkinAura: TristateEffect.TristateEffectImproved,
 	wrathOfAirTotem: true,

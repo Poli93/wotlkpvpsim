@@ -946,22 +946,22 @@ dps_results: {
 dps_results: {
  key: "TestFrostUH-Settings-Human-p3_frost-Basic-frost_uh_pesti-NoBuffs-LongMultiTarget"
  value: {
-  dps: 15740.57768
-  tps: 11291.74706
+  dps: 14929.53372
+  tps: 10704.84114
  }
 }
 dps_results: {
  key: "TestFrostUH-Settings-Human-p3_frost-Basic-frost_uh_pesti-NoBuffs-LongSingleTarget"
  value: {
-  dps: 6871.21942
-  tps: 4752.09094
+  dps: 6531.59712
+  tps: 4512.56028
  }
 }
 dps_results: {
  key: "TestFrostUH-Settings-Human-p3_frost-Basic-frost_uh_pesti-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 8008.93094
-  tps: 5016.41148
+  dps: 7647.00813
+  tps: 4773.91867
  }
 }
 dps_results: {
@@ -988,22 +988,22 @@ dps_results: {
 dps_results: {
  key: "TestFrostUH-Settings-Orc-p3_frost-Basic-frost_uh_pesti-NoBuffs-LongMultiTarget"
  value: {
-  dps: 15879.42856
-  tps: 11379.82084
+  dps: 15068.07336
+  tps: 10793.33149
  }
 }
 dps_results: {
  key: "TestFrostUH-Settings-Orc-p3_frost-Basic-frost_uh_pesti-NoBuffs-LongSingleTarget"
  value: {
-  dps: 6919.26906
-  tps: 4777.08924
+  dps: 6569.14293
+  tps: 4530.25062
  }
 }
 dps_results: {
  key: "TestFrostUH-Settings-Orc-p3_frost-Basic-frost_uh_pesti-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 8068.79033
-  tps: 5037.24301
+  dps: 7705.62946
+  tps: 4794.62261
  }
 }
 dps_results: {

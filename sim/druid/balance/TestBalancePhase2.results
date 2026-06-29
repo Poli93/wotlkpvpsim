@@ -994,22 +994,22 @@ dps_results: {
 dps_results: {
  key: "TestBalancePhase2-Settings-Tauren-p2-Default-p4_focus_glyph-NoBuffs-LongMultiTarget"
  value: {
-  dps: 3668.87418
-  tps: 3990.65927
+  dps: 3401.38045
+  tps: 3651.77993
  }
 }
 dps_results: {
  key: "TestBalancePhase2-Settings-Tauren-p2-Default-p4_focus_glyph-NoBuffs-LongSingleTarget"
  value: {
-  dps: 2651.33533
-  tps: 2534.35798
+  dps: 2444.48774
+  tps: 2324.52304
  }
 }
 dps_results: {
  key: "TestBalancePhase2-Settings-Tauren-p2-Default-p4_focus_glyph-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 5911.42514
-  tps: 5618.48765
+  dps: 5832.29064
+  tps: 5537.19126
  }
 }
 dps_results: {

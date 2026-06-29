@@ -847,22 +847,22 @@ dps_results: {
 dps_results: {
  key: "TestShadowPhase4-Settings-Draenei-p4-Basic-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 8276.03712
-  tps: 6996.91682
+  dps: 8153.72808
+  tps: 6913.39536
  }
 }
 dps_results: {
  key: "TestShadowPhase4-Settings-Draenei-p4-Basic-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 8276.03712
-  tps: 5757.82947
+  dps: 8153.72808
+  tps: 5672.46047
  }
 }
 dps_results: {
  key: "TestShadowPhase4-Settings-Draenei-p4-Basic-default-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 8616.77855
-  tps: 5788.41768
+  dps: 8549.35244
+  tps: 5742.54239
  }
 }
 dps_results: {
@@ -889,22 +889,22 @@ dps_results: {
 dps_results: {
  key: "TestShadowPhase4-Settings-Draenei-p4-Clipping-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 8276.03712
-  tps: 6996.91682
+  dps: 8153.72808
+  tps: 6913.39536
  }
 }
 dps_results: {
  key: "TestShadowPhase4-Settings-Draenei-p4-Clipping-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 8276.03712
-  tps: 5757.82947
+  dps: 8153.72808
+  tps: 5672.46047
  }
 }
 dps_results: {
  key: "TestShadowPhase4-Settings-Draenei-p4-Clipping-default-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 8616.77855
-  tps: 5788.41768
+  dps: 8549.35244
+  tps: 5742.54239
  }
 }
 dps_results: {
@@ -931,22 +931,22 @@ dps_results: {
 dps_results: {
  key: "TestShadowPhase4-Settings-Draenei-p4-Ideal-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 8276.03712
-  tps: 6996.91682
+  dps: 8153.72808
+  tps: 6913.39536
  }
 }
 dps_results: {
  key: "TestShadowPhase4-Settings-Draenei-p4-Ideal-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 8276.03712
-  tps: 5757.82947
+  dps: 8153.72808
+  tps: 5672.46047
  }
 }
 dps_results: {
  key: "TestShadowPhase4-Settings-Draenei-p4-Ideal-default-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 8616.77855
-  tps: 5788.41768
+  dps: 8549.35244
+  tps: 5742.54239
  }
 }
 dps_results: {
@@ -973,22 +973,22 @@ dps_results: {
 dps_results: {
  key: "TestShadowPhase4-Settings-NightElf-p4-Basic-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 8272.4017
-  tps: 6994.43292
+  dps: 8164.14594
+  tps: 6920.7899
  }
 }
 dps_results: {
  key: "TestShadowPhase4-Settings-NightElf-p4-Basic-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 8272.4017
-  tps: 5755.29938
+  dps: 8164.14594
+  tps: 5679.80882
  }
 }
 dps_results: {
  key: "TestShadowPhase4-Settings-NightElf-p4-Basic-default-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 8615.0929
-  tps: 5787.2708
+  dps: 8547.66678
+  tps: 5741.39551
  }
 }
 dps_results: {
@@ -1015,22 +1015,22 @@ dps_results: {
 dps_results: {
  key: "TestShadowPhase4-Settings-NightElf-p4-Clipping-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 8272.4017
-  tps: 6994.43292
+  dps: 8164.14594
+  tps: 6920.7899
  }
 }
 dps_results: {
  key: "TestShadowPhase4-Settings-NightElf-p4-Clipping-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 8272.4017
-  tps: 5755.29938
+  dps: 8164.14594
+  tps: 5679.80882
  }
 }
 dps_results: {
  key: "TestShadowPhase4-Settings-NightElf-p4-Clipping-default-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 8615.0929
-  tps: 5787.2708
+  dps: 8547.66678
+  tps: 5741.39551
  }
 }
 dps_results: {
@@ -1057,22 +1057,22 @@ dps_results: {
 dps_results: {
  key: "TestShadowPhase4-Settings-NightElf-p4-Ideal-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 8272.4017
-  tps: 6994.43292
+  dps: 8164.14594
+  tps: 6920.7899
  }
 }
 dps_results: {
  key: "TestShadowPhase4-Settings-NightElf-p4-Ideal-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 8272.4017
-  tps: 5755.29938
+  dps: 8164.14594
+  tps: 5679.80882
  }
 }
 dps_results: {
  key: "TestShadowPhase4-Settings-NightElf-p4-Ideal-default-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 8615.0929
-  tps: 5787.2708
+  dps: 8547.66678
+  tps: 5741.39551
  }
 }
 dps_results: {
@@ -1099,22 +1099,22 @@ dps_results: {
 dps_results: {
  key: "TestShadowPhase4-Settings-Undead-p4-Basic-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 8277.69815
-  tps: 6996.72409
+  dps: 8155.91904
+  tps: 6913.57396
  }
 }
 dps_results: {
  key: "TestShadowPhase4-Settings-Undead-p4-Basic-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 8277.69815
-  tps: 5758.90758
+  dps: 8155.91904
+  tps: 5673.91107
  }
 }
 dps_results: {
  key: "TestShadowPhase4-Settings-Undead-p4-Basic-default-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 8617.20204
-  tps: 5788.66527
+  dps: 8549.79448
+  tps: 5742.8028
  }
 }
 dps_results: {
@@ -1141,22 +1141,22 @@ dps_results: {
 dps_results: {
  key: "TestShadowPhase4-Settings-Undead-p4-Clipping-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 8277.69815
-  tps: 6996.72409
+  dps: 8155.91904
+  tps: 6913.57396
  }
 }
 dps_results: {
  key: "TestShadowPhase4-Settings-Undead-p4-Clipping-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 8277.69815
-  tps: 5758.90758
+  dps: 8155.91904
+  tps: 5673.91107
  }
 }
 dps_results: {
  key: "TestShadowPhase4-Settings-Undead-p4-Clipping-default-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 8617.20204
-  tps: 5788.66527
+  dps: 8549.79448
+  tps: 5742.8028
  }
 }
 dps_results: {
@@ -1183,22 +1183,22 @@ dps_results: {
 dps_results: {
  key: "TestShadowPhase4-Settings-Undead-p4-Ideal-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 8277.69815
-  tps: 6996.72409
+  dps: 8155.91904
+  tps: 6913.57396
  }
 }
 dps_results: {
  key: "TestShadowPhase4-Settings-Undead-p4-Ideal-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 8277.69815
-  tps: 5758.90758
+  dps: 8155.91904
+  tps: 5673.91107
  }
 }
 dps_results: {
  key: "TestShadowPhase4-Settings-Undead-p4-Ideal-default-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 8617.20204
-  tps: 5788.66527
+  dps: 8549.79448
+  tps: 5742.8028
  }
 }
 dps_results: {
