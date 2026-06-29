@@ -192,10 +192,8 @@ $favorite-cell-width: 2rem;
 			margin-bottom: map.get($spacers, 4);
 			display: flex;
 			align-items: center;
-
-			& > *:not(:last-child) {
-				margin-right: map-get($spacers, 2);
-			}
+			flex-wrap: wrap;
+			gap: map-get($spacers, 2);
 
 			input,
 			select {
@@ -209,6 +207,18 @@ $favorite-cell-width: 2rem;
 
 .selector-modal-search {
 	max-width: 12rem;
+	// Prevent flexbox from collapsing the search field on narrow screens.
+	min-width: 8rem;
+	flex-shrink: 0;
+}
+
+@include media-breakpoint-down(md) {
+	.selector-modal-search {
+		// Full-width, readable search box on mobile.
+		max-width: 100%;
+		width: 100%;
+		flex-basis: 100%;
+	}
 }
 
 .selector-modal-phase-selector {
