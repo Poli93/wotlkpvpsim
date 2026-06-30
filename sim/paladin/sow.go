@@ -89,10 +89,11 @@ func (paladin *Paladin) registerSealOfWisdomSpellAndAura() {
 					onSpecialOrSwingProc.Cast(sim, result.Target)
 				}
 			} else {
+				// changed to 12 PPM instead of 15 PPM to fit Warmane
 				// Seal of Wisdom Proc Logic (15 PPM)
 				// Applied strictly to melee swings/abilities as this is the Seal self-buff.
 				if spell.IsMelee() {
-					if paladin.AutoAttacks.PPMProc(sim, 15, core.ProcMaskMelee, "Seal of Wisdom", spell) {
+					if paladin.AutoAttacks.PPMProc(sim, 12, core.ProcMaskMelee, "Seal of Wisdom", spell) {
 						onSpecialOrSwingProc.Cast(sim, result.Target)
 					}
 				}

@@ -221,7 +221,8 @@ func JudgementOfWisdomAura(target *Unit) *Aura {
 
 			if spell.ProcMask.Matches(ProcMaskWhiteHit | ProcMaskRanged) {
 				// Apparently ranged/melee can still proc on miss
-				if !unit.AutoAttacks.PPMProc(sim, 15, ProcMaskWhiteHit|ProcMaskRanged, "jow", spell) {
+				// changed to 12 PPM to fit Warmane instead of 15 PPM
+				if !unit.AutoAttacks.PPMProc(sim, 12, ProcMaskWhiteHit|ProcMaskRanged, "jow", spell) {
 					return
 				}
 			} else { // spell casting
@@ -233,9 +234,14 @@ func JudgementOfWisdomAura(target *Unit) *Aura {
 				if ct == 0 {
 					// Current theory is that insta-cast is treated as min GCD from retail.
 					// Perhaps this is a bug introduced in classic when converting JoW to wotlk.
-					ct = 0.75
+					// changed from 0.75 to 1 to fit Warmane
+					//ct = 0.75
+					ct = 1
 				}
-				procChance := ct * 0.25 // ct / 60.0 * 15.0PPM (algebra) = ct*0.25
+
+				//procChance := ct * 0.25 // ct / 60.0 * 15.0PPM (algebra) = ct*0.25
+				// changed to 12 PPM instead of 15 PPM to fit Warmane
+				procChance := ct * 0.2 // ct / 60.0 * 12.0PPM (algebra) = ct*0.2
 				if sim.RandomFloat("jow") > procChance {
 					return
 				}
