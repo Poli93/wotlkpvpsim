@@ -53,6 +53,10 @@ import P4FuryAllianceGear from './gear_sets/p4_fury_alliance.gear.json';
 export const P4_FURY_PRESET_ALLIANCE = PresetUtils.makePresetGear('P4 Fury [A]', P4FuryAllianceGear, { talentTrees: [1,2], faction: Faction.Alliance });
 import P4FuryHordeGear from './gear_sets/p4_fury_horde.gear.json';
 export const P4_FURY_PRESET_HORDE = PresetUtils.makePresetGear('P4 Fury [H]', P4FuryHordeGear, { talentTrees: [1,2], faction: Faction.Horde });
+import P5FuryAllianceGear from './gear_sets/p5_fury_alliance.gear.json';
+export const P5_FURY_PRESET_ALLIANCE = PresetUtils.makePresetGear('P5 Fury [A]', P5FuryAllianceGear, { talentTrees: [1,2], faction: Faction.Alliance });
+import P5FuryHordeGear from './gear_sets/p5_fury_horde.gear.json';
+export const P5_FURY_PRESET_HORDE = PresetUtils.makePresetGear('P5 Fury [H]', P5FuryHordeGear, { talentTrees: [1,2], faction: Faction.Horde });
 
 import FuryApl from './apls/fury.apl.json';
 export const ROTATION_FURY = PresetUtils.makePresetAPLRotation('Fury', FuryApl, { talentTree: 1 });

@@ -42,6 +42,10 @@ import P4AllianceGear from './gear_sets/p4_alliance.gear.json';
 export const P4_PRESET_ALLI = PresetUtils.makePresetGear('P4 Preset [A]', P4AllianceGear, { faction: Faction.Alliance });
 import P4HordeGear from './gear_sets/p4_horde.gear.json';
 export const P4_PRESET_HORDE = PresetUtils.makePresetGear('P4 Preset [H]', P4HordeGear, { faction: Faction.Horde });
+import P5AllianceGear from './gear_sets/p5_alliance.gear.json';
+export const P5_PRESET_ALLI = PresetUtils.makePresetGear('P5 Preset [A]', P5AllianceGear, { faction: Faction.Alliance });
+import P5HordeGear from './gear_sets/p5_horde.gear.json';
+export const P5_PRESET_HORDE = PresetUtils.makePresetGear('P5 Preset [H]', P5HordeGear, { faction: Faction.Horde });
 
 import BasicP3AplJson from './apls/basic_p3.apl.json';
 export const ROTATION_PRESET_P3_APL = PresetUtils.makePresetAPLRotation('P3', BasicP3AplJson);

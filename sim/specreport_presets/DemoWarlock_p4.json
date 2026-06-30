@@ -74,6 +74,8 @@
     },
     "itemSwap": {
     },
+    "relicSwap": {
+    },
     "buffs": {
       "blessingOfKings": true,
       "blessingOfWisdom": "TristateEffectImproved",
@@ -88,7 +90,7 @@
         "detonateSeed": true
       }
     },
-    "talentsString": "-203203301035012530135201351-550000052",
+    "talentsString": "-203203301035012530135221351-55000005",
     "glyphs": {
       "major1": 45785,
       "major2": 50077,

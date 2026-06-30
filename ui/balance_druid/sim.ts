@@ -131,6 +131,8 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecBalanceDruid, {
 			Presets.P3_PRESET_ALLI,
 			Presets.P4_PRESET_HORDE,
 			Presets.P4_PRESET_ALLI,
+			Presets.P5_PRESET_HORDE,
+			Presets.P5_PRESET_ALLI,
 		],
 	},
 
@@ -161,12 +163,14 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecBalanceDruid, {
 					2: Presets.P2_PRESET.gear,
 					3: Presets.P3_PRESET_ALLI.gear,
 					4: Presets.P4_PRESET_ALLI.gear,
+					5: Presets.P5_PRESET_ALLI.gear,
 				},
 				[Faction.Horde]: {
 					1: Presets.P1_PRESET.gear,
 					2: Presets.P2_PRESET.gear,
 					3: Presets.P3_PRESET_HORDE.gear,
 					4: Presets.P4_PRESET_HORDE.gear,
+					5: Presets.P5_PRESET_HORDE.gear,
 				},
 			},
 		},

@@ -142,6 +142,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecShadowPriest, {
 			Presets.P2_PRESET,
 			Presets.P3_PRESET,
 			Presets.P4_PRESET,
+			Presets.P5_PRESET,
 		],
 	},
 
@@ -178,12 +179,14 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecShadowPriest, {
 					2: Presets.P2_PRESET.gear,
 					3: Presets.P3_PRESET.gear,
 					4: Presets.P4_PRESET.gear,
+					5: Presets.P5_PRESET.gear,
 				},
 				[Faction.Horde]: {
 					1: Presets.P1_PRESET.gear,
 					2: Presets.P2_PRESET.gear,
 					3: Presets.P3_PRESET.gear,
 					4: Presets.P4_PRESET.gear,
+					5: Presets.P5_PRESET.gear,
 				},
 			},
 		},
