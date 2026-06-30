@@ -18,6 +18,7 @@ type manaBar struct {
 	currentMana           float64
 	manaCastingMetrics    *ResourceMetrics
 	manaNotCastingMetrics *ResourceMetrics
+	replenishmentMetrics  *ResourceMetrics
 	JowManaMetrics        *ResourceMetrics
 	VtManaMetrics         *ResourceMetrics
 	JowiseManaMetrics     *ResourceMetrics
@@ -55,6 +56,10 @@ func (character *Character) EnableManaBarWithModifier(modifier float64) {
 
 	character.manaCastingMetrics = character.NewManaMetrics(ActionID{OtherID: proto.OtherAction_OtherActionManaRegen, Tag: 1})
 	character.manaNotCastingMetrics = character.NewManaMetrics(ActionID{OtherID: proto.OtherAction_OtherActionManaRegen, Tag: 2})
+	// Replenishment regenerates mana via an MP5 stat dependency, which would
+	// otherwise be lumped into the generic mana tick metrics above. Track its
+	// contribution separately so users can see the mana return it provides.
+	character.replenishmentMetrics = character.NewManaMetrics(ActionID{SpellID: 57669})
 
 	character.BaseMana = character.GetBaseStats()[stats.Mana]
 	character.Unit.manaBar.unit = &character.Unit
@@ -126,6 +131,12 @@ func (mb *manaBar) doneIteration(sim *Simulation) {
 		if resourceMetrics.ActionID.SameActionIgnoreTag(ActionID{OtherID: proto.OtherAction_OtherActionManaRegen}) {
 			continue
 		}
+		if resourceMetrics.ActionID.SameActionIgnoreTag(ActionID{SpellID: 57669}) {
+			// Replenishment is passive mana regen (modeled via an MP5 stat dep),
+			// so like the generic mana ticks it shouldn't generate threat or be
+			// counted as an active mana gain.
+			continue
+		}
 		if resourceMetrics.ActionID.SameActionIgnoreTag(ActionID{SpellID: 34917}) {
 			// Vampiric Touch mana threat goes to the priest, so it's handled in the priest code.
 			continue
@@ -183,12 +194,31 @@ func (unit *Unit) UpdateManaRegenRates() {
 
 // Applies 1 'tick' of mana regen, which worth 2s of regeneration based on mp5/int/spirit/etc.
 func (unit *Unit) ManaTick(sim *Simulation) {
+	var regen float64
+	var metrics *ResourceMetrics
 	if sim.CurrentTime < unit.PseudoStats.FiveSecondRuleRefreshTime {
-		regen := unit.manaTickWhileCasting
-		unit.AddMana(sim, max(0, regen), unit.manaCastingMetrics)
+		regen = max(0, unit.manaTickWhileCasting)
+		metrics = unit.manaCastingMetrics
 	} else {
-		regen := unit.manaTickWhileNotCasting
-		unit.AddMana(sim, max(0, regen), unit.manaNotCastingMetrics)
+		regen = max(0, unit.manaTickWhileNotCasting)
+		metrics = unit.manaNotCastingMetrics
+	}
+
+	oldMana := unit.CurrentMana()
+	unit.AddMana(sim, regen, metrics)
+	gained := unit.CurrentMana() - oldMana
+
+	// Replenishment is folded into MP5 via a stat dependency, so the tick above
+	// already credited its share to the generic mana-tick metric. Reattribute that
+	// share to a dedicated metric for visibility. This only moves bookkeeping
+	// between metrics and never touches actual mana, so the sim result is identical
+	// to a single un-split tick. Replenishment grants MP5 equal to 1% of max mana,
+	// and a tick covers 2s of regen.
+	if gained > 0 && unit.ReplenishmentAura != nil && unit.ReplenishmentAura.IsActive() {
+		replGain := min(unit.MaxMana()*0.01/5.0*2.0, gained)
+		metrics.Gain -= replGain
+		metrics.ActualGain -= replGain
+		unit.replenishmentMetrics.AddEvent(replGain, replGain)
 	}
 }
 
