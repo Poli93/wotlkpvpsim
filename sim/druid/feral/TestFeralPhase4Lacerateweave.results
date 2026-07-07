@@ -104,8 +104,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-AllItems-BlessedRegaliaofUndeadCleansing"
  value: {
-  dps: 9680.41834
-  tps: 10912.54582
+  dps: 9673.58577
+  tps: 10901.40406
  }
 }
 dps_results: {
@@ -196,8 +196,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-AllItems-Deathbringer'sWill-50362"
  value: {
-  dps: 14428.0715
-  tps: 15708.34042
+  dps: 14437.95617
+  tps: 15733.86734
  }
 }
 dps_results: {
@@ -217,8 +217,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-AllItems-DislodgedForeignObject-50348"
  value: {
-  dps: 14219.29196
-  tps: 15680.96401
+  dps: 14235.59934
+  tps: 15724.00217
  }
 }
 dps_results: {
@@ -238,8 +238,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-AllItems-DreamwalkerGarb"
  value: {
-  dps: 9079.6819
-  tps: 10113.929
+  dps: 9089.66959
+  tps: 10111.09037
  }
 }
 dps_results: {
@@ -364,15 +364,15 @@ dps_results: {
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-AllItems-Gladiator'sSanctuary"
  value: {
-  dps: 10586.06243
-  tps: 11718.99901
+  dps: 10586.26509
+  tps: 11720.25255
  }
 }
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-AllItems-Gladiator'sWildhide"
  value: {
-  dps: 9067.37665
-  tps: 10024.61153
+  dps: 9080.33531
+  tps: 10096.31406
  }
 }
 dps_results: {
@@ -406,15 +406,15 @@ dps_results: {
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-AllItems-Heartpierce-49982"
  value: {
-  dps: 14715.04843
-  tps: 16012.28724
+  dps: 14724.04442
+  tps: 15995.16852
  }
 }
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-AllItems-Heartpierce-50641"
  value: {
-  dps: 14754.98517
-  tps: 16180.68907
+  dps: 14753.64229
+  tps: 16198.77072
  }
 }
 dps_results: {
@@ -490,8 +490,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-AllItems-IncisorFragment-37723"
  value: {
-  dps: 14128.38859
-  tps: 15518.04166
+  dps: 14144.67814
+  tps: 15569.05661
  }
 }
 dps_results: {
@@ -512,8 +512,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-AllItems-LasherweaveBattlegear"
  value: {
-  dps: 13241.98628
-  tps: 14673.28246
+  dps: 13263.23642
+  tps: 14692.62625
  }
 }
 dps_results: {
@@ -554,29 +554,29 @@ dps_results: {
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-AllItems-Malfurion'sBattlegear"
  value: {
-  dps: 10762.82268
-  tps: 11919.52634
+  dps: 10772.28135
+  tps: 11922.75117
  }
 }
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-AllItems-Malfurion'sRegalia"
  value: {
-  dps: 9000.54623
-  tps: 10117.91225
+  dps: 9027.84757
+  tps: 10147.20866
  }
 }
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-AllItems-MeteoriteWhetstone-37390"
  value: {
-  dps: 14248.34436
-  tps: 15529.71037
+  dps: 14244.05888
+  tps: 15508.14623
  }
 }
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-AllItems-NevermeltingIceCrystal-50259"
  value: {
-  dps: 14117.46538
-  tps: 15479.77337
+  dps: 14114.58967
+  tps: 15500.9394
  }
 }
 dps_results: {
@@ -603,8 +603,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-AllItems-NightsongGarb"
  value: {
-  dps: 8854.57778
-  tps: 9893.23315
+  dps: 8912.15125
+  tps: 9971.78808
  }
 }
 dps_results: {
@@ -771,22 +771,22 @@ dps_results: {
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-AllItems-SparkofLife-37657"
  value: {
-  dps: 13996.97386
-  tps: 15418.88496
+  dps: 14013.62953
+  tps: 15457.27755
  }
 }
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-AllItems-SphereofRedDragon'sBlood-37166"
  value: {
-  dps: 14099.40973
-  tps: 15659.92596
+  dps: 14111.98747
+  tps: 15657.68423
  }
 }
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-AllItems-StormshroudArmor"
  value: {
-  dps: 9776.0631
-  tps: 10565.66692
+  dps: 9770.95221
+  tps: 10558.62017
  }
 }
 dps_results: {
@@ -834,15 +834,15 @@ dps_results: {
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-AllItems-ThunderheartHarness"
  value: {
-  dps: 8158.27738
-  tps: 9196.09204
+  dps: 8175.55511
+  tps: 9235.39291
  }
 }
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-AllItems-ThunderheartRegalia"
  value: {
-  dps: 7342.08647
-  tps: 8183.72005
+  dps: 7346.9679
+  tps: 8187.51265
  }
 }
 dps_results: {
@@ -883,8 +883,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-AllItems-TomeofArcanePhenomena-36972"
  value: {
-  dps: 14047.56546
-  tps: 15434.24961
+  dps: 14102.46795
+  tps: 15498.11825
  }
 }
 dps_results: {
@@ -904,15 +904,15 @@ dps_results: {
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-AllItems-UndeadSlayer'sBlessedArmor"
  value: {
-  dps: 10042.71702
-  tps: 11249.34207
+  dps: 10038.37992
+  tps: 11250.02179
  }
 }
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-AllItems-Val'anyr,HammerofAncientKings-46017"
  value: {
-  dps: 9932.64265
-  tps: 10745.34569
+  dps: 9939.74941
+  tps: 10728.30818
  }
 }
 dps_results: {
@@ -925,15 +925,15 @@ dps_results: {
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-AllItems-WingedTalisman-37844"
  value: {
-  dps: 13956.2312
-  tps: 15350.44856
+  dps: 13952.31414
+  tps: 15372.16317
  }
 }
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-AllItems-WrathfulGladiator'sDragonhideGloves-51426"
  value: {
-  dps: 13856.30274
-  tps: 15363.49937
+  dps: 13863.70227
+  tps: 15344.08497
  }
 }
 dps_results: {
@@ -946,8 +946,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-Average-Default"
  value: {
-  dps: 14557.38669
-  tps: 15989.19914
+  dps: 14573.25173
+  tps: 16005.88356
  }
 }
 dps_results: {
@@ -981,28 +981,28 @@ dps_results: {
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-Settings-Tauren-p4-Lacerateweave-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 8569.56327
-  tps: 7728.99281
+  dps: 8584.38301
+  tps: 7754.24149
  }
 }
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-Settings-Tauren-p4-Lacerateweave-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 8569.56327
-  tps: 7650.06365
+  dps: 8584.38301
+  tps: 7675.29649
  }
 }
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-Settings-Tauren-p4-Lacerateweave-default-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 9800.07848
-  tps: 9324.71847
+  dps: 9796.24257
+  tps: 9347.57104
  }
 }
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-SwitchInFrontOfTarget-Default"
  value: {
-  dps: 11959.08451
-  tps: 13306.52649
+  dps: 11980.4041
+  tps: 13340.74445
  }
 }

@@ -116,7 +116,7 @@ func (cat *FeralDruid) checkReplaceMaul(sim *core.Simulation, mhSwingSpell *core
 	// reserve Rage for it even when shiftNext says we'd otherwise leave Bear.
 	// Otherwise a Maul here can drain the Rage needed to save the stack.
 	lacerateUrgent := isLacerateWeaving && lacerateDot != nil && lacerateDot.IsActive() &&
-		(lacerateDot.RemainingDuration(sim) < 3*time.Second+2*cat.latency) &&
+		(lacerateDot.RemainingDuration(sim) < gcdTimeToRdy+3*time.Second+2*cat.latency) &&
 		(lacerateDot.RemainingDuration(sim) < sim.GetRemainingDuration())
 
 	if lacerateUrgent {
