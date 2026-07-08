@@ -259,6 +259,13 @@ func (wa *WeaponAttack) setWeapon(weapon Weapon) {
 
 // inlineable stub for swing
 func (wa *WeaponAttack) trySwing(sim *Simulation) time.Duration {
+	// No weapon in this slot (zero base swing speed) means a zero swing duration.
+	// Auto-swinging it would reschedule at the current instant forever and stall
+	// advanceWeaponAttacks in an infinite loop, so skip it entirely. This happens
+	// e.g. for a hunter with no ranged weapon equipped.
+	if wa.curSwingDuration <= 0 {
+		return NeverExpires
+	}
 	if sim.CurrentTime < wa.swingAt {
 		return wa.swingAt
 	}

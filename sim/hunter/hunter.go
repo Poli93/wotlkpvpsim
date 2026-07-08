@@ -157,7 +157,7 @@ func (hunter *Hunter) Initialize() {
 	}
 }
 
-func (hunter *Hunter) Reset(_ *core.Simulation) {
+func (hunter *Hunter) Reset(sim *core.Simulation) {
 	hunter.mayMoveAt = 0
 	hunter.meleeWeavePaused = false
 	hunter.DistanceFromTarget = hunter.rangedDistance
@@ -168,6 +168,16 @@ func (hunter *Hunter) Reset(_ *core.Simulation) {
 	// hunter.AutoAttacks.AutoSwingRanged = true
 	hunter.curQueueAura = nil
 	hunter.curQueuedAutoSpell = nil
+
+	// Seed the FIRST melee swing with the walk-in reaction delay. The melee timer
+	// starts at swingAt=0, so without this the opening melee would land at t=0
+	// together with the opening shot; the player actually has to run into melee
+	// range first. AutoAttacks.reset already set swingAt=0 and startPull (which
+	// schedules the swing) runs after this, so bumping swingAt here offsets the
+	// first swing to t=reaction. Later swings get the delay via applyMeleeWeaveDelay.
+	if hunter.AutoAttacks.AutoSwingMelee && hunter.WeaveReactionTime > 0 {
+		hunter.AutoAttacks.DelayMeleeBy(sim, hunter.WeaveReactionTime)
+	}
 }
 
 func NewHunter(character *core.Character, options *proto.Player) *Hunter {
@@ -233,8 +243,10 @@ func NewHunter(character *core.Character, options *proto.Player) *Hunter {
 			spell.BonusWeaponDamage()
 
 		spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMeleeWhite)
-		//hunter.AutoAttacks.DelayRangedUntil(sim, hunter.WeaveReactionTime)
-		hunter.AutoAttacks.DelayRangedUntil(sim, 50*time.Millisecond)
+		// Independent timers: a melee swing must NOT touch the ranged timer. Instead,
+		// push the NEXT melee swing back by the reaction time, so melee swings end up
+		// spaced by weaponSpeed + reaction (matching logged meleeweave behaviour).
+		hunter.applyMeleeWeaveDelay(sim)
 	}
 	hunter.AutoAttacks.OHConfig().ExtraCastCondition = func(sim *core.Simulation, target *core.Unit) bool {
 		return hunter.DistanceFromTarget <= 5
@@ -244,7 +256,8 @@ func NewHunter(character *core.Character, options *proto.Player) *Hunter {
 			hunter.AmmoDamageBonus +
 			spell.BonusWeaponDamage()
 		spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeRangedHitAndCrit)
-		hunter.AutoAttacks.DelayMeleeBy(sim, hunter.WeaveReactionTime)
+		// Independent timers: a ranged shot landing must NOT delay the melee swing.
+		// Ranged fires on its clean cooldown (observed ~0 added delay between shots).
 	}
 
 	hunter.pet = hunter.NewHunterPet()
@@ -257,6 +270,19 @@ func NewHunter(character *core.Character, options *proto.Player) *Hunter {
 	hunter.AddStatDependency(stats.Agility, stats.MeleeCrit, core.CritPerAgiMaxLevel[character.Class]*core.CritRatingPerCritChance)
 
 	return hunter
+}
+
+// applyMeleeWeaveDelay pushes the next melee auto swing back by the player's
+// configured reaction time. Called every time a melee swing lands (white swing
+// or Raptor Strike replacement), so that consecutive melee swings are spaced by
+// weaponSpeed + reaction time. This is the "meleeweaving" lag: the ranged timer
+// is never touched (Auto Shot fires on its clean cooldown), only melee carries
+// the human reaction delay. Adding it once per landed swing means it does not
+// compound across the many ranged events that happen between two melee swings.
+func (hunter *Hunter) applyMeleeWeaveDelay(sim *core.Simulation) {
+	if hunter.WeaveReactionTime > 0 {
+		hunter.AutoAttacks.DelayMeleeBy(sim, hunter.WeaveReactionTime)
+	}
 }
 
 func (hunter *Hunter) SwitchToMelee(sim *core.Simulation) {
@@ -298,9 +324,10 @@ func (hunter *Hunter) SwitchToRanged(sim *core.Simulation) {
 	hunter.DistanceFromTarget = hunter.rangedDistance
 
 	// 3. Restart the swing timer for Auto Shot.
+	// Ranged is not delayed by the weave reaction time: switching back to ranged
+	// lets Auto Shot resume on its clean cooldown. The reaction delay only ever
+	// applies to weaving melee in (SwitchToMelee / steady-shot resume).
 	hunter.AutoAttacks.EnableAutoSwing(sim)
-
-	hunter.AutoAttacks.DelayRangedUntil(sim, sim.CurrentTime+hunter.WeaveReactionTime)
 }
 
 // Agent is a generic way to access underlying hunter on any of the agents.

@@ -46,6 +46,10 @@ func (hunter *Hunter) registerRaptorStrikeSpell() {
 			}
 			hunter.RaptorStrike.CD.Use(sim)
 
+			// Raptor Strike replaces a melee white swing, so it lands in place of one
+			// and must apply the same meleeweave reaction delay to the next swing.
+			hunter.applyMeleeWeaveDelay(sim)
+
 			if hunter.DistanceFromTarget <= 5 {
 				hunter.SwitchToRanged(sim) // TEST
 			}
