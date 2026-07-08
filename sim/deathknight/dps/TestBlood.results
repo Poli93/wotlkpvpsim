@@ -208,13 +208,6 @@ dps_results: {
  }
 }
 dps_results: {
- key: "TestBlood-AllItems-DeadlyGladiator'sSigilofStrife-42620"
- value: {
-  dps: 10499.26757
-  tps: 5183.78585
- }
-}
-dps_results: {
  key: "TestBlood-AllItems-DeathKnight'sAnguish-38212"
  value: {
   dps: 10279.3639
@@ -362,13 +355,6 @@ dps_results: {
  }
 }
 dps_results: {
- key: "TestBlood-AllItems-FuriousGladiator'sSigilofStrife-42621"
- value: {
-  dps: 10502.91008
-  tps: 5185.48934
- }
-}
-dps_results: {
  key: "TestBlood-AllItems-FuryoftheFiveFlights-40431"
  value: {
   dps: 10405.11143
@@ -401,13 +387,6 @@ dps_results: {
  value: {
   dps: 10478.55815
   tps: 5244.42
- }
-}
-dps_results: {
- key: "TestBlood-AllItems-HatefulGladiator'sSigilofStrife-42619"
- value: {
-  dps: 10488.86841
-  tps: 5179.80527
  }
 }
 dps_results: {
@@ -580,13 +559,6 @@ dps_results: {
  }
 }
 dps_results: {
- key: "TestBlood-AllItems-RelentlessGladiator'sSigilofStrife-42622"
- value: {
-  dps: 10507.15967
-  tps: 5187.47675
- }
-}
-dps_results: {
  key: "TestBlood-AllItems-RevitalizingSkyflareDiamond"
  value: {
   dps: 10654.9668
@@ -598,13 +570,6 @@ dps_results: {
  value: {
   dps: 10174.87595
   tps: 5075.88535
- }
-}
-dps_results: {
- key: "TestBlood-AllItems-SavageGladiator'sSigilofStrife-42618"
- value: {
-  dps: 10487.98388
-  tps: 5179.29166
  }
 }
 dps_results: {
@@ -654,48 +619,6 @@ dps_results: {
  value: {
   dps: 10174.87595
   tps: 5075.88535
- }
-}
-dps_results: {
- key: "TestBlood-AllItems-SigilofDeflection-45144"
- value: {
-  dps: 10481.05503
-  tps: 5175.26837
- }
-}
-dps_results: {
- key: "TestBlood-AllItems-SigilofHauntedDreams-40715"
- value: {
-  dps: 10522.66425
-  tps: 5195.16559
- }
-}
-dps_results: {
- key: "TestBlood-AllItems-SigilofInsolence-47672"
- value: {
-  dps: 10481.05503
-  tps: 5175.26837
- }
-}
-dps_results: {
- key: "TestBlood-AllItems-SigiloftheBoneGryphon-50462"
- value: {
-  dps: 10481.05503
-  tps: 5175.26837
- }
-}
-dps_results: {
- key: "TestBlood-AllItems-SigiloftheHangedMan-50459"
- value: {
-  dps: 10848.07533
-  tps: 5366.50851
- }
-}
-dps_results: {
- key: "TestBlood-AllItems-SigiloftheUnfalteringKnight-40714"
- value: {
-  dps: 10481.05503
-  tps: 5175.26837
  }
 }
 dps_results: {
@@ -892,13 +815,6 @@ dps_results: {
  value: {
   dps: 10015.55262
   tps: 5109.74936
- }
-}
-dps_results: {
- key: "TestBlood-AllItems-WrathfulGladiator'sSigilofStrife-51417"
- value: {
-  dps: 10512.01635
-  tps: 5189.74808
  }
 }
 dps_results: {
