@@ -149,6 +149,10 @@ func (hunter *Hunter) Initialize() {
 	hunter.registerKillCommandCD()
 	hunter.registerRapidFireCD()
 
+	// Wire the meleeweave threshold-hold + walk-in delays onto the range-required
+	// shots (must run after they're all registered).
+	hunter.applyMeleeWeaveToSpecials()
+
 	if hunter.Options.UseHuntersMark {
 		hunter.RegisterPrepullAction(0, func(sim *core.Simulation) {
 			huntersMarkAura := core.HuntersMarkAura(hunter.CurrentTarget, hunter.Talents.ImprovedHuntersMark, hunter.HasMajorGlyph(proto.HunterMajorGlyph_GlyphOfHuntersMark))
@@ -280,8 +284,74 @@ func NewHunter(character *core.Character, options *proto.Player) *Hunter {
 // the human reaction delay. Adding it once per landed swing means it does not
 // compound across the many ranged events that happen between two melee swings.
 func (hunter *Hunter) applyMeleeWeaveDelay(sim *core.Simulation) {
-	if hunter.WeaveReactionTime > 0 {
-		hunter.AutoAttacks.DelayMeleeBy(sim, hunter.WeaveReactionTime)
+	if hunter.WeaveReactionTime <= 0 {
+		return
+	}
+	// Per-swing spacing: the next melee is weaponSpeed + reaction after this one.
+	hunter.AutoAttacks.DelayMeleeBy(sim, hunter.WeaveReactionTime)
+	// Walk-out: after a melee the player has to step back to range, so the next
+	// ranged special can't fire until reaction later. Push the GCD (only ever later,
+	// so it never shortens an in-progress GCD) — SetGCDTimer/WaitUntil schedules a
+	// precise rotation wake at that time instead of the coarse 50ms poll.
+	if readyAt := sim.CurrentTime + hunter.WeaveReactionTime; readyAt > hunter.GCD.ReadyAt() {
+		hunter.WaitUntil(sim, readyAt)
+	}
+}
+
+// holdForMeleeWeave reports whether a melee auto is imminent enough (within the weave
+// reaction time) that the player would weave it in BEFORE casting a ranged special.
+// Used as an extra cast condition on range-required shots: when true the shot is held
+// so the melee slots in first, rather than the shot shoving the melee past it (which
+// would cost far more than delaying the shot). The threshold IS the melee reaction
+// time, so it scales with the hunter's TimeToMeleeWeaveMs setting.
+func (hunter *Hunter) holdForMeleeWeave(sim *core.Simulation) bool {
+	if hunter.WeaveReactionTime <= 0 || !hunter.AutoAttacks.AutoSwingMelee {
+		return false
+	}
+	untilAuto := hunter.AutoAttacks.NextAttackAt() - sim.CurrentTime
+	return untilAuto >= 0 && untilAuto <= hunter.WeaveReactionTime
+}
+
+// applyMeleeWeaveFloor floors the next melee swing to now+reaction, modelling the
+// player stepping back into melee range after a ranged special ("walk-in"). Max-based
+// (adds only the shortfall), so a swing already scheduled later is untouched and it
+// never compounds.
+func (hunter *Hunter) applyMeleeWeaveFloor(sim *core.Simulation) {
+	if hunter.WeaveReactionTime <= 0 || !hunter.AutoAttacks.AutoSwingMelee {
+		return
+	}
+	if shortfall := sim.CurrentTime + hunter.WeaveReactionTime - hunter.AutoAttacks.NextAttackAt(); shortfall > 0 {
+		hunter.AutoAttacks.DelayMeleeBy(sim, shortfall)
+	}
+}
+
+// applyMeleeWeaveToSpecials wires the meleeweave delays onto every range-required shot:
+// a threshold-hold before the cast (weave an imminent melee first) and a walk-in floor
+// after it. Done centrally by wrapping ExtraCastCondition/ApplyEffects so the 11 spell
+// files stay untouched. Excludes melee (Raptor Strike), Kill Command, and Silencing
+// Shot (macro'd with other abilities — would double-dip the delay).
+func (hunter *Hunter) applyMeleeWeaveToSpecials() {
+	for _, spell := range []*core.Spell{
+		hunter.AimedShot, hunter.ArcaneShot, hunter.BlackArrow, hunter.ChimeraShot,
+		hunter.ExplosiveShotR4, hunter.ExplosiveShotR3, hunter.KillShot, hunter.MultiShot,
+		hunter.ScorpidSting, hunter.SerpentSting, hunter.ScatterShot, hunter.SteadyShot,
+		hunter.Volley,
+	} {
+		if spell == nil {
+			continue
+		}
+		prevCond := spell.ExtraCastCondition
+		spell.ExtraCastCondition = func(sim *core.Simulation, target *core.Unit) bool {
+			if hunter.holdForMeleeWeave(sim) {
+				return false
+			}
+			return prevCond == nil || prevCond(sim, target)
+		}
+		prevEffects := spell.ApplyEffects
+		spell.ApplyEffects = func(sim *core.Simulation, target *core.Unit, s *core.Spell) {
+			prevEffects(sim, target, s)
+			hunter.applyMeleeWeaveFloor(sim)
+		}
 	}
 }
 
