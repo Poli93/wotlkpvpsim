@@ -98,14 +98,16 @@ func (hunter *Hunter) registerSteadyShotSpell() {
 			if hunter.meleeWeavePaused {
 				hunter.meleeWeavePaused = false
 				hunter.AutoAttacks.EnableMeleeSwing(sim)
-				// If the melee swing came due *during* the cast, EnableMeleeSwing would
-				// fire it instantly at cast-end. Model the player's reaction time to
-				// weave it back in instead. Gated on the swing being pending right now
-				// (NextAttackAt <= CurrentTime), so a swing still counting down on its
-				// own timer isn't delayed and this doesn't compound with the per-swing
-				// delay applied in applyMeleeWeaveDelay.
-				if hunter.WeaveReactionTime > 0 && hunter.AutoAttacks.NextAttackAt() <= sim.CurrentTime {
-					hunter.AutoAttacks.DelayMeleeBy(sim, hunter.WeaveReactionTime)
+				// The player has to react and step in to weave a melee after finishing a
+				// cast, so NO melee auto (nor a Raptor Strike, which replaces it) may land
+				// within the weave reaction time of the cast ending. Floor the next swing
+				// to now+reaction. This adds only the shortfall (a max, not a fixed +delay):
+				// a swing already scheduled beyond now+reaction is left alone, and it never
+				// compounds with the per-swing delay in applyMeleeWeaveDelay.
+				if hunter.WeaveReactionTime > 0 {
+					if shortfall := sim.CurrentTime + hunter.WeaveReactionTime - hunter.AutoAttacks.NextAttackAt(); shortfall > 0 {
+						hunter.AutoAttacks.DelayMeleeBy(sim, shortfall)
+					}
 				}
 			}
 
