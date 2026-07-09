@@ -220,7 +220,10 @@ func JudgementOfWisdomAura(target *Unit) *Aura {
 			}
 
 			if spell.ProcMask.Matches(ProcMaskWhiteHit | ProcMaskRanged) {
-				// Apparently ranged/melee can still proc on miss
+				// On Warmane JoW does not proc on misses, so require the attack to land.
+				if !result.Landed() {
+					return
+				}
 				// changed to 12 PPM to fit Warmane instead of 15 PPM
 				if !unit.AutoAttacks.PPMProc(sim, 12, ProcMaskWhiteHit|ProcMaskRanged, "jow", spell) {
 					return

@@ -1,6 +1,6 @@
 import {BooleanPicker} from '../components/boolean_picker.js';
 import {EnumPicker} from '../components/enum_picker.js';
-import {ItemSlot, UnitReference} from '../proto/common.js';
+import {IndividualBuffs, ItemSlot, UnitReference} from '../proto/common.js';
 import {Player} from '../player.js';
 import {Sim} from '../sim.js';
 import {EventID} from '../typed_event.js';
@@ -138,6 +138,23 @@ export const nibelungAverageCasts =  {
 	},
 	showWhen: (player: Player<any>) => [49992, 50648].includes(player.getEquippedItem(ItemSlot.ItemSlotMainHand)?.id || 0)
 }
+
+export const ReplenishmentUptime = {
+	type: 'number' as const,
+	label: 'Replenishment % Uptime',
+	labelTooltip: 'Percent of the fight this player actually receives Replenishment. In a raid environment it only covers the 10 lowest-mana users',
+	changedEvent: (player: Player<any>) => player.buffsChangeEmitter,
+	getValue: (player: Player<any>) => {
+		const v = player.getBuffs().replenishmentUptime;
+		// 0 (unset) is treated as 100% by the sim; show it as 100 in the UI.
+		return v <= 0 ? 100 : Math.round(v * 100);
+	},
+	setValue: (eventID: EventID, player: Player<any>, newValue: number) => {
+		const buffs = player.getBuffs();
+		buffs.replenishmentUptime = Math.max(0, Math.min(newValue, 100)) / 100;
+		player.setBuffs(eventID, buffs);
+	},
+};
 
 export const TankAssignment = {
 	type: 'enum' as const,

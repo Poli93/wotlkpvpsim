@@ -540,6 +540,12 @@ message IndividualBuffs {
 	bool judgements_of_the_wise = 16;
 	bool improved_soul_leech = 17;
 	bool enduring_winter = 18;
+	// Fraction of the fight the player actually receives Replenishment (0.0-1.0).
+	// In a real raid, Replenishment only covers the 10 lowest-mana members, so
+	// low-mana specs (e.g. hunters) get well under 100% uptime and can go OOM.
+	// Individual sims can't model the bottom-10 sort, so this scales the effective
+	// Replenishment mana. 0 (unset) is treated as 1.0 (100%) to preserve old behavior.
+	double replenishment_uptime = 27;
 
 	bool focus_magic = 22;
 }
