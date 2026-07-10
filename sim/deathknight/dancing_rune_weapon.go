@@ -120,21 +120,9 @@ func (dk *Deathknight) DrwWeaponDamage(sim *core.Simulation, spell *core.Spell) 
 }
 
 func (dk *Deathknight) NewRuneWeapon() *RuneWeaponPet {
-	// Remove any hit that would be given by NocS as it does not translate to pets
-	var nocsHit float64
-	if dk.nervesOfColdSteelActive() {
-		nocsHit = float64(dk.Talents.NervesOfColdSteel) * core.MeleeHitRatingPerHitChance
-	}
-	if dk.HasDraeneiHitAura {
-		nocsHit += 1 * core.MeleeHitRatingPerHitChance
-	}
-
 	runeWeapon := &RuneWeaponPet{
 		Pet: core.NewPet("Rune Weapon", &dk.Character, stats.Stats{
-			stats.Stamina:   100,
-			stats.MeleeHit:  -nocsHit,
-			stats.SpellHit:  -nocsHit * PetSpellHitScale,
-			stats.Expertise: -nocsHit * PetExpertiseScale,
+			stats.Stamina: 100,
 		}, func(ownerStats stats.Stats) stats.Stats {
 			return stats.Stats{
 				stats.AttackPower: ownerStats[stats.AttackPower],

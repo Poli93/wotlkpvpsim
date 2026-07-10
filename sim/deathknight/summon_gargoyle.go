@@ -79,19 +79,9 @@ type GargoylePet struct {
 }
 
 func (dk *Deathknight) NewGargoyle() *GargoylePet {
-	// Remove any hit that would be given by NocS as it does not translate to pets
-	var nocsHit float64
-	if dk.nervesOfColdSteelActive() {
-		nocsHit = float64(dk.Talents.NervesOfColdSteel) * core.MeleeHitRatingPerHitChance
-	}
-	if dk.HasDraeneiHitAura {
-		nocsHit += 1 * core.MeleeHitRatingPerHitChance
-	}
-
 	gargoyle := &GargoylePet{
 		Pet: core.NewPet("Gargoyle", &dk.Character, stats.Stats{
-			stats.Stamina:  1000,
-			stats.SpellHit: -nocsHit * PetSpellHitScale,
+			stats.Stamina: 1000,
 		}, func(ownerStats stats.Stats) stats.Stats {
 			return stats.Stats{
 				stats.AttackPower: ownerStats[stats.AttackPower],

@@ -21,24 +21,6 @@ type GhoulPet struct {
 }
 
 func (dk *Deathknight) NewArmyGhoulPet(_ int) *GhoulPet {
-	// Remove any hit that would be given by NocS as it does not translate to pets
-	// reverted to 3.3.5 (Idan) -- hackfix meantime
-	/*
-		var nocsHit float64
-		if dk.nervesOfColdSteelActive() {
-			nocsHit = float64(dk.Talents.NervesOfColdSteel) * core.MeleeHitRatingPerHitChance
-		}
-		if dk.HasDraeneiHitAura {
-			nocsHit += 1 * core.MeleeHitRatingPerHitChance
-		} */
-	nocsHit := 0.0
-	if dk.nervesOfColdSteelActive() {
-		nocsHit = float64(dk.Talents.NervesOfColdSteel)
-	}
-	if dk.HasDraeneiHitAura {
-		nocsHit += 1
-	}
-
 	armyGhoulPetBaseStats := stats.Stats{
 		stats.Stamina:     159,
 		stats.Agility:     22,
@@ -51,9 +33,6 @@ func (dk *Deathknight) NewArmyGhoulPet(_ int) *GhoulPet {
 		// crit but is a better middle-ground for raid gear, where no one sits at 5%.
 		// Replace with the real scaling model once the crit sweep is done.
 		stats.MeleeCrit: 9.98 * core.CritRatingPerCritChance,
-
-		stats.MeleeHit:  -nocsHit * core.MeleeHitRatingPerHitChance,
-		stats.Expertise: -nocsHit * PetExpertiseScale * core.ExpertisePerQuarterPercentReduction,
 	}
 
 	ghoulPet := &GhoulPet{
@@ -94,22 +73,10 @@ func (dk *Deathknight) NewArmyGhoulPet(_ int) *GhoulPet {
 }
 
 func (dk *Deathknight) NewGhoulPet(permanent bool) *GhoulPet {
-	// Remove any hit that would be given by NocS as it does not translate to pets
-	var nocsHit float64
-	if dk.nervesOfColdSteelActive() {
-		nocsHit = float64(dk.Talents.NervesOfColdSteel) * core.MeleeHitRatingPerHitChance
-	}
-	if dk.HasDraeneiHitAura {
-		nocsHit += 1 * core.MeleeHitRatingPerHitChance
-	}
-
 	ghoulPetBaseStats := stats.Stats{
 		stats.Agility:     856,
 		stats.Strength:    331,
 		stats.AttackPower: -20,
-
-		stats.MeleeHit:  -nocsHit,
-		stats.Expertise: -nocsHit * PetExpertiseScale,
 	}
 
 	ghoulPet := &GhoulPet{
