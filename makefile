@@ -178,10 +178,12 @@ else
 	./wowsimwotlk --usefs=true --launch=false --host=":3333"
 endif
 
-wowsimwotlk-windows.exe: wowsimwotlk spec-report-presets
+wowsimwotlk-windows.exe: wowsimwotlk
+# wowsimwotlk-windows.exe: wowsimwotlk spec-report-presets
 # spec-report-presets regenerates the embedded specreport chart from the UI presets in
 # sim/specreport_presets/ on every release, so it's never stale. NOTE: it runs the preset sims (adds a
 # bit of build time) and the chart shows ONLY the presets present in that folder.
+
 # go build only considers syso files when invoked without specifying .go files: https://github.com/golang/go/issues/16090
 	cp ./assets/favicon_io/icon-windows_amd64.syso ./sim/web/icon-windows_amd64.syso
 	cd ./sim/web/ && GOOS=windows GOARCH=amd64 GOAMD64=v2 go build -o wowsimwotlk-windows.exe -ldflags="-X 'main.Version=$(VERSION)' -s -w"

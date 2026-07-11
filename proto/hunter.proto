@@ -264,6 +264,29 @@ message Hunter {
 		double time_to_trap_weave_ms = 8;
 		double time_to_melee_weave_ms = 9;
 
+		// While meleeweaving, controls whether a ranged shot is held back to let an
+		// imminent melee land first. Only applies in melee range with a non-zero melee
+		// weave time; ranged hunters are unaffected.
+		enum MeleeWeaveShotPriority {
+			// Hold a shot for any imminent melee (auto attack or Raptor Strike).
+			WeaveAllMelee = 0;
+			// Hold a shot only for an imminent queued Raptor Strike; plain autos get
+			// pushed past the shot instead.
+			WeaveRaptorOnly = 1;
+			// Never hold a shot for an upcoming melee. Melee still weaves around shots
+			// (it just can't land within the reaction window of one).
+			ShotsFirst = 2;
+		}
+		MeleeWeaveShotPriority melee_weave_shot_priority = 10;
+
+		// How far ahead a melee swing must be, in milliseconds, for a ranged ability to
+		// be held back to weave it in. This is a decision/look-ahead window (how much GCD
+		// delay is worth catching a swing), NOT a reaction time -- waiting costs no
+		// latency, you just don't press the button. Set to 0 to fall back to
+		// time_to_melee_weave_ms. Does not affect the walk-in/walk-out delays, which
+		// always use time_to_melee_weave_ms.
+		double melee_weave_hold_threshold_ms = 11;
+
 		bool use_hunters_mark = 5;
 	}
 	Options options = 3;

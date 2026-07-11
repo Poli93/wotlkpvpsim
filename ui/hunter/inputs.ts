@@ -10,6 +10,7 @@ import {
 	Hunter_Rotation_RotationType as RotationType,
 	Hunter_Rotation_StingType as StingType,
 	Hunter_Options_Ammo as Ammo,
+	Hunter_Options_MeleeWeaveShotPriority as MeleeWeaveShotPriority,
 } from '../core/proto/hunter.js';
 
 // Configuration for spec-specific UI elements on the settings tab.
@@ -64,6 +65,33 @@ export const TimeToMeleeWeaveMs = InputHelpers.makeSpecOptionsNumberInput<Spec.S
 	label: 'Melee Weave Time',
 	labelTooltip: 'Amount of time for Melee Weaving, in milliseconds, between when you start moving towards the boss and when you engage your melee autos.',
 });
+
+export const MeleeWeaveShotPriorityInput = InputHelpers.makeSpecOptionsEnumInput<Spec.SpecHunter, MeleeWeaveShotPriority>({
+	fieldName: 'meleeWeaveShotPriority',
+	label: 'Melee Weave Ability Priority',
+	labelTooltip:
+		'While melee weaving, prioritize what is held back to let an imminent melee attack land first.' +
+		'<br><br><b>Prio all melee:</b> hold a shot for any imminent melee (auto attack or Raptor Strike).' +
+		'<br><b>Prio Raptor Strike only:</b> hold a shot only for a Raptor Strike' +
+		'<br><b>Prio Shots first:</b> never hold a shot for an upcoming melee. (Melee still weaves around shots.)' +
+		'<br><br>("Imminent" = if the next melee swing is due within your Melee Weave Hold Threshold.)' +
+		'<br><br>Only applies in melee range with a non-zero Melee Weave Time. (Ranged hunters are unaffected)',
+	values: [
+		{ name: 'Prio all melee', value: MeleeWeaveShotPriority.WeaveAllMelee },
+		{ name: 'Prio Raptor Strike only', value: MeleeWeaveShotPriority.WeaveRaptorOnly },
+		{ name: 'Prio Shots first (never hold)', value: MeleeWeaveShotPriority.ShotsFirst },
+	],
+});
+
+export const MeleeWeaveHoldThresholdMs = InputHelpers.makeSpecOptionsNumberInput<Spec.SpecHunter>({
+	fieldName: 'meleeWeaveHoldThresholdMs',
+	label: 'Melee Weave Hold Threshold',
+	labelTooltip:
+		'How close an incoming melee swing must be, in milliseconds, for a shot-based ability to be held back to weave it in.' +
+		'<br><br>This is a look-ahead window (how much GCD delay is worth catching a swing), <b>not</b> a reaction time.' +
+		'<br><br>Set to <b>0</b> to use your Melee Weave Time.' +
+		'<br><br>(Value in milliseconds, a 0.25s window = <b>250</b>.',
+}); 
 
 export const HunterRotationConfig = {
 	inputs: [

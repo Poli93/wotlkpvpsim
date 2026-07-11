@@ -87,8 +87,14 @@ type Hunter struct {
 	ScorpidStingAuras         core.AuraArray
 	TalonOfAlarAura           *core.Aura
 
-	rangedDistance    float64
+	rangedDistance float64
+	// Execution cost of stepping in/out of melee (reaction + latency + movement).
+	// Drives the per-swing spacing and the walk-in/walk-out delays.
 	WeaveReactionTime time.Duration
+	// Look-ahead window: how close an incoming melee must be for a ranged ability to
+	// be held back to weave it in. This is a decision threshold ("is stalling the GCD
+	// worth catching this swing"), not a reaction time. Defaults to WeaveReactionTime.
+	WeaveHoldThreshold time.Duration
 }
 
 func (hunter *Hunter) GetCharacter() *core.Character {
@@ -194,6 +200,12 @@ func NewHunter(character *core.Character, options *proto.Player) *Hunter {
 	}
 	hunter.rangedDistance = character.DistanceFromTarget
 	hunter.WeaveReactionTime = time.Duration(hunter.Options.TimeToMeleeWeaveMs) * time.Millisecond
+	// 0 means "unset": fall back to the reaction time, so behaviour is unchanged unless
+	// a user deliberately decouples the look-ahead window from the step-in/out cost.
+	hunter.WeaveHoldThreshold = time.Duration(hunter.Options.MeleeWeaveHoldThresholdMs) * time.Millisecond
+	if hunter.WeaveHoldThreshold <= 0 {
+		hunter.WeaveHoldThreshold = hunter.WeaveReactionTime
+	}
 	core.FillTalentsProto(hunter.Talents.ProtoReflect(), options.TalentsString, TalentTreeSizes)
 	hunter.EnableManaBar()
 
@@ -298,18 +310,36 @@ func (hunter *Hunter) applyMeleeWeaveDelay(sim *core.Simulation) {
 	}
 }
 
-// holdForMeleeWeave reports whether a melee auto is imminent enough (within the weave
-// reaction time) that the player would weave it in BEFORE casting a ranged special.
-// Used as an extra cast condition on range-required shots: when true the shot is held
-// so the melee slots in first, rather than the shot shoving the melee past it (which
-// would cost far more than delaying the shot). The threshold IS the melee reaction
-// time, so it scales with the hunter's TimeToMeleeWeaveMs setting.
+// holdForMeleeWeave reports whether a melee is imminent enough (within WeaveHoldThreshold)
+// that the player would weave it in BEFORE casting a ranged special. Used as an extra cast
+// condition on range-required shots: when true the shot is held so the melee slots in
+// first, rather than the shot shoving the melee past it.
+//
+// The threshold is a look-ahead/decision window, deliberately separate from the
+// reaction+latency execution cost (WeaveReactionTime) — waiting for a swing costs no
+// latency, you just don't press the button. It defaults to WeaveReactionTime.
+//
+// Which melee events are worth holding a shot for is configurable, so the community
+// can test whether delaying a big shot for a low-value white swing is actually a gain:
+//   - WeaveAllMelee (default): hold for any imminent melee (auto or Raptor).
+//   - WeaveRaptorOnly: hold only for an imminent queued Raptor Strike.
+//   - ShotsFirst: never hold; melee still weaves around shots via the walk-out/floor.
 func (hunter *Hunter) holdForMeleeWeave(sim *core.Simulation) bool {
 	if hunter.WeaveReactionTime <= 0 || !hunter.AutoAttacks.AutoSwingMelee {
 		return false
 	}
+	switch hunter.Options.MeleeWeaveShotPriority {
+	case proto.Hunter_Options_ShotsFirst:
+		return false
+	case proto.Hunter_Options_WeaveRaptorOnly:
+		// Only a queued Raptor Strike is worth holding a shot for; a plain auto gets
+		// pushed past the shot instead. IsActive() is nil-safe.
+		if !hunter.curQueueAura.IsActive() {
+			return false
+		}
+	}
 	untilAuto := hunter.AutoAttacks.NextAttackAt() - sim.CurrentTime
-	return untilAuto >= 0 && untilAuto <= hunter.WeaveReactionTime
+	return untilAuto >= 0 && untilAuto <= hunter.WeaveHoldThreshold
 }
 
 // applyMeleeWeaveFloor floors the next melee swing to now+reaction, modelling the
