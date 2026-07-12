@@ -17,6 +17,7 @@ import (
 	"github.com/wowsims/wotlk/sim/core"
 	"github.com/wowsims/wotlk/sim/core/proto"
 	"google.golang.org/protobuf/encoding/protojson"
+	"google.golang.org/protobuf/reflect/protoreflect"
 )
 
 var (
@@ -28,6 +29,7 @@ var (
 	srState        string
 	srBuildPresets string
 	srSource       string
+	srBuffDelta    string
 )
 
 var specReportCmd = &cobra.Command{
@@ -48,9 +50,19 @@ func init() {
 	specReportCmd.Flags().StringVar(&srPhase, "phase", "all", "content phase to show: all | 1 | 2 | 3 | 4 | 5")
 	specReportCmd.Flags().StringVar(&srState, "state", "all", "which spec chart(s) to show: all | sustain | burst")
 	specReportCmd.Flags().StringVar(&srSource, "source", "presets", "which embedded data to show: presets (UI presets) | tests (test-suite profiles)")
+	specReportCmd.Flags().StringVar(&srBuffDelta, "buff-delta", "", "compare DPS with vs without a single buff across every preset in --build-presets <dir>. Value is the buff's proto JSON field name from IndividualBuffs/RaidBuffs/PartyBuffs, e.g. unholyFrenzy")
 }
 
 func specReportMain(cmd *cobra.Command, args []string) {
+	// Compare DPS with a buff forced off vs forced on, across every preset. Exits after printing.
+	if srBuffDelta != "" {
+		if srBuildPresets == "" {
+			log.Fatalf("--buff-delta requires --build-presets <dir> pointing at the preset JSONs to run (e.g. sim/specreport_presets)")
+		}
+		buildBuffDeltaReport(srBuildPresets, srBuffDelta)
+		return
+	}
+
 	// Build-time helper: run the UI-preset JSONs and write their profiles, then exit.
 	if srBuildPresets != "" {
 		if srMergeOut == "" {
@@ -297,6 +309,167 @@ func buildFromPresets(dir, outPath string) {
 		log.Fatalf("failed to write %q: %v", outPath, err)
 	}
 	fmt.Printf("built %d preset profiles into %s\n", len(profiles), outPath)
+}
+
+// buffTarget locates which sub-message of IndividualSimSettings (a player's individual buffs,
+// the raid buffs, or the party buffs) declares a given buff field, resolved once against the
+// proto descriptors so every preset can reuse the same lookup.
+type buffTarget struct {
+	container string // "player buffs" | "raid buffs" | "party buffs", used only for error messages
+	field     protoreflect.FieldDescriptor
+}
+
+// findBuffField looks up a buff by its protojson field name (e.g. "unholyFrenzy") across the
+// three buff-bearing messages a preset can set. Returns nil if no such field exists anywhere.
+func findBuffField(jsonName string) *buffTarget {
+	if fd := (&proto.IndividualBuffs{}).ProtoReflect().Descriptor().Fields().ByJSONName(jsonName); fd != nil {
+		return &buffTarget{"player buffs", fd}
+	}
+	if fd := (&proto.RaidBuffs{}).ProtoReflect().Descriptor().Fields().ByJSONName(jsonName); fd != nil {
+		return &buffTarget{"raid buffs", fd}
+	}
+	if fd := (&proto.PartyBuffs{}).ProtoReflect().Descriptor().Fields().ByJSONName(jsonName); fd != nil {
+		return &buffTarget{"party buffs", fd}
+	}
+	return nil
+}
+
+// applyBuffField forces the target buff field to its "off" (zero) or "on" value on settings,
+// creating the containing sub-message if the preset didn't already declare one. "On" means true
+// for bools, the strongest rank for tristate enums (e.g. TristateEffectImproved), and 1 for plain
+// int32/int64 count fields (e.g. unholy_frenzy).
+func applyBuffField(settings *proto.IndividualSimSettings, target *buffTarget, on bool) {
+	var msg protoreflect.Message
+	switch target.container {
+	case "player buffs":
+		if settings.GetPlayer().GetBuffs() == nil {
+			settings.Player.Buffs = &proto.IndividualBuffs{}
+		}
+		msg = settings.Player.Buffs.ProtoReflect()
+	case "raid buffs":
+		if settings.GetRaidBuffs() == nil {
+			settings.RaidBuffs = &proto.RaidBuffs{}
+		}
+		msg = settings.RaidBuffs.ProtoReflect()
+	case "party buffs":
+		if settings.GetPartyBuffs() == nil {
+			settings.PartyBuffs = &proto.PartyBuffs{}
+		}
+		msg = settings.PartyBuffs.ProtoReflect()
+	}
+
+	fd := target.field
+	if !on {
+		msg.Clear(fd)
+		return
+	}
+	switch fd.Kind() {
+	case protoreflect.BoolKind:
+		msg.Set(fd, protoreflect.ValueOfBool(true))
+	case protoreflect.EnumKind:
+		vals := fd.Enum().Values()
+		msg.Set(fd, protoreflect.ValueOfEnum(vals.Get(vals.Len()-1).Number()))
+	case protoreflect.Int32Kind:
+		msg.Set(fd, protoreflect.ValueOfInt32(1))
+	case protoreflect.Int64Kind:
+		msg.Set(fd, protoreflect.ValueOfInt64(1))
+	default:
+		log.Fatalf("--buff-delta: unsupported field type %v for %q (only bool/enum/int32/int64 buff fields are supported)", fd.Kind(), fd.JSONName())
+	}
+}
+
+// buildBuffDeltaReport runs every preset in dir twice — once with buffName forced off, once
+// forced on — and prints the DPS delta, sorted by percent gain. This answers "how much DPS does
+// buff X give each spec", e.g. --buff-delta unholyFrenzy to rank specs by Hysteria's value.
+func buildBuffDeltaReport(dir, buffName string) {
+	if _, err := os.Stat(dir); os.IsNotExist(err) {
+		log.Fatalf("preset directory %q does not exist", dir)
+	}
+	target := findBuffField(buffName)
+	if target == nil {
+		log.Fatalf("no buff field named %q found on IndividualBuffs, RaidBuffs, or PartyBuffs — use the proto JSON field name (e.g. unholyFrenzy)", buffName)
+	}
+
+	var paths []string
+	err := filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if !d.IsDir() && strings.HasSuffix(path, ".json") {
+			paths = append(paths, path)
+		}
+		return nil
+	})
+	if err != nil {
+		log.Fatalf("failed to scan %q: %v", dir, err)
+	}
+	if len(paths) == 0 {
+		log.Fatalf("no .json presets found under %q", dir)
+	}
+	sort.Strings(paths)
+
+	type deltaRow struct {
+		label  string
+		phase  int
+		dpsOff float64
+		dpsOn  float64
+		pct    float64
+	}
+	var rows []deltaRow
+
+	for _, path := range paths {
+		data, err := os.ReadFile(path)
+		if err != nil {
+			log.Fatalf("failed to read %q: %v", path, err)
+		}
+		label, phase := parsePresetName(filepath.Base(path))
+
+		loadSettings := func() *proto.IndividualSimSettings {
+			s := &proto.IndividualSimSettings{}
+			if err := (protojson.UnmarshalOptions{DiscardUnknown: true}).Unmarshal(data, s); err != nil {
+				log.Fatalf("failed to parse %q as IndividualSimSettings: %v", path, err)
+			}
+			return s
+		}
+		offSettings, onSettings := loadSettings(), loadSettings()
+
+		rot := offSettings.GetPlayer().GetRotation()
+		if rot.GetType() != proto.APLRotation_TypeAPL || len(rot.GetPriorityList()) == 0 {
+			fmt.Printf("  SKIPPING %-26s its rotation is %s (not an APL). Re-export this preset in the UI with the rotation set to APL.\n", label, rot.GetType())
+			continue
+		}
+
+		applyBuffField(offSettings, target, false)
+		applyBuffField(onSettings, target, true)
+
+		fmt.Printf("running preset %-28s (phase %d) %s=off...\n", label, phase, buffName)
+		offProfile, err := core.ProfileFromSettings(label, phase, offSettings)
+		if err != nil {
+			log.Fatalf("%v", err)
+		}
+		fmt.Printf("running preset %-28s (phase %d) %s=on...\n", label, phase, buffName)
+		onProfile, err := core.ProfileFromSettings(label, phase, onSettings)
+		if err != nil {
+			log.Fatalf("%v", err)
+		}
+
+		pct := 0.0
+		if offProfile.SustainDPS > 0 {
+			pct = (onProfile.SustainDPS - offProfile.SustainDPS) / offProfile.SustainDPS * 100
+		}
+		rows = append(rows, deltaRow{label, phase, offProfile.SustainDPS, onProfile.SustainDPS, pct})
+	}
+
+	sort.SliceStable(rows, func(i, j int) bool { return rows[i].pct > rows[j].pct })
+
+	tableRows := make([][]string, 0, len(rows))
+	for _, r := range rows {
+		tableRows = append(tableRows, []string{
+			r.label, phaseLabel(r.phase), num(r.dpsOff), num(r.dpsOn), num(r.dpsOn - r.dpsOff), fmt.Sprintf("%.2f%%", r.pct),
+		})
+	}
+	render(fmt.Sprintf("DPS impact of buff %q (off vs on), sorted by %% gain", buffName),
+		[]string{"Spec", "Phase", "DPS (off)", "DPS (on)", "+DPS", "+DPS%"}, tableRows)
 }
 
 // parsePresetName turns "FireMage_p4.json" into ("FireMage", 4); a trailing _pN sets the phase.
