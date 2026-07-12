@@ -119,6 +119,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecRestorationShaman, {
 	// Inputs to include in the 'Other' section on the settings tab.
 	otherInputs: {
 		inputs: [
+			OtherInputs.ReplenishmentUptime,
 			ShamanInputs.TriggerEarthShield,
 			OtherInputs.TankAssignment
 		],

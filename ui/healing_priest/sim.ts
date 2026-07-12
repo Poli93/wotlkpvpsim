@@ -15,6 +15,7 @@ import {
 } from '../core/proto/apl.js';
 
 import * as HealingPriestInputs from './inputs.js';
+import * as OtherInputs from '../core/components/other_inputs.js';
 import * as Presets from './presets.js';
 
 const SPEC_CONFIG = registerSpecConfig(Spec.SpecHealingPriest, {
@@ -91,6 +92,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecHealingPriest, {
 	otherInputs: {
 		inputs: [
 			HealingPriestInputs.RapturesPerMinute,
+			OtherInputs.ReplenishmentUptime,
 		],
 	},
 	encounterPicker: {

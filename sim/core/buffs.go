@@ -201,7 +201,21 @@ func applyBuffEffects(agent Agent, raidBuffs *proto.RaidBuffs, partyBuffs *proto
 		replenishmentActionID.SpellID = 44561
 	}
 	if !(replenishmentActionID.IsEmptyAction()) {
-		MakePermanent(replenishmentAura(&character.Unit, replenishmentActionID))
+		// Real Replenishment only covers the 10 lowest-mana raid members, so low-mana
+		// specs (e.g. hunters) get well under 100% uptime and can go OOM. An individual
+		// sim can't run that bottom-10 sort, so let the user set an uptime fraction.
+		replAura := replenishmentAura(&character.Unit, 0.01)
+		replenishmentUptime := individualBuffs.ReplenishmentUptime
+		if replenishmentUptime <= 0 || replenishmentUptime >= 1.0 {
+			// Unset or 100%: always active. Identical to legacy behavior (no RNG use).
+			MakePermanent(replAura)
+		} else {
+			// Partial uptime: full-strength Replenishment, but the aura is only active
+			// this fraction of the fight in real on/off windows. This makes the buff's
+			// displayed uptime match the setting and lets mana actually run dry (OOM)
+			// for mana-hungry specs, instead of a smaller always-on trickle.
+			ApplyFixedUptimeAura(replAura, replenishmentUptime, ReplenishmentAuraDuration, time.Second*1)
+		}
 	}
 
 	kingsAgiIntSpiAmount := 1.0
@@ -1339,13 +1353,16 @@ func ManaTideTotemAura(character *Character, actionTag int32) *Aura {
 
 const ReplenishmentAuraDuration = time.Second * 15
 
-// Creates the actual replenishment aura for a unit.
-func replenishmentAura(unit *Unit, _ ActionID) *Aura {
+// Creates the actual replenishment aura for a unit. mp5Factor is the MP5-per-max-mana
+// granted while active (normally 0.01 = 1% of max mana; scaled down to model < 100%
+// uptime in individual sims).
+func replenishmentAura(unit *Unit, mp5Factor float64) *Aura {
 	if unit.ReplenishmentAura != nil {
 		return unit.ReplenishmentAura
 	}
 
-	replenishmentDep := unit.NewDynamicStatDependency(stats.Mana, stats.MP5, 0.01)
+	unit.replenishmentMP5Factor = mp5Factor
+	replenishmentDep := unit.NewDynamicStatDependency(stats.Mana, stats.MP5, mp5Factor)
 
 	unit.ReplenishmentAura = unit.RegisterAura(Aura{
 		Label:    "Replenishment",
@@ -1391,9 +1408,10 @@ func (raid *Raid) NewReplenishmentSource(actionID ActionID) ReplenishmentSource 
 	}
 	raid.replenishmentUnits = manaUsers
 
-	// Initialize replenishment aura for all applicable units.
+	// Initialize replenishment aura for all applicable units. Raid sims distribute
+	// Replenishment realistically via the bottom-10-mana sort, so use full 1% MP5.
 	for _, unit := range raid.replenishmentUnits {
-		replenishmentAura(unit, actionID)
+		replenishmentAura(unit, 0.01)
 	}
 
 	return newReplSource

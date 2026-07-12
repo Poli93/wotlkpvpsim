@@ -119,6 +119,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecWarlock, {
 	// Inputs to include in the 'Other' section on the settings tab.
 	otherInputs: {
 		inputs: [
+			OtherInputs.ReplenishmentUptime,
 			WarlockInputs.DetonateSeed,
 			OtherInputs.DistanceFromTarget,
 			OtherInputs.TankAssignment,

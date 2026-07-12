@@ -136,6 +136,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecEnhancementShaman, {
 	// Inputs to include in the 'Other' section on the settings tab.
 	otherInputs: {
 		inputs: [
+			OtherInputs.ReplenishmentUptime,
 			ShamanInputs.SyncTypeInput,
 			OtherInputs.TankAssignment,
 			OtherInputs.InFrontOfTarget,

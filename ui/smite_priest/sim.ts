@@ -102,6 +102,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecSmitePriest, {
 	// Inputs to include in the 'Other' section on the settings tab.
 	otherInputs: {
 		inputs: [
+			OtherInputs.ReplenishmentUptime,
 			OtherInputs.TankAssignment,
 		],
 	},
