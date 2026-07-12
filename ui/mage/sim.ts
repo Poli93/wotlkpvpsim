@@ -128,6 +128,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecMage, {
 	// Inputs to include in the 'Other' section on the settings tab.
 	otherInputs: {
 		inputs: [
+			OtherInputs.ReplenishmentUptime,
 			MageInputs.FocusMagicUptime,
 			MageInputs.WaterElementalDisobeyChance,
 			OtherInputs.ReactionTime,

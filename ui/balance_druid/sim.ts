@@ -97,6 +97,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecBalanceDruid, {
 	// Inputs to include in the 'Other' section on the settings tab.
 	otherInputs: {
 		inputs: [
+			OtherInputs.ReplenishmentUptime,
 			DruidInputs.OkfUptime,
 			OtherInputs.TankAssignment,
 			OtherInputs.ReactionTime,

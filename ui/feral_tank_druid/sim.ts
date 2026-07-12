@@ -179,6 +179,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecFeralTankDruid, {
 			OtherInputs.HpPercentForDefensives,
 			DruidInputs.StartingRage,
 			OtherInputs.InFrontOfTarget,
+			OtherInputs.ReplenishmentUptime,
 		],
 	},
 	encounterPicker: {

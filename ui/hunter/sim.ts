@@ -232,6 +232,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecHunter, {
 	// Inputs to include in the 'Other' section on the settings tab.
 	otherInputs: {
 		inputs: [
+			OtherInputs.ReplenishmentUptime,
 			HunterInputs.PetUptime,
 			HunterInputs.TimeToTrapWeaveMs,
 			HunterInputs.TimeToMeleeWeaveMs,

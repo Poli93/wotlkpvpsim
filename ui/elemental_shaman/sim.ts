@@ -140,6 +140,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecElementalShaman, {
 	// Inputs to include in the 'Other' section on the settings tab.
 	otherInputs: {
 		inputs: [
+			OtherInputs.ReplenishmentUptime,
 			ShamanInputs.InThunderstormRange,
 			OtherInputs.DistanceFromTarget,
 			OtherInputs.TankAssignment,

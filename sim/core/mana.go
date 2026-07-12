@@ -24,6 +24,10 @@ type manaBar struct {
 	JowiseManaMetrics     *ResourceMetrics
 
 	ReplenishmentAura *Aura
+	// MP5-per-max-mana factor granted by Replenishment. Normally 0.01 (1% of max
+	// mana as MP5). Individual sims may scale this down to model < 100% uptime
+	// (real Replenishment only covers the 10 lowest-mana raid members).
+	replenishmentMP5Factor float64
 
 	// For keeping track of OOM status.
 	waitingForMana          float64
@@ -60,6 +64,7 @@ func (character *Character) EnableManaBarWithModifier(modifier float64) {
 	// otherwise be lumped into the generic mana tick metrics above. Track its
 	// contribution separately so users can see the mana return it provides.
 	character.replenishmentMetrics = character.NewManaMetrics(ActionID{SpellID: 57669})
+	character.replenishmentMP5Factor = 0.01
 
 	character.BaseMana = character.GetBaseStats()[stats.Mana]
 	character.Unit.manaBar.unit = &character.Unit
@@ -212,10 +217,10 @@ func (unit *Unit) ManaTick(sim *Simulation) {
 	// already credited its share to the generic mana-tick metric. Reattribute that
 	// share to a dedicated metric for visibility. This only moves bookkeeping
 	// between metrics and never touches actual mana, so the sim result is identical
-	// to a single un-split tick. Replenishment grants MP5 equal to 1% of max mana,
-	// and a tick covers 2s of regen.
+	// to a single un-split tick. Replenishment grants MP5 equal to replenishmentMP5Factor
+	// (normally 1% of max mana, scaled down for < 100% uptime), and a tick covers 2s of regen.
 	if gained > 0 && unit.ReplenishmentAura != nil && unit.ReplenishmentAura.IsActive() {
-		replGain := min(unit.MaxMana()*0.01/5.0*2.0, gained)
+		replGain := min(unit.MaxMana()*unit.replenishmentMP5Factor/5.0*2.0, gained)
 		metrics.Gain -= replGain
 		metrics.ActualGain -= replGain
 		unit.replenishmentMetrics.AddEvent(replGain, replGain)

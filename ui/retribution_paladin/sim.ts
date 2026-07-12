@@ -175,6 +175,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecRetributionPaladin, {
 	// Inputs to include in the 'Other' section on the settings tab.
 	otherInputs: {
 		inputs: [
+			OtherInputs.ReplenishmentUptime,
 			OtherInputs.TankAssignment,
 			OtherInputs.InFrontOfTarget,
 		],
