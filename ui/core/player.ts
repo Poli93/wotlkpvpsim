@@ -1299,8 +1299,18 @@ export class Player<SpecType extends Spec> {
 			return itemData.filter(itemElem => filterFunc(getItemFunc(itemElem)));
 		};
 
-		if (filters.factionRestriction != UIItem_FactionRestriction.UNSPECIFIED) {
-			itemData = filterItems(itemData, item => item.factionRestriction == filters.factionRestriction || item.factionRestriction == UIItem_FactionRestriction.UNSPECIFIED);
+		// When the user hasn't explicitly overridden the faction filter, default to the
+		// player's own faction so opposite-faction items (e.g. ToC/ToGC reskins) are hidden.
+		let factionRestriction = filters.factionRestriction;
+		if (factionRestriction == UIItem_FactionRestriction.UNSPECIFIED) {
+			if (this.getFaction() == Faction.Alliance) {
+				factionRestriction = UIItem_FactionRestriction.ALLIANCE_ONLY;
+			} else if (this.getFaction() == Faction.Horde) {
+				factionRestriction = UIItem_FactionRestriction.HORDE_ONLY;
+			}
+		}
+		if (factionRestriction != UIItem_FactionRestriction.UNSPECIFIED && factionRestriction != UIItem_FactionRestriction.BOTH) {
+			itemData = filterItems(itemData, item => item.factionRestriction == factionRestriction || item.factionRestriction == UIItem_FactionRestriction.UNSPECIFIED);
 		}
 
 		if (!filters.sources.includes(SourceFilterOption.SourceCrafting)) {
