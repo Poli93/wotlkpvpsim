@@ -31,9 +31,10 @@ import { BaseModal } from './base_modal.js';
 import { EnumPicker } from './enum_picker.js';
 
 const factionRestrictionsToLabels: Record<UIItem_FactionRestriction, string> = {
-	[UIItem_FactionRestriction.UNSPECIFIED]: 'None',
+	[UIItem_FactionRestriction.UNSPECIFIED]: 'Auto (match character)',
 	[UIItem_FactionRestriction.ALLIANCE_ONLY]: 'Alliance only',
 	[UIItem_FactionRestriction.HORDE_ONLY]: 'Horde only',
+	[UIItem_FactionRestriction.BOTH]: 'Both',
 };
 
 export class FiltersMenu extends BaseModal {
@@ -47,7 +48,8 @@ export class FiltersMenu extends BaseModal {
 			values: [
 				UIItem_FactionRestriction.UNSPECIFIED,
 				UIItem_FactionRestriction.ALLIANCE_ONLY,
-				UIItem_FactionRestriction.HORDE_ONLY
+				UIItem_FactionRestriction.HORDE_ONLY,
+				UIItem_FactionRestriction.BOTH,
 			].map((restriction) => {
 				return {
 					name: factionRestrictionsToLabels[restriction],
