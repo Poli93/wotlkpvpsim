@@ -345,7 +345,9 @@ func (hunter *Hunter) applyWildQuiver() {
 		ActionID:    actionID,
 		SpellSchool: core.SpellSchoolNature,
 		ProcMask:    core.ProcMaskRangedAuto,
-		Flags:       core.SpellFlagNoOnCastComplete,
+		// Wild Quiver procs normal on-hit effects (trinkets etc.) but NOT JoW
+		// (verified 0/40 hits in-game), so keep the proc mask and flag out JoW only.
+		Flags: core.SpellFlagNoOnCastComplete | core.SpellFlagNoJoWProc,
 
 		DamageMultiplier: 0.8,
 		CritMultiplier:   hunter.critMultiplier(false, false, false),

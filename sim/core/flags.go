@@ -204,6 +204,12 @@ const (
 	SpellFlagAgentReserved3
 	SpellFlagAgentReserved4
 
+	// Spell does not proc Seal/Judgement of Wisdom, despite otherwise being a
+	// melee/ranged attack. Used for triggered/periodic pseudo-attacks like Wild
+	// Quiver and Chimera Shot - Serpent, which log data shows never proc JoW but
+	// still proc normal on-hit effects (trinkets, etc.), so their proc mask stays.
+	SpellFlagNoJoWProc
+
 	SpellFlagIgnoreModifiers = SpellFlagIgnoreAttackerModifiers | SpellFlagIgnoreTargetModifiers
 )
 
