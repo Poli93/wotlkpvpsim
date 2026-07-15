@@ -233,7 +233,7 @@ func (shaman *Shaman) registerHealingWaveSpell() {
 		Cast: core.CastConfig{
 			DefaultCast: core.Cast{
 				GCD:      core.GCDDefault,
-				CastTime: time.Millisecond * 1500,
+				CastTime: time.Millisecond * 2500,
 			},
 		},
 
@@ -362,7 +362,7 @@ func (shaman *Shaman) registerChainHealSpell() {
 		Cast: core.CastConfig{
 			DefaultCast: core.Cast{
 				GCD:      core.GCDDefault,
-				CastTime: time.Millisecond * 1500,
+				CastTime: time.Millisecond * 2500,
 			},
 		},
 		BonusCritRating:  float64(shaman.Talents.TidalMastery) * 1 * core.CritRatingPerCritChance,
