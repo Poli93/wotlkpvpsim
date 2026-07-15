@@ -219,6 +219,13 @@ func JudgementOfWisdomAura(target *Unit) *Aura {
 				return // Phantom spells (Romulo's, Lightning Capacitor, etc.) don't proc JoW.
 			}
 
+			if spell.Flags.Matches(SpellFlagNoJoWProc) {
+				// Triggered/periodic pseudo-attacks (Wild Quiver, Chimera Shot - Serpent)
+				// don't proc JoW, verified 0/70 hits in-game, but still proc other on-hit
+				// effects, so this is a JoW-only exclusion rather than a proc-mask change.
+				return
+			}
+
 			if spell.ProcMask.Matches(ProcMaskWhiteHit | ProcMaskRanged) {
 				// Apparently ranged/melee can still proc on miss
 				// changed to 12 PPM to fit Warmane instead of 15 PPM
