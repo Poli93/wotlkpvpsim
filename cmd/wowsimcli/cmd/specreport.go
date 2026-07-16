@@ -12,10 +12,12 @@ import (
 	"strconv"
 	"strings"
 	"text/tabwriter"
+	"time"
 
 	"github.com/spf13/cobra"
 	"github.com/wowsims/wotlk/sim/core"
 	"github.com/wowsims/wotlk/sim/core/proto"
+	"github.com/wowsims/wotlk/sim/core/stats"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/reflect/protoreflect"
 )
@@ -30,6 +32,9 @@ var (
 	srBuildPresets string
 	srSource       string
 	srBuffDelta    string
+	srMultAudit    bool
+	srMultTimes    float64
+	srMultSettle   float64
 )
 
 var specReportCmd = &cobra.Command{
@@ -51,9 +56,21 @@ func init() {
 	specReportCmd.Flags().StringVar(&srState, "state", "all", "which spec chart(s) to show: all | sustain | burst")
 	specReportCmd.Flags().StringVar(&srSource, "source", "presets", "which embedded data to show: presets (UI presets) | tests (test-suite profiles)")
 	specReportCmd.Flags().StringVar(&srBuffDelta, "buff-delta", "", "compare DPS with vs without a single buff across every preset in --build-presets <dir>. Value is the buff's proto JSON field name from IndividualBuffs/RaidBuffs/PartyBuffs, e.g. unholyFrenzy")
+	specReportCmd.Flags().BoolVar(&srMultAudit, "multiplier-audit", false, "print each preset's always-on damage multipliers (talent stack). Requires --build-presets <dir>. Runs no sims. NOT a buff-value metric — see the printed note")
+	specReportCmd.Flags().Float64Var(&srMultTimes, "times", 0, "with --multiplier-audit: also show each spec's stack multiplied by this factor (e.g. 1.30 for the ICC buff)")
+	specReportCmd.Flags().Float64Var(&srMultSettle, "settle", 0, "with --multiplier-audit: seconds into the pull at which to read each spec's multipliers. 0 = end of prepull. Higher values let the APL apply auras like Blood Presence, but also let temporary cooldowns fire and pollute the reading")
 }
 
 func specReportMain(cmd *cobra.Command, args []string) {
+	// Audit each spec's always-on global damage multiplier. Runs no sims. Exits after printing.
+	if srMultAudit {
+		if srBuildPresets == "" {
+			log.Fatalf("--multiplier-audit requires --build-presets <dir> pointing at the preset JSONs (e.g. sim/specreport_presets)")
+		}
+		buildMultiplierAudit(srBuildPresets)
+		return
+	}
+
 	// Compare DPS with a buff forced off vs forced on, across every preset. Exits after printing.
 	if srBuffDelta != "" {
 		if srBuildPresets == "" {
@@ -470,6 +487,126 @@ func buildBuffDeltaReport(dir, buffName string) {
 	}
 	render(fmt.Sprintf("DPS impact of buff %q (off vs on), sorted by %% gain", buffName),
 		[]string{"Spec", "Phase", "DPS (off)", "DPS (on)", "+DPS", "+DPS%"}, tableRows)
+}
+
+var schoolNames = [stats.SchoolLen]string{
+	"None", "Physical", "Arcane", "Fire", "Frost", "Holy", "Nature", "Shadow",
+}
+
+// bestSchool picks the school carrying a spec's largest damage multiplier, ignoring the untouched
+// (== 1.0) ones. Ties resolve to the lowest school index so the pick is deterministic. The bool
+// reports whether the spec has any school multiplier at all.
+func bestSchool(schools [stats.SchoolLen]float64) (stats.SchoolIndex, float64, bool) {
+	var bestIdx stats.SchoolIndex
+	bestVal := 0.0
+	found := false
+	for i := 0; i < int(stats.SchoolLen); i++ {
+		v := schools[i]
+		if v == 1.0 {
+			continue
+		}
+		if !found || v > bestVal {
+			bestIdx, bestVal, found = stats.SchoolIndex(i), v, true
+		}
+	}
+	return bestIdx, bestVal, found
+}
+
+// buildMultiplierAudit reports each preset's always-on damage multipliers — the spec's own talent
+// stack — without running any sims. It answers "which specs carry the biggest multipliers", NOT
+// "which spec gains most from a buff": a flat buff multiplies every spec by the same factor no
+// matter where it lands here. See the note printed under the table.
+func buildMultiplierAudit(dir string) {
+	if _, err := os.Stat(dir); os.IsNotExist(err) {
+		log.Fatalf("preset directory %q does not exist", dir)
+	}
+	// The ICC buff is itself a flat DamageDealtMultiplier (sim/core/buffs.go), so a preset that
+	// ships it enabled would silently fold 1.30 into what we report as the spec's own stack.
+	iccField := findBuffField("strengthOfWrynn")
+
+	var paths []string
+	err := filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if !d.IsDir() && strings.HasSuffix(path, ".json") {
+			paths = append(paths, path)
+		}
+		return nil
+	})
+	if err != nil {
+		log.Fatalf("failed to scan %q: %v", dir, err)
+	}
+	if len(paths) == 0 {
+		log.Fatalf("no .json presets found under %q", dir)
+	}
+	sort.Strings(paths)
+
+	type auditRow struct {
+		label      string
+		phase      int
+		global     float64
+		schoolName string
+		folded     float64
+	}
+	var rows []auditRow
+
+	for _, path := range paths {
+		data, err := os.ReadFile(path)
+		if err != nil {
+			log.Fatalf("failed to read %q: %v", path, err)
+		}
+		settings := &proto.IndividualSimSettings{}
+		if err := (protojson.UnmarshalOptions{DiscardUnknown: true}).Unmarshal(data, settings); err != nil {
+			log.Fatalf("failed to parse %q as IndividualSimSettings: %v", path, err)
+		}
+		label, phase := parsePresetName(filepath.Base(path))
+
+		// Unlike buildFromPresets, non-APL presets are fine here — no rotation is ever run.
+		if iccField != nil {
+			applyBuffField(settings, iccField, false)
+		}
+
+		global, schools, err := core.MultiplierFromSettings(label, settings, time.Duration(srMultSettle*float64(time.Second)))
+		if err != nil {
+			log.Fatalf("%v", err)
+		}
+
+		schoolName, folded := "-", global
+		if idx, val, ok := bestSchool(schools); ok {
+			schoolName = fmt.Sprintf("%s x%.2f", schoolNames[idx], val)
+			folded = global * val
+		}
+		rows = append(rows, auditRow{label, phase, global, schoolName, folded})
+	}
+
+	sort.SliceStable(rows, func(i, j int) bool { return rows[i].folded > rows[j].folded })
+
+	header := []string{"Spec", "Phase", "Global", "School", "Folded"}
+	if srMultTimes > 0 {
+		header = append(header, fmt.Sprintf("x%.2f", srMultTimes), "Total%")
+	}
+	tableRows := make([][]string, 0, len(rows))
+	for _, r := range rows {
+		row := []string{r.label, phaseLabel(r.phase), fmt.Sprintf("%.3f", r.global), r.schoolName, fmt.Sprintf("%.3f", r.folded)}
+		if srMultTimes > 0 {
+			total := r.folded * srMultTimes
+			row = append(row, fmt.Sprintf("%.3f", total), fmt.Sprintf("+%.1f%%", (total-1)*100))
+		}
+		tableRows = append(tableRows, row)
+	}
+	render("Always-on damage multiplier by spec (talent stack, no sims run)", header, tableRows)
+
+	if srFormat == "table" {
+		fmt.Println("\nNote: this ranks each spec's own TALENT multipliers. It is NOT a buff-value metric.")
+		fmt.Println("A flat buff (e.g. the ICC buff's x1.30) gives EVERY spec exactly its full percentage")
+		fmt.Println("regardless of position in this table, and cannot reorder specs — Blood Presence and")
+		fmt.Println("friends are already active both before and after any buff lands.")
+		fmt.Println("'Folded' = Global x the spec's single highest school multiplier, applied as if ALL of")
+		fmt.Println("its damage were that school. That overstates every mixed-school spec (e.g. Unholy DK,")
+		fmt.Println("physical + shadow). Per-spell multipliers and temporary cooldowns (Death Wish, Avenging")
+		fmt.Println("Wrath, Arcane Power) are excluded — their real value needs uptime weighting from a sim.")
+	}
 }
 
 // parsePresetName turns "FireMage_p4.json" into ("FireMage", 4); a trailing _pN sets the phase.
