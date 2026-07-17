@@ -1066,9 +1066,9 @@ dps_results: {
 dps_results: {
  key: "TestRetribution-Burst-Default"
  value: {
-  dps: 8212.82632
-  tps: 8310.17924
-  dtps: 140.60332
+  dps: 8198.65224
+  tps: 8289.6365
+  dtps: 93.73555
  }
 }
 dps_results: {

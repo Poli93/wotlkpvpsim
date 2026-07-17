@@ -830,9 +830,9 @@ dps_results: {
 dps_results: {
  key: "TestDestruction-Burst-Default"
  value: {
-  dps: 17755.7162
-  tps: 14706.79605
-  hps: 1362.26205
+  dps: 17479.25213
+  tps: 14479.39636
+  hps: 1314.70728
  }
 }
 dps_results: {

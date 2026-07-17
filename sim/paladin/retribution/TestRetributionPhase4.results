@@ -1058,9 +1058,9 @@ dps_results: {
 dps_results: {
  key: "TestRetributionPhase4-Burst-Default"
  value: {
-  dps: 17552.22123
-  tps: 17657.40926
-  dtps: 149.85862
+  dps: 17233.51046
+  tps: 17330.83204
+  dtps: 99.90575
  }
 }
 dps_results: {

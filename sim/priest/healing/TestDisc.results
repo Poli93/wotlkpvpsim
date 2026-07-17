@@ -861,8 +861,8 @@ dps_results: {
 dps_results: {
  key: "TestDisc-Burst-Default"
  value: {
-  tps: 33.02883
-  hps: 5283.58768
+  tps: 15.08868
+  hps: 3885.49633
  }
 }
 dps_results: {

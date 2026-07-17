@@ -919,8 +919,9 @@ dps_results: {
 dps_results: {
  key: "TestProtection-Burst-Default"
  value: {
-  dps: 3616.83326
-  tps: 8510.1079
+  dps: 3812.79987
+  tps: 8991.28253
+  dtps: 15.06015
  }
 }
 dps_results: {
