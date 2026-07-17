@@ -178,8 +178,8 @@ else
 	./wowsimwotlk --usefs=true --launch=false --host=":3333"
 endif
 
-wowsimwotlk-windows.exe: wowsimwotlk
-# wowsimwotlk-windows.exe: wowsimwotlk spec-report-presets
+# wowsimwotlk-windows.exe: wowsimwotlk
+wowsimwotlk-windows.exe: wowsimwotlk spec-report-presets
 # spec-report-presets regenerates the embedded specreport chart from the UI presets in
 # sim/specreport_presets/ on every release, so it's never stale. NOTE: it runs the preset sims (adds a
 # bit of build time) and the chart shows ONLY the presets present in that folder.
