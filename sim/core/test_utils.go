@@ -35,7 +35,7 @@ const LongDuration = 300
 // BurstDuration is a short window in which to measure burst output. With the default
 // (ASAP) cooldown usage, all major cooldowns, trinkets, potions, and racials fire on
 // pull, so a short encounter is effectively a "cooldowns on pull" burst measurement.
-const BurstDuration = 20
+const BurstDuration = 30
 
 var DefaultTargetProto = &proto.Target{
 	Level: CharacterLevel + 3,
