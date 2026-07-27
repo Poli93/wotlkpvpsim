@@ -67,10 +67,12 @@ func (hunter *Hunter) registerChimeraShotSpell() {
 
 func (hunter *Hunter) chimeraShotSerpentStingSpell() *core.Spell {
 	return hunter.RegisterSpell(core.SpellConfig{
-		ActionID:     core.ActionID{SpellID: 53353},
-		SpellSchool:  core.SpellSchoolNature,
-		ProcMask:     core.ProcMaskRangedSpecial,
-		Flags:        core.SpellFlagMeleeMetrics,
+		ActionID:    core.ActionID{SpellID: 53353},
+		SpellSchool: core.SpellSchoolNature,
+		ProcMask:    core.ProcMaskRangedSpecial,
+		// The Chimera Shot serpent portion procs normal on-hit effects but NOT JoW
+		// (verified 0/30 hits in-game), so keep the proc mask and flag out JoW only.
+		Flags:        core.SpellFlagMeleeMetrics | core.SpellFlagNoJoWProc,
 		MissileSpeed: 40,
 
 		DamageMultiplierAdditive: 1 +
