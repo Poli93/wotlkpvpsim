@@ -463,15 +463,15 @@ export abstract class IndividualSimUI<SpecType extends Spec> extends SimUI {
 			true,
 		);
 		this.simHeader.addImportLink(
+			'Warmane Armory',
+			_parent => new Importers.IndividualWarmaneImporter(this.rootElem, this),
+			false,
+		);
+		this.simHeader.addImportLink(
 			'Warmane Armory (Manual)',
 			_parent => new Importers.IndividualWarmaneAutoImporter(this.rootElem, this),
-			false, 
+			false,
 		);
-		/*this.simHeader.addImportLink(
-			'Warmane Armory (Manually)',
-			_parent => new Importers.IndividualWarmaneImporter(this.rootElem, this),
-			false, 
-		); */
 
 		this.simHeader.addExportLink(
 			'Link',

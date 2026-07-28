@@ -656,27 +656,83 @@ export class IndividualWowheadTalentImporter<SpecType extends Spec> extends Impo
 
 export class IndividualWarmaneImporter<SpecType extends Spec> extends Importer {
 	private readonly simUI: IndividualSimUI<SpecType>;
+	private serverSelect: HTMLSelectElement | null = null;
+	private nameInput: HTMLInputElement | null = null;
+
+	// Cloudflare Worker that fetches the Warmane armory page server-side and
+	// re-serves it with CORS headers (a direct browser fetch to warmane.com is
+	// blocked by CORS). Now that Warmane dropped their CloudFlare anti-bot check,
+	// a single lightweight fetch is enough for gear.
+	private static readonly WORKER_BASE = 'https://idansim.tjyeee.workers.dev/';
 
 	constructor(parent: HTMLElement, simUI: IndividualSimUI<SpecType>) {
-		super(parent, simUI, 'Warmane Armory Import', true);
+		// includeFile=false: we replace the textarea/upload UI with our own form.
+		super(parent, simUI, 'Warmane Armory Import', false);
 		this.simUI = simUI;
 
+		const servers = ['Onyxia', 'Icecrown', 'Lordaeron', 'Blackrock']; 
+
 		this.descriptionElem.innerHTML = `
-			<p>
-				Import settings from the <a href="https://armory.warmane.com/" target="_blank">Warmane Armory</a>.
-			</p>
-			<p>
-				Warmane does not have a public API, so you must go to your character's armory <b>profile page</b>, then <b>Right-Click -> View Page Source</b>, and copy everything, then paste the raw HTML code below.
-			</p>
-			<p>
-				This feature currently only imports gear. It does <b>NOT</b> import race, professions, buffs, debuffs, consumes, rotation, and/or <b>talents</b>.
-			</p>
+			<p>Import gear directly from the <a href="https://armory.warmane.com/" target="_blank">Warmane Armory</a>.</p>
+			<p>Select your <b>Realm</b> and enter your <b>Character Name</b>, then click Import.</p>
+			<p>This feature currently <b>only</b> imports gear (with gems and enchants). It does <b>NOT</b> import race, professions, buffs, debuffs, consumes, rotation, and/or <b>talents</b>.</p>
 		`;
+
+		this.body.innerHTML = `
+			<div class="import-description">${this.descriptionElem.innerHTML}</div>
+			<div class="mb-3">
+				<label class="form-label">Realm</label>
+				<select class="form-select warmane-server-select">
+					${servers.map(s => `<option value="${s}">${s}</option>`).join('')}
+				</select>
+			</div>
+			<div class="mb-3">
+				<label class="form-label">Character Name</label>
+				<input type="text" class="form-control warmane-name-input" placeholder="Roguealah">
+			</div>
+		`;
+
+		this.serverSelect = this.body.querySelector('.warmane-server-select');
+		this.nameInput = this.body.querySelector('.warmane-name-input');
 	}
 
-	async onImport(data: string) {
+	async onImport() {
+		const charName = this.nameInput?.value.trim();
+		const realm = this.serverSelect?.value;
+
+		if (!charName) {
+			alert('Please enter a character name.');
+			return;
+		}
+
+		const apiUrl = `${IndividualWarmaneImporter.WORKER_BASE}?character=${encodeURIComponent(charName)}&server=${encodeURIComponent(realm || '')}&page=profile`;
+
+		this.importButton.disabled = true;
+		this.importButton.innerText = 'Fetching...';
+
+		try {
+			const response = await fetch(apiUrl);
+			if (!response.ok) {
+				throw new Error(`Could not fetch character (HTTP ${response.status}). Verify the name and realm, or wait a few seconds and retry (Warmane rate limits requests).`);
+			}
+
+			const htmlData = await response.text();
+			if (!htmlData || htmlData.length < 100) {
+				throw new Error("Could not find character. Verify the name and realm (names are case-sensitive).");
+			}
+
+			await this.processWarmaneHtml(htmlData);
+		} catch (e: any) {
+			alert(`Import error: ${e.message}`);
+		} finally {
+			this.importButton.disabled = false;
+			this.importButton.innerHTML = '<i class="fa fa-download"></i> Import';
+		}
+	}
+
+	private async processWarmaneHtml(html: string) {
 		const parser = new DOMParser();
-		const doc = parser.parseFromString(data, 'text/html');
+		const doc = parser.parseFromString(html, 'text/html');
 
 		const charClass = this.simUI.player.getClass();
 		const race = this.simUI.player.getRace();
@@ -685,7 +741,7 @@ export class IndividualWarmaneImporter<SpecType extends Spec> extends Importer {
 		const itemNodes = Array.from(doc.querySelectorAll('a[rel^="item="]'));
 
 		if (itemNodes.length === 0) {
-			throw new Error("Could not find any items. Make sure you copied the full page source of the Warmane Armory.");
+			throw new Error("No gear found. The character might be private, doesn't exist, or the page failed to load.");
 		}
 
 		itemNodes.forEach(node => {
