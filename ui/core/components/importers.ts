@@ -741,7 +741,7 @@ export class IndividualWarmaneImporter<SpecType extends Spec> extends Importer {
 		const itemNodes = Array.from(doc.querySelectorAll('a[rel^="item="]'));
 
 		if (itemNodes.length === 0) {
-			throw new Error("No gear found. The character might be private, doesn't exist, or the page failed to load.");
+			throw new Error("No gear found. The character doesn't exist, or the page failed to load. (case sensitive)");
 		}
 
 		itemNodes.forEach(node => {
@@ -821,7 +821,11 @@ export class IndividualWarmaneImporter<SpecType extends Spec> extends Importer {
 
 		equipmentSpec.items = equipmentSpec.items.map(item => !item.id ? ItemSpec.create() : item);
 
-		this.finishIndividualImport(this.simUI, charClass, race, equipmentSpec, '', null, []);
+		await this.finishIndividualImport(this.simUI, charClass, race, equipmentSpec, '', null, []);
+
+		// This importer only pulls gear (single request, to stay under Warmane's rate limiter),
+		// so talents and glyphs are left untouched. Remind the player to set them manually.
+		alert('Reminder: this imports gear only. Please set your talents and glyphs manually — they were NOT imported.');
 	}
 }
 
