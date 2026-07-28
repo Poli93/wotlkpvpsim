@@ -675,7 +675,7 @@ export class IndividualWarmaneImporter<SpecType extends Spec> extends Importer {
 		this.descriptionElem.innerHTML = `
 			<p>Import gear directly from the <a href="https://armory.warmane.com/" target="_blank">Warmane Armory</a>.</p>
 			<p>Select your <b>Realm</b> and enter your <b>Character Name</b>, then click Import.</p>
-			<p>This feature currently <b>only</b> imports gear (with gems and enchants). It does <b>NOT</b> import race, professions, buffs, debuffs, consumes, rotation, and/or <b>talents</b>.</p>
+			<p>This feature imports gear (with gems and enchants), race, and professions. It does <b>NOT</b> import buffs, debuffs, consumes, rotation, and/or <b>talents</b>.</p>
 		`;
 
 		this.body.innerHTML = `
@@ -735,7 +735,43 @@ export class IndividualWarmaneImporter<SpecType extends Spec> extends Importer {
 		const doc = parser.parseFromString(html, 'text/html');
 
 		const charClass = this.simUI.player.getClass();
-		const race = this.simUI.player.getRace();
+
+		// Race is shown in the ".level-race-class" line of the profile page.
+		let parsedRace: Race | null = null;
+		const levelRaceClassText = doc.querySelector('.level-race-class')?.textContent?.trim() || '';
+		const possibleRaces = ['Blood Elf', 'Draenei', 'Dwarf', 'Gnome', 'Human', 'Night Elf', 'Orc', 'Tauren', 'Troll', 'Undead'];
+		for (const pr of possibleRaces) {
+			if (levelRaceClassText.includes(pr)) {
+				parsedRace = nameToRace(pr.replace(/\s+/g, ''));
+				break;
+			}
+		}
+		const race = parsedRace != null && parsedRace != Race.RaceUnknown ? parsedRace : this.simUI.player.getRace();
+
+		// Professions are listed under ".profskills .stub"; only keep max-level ones (2 at most).
+		const parsedProfessions: Profession[] = [];
+		const profStubs = Array.from(doc.querySelectorAll('.profskills .stub'));
+		for (const stub of profStubs) {
+			const textDiv = stub.querySelector('.text');
+			if (!textDiv) continue;
+
+			const textClone = textDiv.cloneNode(true) as HTMLElement;
+			const valueSpan = textClone.querySelector('.value');
+			if (valueSpan) valueSpan.remove();
+			const profNameRaw = textClone.textContent?.trim() || '';
+
+			const valText = textDiv.querySelector('.value')?.textContent?.trim() || '';
+			const levelMatch = valText.match(/(\d+)\s*\//);
+			const level = levelMatch ? parseInt(levelMatch[1], 10) : 0;
+
+			if (level >= 350) {
+				const profEnum = nameToProfession(profNameRaw);
+				if (profEnum !== Profession.ProfessionUnknown) {
+					parsedProfessions.push(profEnum);
+				}
+			}
+		}
+		const professions = parsedProfessions.slice(0, 2);
 
 		const equipmentSpec = EquipmentSpec.create();
 		const itemNodes = Array.from(doc.querySelectorAll('a[rel^="item="]'));
@@ -821,11 +857,11 @@ export class IndividualWarmaneImporter<SpecType extends Spec> extends Importer {
 
 		equipmentSpec.items = equipmentSpec.items.map(item => !item.id ? ItemSpec.create() : item);
 
-		await this.finishIndividualImport(this.simUI, charClass, race, equipmentSpec, '', null, []);
+		await this.finishIndividualImport(this.simUI, charClass, race, equipmentSpec, '', null, professions);
 
-		// This importer only pulls gear (single request, to stay under Warmane's rate limiter),
-		// so talents and glyphs are left untouched. Remind the player to set them manually.
-		alert('Reminder: this imports gear only. Please set your talents and glyphs manually — they were NOT imported.');
+		// This importer pulls gear, race and professions in a single request (to stay under
+		// Warmane's rate limiter), so talents and glyphs are left untouched. Remind the player.
+		alert('Reminder: this imports gear, race and professions only. Please set your talents and glyphs manually — they were NOT imported.');
 	}
 }
 
