@@ -1134,49 +1134,49 @@ dps_results: {
 dps_results: {
  key: "TestUnholyPhase4-Settings-Human-p4_uh_dw-Basic-unholy_dw_ss-FullBuffs-LongMultiTarget"
  value: {
-  dps: 39702.68735
-  tps: 48276.33354
-  hps: 268.5605
+  dps: 40615.87446
+  tps: 48062.88304
+  hps: 239.78616
  }
 }
 dps_results: {
  key: "TestUnholyPhase4-Settings-Human-p4_uh_dw-Basic-unholy_dw_ss-FullBuffs-LongSingleTarget"
  value: {
-  dps: 12202.05549
-  tps: 8726.18195
-  hps: 268.5605
+  dps: 12332.66551
+  tps: 8560.76473
+  hps: 239.78616
  }
 }
 dps_results: {
  key: "TestUnholyPhase4-Settings-Human-p4_uh_dw-Basic-unholy_dw_ss-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 16141.21986
-  tps: 10169.5156
-  hps: 383.65786
+  dps: 16620.60714
+  tps: 9503.03164
+  hps: 239.78616
  }
 }
 dps_results: {
  key: "TestUnholyPhase4-Settings-Human-p4_uh_dw-Basic-unholy_dw_ss-NoBuffs-LongMultiTarget"
  value: {
-  dps: 19818.77513
-  tps: 24612.32699
-  hps: 183.55718
+  dps: 20210.59878
+  tps: 24425.74191
+  hps: 162.728
  }
 }
 dps_results: {
  key: "TestUnholyPhase4-Settings-Human-p4_uh_dw-Basic-unholy_dw_ss-NoBuffs-LongSingleTarget"
  value: {
-  dps: 6061.70619
-  tps: 4689.04036
-  hps: 183.55718
+  dps: 6178.02043
+  tps: 4650.1297
+  hps: 162.728
  }
 }
 dps_results: {
  key: "TestUnholyPhase4-Settings-Human-p4_uh_dw-Basic-unholy_dw_ss-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 7107.09182
-  tps: 5050.57783
-  hps: 266.87392
+  dps: 7562.02005
+  tps: 4814.20135
+  hps: 162.728
  }
 }
 dps_results: {
@@ -1278,49 +1278,49 @@ dps_results: {
 dps_results: {
  key: "TestUnholyPhase4-Settings-Orc-p4_uh_dw-Basic-unholy_dw_ss-FullBuffs-LongMultiTarget"
  value: {
-  dps: 40329.16926
-  tps: 48761.33156
-  hps: 268.66349
+  dps: 41120.33256
+  tps: 48496.90058
+  hps: 239.87812
  }
 }
 dps_results: {
  key: "TestUnholyPhase4-Settings-Orc-p4_uh_dw-Basic-unholy_dw_ss-FullBuffs-LongSingleTarget"
  value: {
-  dps: 12491.36897
-  tps: 8844.77162
-  hps: 268.66349
+  dps: 12613.28025
+  tps: 8681.66402
+  hps: 239.87812
  }
 }
 dps_results: {
  key: "TestUnholyPhase4-Settings-Orc-p4_uh_dw-Basic-unholy_dw_ss-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 16526.09575
-  tps: 10221.46759
-  hps: 383.80499
+  dps: 17132.60884
+  tps: 9681.13479
+  hps: 239.87812
  }
 }
 dps_results: {
  key: "TestUnholyPhase4-Settings-Orc-p4_uh_dw-Basic-unholy_dw_ss-NoBuffs-LongMultiTarget"
  value: {
-  dps: 20067.96438
-  tps: 24839.61658
-  hps: 182.66609
+  dps: 20437.9344
+  tps: 24651.58515
+  hps: 162.804
  }
 }
 dps_results: {
  key: "TestUnholyPhase4-Settings-Orc-p4_uh_dw-Basic-unholy_dw_ss-NoBuffs-LongSingleTarget"
  value: {
-  dps: 6201.70841
-  tps: 4771.30756
-  hps: 182.66609
+  dps: 6272.78918
+  tps: 4681.85308
+  hps: 162.804
  }
 }
 dps_results: {
  key: "TestUnholyPhase4-Settings-Orc-p4_uh_dw-Basic-unholy_dw_ss-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 7317.67289
-  tps: 5131.05105
-  hps: 260.4864
+  dps: 7675.08571
+  tps: 4804.96891
+  hps: 162.804
  }
 }
 dps_results: {
