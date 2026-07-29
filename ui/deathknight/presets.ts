@@ -69,6 +69,8 @@ import FrostUhPestiApl from './apls/frost_uh_pesti.apl.json';
 export const FROST_UH_PESTI_ROTATION_PRESET_DEFAULT = PresetUtils.makePresetAPLRotation('Frost UH Pesti', FrostUhPestiApl, { talentTree: 1 });
 import UhDwSsApl from './apls/unholy_dw_ss.apl.json';
 export const UNHOLY_DW_ROTATION_PRESET_DEFAULT = PresetUtils.makePresetAPLRotation('Unholy DW SS', UhDwSsApl, { talentTree: 2 });
+import UhDwFrenzyApl from './apls/unholy_dw_frenzy.apl.json';
+export const UNHOLY_DW_FRENZY_ROTATION_PRESET_DEFAULT = PresetUtils.makePresetAPLRotation('Unholy DW Frenzy', UhDwFrenzyApl, { talentTree: 2 });
 import Uh2hSsApl from './apls/uh_2h_ss.apl.json';
 export const UNHOLY_2H_ROTATION_PRESET_DEFAULT = PresetUtils.makePresetAPLRotation('Unholy 2H SS', Uh2hSsApl, { talentTree: 2 });
 import UhDndAoeApl from './apls/uh_dnd_aoe.apl.json';

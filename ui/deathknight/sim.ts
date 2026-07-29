@@ -161,8 +161,10 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecDeathknight, {
 				} else {
 					if (player.getEquippedItem(ItemSlot.ItemSlotMainHand)!.item.handType == HandType.HandTypeTwoHand) {
 						return Presets.UNHOLY_2H_ROTATION_PRESET_DEFAULT.rotation.rotation!;
-					} else {
+					} else if (player.getTalents().scourgeStrike) {
 						return Presets.UNHOLY_DW_ROTATION_PRESET_DEFAULT.rotation.rotation!;
+					} else {
+						return Presets.UNHOLY_DW_FRENZY_ROTATION_PRESET_DEFAULT.rotation.rotation!;
 					}
 				}
 		}
@@ -223,6 +225,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecDeathknight, {
 			Presets.FROST_BL_PESTI_ROTATION_PRESET_DEFAULT,
 			Presets.FROST_UH_PESTI_ROTATION_PRESET_DEFAULT,
 			Presets.UNHOLY_DW_ROTATION_PRESET_DEFAULT,
+			Presets.UNHOLY_DW_FRENZY_ROTATION_PRESET_DEFAULT,
 			Presets.UNHOLY_2H_ROTATION_PRESET_DEFAULT,
 			Presets.UNHOLY_DND_AOE_ROTATION_PRESET_DEFAULT,
 		],
