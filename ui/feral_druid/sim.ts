@@ -79,7 +79,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecFeralDruid, {
 
 	defaults: {
 		// Default equipped gear.
-		gear: Presets.P4_PRESET.gear,
+		gear: Presets.P5_PRESET.gear,
 		// Default EP weights for sorting gear in the gear picker.
 		epWeights: Stats.fromMap({
 			[Stat.StatStrength]: 2.40,
@@ -112,9 +112,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecFeralDruid, {
 			swiftRetribution: true,
 			sanctifiedRetribution: true,
 		}),
-		partyBuffs: PartyBuffs.create({
-			heroicPresence: true,
-		}),
+		partyBuffs: PartyBuffs.create({}),
 		individualBuffs: IndividualBuffs.create({
 			blessingOfKings: true,
 			blessingOfMight: TristateEffect.TristateEffectImproved,
@@ -122,7 +120,6 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecFeralDruid, {
 		debuffs: Debuffs.create({
 			judgementOfWisdom: true,
 			bloodFrenzy: true,
-			giftOfArthas: true,
 			exposeArmor: true,
 			faerieFire: TristateEffect.TristateEffectImproved,
 			sunderArmor: true,
