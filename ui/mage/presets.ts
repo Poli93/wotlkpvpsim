@@ -100,6 +100,8 @@ import ArcaneAoeApl from './apls/arcane_aoe.apl.json';
 export const ARCANE_ROTATION_PRESET_AOE = PresetUtils.makePresetAPLRotation('Arcane AOE', ArcaneAoeApl, { talentTree: 0 });
 import FireApl from './apls/fire.apl.json';
 export const FIRE_ROTATION_PRESET_DEFAULT = PresetUtils.makePresetAPLRotation('Fire', FireApl, { talentTree: 1 });
+import FireT10Apl from './apls/fire_t10.apl.json';
+export const FIRE_T10_ROTATION_PRESET_DEFAULT = PresetUtils.makePresetAPLRotation('Fire T10', FireT10Apl, { talentTree: 1 });
 import FrostFireApl from './apls/frostfire.apl.json';
 export const FROSTFIRE_ROTATION_PRESET_DEFAULT = PresetUtils.makePresetAPLRotation('Frostfire', FrostFireApl, { talentTree: 1 });
 import FireAoeApl from './apls/fire_aoe.apl.json';

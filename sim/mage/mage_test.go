@@ -178,6 +178,29 @@ func TestFirePhase4(t *testing.T) {
 		Rotation:    core.GetAplRotation("../../ui/mage/apls", "fire"),
 		OtherRotations: []core.RotationCombo{
 			core.GetAplRotation("../../ui/mage/apls", "fire_aoe"),
+			core.GetAplRotation("../../ui/mage/apls", "fire_t10"),
+		},
+
+		ItemFilter: ItemFilter,
+	}))
+}
+
+func TestFirePhase5(t *testing.T) {
+	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
+		Class: proto.Class_ClassMage,
+		Race:  proto.Race_RaceTroll,
+
+		IndividualBuffs: FocusMagicBuffs,
+
+		GearSet:     core.GetGearSet("../../ui/mage/gear_sets", "p5_fire_horde"),
+		Talents:     FireTalents,
+		Glyphs:      FireGlyphs,
+		Consumes:    FullFireConsumes,
+		SpecOptions: core.SpecOptionsCombo{Label: "Fire", SpecOptions: PlayerOptionsFire},
+		Rotation:    core.GetAplRotation("../../ui/mage/apls", "fire"),
+		OtherRotations: []core.RotationCombo{
+			core.GetAplRotation("../../ui/mage/apls", "fire_aoe"),
+			core.GetAplRotation("../../ui/mage/apls", "fire_t10"),
 		},
 
 		ItemFilter: ItemFilter,

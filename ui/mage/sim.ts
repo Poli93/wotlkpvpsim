@@ -148,6 +148,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecMage, {
 			Presets.ROTATION_PRESET_SIMPLE,
 			Presets.ARCANE_ROTATION_PRESET_DEFAULT,
 			Presets.FIRE_ROTATION_PRESET_DEFAULT,
+			Presets.FIRE_T10_ROTATION_PRESET_DEFAULT,
 			Presets.FROSTFIRE_ROTATION_PRESET_DEFAULT,
 			Presets.FROST_ROTATION_PRESET_DEFAULT,
 			Presets.ARCANE_ROTATION_PRESET_AOE,
@@ -209,6 +210,11 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecMage, {
 		} else if (talentTree == 1) {
 			if (player.getTalents().iceShards > 0) {
 				return Presets.FROSTFIRE_ROTATION_PRESET_DEFAULT.rotation.rotation!;
+			}
+			// Use the T10 rotation when the Bloodmage's Regalia (T10) 2pc bonus is active.
+			const numT10Pieces = player.getGear().asArray().filter(ei => ei?.item.setName === "Bloodmage's Regalia").length;
+			if (numT10Pieces >= 2) {
+				return Presets.FIRE_T10_ROTATION_PRESET_DEFAULT.rotation.rotation!;
 			}
 			return Presets.FIRE_ROTATION_PRESET_DEFAULT.rotation.rotation!;
 		} else {

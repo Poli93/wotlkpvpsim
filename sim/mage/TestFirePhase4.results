@@ -852,6 +852,48 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestFirePhase4-Settings-Troll-p4_fire_horde-Fire-fire_t10-FullBuffs-LongMultiTarget"
+ value: {
+  dps: 65078.40796
+  tps: 54171.2707
+ }
+}
+dps_results: {
+ key: "TestFirePhase4-Settings-Troll-p4_fire_horde-Fire-fire_t10-FullBuffs-LongSingleTarget"
+ value: {
+  dps: 16217.10259
+  tps: 12985.3686
+ }
+}
+dps_results: {
+ key: "TestFirePhase4-Settings-Troll-p4_fire_horde-Fire-fire_t10-FullBuffs-ShortSingleTarget"
+ value: {
+  dps: 20319.56483
+  tps: 16166.01106
+ }
+}
+dps_results: {
+ key: "TestFirePhase4-Settings-Troll-p4_fire_horde-Fire-fire_t10-NoBuffs-LongMultiTarget"
+ value: {
+  dps: 39852.1031
+  tps: 35306.73027
+ }
+}
+dps_results: {
+ key: "TestFirePhase4-Settings-Troll-p4_fire_horde-Fire-fire_t10-NoBuffs-LongSingleTarget"
+ value: {
+  dps: 6005.88446
+  tps: 4796.08906
+ }
+}
+dps_results: {
+ key: "TestFirePhase4-Settings-Troll-p4_fire_horde-Fire-fire_t10-NoBuffs-ShortSingleTarget"
+ value: {
+  dps: 10073.67587
+  tps: 7938.30913
+ }
+}
+dps_results: {
  key: "TestFirePhase4-SwitchInFrontOfTarget-Default"
  value: {
   dps: 16202.76652
