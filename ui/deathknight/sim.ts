@@ -239,12 +239,14 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecDeathknight, {
 			Presets.P2_FROST_PRESET,
 			Presets.P3_FROST_PRESET,
 			Presets.P4_FROST_PRESET,
+			Presets.P5_FROST_PRESET,
 			Presets.PRERAID_UNHOLY_DW_PRESET,
 			Presets.P1_UNHOLY_DW_PRESET,
 			Presets.P2_UNHOLY_DW_PRESET,
 			Presets.P3_UNHOLY_DW_PRESET,
 			Presets.P4_UNHOLY_DW_PRESET,
 			Presets.P4_UNHOLY_2H_PRESET,
+			Presets.P5_UNHOLY_2H_PRESET,
 			// Not needed anymore just filling ui Space
 			// Disabled on purpose
 			//Presets.P1_FROSTSUBUNH_PRESET,
