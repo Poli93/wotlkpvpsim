@@ -133,6 +133,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecShadowPriest, {
 		],
 		rotations: [
 			Presets.ROTATION_PRESET_DEFAULT,
+			Presets.ROTATION_PRESET_T10,
 			Presets.ROTATION_PRESET_AOE24,
 			Presets.ROTATION_PRESET_AOE4PLUS,
 		],
@@ -154,6 +155,12 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecShadowPriest, {
 		} else if (numTargets > 1) {
 			return Presets.ROTATION_PRESET_AOE24.rotation.rotation!;
 		} else {
+			// With the 4pc Crimson Acolyte's Regalia, use the T10 rotation (drops Mind Blast
+			// in favour of spamming Mind Flay). Otherwise use the default (keeps Mind Blast).
+			const numT10Pieces = player.getGear().asArray().filter(ei => ei?.item.setName === "Crimson Acolyte's Regalia").length;
+			if (numT10Pieces >= 4) {
+				return Presets.ROTATION_PRESET_T10.rotation.rotation!;
+			}
 			return Presets.ROTATION_PRESET_DEFAULT.rotation.rotation!;
 		}
 	},

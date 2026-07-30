@@ -40,6 +40,8 @@ export const P5_PRESET = PresetUtils.makePresetGear('P5 Preset', P5Gear);
 
 import DefaultApl from './apls/default.apl.json'
 export const ROTATION_PRESET_DEFAULT = PresetUtils.makePresetAPLRotation('Default', DefaultApl);
+import DefaultT10Apl from './apls/default_t10.apl.json'
+export const ROTATION_PRESET_T10 = PresetUtils.makePresetAPLRotation('Default (T10)', DefaultT10Apl);
 import AOE24Apl from './apls/aoe_2_4.apl.json'
 export const ROTATION_PRESET_AOE24 = PresetUtils.makePresetAPLRotation('AOE (2 to 4 targets)', AOE24Apl);
 import AOE4PlusApl from './apls/aoe_4_plus.apl.json'
