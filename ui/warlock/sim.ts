@@ -41,7 +41,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecWarlock, {
 						simUI.player.getTalents().summonFelguard &&
 						simUI.player.getSpecOptions().summon != Summon.Felguard
 					) {
-						return '"Summon Felguard" talent selected, but Felguard isn not your active pet. ';
+						return '"Summon Felguard" talent selected, but Felguard is not your active pet. ';
 					}
 					return '';
 				},
