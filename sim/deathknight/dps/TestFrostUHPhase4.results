@@ -552,6 +552,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestFrostUHPhase4-AllItems-RagingDeathbringer-49500"
+ value: {
+  dps: 15221.31751
+  tps: 10728.39134
+ }
+}
+dps_results: {
  key: "TestFrostUHPhase4-AllItems-ReignoftheDead-47316"
  value: {
   dps: 14347.11259

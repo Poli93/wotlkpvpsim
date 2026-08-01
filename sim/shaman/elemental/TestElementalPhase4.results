@@ -618,6 +618,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestElementalPhase4-AllItems-RagingDeathbringer-49500"
+ value: {
+  dps: 13080.39033
+  tps: 7655.96782
+ }
+}
+dps_results: {
  key: "TestElementalPhase4-AllItems-ReignoftheDead-47316"
  value: {
   dps: 12874.70217

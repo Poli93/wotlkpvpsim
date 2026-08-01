@@ -720,6 +720,14 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestRetribution-AllItems-RagingDeathbringer-49500"
+ value: {
+  dps: 6780.32316
+  tps: 6864.32446
+  dtps: 9.54183
+ }
+}
+dps_results: {
  key: "TestRetribution-AllItems-RedemptionBattlegear"
  value: {
   dps: 5818.24018

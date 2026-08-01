@@ -141,4 +141,23 @@ func init() {
 		MinDmg: 1750,
 		MaxDmg: 2250,
 	})
+
+	// https://github.com/wowsims/wotlk/issues/3144
+	// from research on Warmane procs from any direct damage (melee white+special, ranged, and spells)
+	// requires the hit to land, no ICD.
+	// https://discord.com/channels/1458296707191406735/1458296708529127569/1532862571852337353
+	newProcDamageEffect(ProcDamageEffect{
+		ID: 49500,
+		Trigger: core.ProcTrigger{
+			Name:     "Raging Deathbringer",
+			Callback: core.CallbackOnSpellHitDealt,
+			ProcMask: core.ProcMaskDirect,
+			Outcome:  core.OutcomeLanded,
+			PPM:      1,
+			ActionID: core.ActionID{ItemID: 49500},
+		},
+		School: core.SpellSchoolShadow,
+		MinDmg: 1458,
+		MaxDmg: 1874,
+	})
 }

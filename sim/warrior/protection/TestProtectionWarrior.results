@@ -632,6 +632,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestProtectionWarrior-AllItems-RagingDeathbringer-49500"
+ value: {
+  dps: 1439.85974
+  tps: 3747.61822
+ }
+}
+dps_results: {
  key: "TestProtectionWarrior-AllItems-ReignoftheDead-47316"
  value: {
   dps: 1439.85974

@@ -625,6 +625,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestRestorationPhase4-AllItems-RagingDeathbringer-49500"
+ value: {
+  tps: 112.84522
+  hps: 11087.9308
+ }
+}
+dps_results: {
  key: "TestRestorationPhase4-AllItems-ReignoftheDead-47316"
  value: {
   tps: 97.64955

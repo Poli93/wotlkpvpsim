@@ -594,6 +594,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestFury-AllItems-RagingDeathbringer-49500"
+ value: {
+  dps: 6965.24155
+  tps: 5185.07168
+ }
+}
+dps_results: {
  key: "TestFury-AllItems-ReignoftheDead-47316"
  value: {
   dps: 6539.26187

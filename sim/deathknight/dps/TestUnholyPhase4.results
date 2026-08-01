@@ -628,6 +628,14 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestUnholyPhase4-AllItems-RagingDeathbringer-49500"
+ value: {
+  dps: 11066.48274
+  tps: 6718.91652
+  hps: 47.97562
+ }
+}
+dps_results: {
  key: "TestUnholyPhase4-AllItems-ReignoftheDead-47316"
  value: {
   dps: 10467.34223

@@ -601,6 +601,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestBMPhase4-AllItems-RagingDeathbringer-49500"
+ value: {
+  dps: 11428.40917
+  tps: 9118.66734
+ }
+}
+dps_results: {
  key: "TestBMPhase4-AllItems-ReignoftheDead-47316"
  value: {
   dps: 10836.5711

@@ -601,6 +601,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestSVPhase4Meleeweave-AllItems-RagingDeathbringer-49500"
+ value: {
+  dps: 15859.31631
+  tps: 14670.12178
+ }
+}
+dps_results: {
  key: "TestSVPhase4Meleeweave-AllItems-ReignoftheDead-47316"
  value: {
   dps: 14640.62699
