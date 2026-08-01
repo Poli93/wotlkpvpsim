@@ -10,6 +10,9 @@ import {
 import {
 	APLRotation,
 } from '../core/proto/apl.js';
+import {
+	Warlock_Options_Summon as Summon,
+} from '../core/proto/warlock.js';
 
 import { Stats } from '../core/proto_utils/stats.js';
 import { Player } from '../core/player.js';
@@ -27,7 +30,23 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecWarlock, {
 	cssScheme: 'warlock',
 	// List any known bugs / issues here and they'll be shown on the site.
 	knownIssues: [
-		"Drain Soul is currently disabled for APL rotations"
+	],
+
+	warnings: [
+		(simUI: IndividualSimUI<Spec.SpecWarlock>) => {
+			return {
+				updateOn: simUI.player.changeEmitter,
+				getContent: () => {
+					if (
+						simUI.player.getTalents().summonFelguard &&
+						simUI.player.getSpecOptions().summon != Summon.Felguard
+					) {
+						return '"Summon Felguard" talent selected, but Felguard isn not your active pet. ';
+					}
+					return '';
+				},
+			};
+		},
 	],
 
 	// All stats for which EP should be calculated.
