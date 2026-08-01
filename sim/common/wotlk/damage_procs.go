@@ -144,14 +144,15 @@ func init() {
 
 	// https://github.com/wowsims/wotlk/issues/3144
 	// from research on Warmane procs from any direct damage (melee white+special, ranged, and spells)
-	// requires the hit to land, no ICD.
+	// requires the hit to land, no ICD. 1 PPM
+	// Contrary to old wowhead comments, spell abilities (non-weapon based) don't proc the weapon, e.g Death Coil, Icy Touch, Blood Boil, Howling Blast
 	// https://discord.com/channels/1458296707191406735/1458296708529127569/1532862571852337353
 	newProcDamageEffect(ProcDamageEffect{
 		ID: 49500,
 		Trigger: core.ProcTrigger{
 			Name:     "Raging Deathbringer",
 			Callback: core.CallbackOnSpellHitDealt,
-			ProcMask: core.ProcMaskDirect,
+			ProcMask: core.ProcMaskMeleeOrRanged,
 			Outcome:  core.OutcomeLanded,
 			PPM:      1,
 			ActionID: core.ActionID{ItemID: 49500},
@@ -167,7 +168,7 @@ func init() {
 		Trigger: core.ProcTrigger{
 			Name:     "Empowered Deathbringer",
 			Callback: core.CallbackOnSpellHitDealt,
-			ProcMask: core.ProcMaskDirect,
+			ProcMask: core.ProcMaskMeleeOrRanged,
 			Outcome:  core.OutcomeLanded,
 			PPM:      1,
 			ActionID: core.ActionID{ItemID: 49297},

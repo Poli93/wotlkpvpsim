@@ -329,8 +329,8 @@ dps_results: {
 dps_results: {
  key: "TestRetributionPhase4-AllItems-EmpoweredDeathbringer-49297"
  value: {
-  dps: 14406.00506
-  tps: 14493.52987
+  dps: 14395.85343
+  tps: 14483.3723
   dtps: 9.90217
  }
 }
@@ -738,8 +738,8 @@ dps_results: {
 dps_results: {
  key: "TestRetributionPhase4-AllItems-RagingDeathbringer-49500"
  value: {
-  dps: 14416.06189
-  tps: 14503.68084
+  dps: 14415.29493
+  tps: 14503.03837
   dtps: 9.51441
  }
 }
