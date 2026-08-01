@@ -299,6 +299,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestSVMeleeweave-AllItems-EmpoweredDeathbringer-49297"
+ value: {
+  dps: 8729.97734
+  tps: 7683.23777
+ }
+}
+dps_results: {
  key: "TestSVMeleeweave-AllItems-EnigmaticSkyflareDiamond"
  value: {
   dps: 8202.76118

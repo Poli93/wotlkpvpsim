@@ -292,6 +292,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestEnhancementPhase4-AllItems-EmpoweredDeathbringer-49297"
+ value: {
+  dps: 13522.48063
+  tps: 8416.93393
+ }
+}
+dps_results: {
  key: "TestEnhancementPhase4-AllItems-EnigmaticSkyflareDiamond"
  value: {
   dps: 13178.66903

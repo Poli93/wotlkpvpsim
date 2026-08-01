@@ -308,6 +308,14 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestUnholy-AllItems-EmpoweredDeathbringer-49297"
+ value: {
+  dps: 9733.88783
+  tps: 5702.79126
+  hps: 41.44646
+ }
+}
+dps_results: {
  key: "TestUnholy-AllItems-EnigmaticSkyflareDiamond"
  value: {
   dps: 9630.79735

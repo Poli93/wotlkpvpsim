@@ -160,4 +160,20 @@ func init() {
 		MinDmg: 1458,
 		MaxDmg: 1874,
 	})
+
+	// basing on same research as above, 1 PPM and direct procmask
+	newProcDamageEffect(ProcDamageEffect{
+		ID: 49297,
+		Trigger: core.ProcTrigger{
+			Name:     "Empowered Deathbringer",
+			Callback: core.CallbackOnSpellHitDealt,
+			ProcMask: core.ProcMaskDirect,
+			Outcome:  core.OutcomeLanded,
+			PPM:      1,
+			ActionID: core.ActionID{ItemID: 49297},
+		},
+		School: core.SpellSchoolShadow,
+		MinDmg: 1313,
+		MaxDmg: 1687,
+	})
 }

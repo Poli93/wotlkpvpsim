@@ -271,6 +271,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestBlood-AllItems-EmpoweredDeathbringer-49297"
+ value: {
+  dps: 12042.39815
+  tps: 6068.18804
+ }
+}
+dps_results: {
  key: "TestBlood-AllItems-EnigmaticSkyflareDiamond"
  value: {
   dps: 10689.3015

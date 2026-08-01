@@ -330,6 +330,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestProtectionWarrior-AllItems-EmpoweredDeathbringer-49297"
+ value: {
+  dps: 1439.85974
+  tps: 3747.61822
+ }
+}
+dps_results: {
  key: "TestProtectionWarrior-AllItems-EnigmaticSkyflareDiamond"
  value: {
   dps: 1432.66061

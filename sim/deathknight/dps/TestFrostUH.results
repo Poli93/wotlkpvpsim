@@ -278,6 +278,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestFrostUH-AllItems-EmpoweredDeathbringer-49297"
+ value: {
+  dps: 11666.39071
+  tps: 8095.51841
+ }
+}
+dps_results: {
  key: "TestFrostUH-AllItems-EnigmaticSkyflareDiamond"
  value: {
   dps: 11429.81557

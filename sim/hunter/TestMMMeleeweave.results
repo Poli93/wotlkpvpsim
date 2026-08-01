@@ -299,6 +299,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestMMMeleeweave-AllItems-EmpoweredDeathbringer-49297"
+ value: {
+  dps: 8237.75146
+  tps: 7321.78594
+ }
+}
+dps_results: {
  key: "TestMMMeleeweave-AllItems-EnigmaticSkyflareDiamond"
  value: {
   dps: 7628.56316
