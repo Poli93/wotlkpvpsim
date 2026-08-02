@@ -46,829 +46,829 @@ character_stats_results: {
 dps_results: {
  key: "TestSmite-AllItems-AbsolutionRegalia"
  value: {
-  dps: 1970.62682
-  tps: 1659.86974
+  dps: 1962.98156
+  tps: 1654.07771
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-Althor'sAbacus-50359"
  value: {
-  dps: 2850.66535
-  tps: 2388.54324
+  dps: 2846.06781
+  tps: 2384.29772
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-Althor'sAbacus-50366"
  value: {
-  dps: 2864.08443
-  tps: 2399.65605
+  dps: 2859.46384
+  tps: 2395.38921
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-AustereEarthsiegeDiamond"
  value: {
-  dps: 2819.83697
-  tps: 2359.93024
+  dps: 2796.42793
+  tps: 2342.83558
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-Bandit'sInsignia-40371"
  value: {
-  dps: 2741.48282
-  tps: 2298.12543
+  dps: 2737.07281
+  tps: 2294.05336
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-BaubleofTrueBlood-50354"
  value: {
-  dps: 2899.85142
-  tps: 2432.8492
-  hps: 90.07789
+  dps: 2892.5743
+  tps: 2426.25778
+  hps: 89.90815
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-BaubleofTrueBlood-50726"
  value: {
-  dps: 2919.89191
-  tps: 2451.75195
-  hps: 90.05721
+  dps: 2914.30528
+  tps: 2448.84493
+  hps: 89.48833
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-BeamingEarthsiegeDiamond"
  value: {
-  dps: 2856.10299
-  tps: 2390.2636
+  dps: 2843.88433
+  tps: 2380.02334
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-BlessedRegaliaofUndeadCleansing"
  value: {
-  dps: 2198.37654
-  tps: 1851.32928
+  dps: 2179.30491
+  tps: 1834.25739
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-BracingEarthsiegeDiamond"
  value: {
-  dps: 2834.96223
-  tps: 2325.57662
+  dps: 2811.42229
+  tps: 2308.72904
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-ChaoticSkyflareDiamond"
  value: {
-  dps: 2855.49882
-  tps: 2388.71821
+  dps: 2832.2862
+  tps: 2371.29188
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-CorpseTongueCoin-50349"
  value: {
-  dps: 2741.48282
-  tps: 2298.12543
+  dps: 2737.07281
+  tps: 2294.05336
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-CorpseTongueCoin-50352"
  value: {
-  dps: 2741.48282
-  tps: 2298.12543
+  dps: 2737.07281
+  tps: 2294.05336
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-CorrodedSkeletonKey-50356"
  value: {
-  dps: 2741.48282
-  tps: 2298.12543
+  dps: 2737.07281
+  tps: 2294.05336
   hps: 64
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-CrimsonAcolyte'sRaiment"
  value: {
-  dps: 3590.88909
-  tps: 3039.17939
+  dps: 3583.61363
+  tps: 3032.12251
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-CrimsonAcolyte'sRegalia"
  value: {
-  dps: 3364.52884
-  tps: 2820.87488
+  dps: 3351.91953
+  tps: 2810.80935
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-DarkmoonCard:Berserker!-42989"
  value: {
-  dps: 2765.30291
-  tps: 2318.44641
+  dps: 2750.57887
+  tps: 2306.23533
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-DarkmoonCard:Death-42990"
  value: {
-  dps: 2825.03107
-  tps: 2374.53541
+  dps: 2817.05273
+  tps: 2367.87674
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-DarkmoonCard:Greatness-44255"
  value: {
-  dps: 2973.1603
-  tps: 2494.15904
+  dps: 2963.78305
+  tps: 2486.15749
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-Death'sChoice-47464"
  value: {
-  dps: 2741.48282
-  tps: 2298.12543
+  dps: 2737.07281
+  tps: 2294.05336
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-DeathKnight'sAnguish-38212"
+ value: {
+  dps: 2742.41695
+  tps: 2298.62852
+ }
+}
+dps_results: {
+ key: "TestSmite-AllItems-Deathbringer'sWill-50362"
+ value: {
+  dps: 2737.07281
+  tps: 2294.05336
+ }
+}
+dps_results: {
+ key: "TestSmite-AllItems-Deathbringer'sWill-50363"
+ value: {
+  dps: 2737.07281
+  tps: 2294.05336
+ }
+}
+dps_results: {
+ key: "TestSmite-AllItems-Defender'sCode-40257"
+ value: {
+  dps: 2737.07281
+  tps: 2294.05336
+ }
+}
+dps_results: {
+ key: "TestSmite-AllItems-DestructiveSkyflareDiamond"
+ value: {
+  dps: 2808.33679
+  tps: 2351.24574
+ }
+}
+dps_results: {
+ key: "TestSmite-AllItems-DislodgedForeignObject-50348"
+ value: {
+  dps: 2857.85418
+  tps: 2393.79971
+ }
+}
+dps_results: {
+ key: "TestSmite-AllItems-DislodgedForeignObject-50353"
+ value: {
+  dps: 2842.88684
+  tps: 2381.55266
+ }
+}
+dps_results: {
+ key: "TestSmite-AllItems-EffulgentSkyflareDiamond"
+ value: {
+  dps: 2796.42793
+  tps: 2342.83558
+ }
+}
+dps_results: {
+ key: "TestSmite-AllItems-EmberSkyflareDiamond"
+ value: {
+  dps: 2853.39734
+  tps: 2390.00511
+ }
+}
+dps_results: {
+ key: "TestSmite-AllItems-EnigmaticSkyflareDiamond"
+ value: {
+  dps: 2805.44405
+  tps: 2349.81816
+ }
+}
+dps_results: {
+ key: "TestSmite-AllItems-EnigmaticStarflareDiamond"
+ value: {
+  dps: 2805.44405
+  tps: 2349.81816
+ }
+}
+dps_results: {
+ key: "TestSmite-AllItems-EphemeralSnowflake-50260"
+ value: {
+  dps: 2728.79947
+  tps: 2290.13736
+ }
+}
+dps_results: {
+ key: "TestSmite-AllItems-EssenceofGossamer-37220"
+ value: {
+  dps: 2737.07281
+  tps: 2294.05336
+ }
+}
+dps_results: {
+ key: "TestSmite-AllItems-EternalEarthsiegeDiamond"
+ value: {
+  dps: 2796.42793
+  tps: 2342.83558
+ }
+}
+dps_results: {
+ key: "TestSmite-AllItems-ExtractofNecromanticPower-40373"
+ value: {
+  dps: 2790.85449
+  tps: 2347.1497
+ }
+}
+dps_results: {
+ key: "TestSmite-AllItems-EyeoftheBroodmother-45308"
+ value: {
+  dps: 2825.13579
+  tps: 2368.0157
+ }
+}
+dps_results: {
+ key: "TestSmite-AllItems-Figurine-SapphireOwl-42413"
+ value: {
+  dps: 2892.91745
+  tps: 2433.84519
+ }
+}
+dps_results: {
+ key: "TestSmite-AllItems-ForethoughtTalisman-40258"
+ value: {
+  dps: 2804.66189
+  tps: 2350.01495
+ }
+}
+dps_results: {
+ key: "TestSmite-AllItems-ForgeEmber-37660"
+ value: {
+  dps: 2798.1825
+  tps: 2345.64355
+ }
+}
+dps_results: {
+ key: "TestSmite-AllItems-ForlornSkyflareDiamond"
+ value: {
+  dps: 2811.42229
+  tps: 2355.25055
+ }
+}
+dps_results: {
+ key: "TestSmite-AllItems-ForlornStarflareDiamond"
+ value: {
+  dps: 2808.42342
+  tps: 2352.76756
+ }
+}
+dps_results: {
+ key: "TestSmite-AllItems-FuryoftheFiveFlights-40431"
+ value: {
+  dps: 2737.07281
+  tps: 2294.05336
+ }
+}
+dps_results: {
+ key: "TestSmite-AllItems-FuturesightRune-38763"
+ value: {
+  dps: 2809.2239
+  tps: 2356.4657
+ }
+}
+dps_results: {
+ key: "TestSmite-AllItems-GarbofFaith"
+ value: {
+  dps: 2603.13089
+  tps: 2189.91366
+ }
+}
+dps_results: {
+ key: "TestSmite-AllItems-Gladiator'sInvestiture"
+ value: {
+  dps: 3041.13651
+  tps: 2565.34171
+ }
+}
+dps_results: {
+ key: "TestSmite-AllItems-Gladiator'sRaiment"
+ value: {
+  dps: 2757.69056
+  tps: 2320.19697
+ }
+}
+dps_results: {
+ key: "TestSmite-AllItems-GlowingTwilightScale-54573"
+ value: {
+  dps: 2852.76582
+  tps: 2389.84347
+ }
+}
+dps_results: {
+ key: "TestSmite-AllItems-GlowingTwilightScale-54589"
+ value: {
+  dps: 2867.98859
+  tps: 2402.44743
+ }
+}
+dps_results: {
+ key: "TestSmite-AllItems-GnomishLightningGenerator-41121"
+ value: {
+  dps: 2802.10315
+  tps: 2354.40652
+ }
+}
+dps_results: {
+ key: "TestSmite-AllItems-Heartpierce-49982"
+ value: {
+  dps: 2853.39734
+  tps: 2390.00511
+ }
+}
+dps_results: {
+ key: "TestSmite-AllItems-Heartpierce-50641"
+ value: {
+  dps: 2853.39734
+  tps: 2390.00511
+ }
+}
+dps_results: {
+ key: "TestSmite-AllItems-ImpassiveSkyflareDiamond"
+ value: {
+  dps: 2805.44405
+  tps: 2349.81816
+ }
+}
+dps_results: {
+ key: "TestSmite-AllItems-ImpassiveStarflareDiamond"
+ value: {
+  dps: 2805.44405
+  tps: 2349.81816
+ }
+}
+dps_results: {
+ key: "TestSmite-AllItems-IncisorFragment-37723"
+ value: {
+  dps: 2731.78754
+  tps: 2291.71938
+ }
+}
+dps_results: {
+ key: "TestSmite-AllItems-InsightfulEarthsiegeDiamond"
+ value: {
+  dps: 2942.95463
+  tps: 2470.7358
+ }
+}
+dps_results: {
+ key: "TestSmite-AllItems-InvigoratingEarthsiegeDiamond"
+ value: {
+  dps: 2796.42793
+  tps: 2342.83558
+ }
+}
+dps_results: {
+ key: "TestSmite-AllItems-LastWord-50179"
+ value: {
+  dps: 2853.39734
+  tps: 2390.00511
+ }
+}
+dps_results: {
+ key: "TestSmite-AllItems-LastWord-50708"
+ value: {
+  dps: 2853.39734
+  tps: 2390.00511
+ }
+}
+dps_results: {
+ key: "TestSmite-AllItems-Lavanthor'sTalisman-37872"
+ value: {
+  dps: 2737.07281
+  tps: 2294.05336
+ }
+}
+dps_results: {
+ key: "TestSmite-AllItems-MajesticDragonFigurine-40430"
+ value: {
+  dps: 2912.85915
+  tps: 2447.70315
+ }
+}
+dps_results: {
+ key: "TestSmite-AllItems-MeteoriteWhetstone-37390"
  value: {
   dps: 2749.02963
   tps: 2305.12781
  }
 }
 dps_results: {
- key: "TestSmite-AllItems-Deathbringer'sWill-50362"
- value: {
-  dps: 2741.48282
-  tps: 2298.12543
- }
-}
-dps_results: {
- key: "TestSmite-AllItems-Deathbringer'sWill-50363"
- value: {
-  dps: 2741.48282
-  tps: 2298.12543
- }
-}
-dps_results: {
- key: "TestSmite-AllItems-Defender'sCode-40257"
- value: {
-  dps: 2741.48282
-  tps: 2298.12543
- }
-}
-dps_results: {
- key: "TestSmite-AllItems-DestructiveSkyflareDiamond"
- value: {
-  dps: 2830.43406
-  tps: 2368.42602
- }
-}
-dps_results: {
- key: "TestSmite-AllItems-DislodgedForeignObject-50348"
- value: {
-  dps: 2870.59253
-  tps: 2402.77427
- }
-}
-dps_results: {
- key: "TestSmite-AllItems-DislodgedForeignObject-50353"
- value: {
-  dps: 2850.54456
-  tps: 2388.43778
- }
-}
-dps_results: {
- key: "TestSmite-AllItems-EffulgentSkyflareDiamond"
- value: {
-  dps: 2819.83697
-  tps: 2359.93024
- }
-}
-dps_results: {
- key: "TestSmite-AllItems-EmberSkyflareDiamond"
- value: {
-  dps: 2858.00814
-  tps: 2394.26398
- }
-}
-dps_results: {
- key: "TestSmite-AllItems-EnigmaticSkyflareDiamond"
- value: {
-  dps: 2827.55278
-  tps: 2366.36138
- }
-}
-dps_results: {
- key: "TestSmite-AllItems-EnigmaticStarflareDiamond"
- value: {
-  dps: 2819.15883
-  tps: 2359.22426
- }
-}
-dps_results: {
- key: "TestSmite-AllItems-EphemeralSnowflake-50260"
- value: {
-  dps: 2738.72386
-  tps: 2296.55753
- }
-}
-dps_results: {
- key: "TestSmite-AllItems-EssenceofGossamer-37220"
- value: {
-  dps: 2741.48282
-  tps: 2298.12543
- }
-}
-dps_results: {
- key: "TestSmite-AllItems-EternalEarthsiegeDiamond"
- value: {
-  dps: 2819.83697
-  tps: 2359.93024
- }
-}
-dps_results: {
- key: "TestSmite-AllItems-ExtractofNecromanticPower-40373"
- value: {
-  dps: 2800.49028
-  tps: 2356.20853
- }
-}
-dps_results: {
- key: "TestSmite-AllItems-EyeoftheBroodmother-45308"
- value: {
-  dps: 2837.85621
-  tps: 2377.68467
- }
-}
-dps_results: {
- key: "TestSmite-AllItems-Figurine-SapphireOwl-42413"
- value: {
-  dps: 2911.28671
-  tps: 2448.28166
- }
-}
-dps_results: {
- key: "TestSmite-AllItems-ForethoughtTalisman-40258"
- value: {
-  dps: 2809.18819
-  tps: 2354.19458
- }
-}
-dps_results: {
- key: "TestSmite-AllItems-ForgeEmber-37660"
- value: {
-  dps: 2812.00499
-  tps: 2356.47111
- }
-}
-dps_results: {
- key: "TestSmite-AllItems-ForlornSkyflareDiamond"
- value: {
-  dps: 2834.96223
-  tps: 2372.44183
- }
-}
-dps_results: {
- key: "TestSmite-AllItems-ForlornStarflareDiamond"
- value: {
-  dps: 2831.93718
-  tps: 2369.93951
- }
-}
-dps_results: {
- key: "TestSmite-AllItems-FuryoftheFiveFlights-40431"
- value: {
-  dps: 2741.48282
-  tps: 2298.12543
- }
-}
-dps_results: {
- key: "TestSmite-AllItems-FuturesightRune-38763"
- value: {
-  dps: 2823.22283
-  tps: 2366.43207
- }
-}
-dps_results: {
- key: "TestSmite-AllItems-GarbofFaith"
- value: {
-  dps: 2607.72952
-  tps: 2192.63095
- }
-}
-dps_results: {
- key: "TestSmite-AllItems-Gladiator'sInvestiture"
- value: {
-  dps: 3062.85305
-  tps: 2582.95143
- }
-}
-dps_results: {
- key: "TestSmite-AllItems-Gladiator'sRaiment"
- value: {
-  dps: 2772.13121
-  tps: 2333.20453
- }
-}
-dps_results: {
- key: "TestSmite-AllItems-GlowingTwilightScale-54573"
- value: {
-  dps: 2857.37489
-  tps: 2394.09965
- }
-}
-dps_results: {
- key: "TestSmite-AllItems-GlowingTwilightScale-54589"
- value: {
-  dps: 2872.62385
-  tps: 2406.72783
- }
-}
-dps_results: {
- key: "TestSmite-AllItems-GnomishLightningGenerator-41121"
- value: {
-  dps: 2815.79719
-  tps: 2364.76686
- }
-}
-dps_results: {
- key: "TestSmite-AllItems-Heartpierce-49982"
- value: {
-  dps: 2858.00814
-  tps: 2394.26398
- }
-}
-dps_results: {
- key: "TestSmite-AllItems-Heartpierce-50641"
- value: {
-  dps: 2858.00814
-  tps: 2394.26398
- }
-}
-dps_results: {
- key: "TestSmite-AllItems-ImpassiveSkyflareDiamond"
- value: {
-  dps: 2827.55278
-  tps: 2366.36138
- }
-}
-dps_results: {
- key: "TestSmite-AllItems-ImpassiveStarflareDiamond"
- value: {
-  dps: 2819.15883
-  tps: 2359.22426
- }
-}
-dps_results: {
- key: "TestSmite-AllItems-IncisorFragment-37723"
- value: {
-  dps: 2745.64041
-  tps: 2301.36683
- }
-}
-dps_results: {
- key: "TestSmite-AllItems-InsightfulEarthsiegeDiamond"
- value: {
-  dps: 2957.63608
-  tps: 2484.93005
- }
-}
-dps_results: {
- key: "TestSmite-AllItems-InvigoratingEarthsiegeDiamond"
- value: {
-  dps: 2819.83697
-  tps: 2359.93024
- }
-}
-dps_results: {
- key: "TestSmite-AllItems-LastWord-50179"
- value: {
-  dps: 2858.00814
-  tps: 2394.26398
- }
-}
-dps_results: {
- key: "TestSmite-AllItems-LastWord-50708"
- value: {
-  dps: 2858.00814
-  tps: 2394.26398
- }
-}
-dps_results: {
- key: "TestSmite-AllItems-Lavanthor'sTalisman-37872"
- value: {
-  dps: 2741.48282
-  tps: 2298.12543
- }
-}
-dps_results: {
- key: "TestSmite-AllItems-MajesticDragonFigurine-40430"
- value: {
-  dps: 2922.74292
-  tps: 2454.03307
- }
-}
-dps_results: {
- key: "TestSmite-AllItems-MeteoriteWhetstone-37390"
- value: {
-  dps: 2762.58185
-  tps: 2315.73915
- }
-}
-dps_results: {
  key: "TestSmite-AllItems-NevermeltingIceCrystal-50259"
  value: {
-  dps: 2832.49285
-  tps: 2371.62306
+  dps: 2819.57107
+  tps: 2361.82648
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-Nibelung-49992"
  value: {
-  dps: 2858.00814
-  tps: 2394.26398
+  dps: 2853.39734
+  tps: 2390.00511
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-Nibelung-50648"
  value: {
-  dps: 2858.00814
-  tps: 2394.26398
+  dps: 2853.39734
+  tps: 2390.00511
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-OfferingofSacrifice-37638"
  value: {
-  dps: 2741.48282
-  tps: 2298.12543
+  dps: 2737.07281
+  tps: 2294.05336
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-PersistentEarthshatterDiamond"
  value: {
-  dps: 2819.83697
-  tps: 2359.93024
+  dps: 2796.42793
+  tps: 2342.83558
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-PersistentEarthsiegeDiamond"
  value: {
-  dps: 2819.83697
-  tps: 2359.93024
+  dps: 2796.42793
+  tps: 2342.83558
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-PetrifiedScarab-21685"
  value: {
-  dps: 2741.48282
-  tps: 2298.12543
+  dps: 2737.07281
+  tps: 2294.05336
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-PetrifiedTwilightScale-54571"
  value: {
-  dps: 2741.48282
-  tps: 2298.12543
+  dps: 2737.07281
+  tps: 2294.05336
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-PetrifiedTwilightScale-54591"
  value: {
-  dps: 2741.48282
-  tps: 2298.12543
+  dps: 2737.07281
+  tps: 2294.05336
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-PowerfulEarthshatterDiamond"
  value: {
-  dps: 2819.83697
-  tps: 2359.93024
+  dps: 2796.42793
+  tps: 2342.83558
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-PowerfulEarthsiegeDiamond"
  value: {
-  dps: 2819.83697
-  tps: 2359.93024
+  dps: 2796.42793
+  tps: 2342.83558
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-PurifiedShardoftheGods"
  value: {
-  dps: 2741.48282
-  tps: 2298.12543
+  dps: 2737.07281
+  tps: 2294.05336
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-RegaliaofFaith"
  value: {
-  dps: 2613.96856
-  tps: 2207.10301
+  dps: 2602.86212
+  tps: 2198.72681
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-ReignoftheDead-47316"
  value: {
-  dps: 2927.28392
-  tps: 2468.21049
+  dps: 2924.37991
+  tps: 2464.93956
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-ReignoftheDead-47477"
  value: {
-  dps: 2949.83169
-  tps: 2488.86953
+  dps: 2946.83403
+  tps: 2485.50299
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-RelentlessEarthsiegeDiamond"
  value: {
-  dps: 2847.49597
-  tps: 2382.05744
+  dps: 2822.9073
+  tps: 2364.01907
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-RevitalizingSkyflareDiamond"
  value: {
-  dps: 2839.92255
-  tps: 2377.33421
+  dps: 2829.06247
+  tps: 2370.18308
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-RuneofRepulsion-40372"
  value: {
-  dps: 2741.48282
-  tps: 2298.12543
+  dps: 2737.07281
+  tps: 2294.05336
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-SanctificationGarb"
  value: {
-  dps: 2656.14183
-  tps: 2236.91786
+  dps: 2647.596
+  tps: 2229.61707
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-SanctificationRegalia"
  value: {
-  dps: 2697.88902
-  tps: 2275.25215
+  dps: 2691.39491
+  tps: 2268.89832
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-SealofthePantheon-36993"
  value: {
-  dps: 2741.48282
-  tps: 2298.12543
+  dps: 2737.07281
+  tps: 2294.05336
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-ShinyShardoftheGods"
  value: {
-  dps: 2938.43318
-  tps: 2466.08311
+  dps: 2932.03025
+  tps: 2460.38695
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-Sindragosa'sFlawlessFang-50361"
  value: {
-  dps: 2741.48282
-  tps: 2298.12543
+  dps: 2737.07281
+  tps: 2294.05336
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-SliverofPureIce-50339"
  value: {
-  dps: 2975.42613
-  tps: 2503.66097
+  dps: 2958.01785
+  tps: 2487.78349
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-SliverofPureIce-50346"
  value: {
-  dps: 2999.9829
-  tps: 2526.61025
+  dps: 2982.25511
+  tps: 2512.14616
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-SoulPreserver-37111"
  value: {
-  dps: 2787.22969
-  tps: 2336.00999
+  dps: 2782.7411
+  tps: 2331.86525
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-SouloftheDead-40382"
  value: {
-  dps: 2923.74348
-  tps: 2459.56716
+  dps: 2909.21533
+  tps: 2447.34931
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-SparkofLife-37657"
  value: {
-  dps: 2840.44018
-  tps: 2385.1822
+  dps: 2830.8467
+  tps: 2374.93665
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-SphereofRedDragon'sBlood-37166"
  value: {
-  dps: 2767.85605
-  tps: 2323.93307
+  dps: 2760.45192
+  tps: 2317.47293
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-SwiftSkyflareDiamond"
  value: {
-  dps: 2819.83697
-  tps: 2359.93024
+  dps: 2796.42793
+  tps: 2342.83558
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-SwiftStarflareDiamond"
  value: {
-  dps: 2819.83697
-  tps: 2359.93024
+  dps: 2796.42793
+  tps: 2342.83558
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-SwiftWindfireDiamond"
  value: {
-  dps: 2819.83697
-  tps: 2359.93024
+  dps: 2796.42793
+  tps: 2342.83558
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-TalismanofTrollDivinity-37734"
  value: {
-  dps: 2830.80794
-  tps: 2372.29996
+  dps: 2815.73739
+  tps: 2359.60818
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-TearsoftheVanquished-47215"
  value: {
-  dps: 2896.7168
-  tps: 2432.41431
+  dps: 2894.24757
+  tps: 2432.76641
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-TheGeneral'sHeart-45507"
  value: {
-  dps: 2741.48282
-  tps: 2298.12543
+  dps: 2737.07281
+  tps: 2294.05336
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-ThunderingSkyflareDiamond"
  value: {
-  dps: 2819.83697
-  tps: 2359.93024
+  dps: 2796.42793
+  tps: 2342.83558
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-TinyAbominationinaJar-50351"
  value: {
-  dps: 2770.64191
-  tps: 2321.10969
+  dps: 2761.63221
+  tps: 2313.62579
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-TinyAbominationinaJar-50706"
  value: {
-  dps: 2770.64191
-  tps: 2321.10969
+  dps: 2761.63221
+  tps: 2313.62579
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-TirelessSkyflareDiamond"
  value: {
-  dps: 2834.96223
-  tps: 2372.44183
+  dps: 2811.42229
+  tps: 2355.25055
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-TirelessStarflareDiamond"
  value: {
-  dps: 2831.93718
-  tps: 2369.93951
+  dps: 2808.42342
+  tps: 2352.76756
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-TomeofArcanePhenomena-36972"
  value: {
-  dps: 2770.90253
-  tps: 2323.47851
+  dps: 2766.42997
+  tps: 2321.11832
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-TrenchantEarthshatterDiamond"
  value: {
-  dps: 2831.93718
-  tps: 2369.93951
+  dps: 2808.42342
+  tps: 2352.76756
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-TrenchantEarthsiegeDiamond"
  value: {
-  dps: 2834.96223
-  tps: 2372.44183
+  dps: 2811.42229
+  tps: 2355.25055
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-Val'anyr,HammerofAncientKings-46017"
  value: {
-  dps: 2869.90995
-  tps: 2402.05511
+  dps: 2863.09925
+  tps: 2396.92313
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-VestmentsofAbsolution"
  value: {
-  dps: 1902.65814
-  tps: 1609.36353
+  dps: 1893.48562
+  tps: 1602.20928
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-WingedTalisman-37844"
  value: {
-  dps: 2878.76515
-  tps: 2411.84311
+  dps: 2874.1487
+  tps: 2407.92924
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-Zabra'sRaiment"
  value: {
-  dps: 2794.33682
-  tps: 2356.11814
+  dps: 2787.48249
+  tps: 2350.76372
  }
 }
 dps_results: {
  key: "TestSmite-AllItems-Zabra'sRegalia"
  value: {
-  dps: 2906.76499
-  tps: 2439.93981
+  dps: 2892.7088
+  tps: 2426.99926
  }
 }
 dps_results: {
  key: "TestSmite-Average-Default"
  value: {
-  dps: 2854.69048
-  tps: 2391.45355
+  dps: 2842.36495
+  tps: 2381.61816
  }
 }
 dps_results: {
  key: "TestSmite-Burst-Default"
  value: {
-  dps: 5222.37827
-  tps: 4433.77111
+  dps: 5207.68766
+  tps: 4421.92447
  }
 }
 dps_results: {
  key: "TestSmite-Settings-Undead-p1-Basic-default-FullBuffs-LongMultiTarget"
  value: {
-  dps: 2858.00814
-  tps: 2954.4035
+  dps: 2853.39734
+  tps: 2950.38929
  }
 }
 dps_results: {
  key: "TestSmite-Settings-Undead-p1-Basic-default-FullBuffs-LongSingleTarget"
  value: {
-  dps: 2858.00814
-  tps: 2394.26398
+  dps: 2853.39734
+  tps: 2390.00511
  }
 }
 dps_results: {
  key: "TestSmite-Settings-Undead-p1-Basic-default-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 4963.61769
-  tps: 4205.18506
+  dps: 4950.07216
+  tps: 4198.29366
  }
 }
 dps_results: {
  key: "TestSmite-Settings-Undead-p1-Basic-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 871.29958
-  tps: 818.36464
+  dps: 866.39046
+  tps: 814.08042
  }
 }
 dps_results: {
  key: "TestSmite-Settings-Undead-p1-Basic-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 871.29958
-  tps: 724.60112
+  dps: 866.39046
+  tps: 720.3169
  }
 }
 dps_results: {
  key: "TestSmite-Settings-Undead-p1-Basic-default-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 2584.47138
-  tps: 2183.80446
+  dps: 2578.89315
+  tps: 2179.27674
  }
 }
 dps_results: {
  key: "TestSmite-SwitchInFrontOfTarget-Default"
  value: {
-  dps: 2858.00814
-  tps: 2394.26398
+  dps: 2853.39734
+  tps: 2390.00511
  }
 }

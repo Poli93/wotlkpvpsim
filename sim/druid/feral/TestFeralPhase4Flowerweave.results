@@ -161,8 +161,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralPhase4Flowerweave-AllItems-DarkmoonCard:Death-42990"
  value: {
-  dps: 14005.35054
-  tps: 10165.28395
+  dps: 14004.94626
+  tps: 10164.99691
  }
 }
 dps_results: {
@@ -294,8 +294,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralPhase4Flowerweave-AllItems-ExtractofNecromanticPower-40373"
  value: {
-  dps: 13995.50182
-  tps: 10160.14621
+  dps: 13995.2993
+  tps: 10160.00242
  }
 }
 dps_results: {
@@ -392,8 +392,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralPhase4Flowerweave-AllItems-GnomishLightningGenerator-41121"
  value: {
-  dps: 13980.33143
-  tps: 10147.46336
+  dps: 13980.15934
+  tps: 10147.29128
  }
 }
 dps_results: {
@@ -785,8 +785,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralPhase4Flowerweave-AllItems-StormshroudArmor"
  value: {
-  dps: 9744.9475
-  tps: 7075.06254
+  dps: 9744.94264
+  tps: 7075.05909
  }
 }
 dps_results: {

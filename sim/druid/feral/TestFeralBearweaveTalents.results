@@ -74,8 +74,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralBearweaveTalents-AllItems-Bandit'sInsignia-40371"
  value: {
-  dps: 6626.0111
-  tps: 4704.46788
+  dps: 6625.84524
+  tps: 4704.35012
  }
 }
 dps_results: {
@@ -799,8 +799,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralBearweaveTalents-AllItems-StormshroudArmor"
  value: {
-  dps: 5524.0184
-  tps: 3922.05306
+  dps: 5524.0042
+  tps: 3922.04298
  }
 }
 dps_results: {
