@@ -294,8 +294,8 @@ dps_results: {
 dps_results: {
  key: "TestMMPhase4Meleeweave-AllItems-EmpoweredDeathbringer-49297"
  value: {
-  dps: 16550.70201
-  tps: 15545.93785
+  dps: 16383.63679
+  tps: 15378.89377
  }
 }
 dps_results: {
@@ -610,8 +610,8 @@ dps_results: {
 dps_results: {
  key: "TestMMPhase4Meleeweave-AllItems-RagingDeathbringer-49500"
  value: {
-  dps: 16585.89042
-  tps: 15580.83448
+  dps: 16393.58534
+  tps: 15388.74379
  }
 }
 dps_results: {

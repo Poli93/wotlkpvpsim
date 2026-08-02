@@ -10,6 +10,8 @@ type ProcDamageEffect struct {
 	ID      int32
 	Trigger core.ProcTrigger
 
+	ProcMaskFromWeapon bool
+
 	School core.SpellSchool
 	MinDmg float64
 	MaxDmg float64
@@ -36,6 +38,9 @@ func newProcDamageEffect(config ProcDamageEffect) {
 		})
 
 		triggerConfig := config.Trigger
+		if config.ProcMaskFromWeapon {
+			triggerConfig.ProcMask = character.GetProcMaskForItem(config.ID)
+		}
 		triggerConfig.Handler = func(sim *core.Simulation, _ *core.Spell, _ *core.SpellResult) {
 			damageSpell.Cast(sim, character.CurrentTarget)
 		}
@@ -148,11 +153,11 @@ func init() {
 	// Contrary to old wowhead comments, spell abilities (non-weapon based) don't proc the weapon, e.g Death Coil, Icy Touch, Blood Boil, Howling Blast
 	// https://discord.com/channels/1458296707191406735/1458296708529127569/1532862571852337353
 	newProcDamageEffect(ProcDamageEffect{
-		ID: 49500,
+		ID:                 49500,
+		ProcMaskFromWeapon: true,
 		Trigger: core.ProcTrigger{
 			Name:     "Raging Deathbringer",
 			Callback: core.CallbackOnSpellHitDealt,
-			ProcMask: core.ProcMaskMeleeOrRanged,
 			Outcome:  core.OutcomeLanded,
 			PPM:      1,
 			ActionID: core.ActionID{ItemID: 49500},
@@ -164,11 +169,11 @@ func init() {
 
 	// basing on same research as above, 1 PPM and direct procmask
 	newProcDamageEffect(ProcDamageEffect{
-		ID: 49297,
+		ID:                 49297,
+		ProcMaskFromWeapon: true,
 		Trigger: core.ProcTrigger{
 			Name:     "Empowered Deathbringer",
 			Callback: core.CallbackOnSpellHitDealt,
-			ProcMask: core.ProcMaskMeleeOrRanged,
 			Outcome:  core.OutcomeLanded,
 			PPM:      1,
 			ActionID: core.ActionID{ItemID: 49297},
