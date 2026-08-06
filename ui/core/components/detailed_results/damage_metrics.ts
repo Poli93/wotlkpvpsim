@@ -169,6 +169,13 @@ export class DamageMetricsTable extends MetricsTable<ActionMetrics> {
 				getDisplayString: (metric: ActionMetrics) => metric.dpet.toFixed(1),
 			},
 			{
+				name: 'TPS',
+				tooltip: 'Threat / Encounter Duration',
+				columnClass: 'threat-metrics',
+				getValue: (metric: ActionMetrics) => metric.tps,
+				getDisplayString: (metric: ActionMetrics) => metric.tps.toFixed(1),
+			},
+			{
 				name: 'DPS',
 				tooltip: 'Damage / Encounter Duration',
 				headerCellClass: 'text-body',
