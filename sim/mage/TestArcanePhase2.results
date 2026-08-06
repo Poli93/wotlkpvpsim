@@ -756,15 +756,15 @@ dps_results: {
 dps_results: {
  key: "TestArcanePhase2-AllItems-WingedTalisman-37844"
  value: {
-  dps: 8431.21393
-  tps: 5073.60605
+  dps: 8431.33155
+  tps: 5073.67663
  }
 }
 dps_results: {
  key: "TestArcanePhase2-Average-Default"
  value: {
-  dps: 8769.61434
-  tps: 5279.62053
+  dps: 8769.57041
+  tps: 5279.59417
  }
 }
 dps_results: {
@@ -798,15 +798,15 @@ dps_results: {
 dps_results: {
  key: "TestArcanePhase2-Settings-Troll-p2_arcane-Arcane-arcane-NoBuffs-LongMultiTarget"
  value: {
-  dps: 4333.59503
-  tps: 3805.67077
+  dps: 4333.70362
+  tps: 3805.73593
  }
 }
 dps_results: {
  key: "TestArcanePhase2-Settings-Troll-p2_arcane-Arcane-arcane-NoBuffs-LongSingleTarget"
  value: {
-  dps: 4333.59503
-  tps: 2616.99865
+  dps: 4333.70362
+  tps: 2617.0638
  }
 }
 dps_results: {

@@ -294,8 +294,8 @@ dps_results: {
 dps_results: {
  key: "TestFrostPhase4-AllItems-EphemeralSnowflake-50260"
  value: {
-  dps: 13638.08698
-  tps: 7894.11023
+  dps: 13638.79024
+  tps: 7894.53218
  }
 }
 dps_results: {
@@ -869,8 +869,8 @@ dps_results: {
 dps_results: {
  key: "TestFrostPhase4-AllItems-TomeofArcanePhenomena-36972"
  value: {
-  dps: 13575.53212
-  tps: 7857.50306
+  dps: 13575.61025
+  tps: 7857.54994
  }
 }
 dps_results: {

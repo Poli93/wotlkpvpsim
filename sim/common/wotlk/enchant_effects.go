@@ -331,7 +331,7 @@ func init() {
 
 				SharedCD: core.Cooldown{
 					Timer:    character.GetOffensiveTrinketCD(),
-					Duration: time.Second * 12,
+					Duration: time.Second * 10,
 				},
 			},
 

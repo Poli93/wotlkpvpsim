@@ -280,8 +280,8 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-EphemeralSnowflake-50260"
  value: {
-  dps: 7714.6265
-  tps: 7488.11965
+  dps: 7720.65567
+  tps: 7494.49142
  }
 }
 dps_results: {
@@ -399,8 +399,8 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-GnomishLightningGenerator-41121"
  value: {
-  dps: 7926.34914
-  tps: 7702.95203
+  dps: 7910.81983
+  tps: 7687.35892
  }
 }
 dps_results: {
@@ -497,8 +497,8 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-IncisorFragment-37723"
  value: {
-  dps: 7662.62067
-  tps: 7433.64297
+  dps: 7665.2448
+  tps: 7436.299
  }
 }
 dps_results: {
@@ -784,8 +784,8 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-SphereofRedDragon'sBlood-37166"
  value: {
-  dps: 7662.62067
-  tps: 7433.64297
+  dps: 7665.2448
+  tps: 7436.299
  }
 }
 dps_results: {
@@ -889,8 +889,8 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-TomeofArcanePhenomena-36972"
  value: {
-  dps: 7810.10487
-  tps: 7577.54448
+  dps: 7820.99354
+  tps: 7588.49112
  }
 }
 dps_results: {
@@ -931,8 +931,8 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-WingedTalisman-37844"
  value: {
-  dps: 7877.22955
-  tps: 7640.18525
+  dps: 7882.59787
+  tps: 7645.58547
  }
 }
 dps_results: {
@@ -1008,15 +1008,15 @@ dps_results: {
 dps_results: {
  key: "TestBalance-Settings-Tauren-p2-Default-basic_p3-FullBuffs-LongMultiTarget"
  value: {
-  dps: 12792.70672
-  tps: 14800.5706
+  dps: 12790.44862
+  tps: 14796.4799
  }
 }
 dps_results: {
  key: "TestBalance-Settings-Tauren-p2-Default-basic_p3-FullBuffs-LongSingleTarget"
  value: {
-  dps: 8953.3628
-  tps: 8708.40954
+  dps: 8954.93643
+  tps: 8710.00043
  }
 }
 dps_results: {
