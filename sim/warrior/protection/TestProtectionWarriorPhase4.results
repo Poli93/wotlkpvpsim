@@ -25,7 +25,7 @@ character_stats_results: {
   final_stats: 755.7
   final_stats: 996
   final_stats: 110.97498
-  final_stats: 1700.395
+  final_stats: 1771.395
   final_stats: 1075.21289
   final_stats: 424
   final_stats: 15
@@ -46,726 +46,726 @@ character_stats_results: {
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-Althor'sAbacus-50359"
  value: {
-  dps: 1899.3594
-  tps: 4784.24155
+  dps: 1901.64241
+  tps: 4790.39553
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-Althor'sAbacus-50366"
  value: {
-  dps: 1899.3594
-  tps: 4784.24155
+  dps: 1901.64241
+  tps: 4790.39553
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-AustereEarthsiegeDiamond"
  value: {
-  dps: 1888.32019
-  tps: 4749.42619
+  dps: 1890.54748
+  tps: 4755.42997
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-Bandit'sInsignia-40371"
  value: {
-  dps: 1945.16774
-  tps: 4869.5741
+  dps: 1947.40879
+  tps: 4875.61495
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-BaubleofTrueBlood-50354"
  value: {
-  dps: 1899.25803
-  tps: 4783.9683
+  dps: 1901.54104
+  tps: 4790.12228
   hps: 82.28496
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-BaubleofTrueBlood-50726"
  value: {
-  dps: 1899.25803
-  tps: 4783.9683
+  dps: 1901.54104
+  tps: 4790.12228
   hps: 82.28496
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-BeamingEarthsiegeDiamond"
  value: {
-  dps: 1908.84458
-  tps: 4799.07722
+  dps: 1911.10049
+  tps: 4805.15813
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-Beast-tamer'sShoulders-30892"
  value: {
-  dps: 1856.37156
-  tps: 4673.77689
+  dps: 1858.58493
+  tps: 4679.74314
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-BlackBruise-50035"
  value: {
-  dps: 1837.30086
-  tps: 4598.27198
+  dps: 1839.53082
+  tps: 4604.26605
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-BlackBruise-50692"
  value: {
-  dps: 1887.32323
-  tps: 4707.28847
+  dps: 1889.56215
+  tps: 4713.30327
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-BlessedBattlegearofUndeadSlaying"
  value: {
-  dps: 1519.63302
-  tps: 3830.66374
+  dps: 1534.16442
+  tps: 3869.83385
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-BlessedGarboftheUndeadSlayer"
  value: {
-  dps: 1526.82186
-  tps: 3846.59248
+  dps: 1545.46261
+  tps: 3896.83955
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-BlessedRegaliaofUndeadCleansing"
  value: {
-  dps: 1441.50298
-  tps: 3656.24845
+  dps: 1459.5706
+  tps: 3704.95064
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-BracingEarthsiegeDiamond"
  value: {
-  dps: 1902.44719
-  tps: 4690.94625
+  dps: 1904.69963
+  tps: 4696.89639
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-Bryntroll,theBoneArbiter-50415"
  value: {
-  dps: 1888.32019
-  tps: 4749.42619
+  dps: 1890.54748
+  tps: 4755.42997
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-Bryntroll,theBoneArbiter-50709"
  value: {
-  dps: 1888.32019
-  tps: 4749.42619
+  dps: 1890.54748
+  tps: 4755.42997
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-ChaoticSkyflareDiamond"
  value: {
-  dps: 1930.63648
-  tps: 4852.91535
+  dps: 1932.92223
+  tps: 4859.07672
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-CorpseTongueCoin-50349"
  value: {
-  dps: 1899.3594
-  tps: 4784.24155
+  dps: 1901.64241
+  tps: 4790.39553
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-CorpseTongueCoin-50352"
  value: {
-  dps: 1899.3594
-  tps: 4784.24155
+  dps: 1901.64241
+  tps: 4790.39553
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-CorrodedSkeletonKey-50356"
  value: {
-  dps: 1899.3594
-  tps: 4784.24155
+  dps: 1901.64241
+  tps: 4790.39553
   hps: 64
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-DarkmoonCard:Berserker!-42989"
  value: {
-  dps: 1947.21692
-  tps: 4889.86637
+  dps: 1949.50891
+  tps: 4896.04457
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-DarkmoonCard:Death-42990"
  value: {
-  dps: 1988.23034
-  tps: 4969.2461
+  dps: 1990.50017
+  tps: 4975.36454
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-DarkmoonCard:Greatness-44255"
  value: {
-  dps: 1915.07037
-  tps: 4805.9931
+  dps: 1917.28332
+  tps: 4811.95823
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-Death'sChoice-47464"
  value: {
-  dps: 1965.53598
-  tps: 4909.88099
+  dps: 1967.73417
+  tps: 4915.80632
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-DeathKnight'sAnguish-38212"
  value: {
-  dps: 1935.85817
-  tps: 4861.64851
+  dps: 1938.14879
+  tps: 4867.82297
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-Deathbringer'sWill-50362"
  value: {
-  dps: 2035.41913
-  tps: 5077.15397
+  dps: 2037.7145
+  tps: 5083.34126
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-Deathbringer'sWill-50363"
  value: {
-  dps: 2058.72392
-  tps: 5141.79098
+  dps: 2061.09223
+  tps: 5148.17486
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-Defender'sCode-40257"
  value: {
-  dps: 1897.20426
-  tps: 4769.82551
+  dps: 1899.43562
+  tps: 4775.84027
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-DestructiveSkyflareDiamond"
  value: {
-  dps: 1911.08716
-  tps: 4803.60133
+  dps: 1913.34126
+  tps: 4809.67738
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-DislodgedForeignObject-50348"
  value: {
-  dps: 1952.03499
-  tps: 4889.74971
+  dps: 1954.25326
+  tps: 4895.72915
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-DislodgedForeignObject-50353"
  value: {
-  dps: 1945.06577
-  tps: 4877.66708
+  dps: 1947.30068
+  tps: 4883.6914
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-DreadnaughtBattlegear"
  value: {
-  dps: 1823.88222
-  tps: 4563.16675
+  dps: 1825.84998
+  tps: 4568.47093
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-DreadnaughtPlate"
  value: {
-  dps: 1592.73486
-  tps: 4031.77548
+  dps: 1594.60682
+  tps: 4036.82144
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-EffulgentSkyflareDiamond"
  value: {
-  dps: 1902.44719
-  tps: 4786.62474
+  dps: 1904.69963
+  tps: 4792.69632
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-EmberSkyflareDiamond"
  value: {
-  dps: 1902.44719
-  tps: 4786.62474
+  dps: 1904.69963
+  tps: 4792.69632
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-EmpoweredDeathbringer-49297"
  value: {
-  dps: 1888.32019
-  tps: 4749.42619
+  dps: 1890.54748
+  tps: 4755.42997
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-EnigmaticSkyflareDiamond"
  value: {
-  dps: 1908.84458
-  tps: 4799.07722
+  dps: 1911.10049
+  tps: 4805.15813
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-EnigmaticStarflareDiamond"
  value: {
-  dps: 1907.62161
-  tps: 4796.54138
+  dps: 1909.87751
+  tps: 4802.62229
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-EphemeralSnowflake-50260"
  value: {
-  dps: 1926.06042
-  tps: 4834.21725
+  dps: 1928.28981
+  tps: 4840.22669
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-EssenceofGossamer-37220"
  value: {
-  dps: 1899.3594
-  tps: 4784.24155
+  dps: 1901.64241
+  tps: 4790.39553
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-EternalEarthsiegeDiamond"
  value: {
-  dps: 1900.32877
-  tps: 4780.91445
+  dps: 1902.64901
+  tps: 4787.16876
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-ExtractofNecromanticPower-40373"
  value: {
-  dps: 1982.17939
-  tps: 4959.49366
+  dps: 1984.45961
+  tps: 4965.64011
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-EyeoftheBroodmother-45308"
  value: {
-  dps: 1940.32724
-  tps: 4869.99808
+  dps: 1942.59706
+  tps: 4876.11652
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-Figurine-SapphireOwl-42413"
  value: {
-  dps: 1899.3594
-  tps: 4784.24155
+  dps: 1901.64241
+  tps: 4790.39553
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-ForethoughtTalisman-40258"
  value: {
-  dps: 1899.3594
-  tps: 4784.24155
+  dps: 1901.64241
+  tps: 4790.39553
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-ForgeEmber-37660"
  value: {
-  dps: 1938.93227
-  tps: 4867.31138
+  dps: 1941.20313
+  tps: 4873.43259
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-ForlornSkyflareDiamond"
  value: {
-  dps: 1902.44719
-  tps: 4786.62474
+  dps: 1904.69963
+  tps: 4792.69632
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-ForlornStarflareDiamond"
  value: {
-  dps: 1902.44719
-  tps: 4786.62474
+  dps: 1904.69963
+  tps: 4792.69632
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-FuryoftheFiveFlights-40431"
  value: {
-  dps: 1933.45783
-  tps: 4851.66277
+  dps: 1935.71831
+  tps: 4857.75602
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-FuturesightRune-38763"
  value: {
-  dps: 1899.3594
-  tps: 4784.24155
+  dps: 1901.64241
+  tps: 4790.39553
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-Gladiator'sBattlegear"
  value: {
-  dps: 1815.16786
-  tps: 4481.71808
+  dps: 1816.94827
+  tps: 4486.51728
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-GlowingTwilightScale-54573"
  value: {
-  dps: 1899.3594
-  tps: 4784.24155
+  dps: 1901.64241
+  tps: 4790.39553
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-GlowingTwilightScale-54589"
  value: {
-  dps: 1899.3594
-  tps: 4784.24155
+  dps: 1901.64241
+  tps: 4790.39553
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-GnomishLightningGenerator-41121"
  value: {
-  dps: 1973.74616
-  tps: 4939.26063
+  dps: 1976.01599
+  tps: 4945.37907
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-Heartpierce-49982"
  value: {
-  dps: 1888.32019
-  tps: 4749.42619
+  dps: 1890.54748
+  tps: 4755.42997
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-Heartpierce-50641"
  value: {
-  dps: 1888.32019
-  tps: 4749.42619
+  dps: 1890.54748
+  tps: 4755.42997
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-IllustrationoftheDragonSoul-40432"
  value: {
-  dps: 1899.3594
-  tps: 4784.24155
+  dps: 1901.64241
+  tps: 4790.39553
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-ImpassiveSkyflareDiamond"
  value: {
-  dps: 1908.84458
-  tps: 4799.07722
+  dps: 1911.10049
+  tps: 4805.15813
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-ImpassiveStarflareDiamond"
  value: {
-  dps: 1907.62161
-  tps: 4796.54138
+  dps: 1909.87751
+  tps: 4802.62229
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-IncisorFragment-37723"
  value: {
-  dps: 1922.21326
-  tps: 4821.36585
+  dps: 1924.43324
+  tps: 4827.34993
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-InsightfulEarthsiegeDiamond"
  value: {
-  dps: 1902.44719
-  tps: 4786.62474
+  dps: 1904.69963
+  tps: 4792.69632
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-InvigoratingEarthsiegeDiamond"
  value: {
-  dps: 1901.71727
-  tps: 4786.04692
+  dps: 1903.9813
+  tps: 4792.14973
   hps: 23.54338
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-LastWord-50179"
  value: {
-  dps: 1888.32019
-  tps: 4749.42619
+  dps: 1890.54748
+  tps: 4755.42997
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-LastWord-50708"
  value: {
-  dps: 1888.32019
-  tps: 4749.42619
+  dps: 1890.54748
+  tps: 4755.42997
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-Lavanthor'sTalisman-37872"
  value: {
-  dps: 1904.94942
-  tps: 4799.30974
+  dps: 1907.23244
+  tps: 4805.46371
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-MajesticDragonFigurine-40430"
  value: {
-  dps: 1899.3594
-  tps: 4784.24155
+  dps: 1901.64241
+  tps: 4790.39553
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-MeteoriteWhetstone-37390"
  value: {
-  dps: 1960.36609
-  tps: 4916.67466
+  dps: 1962.64564
+  tps: 4922.8193
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-NevermeltingIceCrystal-50259"
  value: {
-  dps: 1956.05333
-  tps: 4899.88273
+  dps: 1958.31911
+  tps: 4905.99024
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-OfferingofSacrifice-37638"
  value: {
-  dps: 1891.20418
-  tps: 4757.35489
+  dps: 1893.44063
+  tps: 4763.38334
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-OnslaughtArmor"
  value: {
-  dps: 1394.98659
-  tps: 3570.12826
+  dps: 1398.25088
+  tps: 3578.92732
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-OnslaughtBattlegear"
  value: {
-  dps: 1500.77607
-  tps: 3786.65362
+  dps: 1519.94571
+  tps: 3838.32634
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-PersistentEarthshatterDiamond"
  value: {
-  dps: 1898.69297
-  tps: 4775.36549
+  dps: 1900.93754
+  tps: 4781.41585
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-PersistentEarthsiegeDiamond"
  value: {
-  dps: 1901.71727
-  tps: 4786.04692
+  dps: 1903.9813
+  tps: 4792.14973
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-PetrifiedScarab-21685"
  value: {
-  dps: 1899.3594
-  tps: 4784.24155
+  dps: 1901.64241
+  tps: 4790.39553
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-PetrifiedTwilightScale-54571"
  value: {
-  dps: 1888.97377
-  tps: 4753.51153
+  dps: 1891.21328
+  tps: 4759.54824
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-PetrifiedTwilightScale-54591"
  value: {
-  dps: 1895.15963
-  tps: 4764.6059
+  dps: 1897.3958
+  tps: 4770.63362
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-PowerfulEarthshatterDiamond"
  value: {
-  dps: 1902.44719
-  tps: 4786.62474
+  dps: 1904.69963
+  tps: 4792.69632
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-PowerfulEarthsiegeDiamond"
  value: {
-  dps: 1902.44719
-  tps: 4786.62474
+  dps: 1904.69963
+  tps: 4792.69632
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-PurifiedShardoftheGods"
  value: {
-  dps: 1899.3594
-  tps: 4784.24155
+  dps: 1901.64241
+  tps: 4790.39553
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-RagingDeathbringer-49500"
  value: {
-  dps: 1888.32019
-  tps: 4749.42619
+  dps: 1890.54748
+  tps: 4755.42997
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-ReignoftheDead-47316"
  value: {
-  dps: 1899.3594
-  tps: 4784.24155
+  dps: 1901.64241
+  tps: 4790.39553
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-ReignoftheDead-47477"
  value: {
-  dps: 1899.3594
-  tps: 4784.24155
+  dps: 1901.64241
+  tps: 4790.39553
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-RelentlessEarthsiegeDiamond"
  value: {
-  dps: 1924.09052
-  tps: 4834.83231
+  dps: 1926.36125
+  tps: 4840.95318
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-RevitalizingSkyflareDiamond"
  value: {
-  dps: 1902.44719
-  tps: 4786.62474
+  dps: 1904.69963
+  tps: 4792.69632
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-RuneofRepulsion-40372"
  value: {
-  dps: 1899.3594
-  tps: 4784.24155
+  dps: 1901.64241
+  tps: 4790.39553
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-SealofthePantheon-36993"
  value: {
-  dps: 1889.16254
-  tps: 4753.48573
+  dps: 1891.39487
+  tps: 4759.50309
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-Shadowmourne-49623"
  value: {
-  dps: 1888.32019
-  tps: 4749.42619
+  dps: 1890.54748
+  tps: 4755.42997
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-ShinyShardoftheGods"
  value: {
-  dps: 1899.3594
-  tps: 4784.24155
+  dps: 1901.64241
+  tps: 4790.39553
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-SiegebreakerBattlegear"
  value: {
-  dps: 1845.7746
-  tps: 4623.01968
+  dps: 1847.79957
+  tps: 4628.47809
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-SiegebreakerPlate"
  value: {
-  dps: 1576.18448
-  tps: 3980.55209
+  dps: 1577.93263
+  tps: 3985.26433
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-Sindragosa'sFlawlessFang-50361"
  value: {
-  dps: 1899.3594
-  tps: 4784.24155
+  dps: 1901.64241
+  tps: 4790.39553
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-SliverofPureIce-50339"
  value: {
-  dps: 1899.3594
-  tps: 4784.24155
+  dps: 1901.64241
+  tps: 4790.39553
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-SliverofPureIce-50346"
  value: {
-  dps: 1899.3594
-  tps: 4784.24155
+  dps: 1901.64241
+  tps: 4790.39553
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-SoulPreserver-37111"
  value: {
-  dps: 1899.3594
-  tps: 4784.24155
+  dps: 1901.64241
+  tps: 4790.39553
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-SouloftheDead-40382"
  value: {
-  dps: 1946.7234
-  tps: 4886.0528
+  dps: 1949.00362
+  tps: 4892.19925
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-SparkofLife-37657"
  value: {
-  dps: 1910.11352
-  tps: 4792.92956
+  dps: 1912.3098
+  tps: 4798.84975
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-SphereofRedDragon'sBlood-37166"
  value: {
-  dps: 1921.16721
-  tps: 4830.60517
+  dps: 1923.43212
+  tps: 4836.71036
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-StormshroudArmor"
  value: {
-  dps: 1425.47248
-  tps: 3621.96284
+  dps: 1443.57912
+  tps: 3670.7702
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-SwiftSkyflareDiamond"
  value: {
-  dps: 1901.71727
-  tps: 4786.04692
+  dps: 1903.9813
+  tps: 4792.14973
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-SwiftStarflareDiamond"
  value: {
-  dps: 1898.69297
-  tps: 4775.36549
+  dps: 1900.93754
+  tps: 4781.41585
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-SwiftWindfireDiamond"
  value: {
-  dps: 1890.21666
-  tps: 4757.09172
+  dps: 1892.46123
+  tps: 4763.14208
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-TalismanofTrollDivinity-37734"
  value: {
-  dps: 1899.3594
-  tps: 4784.24155
+  dps: 1901.64241
+  tps: 4790.39553
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-TearsoftheVanquished-47215"
  value: {
-  dps: 1899.3594
-  tps: 4784.24155
+  dps: 1901.64241
+  tps: 4790.39553
  }
 }
 dps_results: {
@@ -778,8 +778,8 @@ dps_results: {
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-TheGeneral'sHeart-45507"
  value: {
-  dps: 1899.3594
-  tps: 4784.24155
+  dps: 1901.64241
+  tps: 4790.39553
  }
 }
 dps_results: {
@@ -792,220 +792,220 @@ dps_results: {
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-ThunderingSkyflareDiamond"
  value: {
-  dps: 1929.58321
-  tps: 4845.3478
+  dps: 1931.83469
+  tps: 4851.41677
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-TinyAbominationinaJar-50351"
  value: {
-  dps: 1940.7777
-  tps: 4868.22033
+  dps: 1943.03174
+  tps: 4874.29621
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-TinyAbominationinaJar-50706"
  value: {
-  dps: 1947.55893
-  tps: 4887.06005
+  dps: 1949.83123
+  tps: 4893.18516
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-TirelessSkyflareDiamond"
  value: {
-  dps: 1902.44719
-  tps: 4786.62474
+  dps: 1904.69963
+  tps: 4792.69632
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-TirelessStarflareDiamond"
  value: {
-  dps: 1902.44719
-  tps: 4786.62474
+  dps: 1904.69963
+  tps: 4792.69632
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-TomeofArcanePhenomena-36972"
  value: {
-  dps: 1918.81038
-  tps: 4825.4323
+  dps: 1921.06923
+  tps: 4831.52113
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-TrenchantEarthshatterDiamond"
  value: {
-  dps: 1902.44719
-  tps: 4786.62474
+  dps: 1904.69963
+  tps: 4792.69632
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-TrenchantEarthsiegeDiamond"
  value: {
-  dps: 1902.44719
-  tps: 4786.62474
+  dps: 1904.69963
+  tps: 4792.69632
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-UndeadSlayer'sBlessedArmor"
  value: {
-  dps: 1512.11066
-  tps: 3806.48878
+  dps: 1530.27726
+  tps: 3855.45776
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-Val'anyr,HammerofAncientKings-46017"
  value: {
-  dps: 1639.92699
-  tps: 4185.51625
+  dps: 1642.06559
+  tps: 4191.28095
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-WingedTalisman-37844"
  value: {
-  dps: 1899.3594
-  tps: 4784.24155
+  dps: 1901.64241
+  tps: 4790.39553
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-WrathfulGladiator'sPlateGauntlets-51542"
  value: {
-  dps: 1880.21765
-  tps: 4714.15851
+  dps: 1882.39253
+  tps: 4720.02101
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-Wrynn'sBattlegear"
  value: {
-  dps: 2072.13849
-  tps: 5115.78186
+  dps: 2074.23579
+  tps: 5121.43523
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-Wrynn'sPlate"
  value: {
-  dps: 1672.86767
-  tps: 4214.34191
+  dps: 1674.74956
+  tps: 4219.41464
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-YmirjarLord'sBattlegear"
  value: {
-  dps: 2213.59105
-  tps: 5424.35653
+  dps: 2215.74378
+  tps: 5430.15932
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-AllItems-YmirjarLord'sPlate"
  value: {
-  dps: 1813.96555
-  tps: 4560.7944
+  dps: 1816.08296
+  tps: 4566.502
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-Average-Default"
  value: {
-  dps: 3498.79318
-  tps: 8324.9786
+  dps: 3503.71429
+  tps: 8336.8825
   dtps: 29.01118
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-Burst-Default"
  value: {
-  dps: 3945.21395
-  tps: 9385.36694
+  dps: 3950.64345
+  tps: 9398.55337
   dtps: 27.00436
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-Settings-Human-p4-Basic-default-FullBuffs-LongMultiTarget"
  value: {
-  dps: 1998.23212
-  tps: 5079.34919
+  dps: 2000.62659
+  tps: 5085.80361
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-Settings-Human-p4-Basic-default-FullBuffs-LongSingleTarget"
  value: {
-  dps: 1998.23212
-  tps: 5028.68252
+  dps: 2000.62659
+  tps: 5035.13695
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-Settings-Human-p4-Basic-default-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 2222.59001
-  tps: 5555.45264
+  dps: 2225.1958
+  tps: 5562.47667
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-Settings-Human-p4-Basic-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 1809.61634
-  tps: 5452.35177
+  dps: 1820.68539
+  tps: 5482.18895
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-Settings-Human-p4-Basic-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 1472.20543
-  tps: 4136.01443
+  dps: 1482.90832
+  tps: 4164.86459
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-Settings-Human-p4-Basic-default-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 1443.21874
-  tps: 4079.20043
+  dps: 1454.53328
+  tps: 4109.69932
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-Settings-Orc-p4-Basic-default-FullBuffs-LongMultiTarget"
  value: {
-  dps: 2018.24718
-  tps: 5127.32948
+  dps: 2020.66949
+  tps: 5133.85895
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-Settings-Orc-p4-Basic-default-FullBuffs-LongSingleTarget"
  value: {
-  dps: 2018.24718
-  tps: 5076.66281
+  dps: 2020.66949
+  tps: 5083.19228
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-Settings-Orc-p4-Basic-default-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 2213.51429
-  tps: 5527.97876
+  dps: 2216.05551
+  tps: 5534.82876
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-Settings-Orc-p4-Basic-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 1808.4205
-  tps: 5447.87732
+  dps: 1819.1236
+  tps: 5476.72807
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-Settings-Orc-p4-Basic-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 1488.36668
-  tps: 4176.88564
+  dps: 1499.26719
+  tps: 4206.26851
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-Settings-Orc-p4-Basic-default-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 1464.31572
-  tps: 4127.87875
+  dps: 1475.84113
+  tps: 4158.94608
  }
 }
 dps_results: {
  key: "TestProtectionWarriorPhase4-SwitchInFrontOfTarget-Default"
  value: {
-  dps: 3715.88759
-  tps: 8839.13629
+  dps: 3720.95722
+  tps: 8851.47203
   dtps: 28.12325
  }
 }

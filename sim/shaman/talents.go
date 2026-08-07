@@ -344,11 +344,6 @@ func (shaman *Shaman) applyFlurry() {
 		},
 	})
 
-	icd := core.Cooldown{
-		Timer:    shaman.NewTimer(),
-		Duration: time.Millisecond * 500,
-	}
-
 	shaman.RegisterAura(core.Aura{
 		Label:    "Flurry",
 		Duration: core.NeverExpires,
@@ -363,13 +358,11 @@ func (shaman *Shaman) applyFlurry() {
 			if result.Outcome.Matches(core.OutcomeCrit) {
 				procAura.Activate(sim)
 				procAura.SetStacks(sim, 3)
-				icd.Reset() // the "charge protection" ICD isn't up yet
 				return
 			}
 
 			// Remove a stack.
-			if procAura.IsActive() && spell.ProcMask.Matches(core.ProcMaskMeleeWhiteHit) && icd.IsReady(sim) {
-				icd.Use(sim)
+			if procAura.IsActive() && spell.ProcMask.Matches(core.ProcMaskMeleeWhiteHit) {
 				procAura.RemoveStack(sim)
 			}
 		},
