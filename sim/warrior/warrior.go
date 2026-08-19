@@ -52,6 +52,9 @@ type Warrior struct {
 	lastOverpowerProc  time.Duration
 	LastAMTick         time.Duration
 
+	dwLastRefreshAt   []time.Duration
+	dwLastOutstanding []float64
+
 	BattleShout     *core.Spell
 	CommandingShout *core.Spell
 	BattleStance    *core.Spell
