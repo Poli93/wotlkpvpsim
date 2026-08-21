@@ -8,51 +8,15 @@ import (
 
 // --- Deep Wounds "vomiting" and "munching"  ---
 // https://github.com/ForgeGit/ignite_wotlk
-// The sim normally subtracts every tick via TickCount and can't produce this, so a refresh landing within the window retains the tick.
 // https://web.archive.org/web/20100722122439/http://elitistjerks.com/f81/t37680-depth_fury_dps_discussion/p128/#post1672984
-var DeepWoundsVomitWindow = 250 * time.Millisecond
+var (
+	DeepWoundsApplicationDelay = 200 * time.Millisecond
+	DeepWoundsMunchWindow      = 0 * time.Millisecond
+)
 
-// models DeepWoundsMunchChance a probability that ramps down with the gap
-var DeepWoundsMunchChance = []struct {
-	UpToMs int64
-	Chance float64
-}{
-	{25, 0.87},
-	{50, 0.55},
-	{75, 0.25},
-	{85, 0.00},
-}
-
-/*
-var DeepWoundsMunchChance = []struct {
-	UpToMs int64
-	Chance float64
-}{
-	{25, 0.87},
-	{50, 0.77},
-	{75, 0.63},
-	{100, 0.43},
-	{150, 0.24},
-	{200, 0.09},
-	{300, 0.07},
-	{500, 0.00},
-} */
-
-func deepWoundsMunchChance(gap time.Duration) float64 {
-	if gap < 0 {
-		return 0
-	}
-	ms := gap.Milliseconds()
-	for _, b := range DeepWoundsMunchChance {
-		if ms < b.UpToMs {
-			return b.Chance
-		}
-	}
-	return 0
-}
-
-// Sentinel "no refresh yet this iteration"; far enough negative that the munch gap is never small before the first proc.
-const dwNoRefresh = time.Duration(-1 << 60)
+// Sentinel "nothing yet this iteration"; far enough negative that no window check
+// matches before the first proc.
+const dwNever = time.Duration(-1 << 60)
 
 func (warrior *Warrior) applyDeepWounds() {
 	if warrior.Talents.DeepWounds == 0 {
@@ -92,13 +56,15 @@ func (warrior *Warrior) applyDeepWounds() {
 		Duration: core.NeverExpires,
 		OnReset: func(aura *core.Aura, sim *core.Simulation) {
 			n := len(warrior.Env.AllUnits)
-			if len(warrior.dwLastRefreshAt) != n {
-				warrior.dwLastRefreshAt = make([]time.Duration, n)
-				warrior.dwLastOutstanding = make([]float64, n)
+			if len(warrior.dwLastCritTime) != n {
+				warrior.dwLastCritTime = make([]time.Duration, n)
+				warrior.dwLastChunk = make([]float64, n)
+				warrior.dwLastRetainedTick = make([]time.Duration, n)
 			}
-			for i := range warrior.dwLastRefreshAt {
-				warrior.dwLastRefreshAt[i] = dwNoRefresh
-				warrior.dwLastOutstanding[i] = 0
+			for i := range warrior.dwLastCritTime {
+				warrior.dwLastCritTime[i] = dwNever
+				warrior.dwLastChunk[i] = 0
+				warrior.dwLastRetainedTick[i] = dwNever
 			}
 			aura.Activate(sim)
 		},
@@ -115,26 +81,10 @@ func (warrior *Warrior) applyDeepWounds() {
 
 func (warrior *Warrior) procDeepWounds(sim *core.Simulation, target *core.Unit, isOh bool) {
 	dot := warrior.DeepWounds.Dot(target)
-
-	// if a tick fired within the collision window before this refresh, retain it
-	// AKA stays in the buffer instead of being subtracted.
-	ticksElapsed := dot.TickCount
-	if dot.IsActive() && ticksElapsed > 0 {
-		lastTickAt := dot.NextTickAt() - dot.TickPeriod()
-		if sim.CurrentTime-lastTickAt <= DeepWoundsVomitWindow {
-			ticksElapsed--
-		}
-	}
-
-	outstandingDamage := core.TernaryFloat64(dot.IsActive(), dot.SnapshotBaseDamage*float64(dot.NumberOfTicks-ticksElapsed), 0)
-
 	idx := target.UnitIndex
-	gap := sim.CurrentTime - warrior.dwLastRefreshAt[idx]
-	if chance := deepWoundsMunchChance(gap); chance > 0 && sim.RandomFloat("Deep Wounds Munch") < chance {
-		outstandingDamage = warrior.dwLastOutstanding[idx]
-	}
-	warrior.dwLastRefreshAt[idx] = sim.CurrentTime
-	warrior.dwLastOutstanding[idx] = outstandingDamage
+
+	critTime := sim.CurrentTime
+	baseAtCrit := core.TernaryFloat64(dot.IsActive(), dot.SnapshotBaseDamage, 0)
 
 	attackTable := warrior.AttackTables[target.UnitIndex]
 	var awd float64
@@ -149,7 +99,33 @@ func (warrior *Warrior) procDeepWounds(sim *core.Simulation, target *core.Unit, 
 	}
 	newDamage := awd * 0.16 * float64(warrior.Talents.DeepWounds)
 
-	dot.SnapshotBaseDamage = (outstandingDamage + newDamage) / float64(dot.NumberOfTicks)
-	dot.SnapshotAttackerMultiplier = 1
-	warrior.DeepWounds.Cast(sim, target)
+	core.StartDelayedAction(sim, core.DelayedActionOptions{
+		DoAt: critTime + DeepWoundsApplicationDelay,
+		OnAction: func(sim *core.Simulation) {
+			outstanding := core.TernaryFloat64(dot.IsActive(), dot.SnapshotBaseDamage*float64(dot.NumberOfTicks-dot.TickCount), 0)
+
+			// if the previous DW crit landed within the munch window
+			if critTime-warrior.dwLastCritTime[idx] <= DeepWoundsMunchWindow {
+				outstanding -= warrior.dwLastChunk[idx]
+				if outstanding < 0 {
+					outstanding = 0
+				}
+			}
+
+			// a tick that fired during the gap is retained
+			if dot.IsActive() {
+				lastTick := dot.NextTickAt() - dot.TickPeriod()
+				if lastTick > critTime && lastTick > warrior.dwLastRetainedTick[idx] {
+					outstanding += baseAtCrit
+					warrior.dwLastRetainedTick[idx] = lastTick
+				}
+			}
+
+			dot.SnapshotBaseDamage = (outstanding + newDamage) / float64(dot.NumberOfTicks)
+			dot.SnapshotAttackerMultiplier = 1
+			warrior.dwLastCritTime[idx] = critTime
+			warrior.dwLastChunk[idx] = newDamage
+			warrior.DeepWounds.Cast(sim, target)
+		},
+	})
 }
