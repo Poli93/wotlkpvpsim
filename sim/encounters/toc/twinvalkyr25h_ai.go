@@ -6,22 +6,23 @@ import (
 	"github.com/wowsims/wotlk/sim/core/stats"
 )
 
-// The Twin Val'kyr (Fjola Lightbane + Eydis Darkbane) share a health pool in a
-// sense, but the interesting sim question is a cleave/AoE one: your raid picks a
-// single essence (Light or Dark), so only ONE twin takes full damage from you.
-// The other twin — the one matching your essence — has her shield up and takes
-// heavily reduced damage. We model that "off-target" twin with a permanent 50%
-// damage-taken reduction so you can compare a single-target APL (burn the full
-// twin) against a cleave/AoE APL (hit both, second one at half value).
+// Twin Val'kyr (Fjola Lightbane + Eydis Darkbane), modeled as a two-target cleave
+// scenario for the "is it worth AoEing?" question. The raid stacks a single essence,
+// so the opposite-essence twin you focus takes bonus damage (Empowering Light/Dark),
+// while the same-essence twin is shielded and takes reduced damage.
 //
-// Encounter layout:
+//	Target 0 = Fjola Lightbane  -> +100% damage taken (your empowered focus target)
+//	Target 1 = Eydis Darkbane   -> -50% damage taken  (shielded off-target)
 //
-//	Target 0 = Fjola Lightbane  -> full damage (your focus target)
-//	Target 1 = Eydis Darkbane   -> 50% damage taken (shielded off-target)
-const twinValkyrDamageTakenMultiplier = 0.5
+// Damage to either twin drains the shared health pool (handled by the core engine
+// when Use Health is enabled). Both modifiers are flat/constant simplifications.
+const (
+	twinValkyrPrimaryDamageTakenMultiplier   = 2.0 // +100% on the focused twin
+	twinValkyrOffTargetDamageTakenMultiplier = 0.5 // -50% on the shielded twin
+)
 
 func addTwinValkyr25H(bossPrefix string) {
-	// Full-damage twin (primary focus target).
+	// Empowered focus twin (+100% damage taken).
 	core.AddPresetTarget(&core.PresetTarget{
 		PathPrefix: bossPrefix,
 		Config: &proto.Target{
@@ -48,10 +49,10 @@ func addTwinValkyr25H(bossPrefix string) {
 			DamageSpread:     0.3333,
 			TargetInputs:     make([]*proto.TargetInput, 0),
 		},
-		AI: nil, // Full-damage twin needs no special behavior.
+		AI: NewTwinValkyrAI("Empowered Essence (+100% Damage Taken)", core.ActionID{SpellID: 65686}, twinValkyrPrimaryDamageTakenMultiplier),
 	})
 
-	// Shielded off-target twin (takes 50% reduced damage).
+	// Shielded off-target twin (-50% damage taken).
 	core.AddPresetTarget(&core.PresetTarget{
 		PathPrefix: bossPrefix,
 		Config: &proto.Target{
@@ -78,7 +79,7 @@ func addTwinValkyr25H(bossPrefix string) {
 			DamageSpread:     0.3333,
 			TargetInputs:     make([]*proto.TargetInput, 0),
 		},
-		AI: NewShieldedTwinAI(),
+		AI: NewTwinValkyrAI("Essence Shield (-50% Damage Taken)", core.ActionID{SpellID: 65684}, twinValkyrOffTargetDamageTakenMultiplier),
 	})
 
 	core.AddPresetEncounter("Twin Val'kyr", []string{
@@ -87,33 +88,38 @@ func addTwinValkyr25H(bossPrefix string) {
 	})
 }
 
-// ShieldedTwinAI applies a permanent damage-taken reduction representing the
-// essence-shield on the twin matching the raid's chosen essence.
-type ShieldedTwinAI struct {
+// twinValkyrAI applies a permanent flat damage-taken multiplier to its twin,
+// standing in for the essence empowerment (>1) or shield (<1) mechanic.
+type twinValkyrAI struct {
+	label      string
+	actionID   core.ActionID
+	multiplier float64
+
 	Target *core.Target
 }
 
-func NewShieldedTwinAI() core.AIFactory {
+func NewTwinValkyrAI(label string, actionID core.ActionID, multiplier float64) core.AIFactory {
 	return func() core.TargetAI {
-		return &ShieldedTwinAI{}
+		return &twinValkyrAI{label: label, actionID: actionID, multiplier: multiplier}
 	}
 }
 
-func (ai *ShieldedTwinAI) Initialize(target *core.Target, _ *proto.Target) {
+func (ai *twinValkyrAI) Initialize(target *core.Target, _ *proto.Target) {
 	ai.Target = target
 
+	multiplier := ai.multiplier
 	core.MakePermanent(target.GetOrRegisterAura(core.Aura{
-		Label:    "Essence Shield (-50% Damage Taken)",
-		ActionID: core.ActionID{SpellID: 65684}, // Dark Essence shield
+		Label:    ai.label,
+		ActionID: ai.actionID,
 		OnGain: func(aura *core.Aura, sim *core.Simulation) {
-			aura.Unit.PseudoStats.DamageTakenMultiplier *= twinValkyrDamageTakenMultiplier
+			aura.Unit.PseudoStats.DamageTakenMultiplier *= multiplier
 		},
 		OnExpire: func(aura *core.Aura, sim *core.Simulation) {
-			aura.Unit.PseudoStats.DamageTakenMultiplier /= twinValkyrDamageTakenMultiplier
+			aura.Unit.PseudoStats.DamageTakenMultiplier /= multiplier
 		},
 	}))
 }
 
-func (ai *ShieldedTwinAI) Reset(*core.Simulation) {}
+func (ai *twinValkyrAI) Reset(*core.Simulation) {}
 
-func (ai *ShieldedTwinAI) ExecuteCustomRotation(*core.Simulation) {}
+func (ai *twinValkyrAI) ExecuteCustomRotation(*core.Simulation) {}
