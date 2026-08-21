@@ -39,7 +39,9 @@ func init() {
 			Label:    "Giant Slayer",
 			Duration: core.NeverExpires,
 			OnReset: func(aura *core.Aura, sim *core.Simulation) {
-				aura.Activate(sim)
+				if character.GetProcMaskForEnchant(3251) != core.ProcMaskUnknown {
+					aura.Activate(sim)
+				}
 			},
 			OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 				if !result.Landed() {
@@ -83,7 +85,9 @@ func init() {
 			Label:    "Icebreaker",
 			Duration: core.NeverExpires,
 			OnReset: func(aura *core.Aura, sim *core.Simulation) {
-				aura.Activate(sim)
+				if character.GetProcMaskForEnchant(3239) != core.ProcMaskUnknown {
+					aura.Activate(sim)
+				}
 			},
 			OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 				if !result.Landed() {
@@ -135,7 +139,9 @@ func init() {
 			ActionID: actionID,
 			Duration: core.NeverExpires,
 			OnReset: func(aura *core.Aura, sim *core.Simulation) {
-				aura.Activate(sim)
+				if character.GetProcMaskForEnchant(3748) != core.ProcMaskUnknown {
+					aura.Activate(sim)
+				}
 			},
 			OnSpellHitTaken: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 				if result.Landed() && spell.ProcMask.Matches(core.ProcMaskMelee) {
@@ -179,7 +185,9 @@ func init() {
 			Label:    "Berserking (Enchant)",
 			Duration: core.NeverExpires,
 			OnReset: func(aura *core.Aura, sim *core.Simulation) {
-				aura.Activate(sim)
+				if character.GetProcMaskForEnchant(3789) != core.ProcMaskUnknown {
+					aura.Activate(sim)
+				}
 			},
 			OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 				if !result.Landed() {
@@ -212,7 +220,9 @@ func init() {
 			Label:    "Lifeward",
 			Duration: core.NeverExpires,
 			OnReset: func(aura *core.Aura, sim *core.Simulation) {
-				aura.Activate(sim)
+				if character.GetProcMaskForEnchant(3241) != core.ProcMaskUnknown {
+					aura.Activate(sim)
+				}
 			},
 			OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 				if !result.Landed() {
@@ -242,7 +252,13 @@ func init() {
 			Label:    "Black Magic",
 			Duration: core.NeverExpires,
 			OnReset: func(aura *core.Aura, sim *core.Simulation) {
-				aura.Activate(sim)
+				// Only run the proc listener if the enchant is on a currently equipped
+				// weapon. When it only lives on the item-swap (background) weapons, the
+				// aura must stay inactive until an actual swap equips it, otherwise the
+				// enchant would proc permanently without the player ever swapping.
+				if character.GetProcMaskForEnchant(3790) != core.ProcMaskUnknown {
+					aura.Activate(sim)
+				}
 			},
 			OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 				// Special case for spells that aren't spells that can proc black magic.
