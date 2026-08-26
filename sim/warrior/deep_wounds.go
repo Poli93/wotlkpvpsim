@@ -31,12 +31,16 @@ var (
 // MLE logistic fit. PING-INDEPENDENT: W=78.5ms CI[73,84] on the ~30ms-ping
 // Rost/Cleaveability logs, W=83ms CI[78,88] on the ~75ms-ping desync logs -> ~80ms.
 //
-// The RAW logs also show a secondary bump near 200-224ms. Whether that is a real
-// pending-application effect (a later crit munches an application still pending, out to
-// ~250ms) or a measurement/logging artifact is UNRESOLVED: swing-grid reconstruction
-// can't fit at these ~65% crit rates, and MH/OH are NOT distinguishable in 3.3.5 logs.
-// Current model uses only the primary lobe; revisit with a controlled low-crit or
-// single-weapon relog. gap==0 (Whirlwind MH+OH, truly simultaneous) always munches.
+// The RAW logs also show a secondary bump near ~210ms. That is NOT part of this munch
+// curve -- it is Warmane's offhand-lineup delay: when an OH swing would land within
+// ~25ms of a MH swing the server pushes the OH ~210ms late (confirmed on non-crit
+// swings too; ~40-55% of tight lineups, delay 165-249ms). Those pushed OH crits still
+// munch because ~210ms < the ~250ms application delay, showing up as a second lobe at
+// ~210ms *logged* gap. It is a real, separate swing-timing feature, deliberately NOT
+// modeled here (the delay itself has no DPS impact); this curve is only the primary DW
+// munch lobe. TODO: if we ever model the OH-lineup delay, the munch window likely
+// becomes the pending-application window (~250ms) instead of this ~80ms fit.
+// gap==0 (Whirlwind MH+OH, truly simultaneous) always munches.
 const (
 	deepWoundsMunch50Pct = 80.0 // gap in ms at which the munch chance is 50%
 	deepWoundsMunchSlope = 0.03 // logistic steepness (per ms)
@@ -137,6 +141,21 @@ func (warrior *Warrior) procDeepWounds(sim *core.Simulation, target *core.Unit, 
 	}
 	newDamage := awd * 0.16 * float64(warrior.Talents.DeepWounds)
 
+	// Munch is decided HERE, at crit time, in crit order -- so the gap is always >= 0.
+	// (Deciding it at application time is unsafe now that the delay is random: two
+	// applications can resolve out of crit order, giving a bogus NEGATIVE gap that the
+	// chance curve reads as "~0ms apart" -> ~100% munch, which massively over-munches.)
+	// gap==0 (e.g. Whirlwind's MH+OH, truly simultaneous) always collapses; otherwise
+	// roll the measured single-lobe curve (50% at ~80ms, ~0 by ~150ms). Window 0 = off.
+	gap := critTime - warrior.dwLastCritTime[idx]
+	munch := gap == 0
+	if !munch && deepWoundsMunchWindow > 0 && gap < deepWoundsMunchWindow {
+		munch = sim.RandomFloat("Deep Wounds Munch") < deepWoundsMunchChance(gap)
+	}
+	munchedChunk := warrior.dwLastChunk[idx]
+	warrior.dwLastCritTime[idx] = critTime
+	warrior.dwLastChunk[idx] = newDamage
+
 	// Server-side application delay, sampled uniformly in [min,max] per application.
 	appDelay := DeepWoundsApplicationDelayMin + time.Duration(sim.RandomFloat("Deep Wounds Application Delay")*float64(DeepWoundsApplicationDelayMax-DeepWoundsApplicationDelayMin))
 
@@ -145,18 +164,9 @@ func (warrior *Warrior) procDeepWounds(sim *core.Simulation, target *core.Unit, 
 		OnAction: func(sim *core.Simulation) {
 			outstanding := core.TernaryFloat64(dot.IsActive(), dot.SnapshotBaseDamage*float64(dot.NumberOfTicks-dot.TickCount), 0)
 
-			// Two crits in the exact same instant (e.g. Whirlwind's MH+OH) share a
-			// server tick and ALWAYS collapse into one application. Resolved gaps
-			// (gap>0) inside the window munch along the measured single-lobe curve
-			// (deepWoundsMunchChance: logistic, 50% at ~80ms, ~0 by ~150ms). A
-			// window of 0 disables munching.
-			gap := critTime - warrior.dwLastCritTime[idx]
-			munch := gap == 0
-			if !munch && deepWoundsMunchWindow > 0 && gap < deepWoundsMunchWindow {
-				munch = sim.RandomFloat("Deep Wounds Munch") < deepWoundsMunchChance(gap)
-			}
+			// Apply the munch decided at crit time: drop the earlier crit's chunk.
 			if munch {
-				outstanding -= warrior.dwLastChunk[idx]
+				outstanding -= munchedChunk
 				if outstanding < 0 {
 					outstanding = 0
 				}
@@ -180,8 +190,6 @@ func (warrior *Warrior) procDeepWounds(sim *core.Simulation, target *core.Unit, 
 
 			dot.SnapshotBaseDamage = (outstanding + newDamage) / float64(dot.NumberOfTicks)
 			dot.SnapshotAttackerMultiplier = 1
-			warrior.dwLastCritTime[idx] = critTime
-			warrior.dwLastChunk[idx] = newDamage
 			warrior.DeepWounds.Cast(sim, target)
 		},
 	})
