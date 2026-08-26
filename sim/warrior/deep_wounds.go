@@ -1,6 +1,7 @@
 package warrior
 
 import (
+	"math"
 	"time"
 
 	"github.com/wowsims/wotlk/sim/core"
@@ -9,10 +10,47 @@ import (
 // --- Deep Wounds "vomiting" and "munching"  ---
 // https://github.com/ForgeGit/ignite_wotlk
 // https://web.archive.org/web/20100722122439/http://elitistjerks.com/f81/t37680-depth_fury_dps_discussion/p128/#post1672984
+//
+// DW does not apply on the triggering crit; it lands after a server-side delay.
+// Pooled from ~33k crits across the desync auto-attack logs (75ms ping) plus the
+// low-ping Rost/Cleaveability logs (30ms ping): floor ~160ms, MEDIAN ~250ms, max
+// ~360ms, on a ~33ms grid. It is NOT ping (median 251ms@75ms vs 264ms@30ms; ping
+// cancels in a crit->apply gap) and is the SAME for both weapons. Sampled UNIFORMLY
+// per application in [min,max]; that spread is what makes vomiting probabilistic.
 var (
-	DeepWoundsApplicationDelay = 200 * time.Millisecond
-	DeepWoundsMunchWindow      = 0 * time.Millisecond
+	DeepWoundsApplicationDelayMin = 160 * time.Millisecond
+	DeepWoundsApplicationDelayMax = 360 * time.Millisecond
 )
+
+// deepWoundsMunchChance: probability a resolved (gap>0) crit pair collapses into a
+// single Deep Wounds application (the earlier chunk is lost), as a function of the gap
+// between the two crits. A SINGLE logistic ramp: ~88% as gap->0, crossing 50% at
+// ~80ms, decaying toward 0 by ~150ms (the deepWoundsMunchWindow cutoff).
+//
+// Derived by 1-application-vs-2 event counting on isolated crit pairs, then a binomial
+// MLE logistic fit. PING-INDEPENDENT: W=78.5ms CI[73,84] on the ~30ms-ping
+// Rost/Cleaveability logs, W=83ms CI[78,88] on the ~75ms-ping desync logs -> ~80ms.
+//
+// The RAW logs also show a secondary bump near 200-224ms. Whether that is a real
+// pending-application effect (a later crit munches an application still pending, out to
+// ~250ms) or a measurement/logging artifact is UNRESOLVED: swing-grid reconstruction
+// can't fit at these ~65% crit rates, and MH/OH are NOT distinguishable in 3.3.5 logs.
+// Current model uses only the primary lobe; revisit with a controlled low-crit or
+// single-weapon relog. gap==0 (Whirlwind MH+OH, truly simultaneous) always munches.
+const (
+	deepWoundsMunch50Pct = 80.0 // gap in ms at which the munch chance is 50%
+	deepWoundsMunchSlope = 0.03 // logistic steepness (per ms)
+)
+
+// deepWoundsMunchWindow: hard cutoff -- crit pairs farther apart than this never munch
+// (within it, munch chance follows deepWoundsMunchChance, 50% at ~80ms). Hardcoded (no
+// longer a UI option). OPEN QUESTION: whether the true window is ~80/150ms or larger.
+var deepWoundsMunchWindow = 150 * time.Millisecond
+
+func deepWoundsMunchChance(gap time.Duration) float64 {
+	ms := float64(gap.Milliseconds())
+	return 1.0 / (1.0 + math.Exp(deepWoundsMunchSlope*(ms-deepWoundsMunch50Pct)))
+}
 
 // Sentinel "nothing yet this iteration"; far enough negative that no window check
 // matches before the first proc.
@@ -99,20 +137,39 @@ func (warrior *Warrior) procDeepWounds(sim *core.Simulation, target *core.Unit, 
 	}
 	newDamage := awd * 0.16 * float64(warrior.Talents.DeepWounds)
 
+	// Server-side application delay, sampled uniformly in [min,max] per application.
+	appDelay := DeepWoundsApplicationDelayMin + time.Duration(sim.RandomFloat("Deep Wounds Application Delay")*float64(DeepWoundsApplicationDelayMax-DeepWoundsApplicationDelayMin))
+
 	core.StartDelayedAction(sim, core.DelayedActionOptions{
-		DoAt: critTime + DeepWoundsApplicationDelay,
+		DoAt: critTime + appDelay,
 		OnAction: func(sim *core.Simulation) {
 			outstanding := core.TernaryFloat64(dot.IsActive(), dot.SnapshotBaseDamage*float64(dot.NumberOfTicks-dot.TickCount), 0)
 
-			// if the previous DW crit landed within the munch window
-			if critTime-warrior.dwLastCritTime[idx] <= DeepWoundsMunchWindow {
+			// Two crits in the exact same instant (e.g. Whirlwind's MH+OH) share a
+			// server tick and ALWAYS collapse into one application. Resolved gaps
+			// (gap>0) inside the window munch along the measured single-lobe curve
+			// (deepWoundsMunchChance: logistic, 50% at ~80ms, ~0 by ~150ms). A
+			// window of 0 disables munching.
+			gap := critTime - warrior.dwLastCritTime[idx]
+			munch := gap == 0
+			if !munch && deepWoundsMunchWindow > 0 && gap < deepWoundsMunchWindow {
+				munch = sim.RandomFloat("Deep Wounds Munch") < deepWoundsMunchChance(gap)
+			}
+			if munch {
 				outstanding -= warrior.dwLastChunk[idx]
 				if outstanding < 0 {
 					outstanding = 0
 				}
 			}
 
-			// a tick that fired during the gap is retained
+			// Vomit: a tick that fires between the crit and this application is RETAINED
+			// in the bank -- its damage was dealt, but the delayed write restores the
+			// pre-tick snapshot, so it is never subtracted. DETERMINISTIC, and the window
+			// is EXACTLY this application's crit->application delay (appDelay), so it now
+			// varies per application with the sampled 160-360ms delay.
+			// Confirmed by controlled Dwtest logs: a crit landing just BEFORE a tick (so
+			// its delayed application lands on/after the tick) always retains it;
+			// a crit landing AFTER the tick never does. Each tick is retained at most once.
 			if dot.IsActive() {
 				lastTick := dot.NextTickAt() - dot.TickPeriod()
 				if lastTick > critTime && lastTick > warrior.dwLastRetainedTick[idx] {
