@@ -292,31 +292,35 @@ func (dk *Deathknight) Initialize() {
 }
 
 func (dk *Deathknight) registerMindFreeze() {
-	// If talented to have no cost we use it in rotation
-	if dk.Talents.EndlessWinter == 2 {
-		// We dont care about the kick part and only want it to trigger on harmful spell procs
-		dk.MindFreezeSpell = dk.Character.RegisterSpell(core.SpellConfig{
-			ActionID:    core.ActionID{SpellID: 47528},
-			SpellSchool: core.SpellSchoolMagic,
-			ProcMask:    core.ProcMaskSpellDamage,
-			Flags:       core.SpellFlagNoOnCastComplete | core.SpellFlagIgnoreModifiers,
+	runicPowerCost := 20.0 * (1.0 - 0.5*float64(dk.Talents.EndlessWinter))
 
-			Cast: core.CastConfig{
-				CD: core.Cooldown{
-					Timer:    dk.NewTimer(),
-					Duration: time.Second * 10,
-				},
+	// We dont care about the kick part and only want it to trigger on harmful spell procs
+	dk.MindFreezeSpell = dk.Character.RegisterSpell(core.SpellConfig{
+		ActionID:    core.ActionID{SpellID: 47528},
+		SpellSchool: core.SpellSchoolMagic,
+		ProcMask:    core.ProcMaskSpellDamage,
+		Flags:       core.SpellFlagAPL | core.SpellFlagNoOnCastComplete | core.SpellFlagIgnoreModifiers,
+
+		RuneCost: core.RuneCostOptions{
+			RunicPowerCost: runicPowerCost,
+		},
+		Cast: core.CastConfig{
+			// Mind Freeze is off the GCD.
+			CD: core.Cooldown{
+				Timer:    dk.NewTimer(),
+				Duration: time.Second * 10,
 			},
+			IgnoreHaste: true,
+		},
 
-			DamageMultiplier: 1,
-			ThreatMultiplier: 0,
+		DamageMultiplier: 1,
+		ThreatMultiplier: 0,
 
-			ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-				// Just deal 0 damage as the "Harmful Spell" is implemented on spell damage
-				spell.CalcAndDealDamage(sim, target, 0, spell.OutcomeAlwaysHit)
-			},
-		})
-	}
+		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+			// Just deal 0 damage as the "Harmful Spell" is implemented on spell damage
+			spell.CalcAndDealDamage(sim, target, 0, spell.OutcomeAlwaysHit)
+		},
+	})
 }
 
 func (dk *Deathknight) ResetBonusCoeffs() {
