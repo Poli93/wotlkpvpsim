@@ -10,8 +10,6 @@ var FrostStrikeMHActionID = frostStrikeActionID.WithTag(1)
 var FrostStrikeOHActionID = frostStrikeActionID.WithTag(2)
 
 func (dk *Deathknight) newFrostStrikeHitSpell(isMH bool) *core.Spell {
-	bonusBaseDamage := dk.sigilOfTheVengefulHeartFrostStrike()
-
 	actionID := FrostStrikeMHActionID
 	if !isMH {
 		actionID = FrostStrikeOHActionID
@@ -42,6 +40,8 @@ func (dk *Deathknight) newFrostStrikeHitSpell(isMH bool) *core.Spell {
 		ThreatMultiplier: 1,
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+			// Read live so a mid-fight sigil swap (Sigil of the Vengeful Heart) changes the bonus.
+			bonusBaseDamage := dk.sigilOfTheVengefulHeartFrostStrike()
 			var baseDamage float64
 			if isMH {
 				baseDamage = 250 +

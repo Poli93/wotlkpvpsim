@@ -7,8 +7,6 @@ import (
 var IcyTouchActionID = core.ActionID{SpellID: 59131}
 
 func (dk *Deathknight) registerIcyTouchSpell() {
-	sigilBonus := dk.sigilOfTheFrozenConscienceBonus()
-
 	dk.IcyTouch = dk.RegisterSpell(core.SpellConfig{
 		ActionID:    IcyTouchActionID,
 		Flags:       core.SpellFlagAPL,
@@ -32,7 +30,8 @@ func (dk *Deathknight) registerIcyTouchSpell() {
 		ThreatMultiplier: 1.0,
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			baseDamage := (sim.Roll(227, 245) + sigilBonus + 0.1*dk.getImpurityBonus(spell)) *
+			// Read live so a mid-fight sigil swap (Sigil of the Frozen Conscience) changes the bonus.
+			baseDamage := (sim.Roll(227, 245) + dk.sigilOfTheFrozenConscienceBonus() + 0.1*dk.getImpurityBonus(spell)) *
 				dk.glacielRotBonus(target) *
 				dk.RoRTSBonus(target) *
 				dk.mercilessCombatBonus(sim)
@@ -50,8 +49,6 @@ func (dk *Deathknight) registerIcyTouchSpell() {
 	})
 }
 func (dk *Deathknight) registerDrwIcyTouchSpell() {
-	sigilBonus := dk.sigilOfTheFrozenConscienceBonus()
-
 	dk.RuneWeapon.IcyTouch = dk.RuneWeapon.RegisterSpell(core.SpellConfig{
 		ActionID:    IcyTouchActionID,
 		SpellSchool: core.SpellSchoolFrost,
@@ -64,7 +61,7 @@ func (dk *Deathknight) registerDrwIcyTouchSpell() {
 		ThreatMultiplier: 1,
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			baseDamage := sim.Roll(227, 245) + sigilBonus + 0.1*dk.RuneWeapon.getImpurityBonus(spell)
+			baseDamage := sim.Roll(227, 245) + dk.sigilOfTheFrozenConscienceBonus() + 0.1*dk.RuneWeapon.getImpurityBonus(spell)
 
 			result := spell.CalcDamage(sim, target, baseDamage, spell.OutcomeMagicHitAndCrit)
 			if result.Landed() {

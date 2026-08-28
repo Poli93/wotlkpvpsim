@@ -7,7 +7,6 @@ import (
 var HeartStrikeActionID = core.ActionID{SpellID: 55262}
 
 func (dk *Deathknight) newHeartStrikeSpell(isMainTarget bool, isDrw bool) *core.Spell {
-	bonusBaseDamage := dk.sigilOfTheDarkRiderBonus()
 	diseaseMulti := dk.dkDiseaseMultiplier(0.1)
 
 	critMultiplier := dk.bonusCritMultiplier(dk.Talents.MightOfMograine)
@@ -40,7 +39,8 @@ func (dk *Deathknight) newHeartStrikeSpell(isMainTarget bool, isDrw bool) *core.
 		ThreatMultiplier: 1,
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			baseDamage := 736 + bonusBaseDamage
+			// Read live so a mid-fight sigil swap (Sigil of the Dark Rider) changes the bonus.
+			baseDamage := 736 + dk.sigilOfTheDarkRiderBonus()
 
 			if isDrw {
 				baseDamage += dk.DrwWeaponDamage(sim, spell)

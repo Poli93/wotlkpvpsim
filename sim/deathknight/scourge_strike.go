@@ -40,7 +40,6 @@ func (dk *Deathknight) registerScourgeStrikeSpell() {
 	}
 
 	shadowDamageSpell := dk.registerScourgeStrikeShadowDamageSpell()
-	bonusBaseDamage := dk.sigilOfAwarenessBonus() + dk.sigilOfArthriticBindingBonus()
 	hasGlyph := dk.HasMajorGlyph(proto.DeathknightMajorGlyph_GlyphOfScourgeStrike)
 
 	dk.ScourgeStrike = dk.RegisterSpell(core.SpellConfig{
@@ -72,6 +71,8 @@ func (dk *Deathknight) registerScourgeStrikeSpell() {
 		ThreatMultiplier: 1,
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+			// Read live so a mid-fight sigil swap changes the bonus.
+			bonusBaseDamage := dk.sigilOfAwarenessBonus() + dk.sigilOfArthriticBindingBonus()
 			baseDamage := 800 +
 				bonusBaseDamage +
 				spell.Unit.MHNormalizedWeaponDamage(sim, spell.MeleeAttackPower()) +

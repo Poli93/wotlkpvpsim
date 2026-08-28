@@ -304,6 +304,45 @@ func (dk *Deathknight) sigilOfTheVengefulHeartFrostStrike() float64 {
 	return core.TernaryFloat64(dk.Ranged().ID == 45254, 205, 0) // (1 / 0.55) * 120 (3.4.3) (1 / 0.55) * 113 (3.3.5)
 }
 
+// registerSigilEffect gates a sigil's proc *listener* aura so it is only active while that sigil
+// is equipped in the ranged (relic) slot. It replaces core.MakePermanent for swappable sigils:
+//   - When sigil swapping is unused, the sigil is always equipped, so the listener activates on
+//     every reset exactly like a permanent aura.
+//   - When the sigil is swapped in/out via the Relic (Sigil) Swap widget, the listener is
+//     enabled/disabled as it enters/leaves the slot, so only one sigil's proc trigger is ever
+//     live (you can only equip one ranged item at a time).
+//
+// Only the *listener* toggles. The proc buff it applies (a separate NewTemporaryStatsAura /
+// stacking aura) is never deactivated here, so a buff procced before a swap keeps ticking after
+// the sigil leaves the slot - that is what lets you bank e.g. Sigil of Virulence's Strength proc
+// and then swap to a pure-stat sigil like Sigil of Awareness.
+//
+// Reset ordering is handled by RelicSwap.reset: the per-iteration un-swap re-fires the swap
+// callbacks after auras have reset, leaving the correct sigil's listener active.
+func (dk *Deathknight) registerSigilEffect(itemID int32, aura *core.Aura) *core.Aura {
+	aura.Duration = core.NeverExpires
+
+	// A sigil held in the swap set must not contribute to the gear-phase snapshot; its listener
+	// only starts firing once it is swapped in.
+	if dk.Ranged().ID != itemID {
+		aura.BuildPhase = core.CharacterBuildPhaseNone
+	}
+
+	aura.OnReset = func(aura *core.Aura, sim *core.Simulation) {
+		if dk.Ranged().ID == itemID {
+			aura.Activate(sim)
+		}
+	}
+	dk.RegisterOnRelicSwap(func(sim *core.Simulation) {
+		if dk.Ranged().ID == itemID {
+			aura.Activate(sim)
+		} else {
+			aura.Deactivate(sim)
+		}
+	})
+	return aura
+}
+
 func addEnchantEffect(id int32, effect func(core.Agent)) {
 	if core.HasEnchantEffect(id) {
 		return
@@ -579,7 +618,7 @@ func (dk *Deathknight) registerItems() {
 		dk := agent.(DeathKnightAgent).GetDeathKnight()
 		procAura := dk.NewTemporaryStatsAura("Sigil of the Unfaltering Knight Proc", core.ActionID{SpellID: 62146}, stats.Stats{stats.Defense: 53.0 / core.DefenseRatingPerDefense}, time.Second*30)
 
-		core.MakePermanent(dk.GetOrRegisterAura(core.Aura{
+		dk.registerSigilEffect(40714, dk.GetOrRegisterAura(core.Aura{
 			Label: "Sigil of the Unfaltering Knight",
 			OnCastComplete: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell) {
 				if spell != dk.IcyTouch {
@@ -601,7 +640,7 @@ func (dk *Deathknight) registerItems() {
 		}
 		procAura.Icd = &icd
 
-		core.MakePermanent(dk.GetOrRegisterAura(core.Aura{
+		dk.registerSigilEffect(40715, dk.GetOrRegisterAura(core.Aura{
 			Label: "Sigil of Haunted Dreams",
 			OnCastComplete: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell) {
 				if !icd.IsReady(sim) || (spell != dk.BloodStrike && spell != dk.HeartStrike) {
@@ -620,7 +659,7 @@ func (dk *Deathknight) registerItems() {
 		dk := agent.(DeathKnightAgent).GetDeathKnight()
 		procAura := dk.NewTemporaryStatsAura("Sigil of Deflection Proc", core.ActionID{SpellID: 64963}, stats.Stats{stats.Dodge: 136.0}, time.Second*5)
 
-		core.MakePermanent(dk.GetOrRegisterAura(core.Aura{
+		dk.registerSigilEffect(45144, dk.GetOrRegisterAura(core.Aura{
 			Label: "Sigil of Deflection",
 			OnCastComplete: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell) {
 				if spell != dk.RuneStrike {
@@ -642,7 +681,7 @@ func (dk *Deathknight) registerItems() {
 		}
 		procAura.Icd = &icd
 
-		core.MakePermanent(dk.GetOrRegisterAura(core.Aura{
+		dk.registerSigilEffect(47672, dk.GetOrRegisterAura(core.Aura{
 			Label: "Sigil of Insolence",
 			OnCastComplete: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell) {
 				if !icd.IsReady(sim) || spell != dk.RuneStrike {
@@ -667,7 +706,7 @@ func (dk *Deathknight) registerItems() {
 		}
 		procAura.Icd = &icd
 
-		core.MakePermanent(dk.GetOrRegisterAura(core.Aura{
+		dk.registerSigilEffect(47673, dk.GetOrRegisterAura(core.Aura{
 			Label: "Sigil of Virulence",
 			OnCastComplete: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell) {
 				if !icd.IsReady(sim) || !dk.IsFuStrike(spell) {
@@ -696,7 +735,7 @@ func (dk *Deathknight) registerItems() {
 			BonusPerStack: stats.Stats{stats.Strength: 73},
 		})
 
-		core.MakePermanent(dk.GetOrRegisterAura(core.Aura{
+		dk.registerSigilEffect(50459, dk.GetOrRegisterAura(core.Aura{
 			Label: "Sigil of the Hanged Man",
 			OnCastComplete: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell) {
 				if !dk.IsFuStrike(spell) {
@@ -723,7 +762,7 @@ func (dk *Deathknight) registerItems() {
 			BonusPerStack: stats.Stats{stats.Dodge: 44},
 		})
 
-		core.MakePermanent(dk.GetOrRegisterAura(core.Aura{
+		dk.registerSigilEffect(50462, dk.GetOrRegisterAura(core.Aura{
 			Label: "Sigil of the Bone Gryphon",
 			OnCastComplete: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell) {
 				if spell != dk.RuneStrike {
@@ -749,7 +788,7 @@ func CreateGladiatorsSigil(id int32, name string, ap float64, seconds time.Durat
 		dk := agent.(DeathKnightAgent).GetDeathKnight()
 		procAura := dk.NewTemporaryStatsAura(name+" Gladiator's Sigil of Strife Proc", core.ActionID{ItemID: id}, stats.Stats{stats.AttackPower: ap}, time.Second*seconds)
 
-		core.MakePermanent(dk.GetOrRegisterAura(core.Aura{
+		dk.registerSigilEffect(id, dk.GetOrRegisterAura(core.Aura{
 			Label: name + " Gladiator's Sigil of Strife",
 			OnCastComplete: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell) {
 				if spell != dk.PlagueStrike {

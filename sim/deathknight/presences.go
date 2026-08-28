@@ -227,6 +227,9 @@ func (dk *Deathknight) registerUnholyPresenceAura(timer *core.Timer) {
 			for _, spell := range gcdAffectedSpells {
 				spell.DefaultCast.GCD = time.Second
 			}
+			// Unholy Presence lowers the GCD to 1.0s, so a sigil swap on a free GCD costs
+			// 1.0s instead of the default 1.5s (see RelicSwap.applyGCD).
+			dk.RelicSwapGCD = core.GCDMin
 			if dk.Talents.ImprovedUnholyPresence > 0 {
 				aura.Unit.SetRuneCd(runeCd - impUp)
 			}
@@ -238,6 +241,7 @@ func (dk *Deathknight) registerUnholyPresenceAura(timer *core.Timer) {
 			for _, spell := range gcdAffectedSpells {
 				spell.DefaultCast.GCD = core.GCDDefault
 			}
+			dk.RelicSwapGCD = core.GCDDefault
 			if dk.Talents.ImprovedUnholyPresence > 0 {
 				aura.Unit.SetRuneCd(runeCd)
 			}

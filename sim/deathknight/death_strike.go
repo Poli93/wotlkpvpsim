@@ -9,7 +9,6 @@ import (
 var DeathStrikeActionID = core.ActionID{SpellID: 49924}
 
 func (dk *Deathknight) newDeathStrikeSpell(isMH bool) *core.Spell {
-	bonusBaseDamage := dk.sigilOfAwarenessBonus()
 	hasGlyph := dk.HasMajorGlyph(proto.DeathknightMajorGlyph_GlyphOfDeathStrike)
 	deathConvertChance := float64(dk.Talents.DeathRuneMastery) / 3
 
@@ -45,6 +44,8 @@ func (dk *Deathknight) newDeathStrikeSpell(isMH bool) *core.Spell {
 		ThreatMultiplier: 1,
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+			// Read live so a mid-fight sigil swap (Sigil of Awareness) changes the bonus.
+			bonusBaseDamage := dk.sigilOfAwarenessBonus()
 			var baseDamage float64
 			if isMH {
 				baseDamage = 297 +
@@ -98,7 +99,6 @@ func (dk *Deathknight) registerDeathStrikeSpell() {
 }
 
 func (dk *Deathknight) registerDrwDeathStrikeSpell() {
-	bonusBaseDamage := dk.sigilOfAwarenessBonus()
 	hasGlyph := dk.HasMajorGlyph(proto.DeathknightMajorGlyph_GlyphOfDeathStrike)
 
 	dk.RuneWeapon.DeathStrike = dk.RuneWeapon.RegisterSpell(core.SpellConfig{
@@ -113,7 +113,7 @@ func (dk *Deathknight) registerDrwDeathStrikeSpell() {
 		ThreatMultiplier: 1,
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			baseDamage := 297 + bonusBaseDamage + dk.DrwWeaponDamage(sim, spell)
+			baseDamage := 297 + dk.sigilOfAwarenessBonus() + dk.DrwWeaponDamage(sim, spell)
 
 			if hasGlyph {
 				baseDamage *= 1 + 0.01*min(dk.CurrentRunicPower(), 25)

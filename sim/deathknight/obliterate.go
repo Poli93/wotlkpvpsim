@@ -9,7 +9,6 @@ import (
 var ObliterateActionID = core.ActionID{SpellID: 51425}
 
 func (dk *Deathknight) newObliterateHitSpell(isMH bool) *core.Spell {
-	bonusBaseDamage := dk.sigilOfAwarenessBonus()
 	diseaseMulti := dk.dkDiseaseMultiplier(0.125)
 	diseaseConsumptionChance := []float64{1.0, 0.67, 0.34, 0.0}[dk.Talents.Annihilation]
 	deathConvertChance := float64(dk.Talents.DeathRuneMastery) / 3
@@ -42,6 +41,8 @@ func (dk *Deathknight) newObliterateHitSpell(isMH bool) *core.Spell {
 		ThreatMultiplier: 1,
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+			// Read live so a mid-fight sigil swap (Sigil of Awareness) changes the bonus.
+			bonusBaseDamage := dk.sigilOfAwarenessBonus()
 			var baseDamage float64
 			if isMH {
 				baseDamage = 584 +

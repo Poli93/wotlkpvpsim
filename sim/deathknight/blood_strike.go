@@ -7,7 +7,6 @@ import (
 var BloodStrikeActionID = core.ActionID{SpellID: 49930}
 
 func (dk *Deathknight) newBloodStrikeSpell(isMH bool) *core.Spell {
-	bonusBaseDamage := dk.sigilOfTheDarkRiderBonus()
 	diseaseMulti := dk.dkDiseaseMultiplier(0.125)
 	deathConvertChance := float64(dk.Talents.BloodOfTheNorth+dk.Talents.Reaping) / 3
 
@@ -39,6 +38,8 @@ func (dk *Deathknight) newBloodStrikeSpell(isMH bool) *core.Spell {
 		ThreatMultiplier: 1,
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+			// Read live so a mid-fight sigil swap (Sigil of the Dark Rider) changes the bonus.
+			bonusBaseDamage := dk.sigilOfTheDarkRiderBonus()
 			var baseDamage float64
 			if isMH {
 				baseDamage = 764 +
@@ -91,7 +92,6 @@ func (dk *Deathknight) registerBloodStrikeSpell() {
 }
 
 func (dk *Deathknight) registerDrwBloodStrikeSpell() {
-	bonusBaseDamage := dk.sigilOfTheDarkRiderBonus()
 	diseaseMulti := dk.dkDiseaseMultiplier(0.125)
 
 	dk.RuneWeapon.BloodStrike = dk.RuneWeapon.RegisterSpell(core.SpellConfig{
@@ -109,7 +109,7 @@ func (dk *Deathknight) registerDrwBloodStrikeSpell() {
 		ThreatMultiplier: 1,
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			baseDamage := 764 + bonusBaseDamage + dk.DrwWeaponDamage(sim, spell)
+			baseDamage := 764 + dk.sigilOfTheDarkRiderBonus() + dk.DrwWeaponDamage(sim, spell)
 
 			baseDamage *= dk.RoRTSBonus(target) *
 				(1.0 + dk.drwCountActiveDiseases(target)*diseaseMulti)
