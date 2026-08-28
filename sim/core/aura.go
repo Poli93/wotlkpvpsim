@@ -393,7 +393,14 @@ func (unit *Unit) GetOrRegisterAura(aura Aura) *Aura {
 	if curAura == nil {
 		return unit.RegisterAura(aura)
 	} else {
-		curAura.Icd = aura.Icd
+		// Don't clobber an existing ICD when a later re-registration doesn't supply one.
+		// e.g. a weapon-enchant proc aura (Black Magic) is registered with an ICD, then a
+		// spec re-registers the same aura by label (to expose it for pre-pull APL) without
+		// an ICD; without this guard the ICD would be wiped and the aura would disappear
+		// from the APL "Aura Remaining ICD" picker.
+		if aura.Icd != nil {
+			curAura.Icd = aura.Icd
+		}
 		curAura.OnCastComplete = aura.OnCastComplete
 		curAura.OnSpellHitDealt = aura.OnSpellHitDealt
 		curAura.OnSpellHitTaken = aura.OnSpellHitTaken
