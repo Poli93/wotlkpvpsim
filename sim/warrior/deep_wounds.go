@@ -12,14 +12,16 @@ import (
 // https://web.archive.org/web/20100722122439/http://elitistjerks.com/f81/t37680-depth_fury_dps_discussion/p128/#post1672984
 //
 // DW does not apply on the triggering crit; it lands after a server-side delay.
-// Pooled from ~33k crits across the desync auto-attack logs (75ms ping) plus the
-// low-ping Rost/Cleaveability logs (30ms ping): floor ~160ms, MEDIAN ~250ms, max
-// ~360ms, on a ~33ms grid. It is NOT ping (median 251ms@75ms vs 264ms@30ms; ping
-// cancels in a crit->apply gap) and is the SAME for both weapons. Sampled UNIFORMLY
-// per application in [min,max]; that spread is what makes vomiting probabilistic.
+// Measured spread from logs is ~160-360ms (median ~250ms) on a ~33ms grid, BUT a
+// VARIABLE delay currently breaks the rolling-bank/vomit accounting: applications can
+// resolve out of crit order and the bank is mis-read, inventing a ~17% DW loss that
+// reality does NOT have (in-game, which has the real spread, matches the FIXED-delay
+// sim). So the delay is pinned to a FIXED 200ms until the banking is made lossless
+// under a variable delay. Min==Max keeps the RandomFloat call (stable RNG stream).
+// TODO: make the vomit/rolling bank order-independent, then restore the 160-360ms spread.
 var (
-	DeepWoundsApplicationDelayMin = 160 * time.Millisecond
-	DeepWoundsApplicationDelayMax = 360 * time.Millisecond
+	DeepWoundsApplicationDelayMin = 200 * time.Millisecond
+	DeepWoundsApplicationDelayMax = 200 * time.Millisecond
 )
 
 // deepWoundsMunchChance: probability a resolved (gap>0) crit pair collapses into a
