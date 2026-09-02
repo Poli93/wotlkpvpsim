@@ -46,64 +46,64 @@ character_stats_results: {
 dps_results: {
  key: "TestRetributionPhase4-AllItems-AegisBattlegear"
  value: {
-  dps: 10308.96624
-  tps: 10393.41512
+  dps: 10234.93431
+  tps: 10319.38319
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-AegisPlate"
  value: {
-  dps: 9596.35285
-  tps: 9678.63268
+  dps: 9526.78298
+  tps: 9609.06281
   dtps: 9.23882
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-Althor'sAbacus-50359"
  value: {
-  dps: 13330.98705
-  tps: 13418.57737
+  dps: 13236.83668
+  tps: 13324.427
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-Althor'sAbacus-50366"
  value: {
-  dps: 13336.90534
-  tps: 13424.49566
+  dps: 13242.53867
+  tps: 13330.129
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-AshtongueTalismanofZeal-32489"
  value: {
-  dps: 13329.39569
-  tps: 13417.00798
+  dps: 13236.33892
+  tps: 13323.95122
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-AustereEarthsiegeDiamond"
  value: {
-  dps: 13751.62951
-  tps: 13839.13466
+  dps: 13654.30915
+  tps: 13741.8143
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-Bandit'sInsignia-40371"
  value: {
-  dps: 13559.21205
-  tps: 13646.85475
+  dps: 13463.45926
+  tps: 13551.10196
   dtps: 10.03858
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-BaubleofTrueBlood-50354"
  value: {
-  dps: 13282.98614
-  tps: 13368.5914
+  dps: 13190.61511
+  tps: 13276.22037
   dtps: 9.48456
   hps: 98.39237
  }
@@ -111,8 +111,8 @@ dps_results: {
 dps_results: {
  key: "TestRetributionPhase4-AllItems-BaubleofTrueBlood-50726"
  value: {
-  dps: 13282.98614
-  tps: 13368.13324
+  dps: 13190.61511
+  tps: 13275.7622
   dtps: 9.48456
   hps: 98.39237
  }
@@ -120,96 +120,96 @@ dps_results: {
 dps_results: {
  key: "TestRetributionPhase4-AllItems-BeamingEarthsiegeDiamond"
  value: {
-  dps: 13795.8823
-  tps: 13883.49533
+  dps: 13698.75819
+  tps: 13786.37123
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-Beast-tamer'sShoulders-30892"
  value: {
-  dps: 12886.5412
-  tps: 12974.10695
+  dps: 12798.38124
+  tps: 12885.94699
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-BlessedBattlegearofUndeadSlaying"
  value: {
-  dps: 9822.69093
-  tps: 9907.59471
+  dps: 9749.95887
+  tps: 9834.86265
   dtps: 9.23882
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-BlessedGarboftheUndeadSlayer"
  value: {
-  dps: 9769.01834
-  tps: 9853.3773
+  dps: 9698.14085
+  tps: 9782.49981
   dtps: 9.23882
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-BlessedRegaliaofUndeadCleansing"
  value: {
-  dps: 9523.6815
-  tps: 9608.12717
+  dps: 9453.53168
+  tps: 9537.97735
   dtps: 9.56591
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-BracingEarthsiegeDiamond"
  value: {
-  dps: 13758.22039
-  tps: 13570.56113
+  dps: 13660.66028
+  tps: 13474.95223
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-Bryntroll,theBoneArbiter-50415"
  value: {
-  dps: 14551.57236
-  tps: 14639.16268
+  dps: 14447.46761
+  tps: 14535.05793
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-Bryntroll,theBoneArbiter-50709"
  value: {
-  dps: 14595.3921
-  tps: 14682.98243
+  dps: 14490.87743
+  tps: 14578.46775
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-ChaoticSkyflareDiamond"
  value: {
-  dps: 14089.54763
-  tps: 14177.13795
+  dps: 13989.77268
+  tps: 14077.36301
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-CorpseTongueCoin-50349"
  value: {
-  dps: 13282.83369
-  tps: 13370.42401
+  dps: 13190.44317
+  tps: 13278.0335
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-CorpseTongueCoin-50352"
  value: {
-  dps: 13282.83369
-  tps: 13370.42401
+  dps: 13190.44317
+  tps: 13278.0335
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-CorrodedSkeletonKey-50356"
  value: {
-  dps: 13282.83369
-  tps: 13370.42401
+  dps: 13190.44317
+  tps: 13278.0335
   dtps: 9.92959
   hps: 64
  }
@@ -217,328 +217,328 @@ dps_results: {
 dps_results: {
  key: "TestRetributionPhase4-AllItems-DarkmoonCard:Berserker!-42989"
  value: {
-  dps: 13492.77917
-  tps: 13580.30163
+  dps: 13398.56259
+  tps: 13486.08505
   dtps: 9.59093
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-DarkmoonCard:Death-42990"
  value: {
-  dps: 13523.53104
-  tps: 13610.86664
+  dps: 13428.77456
+  tps: 13516.11016
   dtps: 9.77043
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-DarkmoonCard:Greatness-44255"
  value: {
-  dps: 13573.62359
-  tps: 13661.21748
+  dps: 13478.66317
+  tps: 13566.25706
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-DeadlyGladiator'sLibramofFortitude-42852"
  value: {
-  dps: 13639.23812
-  tps: 13726.82845
+  dps: 13543.65899
+  tps: 13631.24931
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-Death'sChoice-47464"
  value: {
-  dps: 14088.49126
-  tps: 14176.08159
+  dps: 13988.76405
+  tps: 14076.35438
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-DeathKnight'sAnguish-38212"
  value: {
-  dps: 13438.37164
-  tps: 13525.95543
+  dps: 13344.16714
+  tps: 13431.75093
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-Deathbringer'sWill-50362"
  value: {
-  dps: 13957.75839
-  tps: 14045.66837
+  dps: 13861.68857
+  tps: 13949.59856
   dtps: 10.29273
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-Deathbringer'sWill-50363"
  value: {
-  dps: 14044.29535
-  tps: 14131.93661
+  dps: 13950.25987
+  tps: 14037.90113
   dtps: 10.29273
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-Defender'sCode-40257"
  value: {
-  dps: 13282.83369
-  tps: 13370.42401
+  dps: 13190.44317
+  tps: 13278.0335
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-DestructiveSkyflareDiamond"
  value: {
-  dps: 13824.4946
-  tps: 13912.04483
+  dps: 13726.86684
+  tps: 13814.41706
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-DislodgedForeignObject-50348"
  value: {
-  dps: 13675.03393
-  tps: 13763.68522
+  dps: 13579.34998
+  tps: 13668.00126
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-DislodgedForeignObject-50353"
  value: {
-  dps: 13665.43049
-  tps: 13753.90018
+  dps: 13569.01665
+  tps: 13657.48634
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-EffulgentSkyflareDiamond"
  value: {
-  dps: 13751.62951
-  tps: 13839.13466
+  dps: 13654.30915
+  tps: 13741.8143
   dtps: 9.731
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-EmberSkyflareDiamond"
  value: {
-  dps: 13760.52671
-  tps: 13848.07256
+  dps: 13662.92798
+  tps: 13750.47383
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-EmpoweredDeathbringer-49297"
  value: {
-  dps: 14088.72633
-  tps: 14176.31665
+  dps: 13988.95138
+  tps: 14076.54171
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-EnigmaticSkyflareDiamond"
  value: {
-  dps: 13794.91953
-  tps: 13882.50986
+  dps: 13697.76002
+  tps: 13785.35034
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-EnigmaticStarflareDiamond"
  value: {
-  dps: 13788.89596
-  tps: 13876.48629
+  dps: 13691.75687
+  tps: 13779.3472
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-EphemeralSnowflake-50260"
  value: {
-  dps: 13555.30736
-  tps: 13644.00711
+  dps: 13462.68201
+  tps: 13551.38175
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-EssenceofGossamer-37220"
  value: {
-  dps: 13282.83369
-  tps: 13370.42401
+  dps: 13190.44317
+  tps: 13278.0335
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-EternalEarthsiegeDiamond"
  value: {
-  dps: 13751.62951
-  tps: 13839.13466
+  dps: 13654.30915
+  tps: 13741.8143
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-ExtractofNecromanticPower-40373"
  value: {
-  dps: 13540.04256
-  tps: 13627.47073
+  dps: 13445.55984
+  tps: 13532.98801
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-EyeoftheBroodmother-45308"
  value: {
-  dps: 13504.82295
-  tps: 13592.33717
+  dps: 13409.40901
+  tps: 13496.92323
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-Figurine-SapphireOwl-42413"
  value: {
-  dps: 13282.30927
-  tps: 13370.37118
+  dps: 13189.93824
+  tps: 13278.00014
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-ForethoughtTalisman-40258"
  value: {
-  dps: 13312.69415
-  tps: 13400.28447
+  dps: 13219.21233
+  tps: 13306.80265
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-ForgeEmber-37660"
  value: {
-  dps: 13461.32902
-  tps: 13548.77844
+  dps: 13366.61725
+  tps: 13454.06667
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-ForlornSkyflareDiamond"
  value: {
-  dps: 13758.22039
-  tps: 13845.72554
+  dps: 13660.66028
+  tps: 13748.16544
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-ForlornStarflareDiamond"
  value: {
-  dps: 13756.90221
-  tps: 13844.40736
+  dps: 13659.39006
+  tps: 13746.89521
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-FuriousGladiator'sLibramofFortitude-42853"
  value: {
-  dps: 13665.07321
-  tps: 13752.66354
+  dps: 13569.25589
+  tps: 13656.84621
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-FuryoftheFiveFlights-40431"
  value: {
-  dps: 13621.26354
-  tps: 13708.85386
+  dps: 13525.72734
+  tps: 13613.31767
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-FuturesightRune-38763"
  value: {
-  dps: 13299.5125
-  tps: 13387.10283
+  dps: 13206.51243
+  tps: 13294.10276
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-Gladiator'sVindication"
  value: {
-  dps: 10643.21452
-  tps: 10731.85889
+  dps: 10549.86613
+  tps: 10638.5105
   dtps: 7.99319
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-GlowingTwilightScale-54573"
  value: {
-  dps: 13333.94619
-  tps: 13421.53652
+  dps: 13239.68767
+  tps: 13327.278
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-GlowingTwilightScale-54589"
  value: {
-  dps: 13340.67152
-  tps: 13428.26185
+  dps: 13246.16721
+  tps: 13333.75754
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-GnomishLightningGenerator-41121"
  value: {
-  dps: 13516.37756
-  tps: 13603.76839
+  dps: 13421.41339
+  tps: 13508.80422
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-HatefulGladiator'sLibramofFortitude-42851"
  value: {
-  dps: 13622.32636
-  tps: 13709.91668
+  dps: 13526.9193
+  tps: 13614.50963
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-IllustrationoftheDragonSoul-40432"
  value: {
-  dps: 13291.49192
-  tps: 13379.08224
+  dps: 13198.76237
+  tps: 13286.3527
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-ImpassiveSkyflareDiamond"
  value: {
-  dps: 13794.91953
-  tps: 13882.50986
+  dps: 13697.76002
+  tps: 13785.35034
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-ImpassiveStarflareDiamond"
  value: {
-  dps: 13788.89596
-  tps: 13876.48629
+  dps: 13691.75687
+  tps: 13779.3472
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-IncisorFragment-37723"
  value: {
-  dps: 13583.2654
-  tps: 13671.18459
+  dps: 13487.89795
+  tps: 13575.81713
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-InsightfulEarthsiegeDiamond"
  value: {
-  dps: 13751.14711
-  tps: 13842.35067
+  dps: 13653.84855
+  tps: 13745.05211
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-InvigoratingEarthsiegeDiamond"
  value: {
-  dps: 13796.03739
-  tps: 13883.54254
+  dps: 13698.30218
+  tps: 13785.80733
   dtps: 9.92959
   hps: 18.20588
  }
@@ -546,724 +546,724 @@ dps_results: {
 dps_results: {
  key: "TestRetributionPhase4-AllItems-LastWord-50179"
  value: {
-  dps: 14362.10063
-  tps: 14449.69095
+  dps: 14259.77035
+  tps: 14347.36067
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-LastWord-50708"
  value: {
-  dps: 14403.01044
-  tps: 14490.60077
+  dps: 14300.3036
+  tps: 14387.89393
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-Lavanthor'sTalisman-37872"
  value: {
-  dps: 13282.83369
-  tps: 13370.42401
+  dps: 13190.44317
+  tps: 13278.0335
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-LibramofFuriousBlows-37574"
  value: {
-  dps: 13588.34579
-  tps: 13675.81775
+  dps: 13493.48887
+  tps: 13580.96083
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-LibramofObstruction-40707"
  value: {
-  dps: 13510.06267
-  tps: 13597.65299
+  dps: 13415.67452
+  tps: 13503.26484
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-LibramofReciprocation-40706"
  value: {
-  dps: 13510.06267
-  tps: 13597.65299
+  dps: 13415.67452
+  tps: 13503.26484
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-LibramofRenewal-40705"
  value: {
-  dps: 13510.06267
-  tps: 13597.65299
+  dps: 13415.67452
+  tps: 13503.26484
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-LibramofValiance-47661"
  value: {
-  dps: 14043.59986
-  tps: 14131.19019
+  dps: 13944.2391
+  tps: 14031.82943
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-LibramoftheSacredShield-45145"
  value: {
-  dps: 13510.06267
-  tps: 13597.65299
+  dps: 13415.67452
+  tps: 13503.26484
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-LightbringerBattlegear"
  value: {
-  dps: 8031.85932
-  tps: 8116.95756
+  dps: 7974.99966
+  tps: 8060.0979
   dtps: 9.23882
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-LightswornBattlegear"
  value: {
-  dps: 12745.48684
-  tps: 12832.52093
+  dps: 12654.98544
+  tps: 12742.01953
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-LightswornPlate"
  value: {
-  dps: 10116.09307
-  tps: 10198.53123
+  dps: 10040.6626
+  tps: 10123.10076
   dtps: 9.23882
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-MajesticDragonFigurine-40430"
  value: {
-  dps: 13282.83369
-  tps: 13370.42401
+  dps: 13190.44317
+  tps: 13278.0335
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-MeteoriteWhetstone-37390"
  value: {
-  dps: 13627.63332
-  tps: 13716.05321
+  dps: 13535.64638
+  tps: 13624.06626
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-NevermeltingIceCrystal-50259"
  value: {
-  dps: 13395.02095
-  tps: 13482.97718
+  dps: 13299.67425
+  tps: 13387.63048
   dtps: 11.04491
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-OfferingofSacrifice-37638"
  value: {
-  dps: 13282.83369
-  tps: 13370.42401
+  dps: 13190.44317
+  tps: 13278.0335
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-PersistentEarthshatterDiamond"
  value: {
-  dps: 13787.57874
-  tps: 13875.0839
+  dps: 13689.92256
+  tps: 13777.42771
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-PersistentEarthsiegeDiamond"
  value: {
-  dps: 13796.03739
-  tps: 13883.54254
+  dps: 13698.30218
+  tps: 13785.80733
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-PetrifiedScarab-21685"
  value: {
-  dps: 13282.83369
-  tps: 13370.42401
+  dps: 13190.44317
+  tps: 13278.0335
   dtps: 8.19524
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-PetrifiedTwilightScale-54571"
  value: {
-  dps: 13282.83369
-  tps: 13370.42401
+  dps: 13190.44317
+  tps: 13278.0335
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-PetrifiedTwilightScale-54591"
  value: {
-  dps: 13282.83369
-  tps: 13370.42401
+  dps: 13190.44317
+  tps: 13278.0335
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-PowerfulEarthshatterDiamond"
  value: {
-  dps: 13751.62951
-  tps: 13839.13466
+  dps: 13654.30915
+  tps: 13741.8143
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-PowerfulEarthsiegeDiamond"
  value: {
-  dps: 13751.62951
-  tps: 13839.13466
+  dps: 13654.30915
+  tps: 13741.8143
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-PurifiedShardoftheGods"
  value: {
-  dps: 13282.83369
-  tps: 13370.42401
+  dps: 13190.44317
+  tps: 13278.0335
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-RagingDeathbringer-49500"
  value: {
-  dps: 14088.72633
-  tps: 14176.31665
+  dps: 13988.95138
+  tps: 14076.54171
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-RedemptionBattlegear"
  value: {
-  dps: 9870.86786
-  tps: 9960.53791
+  dps: 9791.6138
+  tps: 9881.28386
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-RedemptionPlate"
  value: {
-  dps: 9248.24009
-  tps: 9330.45268
+  dps: 9179.20675
+  tps: 9261.41933
   dtps: 9.23882
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-ReignoftheDead-47316"
  value: {
-  dps: 13621.03994
-  tps: 13708.62229
+  dps: 13526.11263
+  tps: 13613.69498
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-ReignoftheDead-47477"
  value: {
-  dps: 13662.29835
-  tps: 13749.8807
+  dps: 13567.19208
+  tps: 13654.77443
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-RelentlessEarthsiegeDiamond"
  value: {
-  dps: 14088.72633
-  tps: 14176.31665
+  dps: 13988.95138
+  tps: 14076.54171
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-RelentlessGladiator'sLibramofFortitude-42854"
  value: {
-  dps: 13695.21415
-  tps: 13782.80448
+  dps: 13599.11893
+  tps: 13686.70925
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-RevitalizingSkyflareDiamond"
  value: {
-  dps: 13752.45584
-  tps: 13839.75181
+  dps: 13655.09871
+  tps: 13742.39467
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-RuneofRepulsion-40372"
  value: {
-  dps: 13282.83369
-  tps: 13370.42401
+  dps: 13190.44317
+  tps: 13278.0335
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-SavageGladiator'sLibramofFortitude-42611"
  value: {
-  dps: 13609.61726
-  tps: 13697.20758
+  dps: 13514.32555
+  tps: 13601.91588
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-SealofthePantheon-36993"
  value: {
-  dps: 13282.83369
-  tps: 13370.42401
+  dps: 13190.44317
+  tps: 13278.0335
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-ShinyShardoftheGods"
  value: {
-  dps: 13282.30927
-  tps: 13367.24086
+  dps: 13189.93824
+  tps: 13274.86983
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-Sindragosa'sFlawlessFang-50361"
  value: {
-  dps: 13282.83369
-  tps: 13370.42401
+  dps: 13190.44317
+  tps: 13278.0335
   dtps: 6.55074
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-SliverofPureIce-50339"
  value: {
-  dps: 13324.82188
-  tps: 13415.55024
+  dps: 13230.89787
+  tps: 13321.62623
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-SliverofPureIce-50346"
  value: {
-  dps: 13330.20323
-  tps: 13421.14523
+  dps: 13236.08264
+  tps: 13327.02465
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-SoulPreserver-37111"
  value: {
-  dps: 13303.00968
-  tps: 13390.6
+  dps: 13209.88179
+  tps: 13297.47212
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-SouloftheDead-40382"
  value: {
-  dps: 13481.74078
-  tps: 13571.94115
+  dps: 13387.77085
+  tps: 13477.97121
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-SparkofLife-37657"
  value: {
-  dps: 13425.11226
-  tps: 13511.27052
+  dps: 13332.93034
+  tps: 13419.08861
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-SphereofRedDragon'sBlood-37166"
  value: {
-  dps: 13500.16739
-  tps: 13588.13399
+  dps: 13404.87938
+  tps: 13492.84598
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-StormshroudArmor"
  value: {
-  dps: 9324.34326
-  tps: 9408.83955
+  dps: 9253.87495
+  tps: 9338.37125
   dtps: 9.23882
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-SwiftSkyflareDiamond"
  value: {
-  dps: 13796.03739
-  tps: 13883.54254
+  dps: 13698.30218
+  tps: 13785.80733
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-SwiftStarflareDiamond"
  value: {
-  dps: 13787.57874
-  tps: 13875.0839
+  dps: 13689.92256
+  tps: 13777.42771
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-SwiftWindfireDiamond"
  value: {
-  dps: 13772.77612
-  tps: 13860.28127
+  dps: 13675.25821
+  tps: 13762.76336
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-TalismanofTrollDivinity-37734"
  value: {
-  dps: 13282.83369
-  tps: 13370.42401
+  dps: 13190.44317
+  tps: 13278.0335
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-TearsoftheVanquished-47215"
  value: {
-  dps: 13282.30927
-  tps: 13369.91939
+  dps: 13189.93824
+  tps: 13277.54835
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-TheGeneral'sHeart-45507"
  value: {
-  dps: 13282.83369
-  tps: 13370.42401
+  dps: 13190.44317
+  tps: 13278.0335
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-TheTwinBladesofAzzinoth"
  value: {
-  dps: 9186.47456
-  tps: 9275.31264
+  dps: 9101.8716
+  tps: 9190.70969
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-ThunderingSkyflareDiamond"
  value: {
-  dps: 13974.07152
-  tps: 14062.3743
+  dps: 13876.45201
+  tps: 13964.75479
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-TinyAbominationinaJar-50351"
  value: {
-  dps: 14662.65496
-  tps: 14751.6856
+  dps: 14568.94761
+  tps: 14657.97825
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-TirelessSkyflareDiamond"
  value: {
-  dps: 13758.22039
-  tps: 13845.72554
+  dps: 13660.66028
+  tps: 13748.16544
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-TirelessStarflareDiamond"
  value: {
-  dps: 13756.90221
-  tps: 13844.40736
+  dps: 13659.39006
+  tps: 13746.89521
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-TomeofArcanePhenomena-36972"
  value: {
-  dps: 13438.67057
-  tps: 13527.0496
+  dps: 13345.99512
+  tps: 13434.37415
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-TomeoftheLightbringer-32368"
  value: {
-  dps: 13510.06267
-  tps: 13597.65299
+  dps: 13415.67452
+  tps: 13503.26484
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-TrenchantEarthshatterDiamond"
  value: {
-  dps: 13756.90221
-  tps: 13844.40736
+  dps: 13659.39006
+  tps: 13746.89521
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-TrenchantEarthsiegeDiamond"
  value: {
-  dps: 13758.22039
-  tps: 13845.72554
+  dps: 13660.66028
+  tps: 13748.16544
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-Turalyon'sBattlegear"
  value: {
-  dps: 10584.27039
-  tps: 10668.57574
+  dps: 10496.68253
+  tps: 10580.98789
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-Turalyon'sPlate"
  value: {
-  dps: 9589.55951
-  tps: 9671.77425
+  dps: 9516.9661
+  tps: 9599.18083
   dtps: 9.23882
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-UndeadSlayer'sBlessedArmor"
  value: {
-  dps: 9830.09155
-  tps: 9914.93366
+  dps: 9759.38205
+  tps: 9844.22416
   dtps: 9.23882
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-Val'anyr,HammerofAncientKings-46017"
  value: {
-  dps: 8385.53821
-  tps: 8474.56273
+  dps: 8296.58332
+  tps: 8385.60784
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-WingedTalisman-37844"
  value: {
-  dps: 13336.37626
-  tps: 13423.49733
+  dps: 13241.87882
+  tps: 13328.99989
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-AllItems-WrathfulGladiator'sLibramofFortitude-51478"
  value: {
-  dps: 13729.66094
-  tps: 13817.25126
+  dps: 13633.24812
+  tps: 13720.83845
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-Average-Default"
  value: {
-  dps: 14130.5716
-  tps: 14218.4276
+  dps: 14029.15329
+  tps: 14117.00929
   dtps: 14.08329
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-Burst-Default"
  value: {
-  dps: 17075.80319
-  tps: 17173.12477
+  dps: 16964.5045
+  tps: 17061.82609
   dtps: 99.90575
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-Settings-BloodElf-p4-Retribution Paladin SOV-default-FullBuffs-LongMultiTarget"
  value: {
-  dps: 28337.518
-  tps: 30099.08342
+  dps: 28235.10972
+  tps: 29996.67514
   dtps: 9.13833
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-Settings-BloodElf-p4-Retribution Paladin SOV-default-FullBuffs-LongSingleTarget"
  value: {
-  dps: 14088.72633
-  tps: 14176.31665
+  dps: 13988.95138
+  tps: 14076.54171
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-Settings-BloodElf-p4-Retribution Paladin SOV-default-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 15506.20338
-  tps: 15601.28483
+  dps: 15400.84242
+  tps: 15495.92387
   dtps: 49.64794
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-Settings-BloodElf-p4-Retribution Paladin SOV-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 13990.28292
-  tps: 15541.5502
+  dps: 13937.44898
+  tps: 15488.71627
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-Settings-BloodElf-p4-Retribution Paladin SOV-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 7419.77073
-  tps: 7496.85807
+  dps: 7368.49591
+  tps: 7445.58326
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-Settings-BloodElf-p4-Retribution Paladin SOV-default-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 8139.35954
-  tps: 8219.54592
+  dps: 8084.13863
+  tps: 8164.32501
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-Settings-Draenei-p4-Retribution Paladin SOV-default-FullBuffs-LongMultiTarget"
  value: {
-  dps: 28393.61838
-  tps: 30123.7034
+  dps: 28291.11644
+  tps: 30021.20147
   dtps: 9.13833
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-Settings-Draenei-p4-Retribution Paladin SOV-default-FullBuffs-LongSingleTarget"
  value: {
-  dps: 14095.88192
-  tps: 14181.93541
+  dps: 13995.76489
+  tps: 14081.81839
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-Settings-Draenei-p4-Retribution Paladin SOV-default-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 15520.28149
-  tps: 15615.39406
+  dps: 15414.81138
+  tps: 15509.92395
   dtps: 49.64794
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-Settings-Draenei-p4-Retribution Paladin SOV-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 13727.2367
-  tps: 15257.87144
+  dps: 13674.68158
+  tps: 15205.31632
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-Settings-Draenei-p4-Retribution Paladin SOV-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 7482.50239
-  tps: 7559.80308
+  dps: 7430.08041
+  tps: 7507.3811
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-Settings-Draenei-p4-Retribution Paladin SOV-default-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 8148.95321
-  tps: 8229.13992
+  dps: 8093.66239
+  tps: 8173.8491
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-Settings-Dwarf-p4-Retribution Paladin SOV-default-FullBuffs-LongMultiTarget"
  value: {
-  dps: 28299.41015
-  tps: 30025.74461
+  dps: 28196.76161
+  tps: 29923.09607
   dtps: 9.13833
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-Settings-Dwarf-p4-Retribution Paladin SOV-default-FullBuffs-LongSingleTarget"
  value: {
-  dps: 14085.77565
-  tps: 14171.72677
+  dps: 13985.78498
+  tps: 14071.7361
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-Settings-Dwarf-p4-Retribution Paladin SOV-default-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 15526.81645
-  tps: 15621.9394
+  dps: 15421.23718
+  tps: 15516.36013
   dtps: 49.64794
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-Settings-Dwarf-p4-Retribution Paladin SOV-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 13803.35874
-  tps: 15333.33482
+  dps: 13750.3094
+  tps: 15280.28548
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-Settings-Dwarf-p4-Retribution Paladin SOV-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 7451.08362
-  tps: 7527.65566
+  dps: 7399.61319
+  tps: 7476.18523
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-Settings-Dwarf-p4-Retribution Paladin SOV-default-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 8150.15292
-  tps: 8230.33974
+  dps: 8094.79221
+  tps: 8174.97903
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-Settings-Human-p4-Retribution Paladin SOV-default-FullBuffs-LongMultiTarget"
  value: {
-  dps: 28265.10912
-  tps: 29993.34708
+  dps: 28162.52422
+  tps: 29890.76218
   dtps: 9.13833
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-Settings-Human-p4-Retribution Paladin SOV-default-FullBuffs-LongSingleTarget"
  value: {
-  dps: 14078.98563
-  tps: 14164.91829
+  dps: 13979.00299
+  tps: 14064.93565
   dtps: 9.92959
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-Settings-Human-p4-Retribution Paladin SOV-default-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 15511.90676
-  tps: 15607.01933
+  dps: 15406.46393
+  tps: 15501.57651
   dtps: 49.64794
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-Settings-Human-p4-Retribution Paladin SOV-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 13678.44137
-  tps: 15201.82601
+  dps: 13625.41769
+  tps: 15148.80233
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-Settings-Human-p4-Retribution Paladin SOV-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 7479.43231
-  tps: 7556.59019
+  dps: 7427.13635
+  tps: 7504.29423
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-Settings-Human-p4-Retribution Paladin SOV-default-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 8143.13209
-  tps: 8223.3188
+  dps: 8087.85875
+  tps: 8168.04546
  }
 }
 dps_results: {
  key: "TestRetributionPhase4-SwitchInFrontOfTarget-Default"
  value: {
-  dps: 13367.57335
-  tps: 13454.4862
+  dps: 13266.95872
+  tps: 13353.87156
   dtps: 9.92959
  }
 }
