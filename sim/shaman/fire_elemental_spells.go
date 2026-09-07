@@ -8,7 +8,7 @@ import (
 
 func (fireElemental *FireElemental) registerFireBlast() {
 	fireElemental.FireBlast = fireElemental.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: 13339},
+		ActionID:    core.ActionID{SpellID: 57984}, // Warmane's Fire Blast rank (was 13339)
 		SpellSchool: core.SpellSchoolFire,
 		ProcMask:    core.ProcMaskSpellDamage,
 
@@ -31,8 +31,8 @@ func (fireElemental *FireElemental) registerFireBlast() {
 		ThreatMultiplier: 1,
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			// TODO these are approximation, from base SP
-			baseDamage := sim.Roll(714, 844) + 0.429*spell.SpellPower()
+			// warmane: base roll 758-897, 0.429 coeff
+			baseDamage := sim.Roll(758, 897) + 0.429*spell.SpellPower()
 			spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMagicHitAndCrit)
 		},
 	})
@@ -65,7 +65,8 @@ func (fireElemental *FireElemental) registerFireNova() {
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			for _, aoeTarget := range sim.Encounter.TargetUnits {
-				baseDamage := sim.Roll(955, 1098) + spell.SpellPower()
+				// Warmane: base roll 1021-1173 , coeff 1.0
+				baseDamage := sim.Roll(1021, 1173) + spell.SpellPower()
 				baseDamage *= sim.Encounter.AOECapMultiplier()
 				spell.CalcAndDealDamage(sim, aoeTarget, baseDamage, spell.OutcomeMagicHitAndCrit)
 			}

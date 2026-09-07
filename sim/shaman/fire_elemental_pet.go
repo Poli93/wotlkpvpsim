@@ -35,10 +35,11 @@ func (shaman *Shaman) NewFireElemental(bonusSpellPower float64) *FireElemental {
 	fireElemental.EnableManaBar()
 	fireElemental.EnableAutoAttacks(fireElemental, core.AutoAttackOptions{
 		MainHand: core.Weapon{
-			BaseDamageMin:  1,  // Estimated from base AP
-			BaseDamageMax:  23, // Estimated from base AP
+			// base on Warmane is 180-200, used UnitDamage API with 0 AP on fire ele
+			BaseDamageMin:  180,
+			BaseDamageMax:  200,
 			SwingSpeed:     2,
-			CritMultiplier: 2, // Pretty sure this is right.
+			CritMultiplier: 2, // Pretty sure this is right. (this is right for Warmane, spells on spell crit multiplier and melee on melee, even tho fire)
 			SpellSchool:    core.SpellSchoolFire,
 		},
 		AutoSwingMelee: true,
@@ -46,8 +47,11 @@ func (shaman *Shaman) NewFireElemental(bonusSpellPower float64) *FireElemental {
 	fireElemental.AddStatDependency(stats.Intellect, stats.SpellCrit, core.CritRatingPerCritChance/212)
 
 	if bonusSpellPower > 0 {
-		fireElemental.AddStat(stats.SpellPower, float64(bonusSpellPower)*0.5218)
-		fireElemental.AddStat(stats.AttackPower, float64(bonusSpellPower)*4.45)
+		// fit for Warmane
+		// owner SP -> pet SP at 0.30 (was 0.5218)
+		fireElemental.AddStat(stats.SpellPower, float64(bonusSpellPower)*0.30)
+		// owner AP -> pet AP at 4.2 (was 4.45).
+		fireElemental.AddStat(stats.AttackPower, float64(bonusSpellPower)*4.2)
 	}
 
 	if shaman.hasHeroicPresence || shaman.Race == proto.Race_RaceDraenei {
@@ -68,6 +72,11 @@ func (shaman *Shaman) NewFireElemental(bonusSpellPower float64) *FireElemental {
 
 func (fireElemental *FireElemental) enable(sim *core.Simulation) {
 	fireElemental.FireShieldAura.Activate(sim)
+
+	if flameCap := fireElemental.shamanOwner.GetAuraByID(core.ActionID{ItemID: 22788}); flameCap != nil && flameCap.IsActive() {
+		flameCapInherited := fireElemental.shamanOwner.fireElementalStatInheritance()(stats.Stats{stats.SpellPower: 80})
+		fireElemental.AddStatsDynamic(sim, flameCapInherited)
+	}
 }
 
 func (fireElemental *FireElemental) disable(sim *core.Simulation) {
@@ -149,8 +158,8 @@ var fireElementalPetBaseStats = stats.Stats{
 	stats.Health:      994,
 	stats.Intellect:   147,
 	stats.Stamina:     327,
-	stats.SpellPower:  0,    //Estimated
-	stats.AttackPower: 1303, //Estimated
+	stats.SpellPower:  0,
+	stats.AttackPower: 24, // on Warmane pet base AP (22+22-20=24).
 
 	// TODO : Log digging and my own samples this seems to be around the 5% mark.
 	stats.MeleeCrit: (5 + 1.8) * core.CritRatingPerCritChance,
@@ -165,10 +174,13 @@ func (shaman *Shaman) fireElementalStatInheritance() core.PetStatInheritance {
 		ownerHitChance := ownerStats[stats.MeleeHit] / core.MeleeHitRatingPerHitChance
 		hitRatingFromOwner := math.Floor(ownerHitChance) * core.MeleeHitRatingPerHitChance
 		return stats.Stats{
-			stats.Stamina:     ownerStats[stats.Stamina] * 0.75,
-			stats.Intellect:   ownerStats[stats.Intellect] * 0.30,
-			stats.SpellPower:  ownerStats[stats.SpellPower] * 0.4970,
-			stats.AttackPower: ownerStats[stats.SpellPower] * 4.2381,
+			stats.Stamina:   ownerStats[stats.Stamina] * 0.75,
+			stats.Intellect: ownerStats[stats.Intellect] * 0.30,
+			// on Warmane pet inherits 30% of owner SP, not 49.7%.
+			// also pet scales with owner AP, pet AP = 4.2 per owner SP + 0.1 per owner AP.
+			stats.SpellPower: ownerStats[stats.SpellPower] * 0.30,
+
+			stats.AttackPower: ownerStats[stats.SpellPower]*4.2 + ownerStats[stats.AttackPower]*0.1,
 
 			// TODO tested useing pre-patch lvl 70 stats need to confirm in WOTLK at 80.
 			stats.MeleeHit: hitRatingFromOwner,
