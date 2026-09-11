@@ -326,26 +326,22 @@ function warlockPetCommandFieldConfig(field: string): AplHelpers.APLPickerBuilde
 	return {
 		field: field,
 		newValue: () => ({ oneofKind: 'petAttack', petAttack: WarlockActionPetAttack.create() }),
+		// The dropdown's value type must match the field type (the WarlockAction
+		// 'action' oneof wrapper), because TextDropdownPicker has no source<->value
+		// projection (V == T). Using projected primitives (e.g. the oneofKind
+		// string) works for live edits but breaks on reload, because the parent
+		// APLPickerBuilder round-trips the raw wrapper object through
+		// setInputValue/getInputValue - it wouldn't match a string option and the
+		// picker would collapse to the default. So the option values ARE wrappers,
+		// compared by oneofKind, and we rely on the framework's getValue/setValue.
 		factory: (parent, player, config) => new TextDropdownPicker(parent, player, {
 			...config,
 			defaultLabel: 'Attack',
-			equals: (a, b) => a == b,
+			equals: (a, b) => a?.oneofKind == b?.oneofKind,
 			values: [
-				{ value: 'petAttack', label: 'Attack' },
-				{ value: 'petPassive', label: 'Passive' },
+				{ value: { oneofKind: 'petAttack', petAttack: WarlockActionPetAttack.create() }, label: 'Attack' },
+				{ value: { oneofKind: 'petPassive', petPassive: WarlockActionPetPassive.create() }, label: 'Passive' },
 			],
-			getValue: (player) => {
-				// config.getValue(player) returns the value of the field we selected ('action')
-				const actionWrapper = config.getValue(player);
-				return actionWrapper && actionWrapper.oneofKind ? actionWrapper.oneofKind : 'petAttack';
-			},
-			setValue: (eventID, player, newValue) => {
-				// We need to set the full 'action' object structure
-				const newActionWrapper = newValue == 'petPassive'
-					? { oneofKind: 'petPassive', petPassive: WarlockActionPetPassive.create() }
-					: { oneofKind: 'petAttack', petAttack: WarlockActionPetAttack.create() };
-				config.setValue(eventID, player, newActionWrapper);
-			},
 		}),
 	};
 }
@@ -353,31 +349,20 @@ function warlockPetCommandFieldConfig(field: string): AplHelpers.APLPickerBuilde
 function hunterWeaveMeleeFieldConfig(field: string): AplHelpers.APLPickerBuilderFieldConfig<any, any> {
 	return {
 		field: field,
-		newValue: () => true,
+		newValue: () => ({ oneofKind: 'weave', weave: HunterActionWeave.create({ melee: true }) }),
+		// The dropdown value type must match the field type (the HunterAction
+		// 'action' oneof wrapper) so it round-trips through the parent
+		// APLPickerBuilder on reload - see warlockPetCommandFieldConfig for the
+		// full explanation. Projecting to a bare bool broke persistence: on
+		// refresh both weave actions collapsed to the default.
 		factory: (parent, player, config) => new TextDropdownPicker(parent, player, {
 			...config,
 			defaultLabel: 'Ranged',
-			equals: (a, b) => a == b,
+			equals: (a, b) => a?.weave?.melee == b?.weave?.melee,
 			values: [
-				{ value: true, label: 'Melee' },
-				{ value: false, label: 'Ranged' },
+				{ value: { oneofKind: 'weave', weave: HunterActionWeave.create({ melee: true }) }, label: 'Melee' },
+				{ value: { oneofKind: 'weave', weave: HunterActionWeave.create({ melee: false }) }, label: 'Ranged' },
 			],
-			getValue: (player) => {
-				// config.getValue(player) returns the value of the field we selected ('action')
-				const actionWrapper = config.getValue(player);
-				if (actionWrapper && actionWrapper.oneofKind == 'weave') {
-					return actionWrapper.weave.melee;
-				}
-				return false;
-			},
-			setValue: (eventID, player, newValue) => {
-				// We need to set the full 'action' object structure
-				const newActionWrapper = {
-					oneofKind: 'weave',
-					weave: HunterActionWeave.create({ melee: newValue }),
-				};
-				config.setValue(eventID, player, newActionWrapper);
-			},
 		}),
 	};
 }
