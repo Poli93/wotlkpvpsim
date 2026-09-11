@@ -47,8 +47,37 @@ func (wp *WarlockPet) registerCleaveSpell() {
 	})
 }
 
+// Intercept is the felguard's gap-closer, used only to "charge in" when the
+// warlock sends a withheld pet to attack (see WarlockPet.sendToAttack). It is
+// intentionally NOT part of the pet's steady-state rotation, so a normally
+// summoned felguard behaves exactly as before.
 func (wp *WarlockPet) registerInterceptSpell() {
-	wp.secondaryAbility = nil // not implemented
+	wp.interceptAbility = wp.RegisterSpell(core.SpellConfig{
+		ActionID:    core.ActionID{SpellID: 30151},
+		SpellSchool: core.SpellSchoolPhysical,
+		ProcMask:    core.ProcMaskMeleeMHSpecial,
+		Flags:       core.SpellFlagMeleeMetrics | core.SpellFlagIncludeTargetBonusDamage,
+
+		Cast: core.CastConfig{
+			DefaultCast: core.Cast{
+				GCD: core.GCDDefault,
+			},
+			IgnoreHaste: true,
+			CD: core.Cooldown{
+				Timer:    wp.NewTimer(),
+				Duration: time.Second * 30,
+			},
+		},
+
+		DamageMultiplier: 1,
+		CritMultiplier:   2,
+		ThreatMultiplier: 1,
+
+		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+			baseDamage := 124 + spell.Unit.MHWeaponDamage(sim, spell.MeleeAttackPower())
+			spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMeleeSpecialHitAndCrit)
+		},
+	})
 }
 
 func (wp *WarlockPet) registerLashOfPainSpell() {

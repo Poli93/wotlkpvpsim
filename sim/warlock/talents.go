@@ -594,6 +594,14 @@ func (warlock *Warlock) setupDemonicPact() {
 	}
 	warlock.DemonicPactAura = demonicPactAuras[warlock.Index]
 
+	// Expose the 20s proc ICD on the warlock's own Demonic Pact aura so it is
+	// trackable in the APL (Aura Remaining ICD / Aura ICD Is Ready). This is the
+	// same Cooldown the proc gates on below, so it reflects the real time until
+	// the next refresh - useful for timing the Pet Attack action. Attaching an
+	// Icd only feeds metadata + those APL values; it does not gate the proc
+	// itself (that stays manual, via icd.IsReady/Use below).
+	warlock.DemonicPactAura.Icd = &icd
+
 	warlock.Pet.RegisterAura(core.Aura{
 		Label:    "Demonic Pact Hidden Aura",
 		Duration: core.NeverExpires,

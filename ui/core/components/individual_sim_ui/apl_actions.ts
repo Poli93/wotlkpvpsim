@@ -46,6 +46,7 @@ import { TextDropdownPicker } from '../dropdown_picker.js';
 import { ListItemPickerConfig, ListPicker } from '../list_picker.js';
 import { FeralDruid_Rotation_AplType } from '../../proto/druid.js';
 import { HunterAction, HunterActionWeave } from '../../proto/hunter.js';
+import { WarlockAction, WarlockActionPetAttack, WarlockActionPetPassive } from '../../proto/warlock.js';
 
 import * as AplHelpers from './apl_helpers.js';
 import * as AplValues from './apl_values.js';
@@ -320,6 +321,34 @@ function actionListFieldConfig(field: string): AplHelpers.APLPickerBuilderFieldC
 	};
 }
 
+
+function warlockPetCommandFieldConfig(field: string): AplHelpers.APLPickerBuilderFieldConfig<any, any> {
+	return {
+		field: field,
+		newValue: () => ({ oneofKind: 'petAttack', petAttack: WarlockActionPetAttack.create() }),
+		factory: (parent, player, config) => new TextDropdownPicker(parent, player, {
+			...config,
+			defaultLabel: 'Attack',
+			equals: (a, b) => a == b,
+			values: [
+				{ value: 'petAttack', label: 'Attack' },
+				{ value: 'petPassive', label: 'Passive' },
+			],
+			getValue: (player) => {
+				// config.getValue(player) returns the value of the field we selected ('action')
+				const actionWrapper = config.getValue(player);
+				return actionWrapper && actionWrapper.oneofKind ? actionWrapper.oneofKind : 'petAttack';
+			},
+			setValue: (eventID, player, newValue) => {
+				// We need to set the full 'action' object structure
+				const newActionWrapper = newValue == 'petPassive'
+					? { oneofKind: 'petPassive', petPassive: WarlockActionPetPassive.create() }
+					: { oneofKind: 'petAttack', petAttack: WarlockActionPetAttack.create() };
+				config.setValue(eventID, player, newActionWrapper);
+			},
+		}),
+	};
+}
 
 function hunterWeaveMeleeFieldConfig(field: string): AplHelpers.APLPickerBuilderFieldConfig<any, any> {
 	return {
@@ -743,6 +772,22 @@ const actionKindFactories: {[f in NonNullable<APLActionKind>]: ActionKindConfig<
 		fields: [
 			// Use 'action' here to target the oneof wrapper field
 			hunterWeaveMeleeFieldConfig('action'),
+		],
+	}),
+	['warlockAction']: inputBuilder({
+		label: 'Pet Command',
+		submenu: ['Warlock'],
+		shortDescription: 'Sends the (already-summoned) demon to <b>Attack</b> (charging in with Intercept) or <b>Passive</b> (stop attacking). While passive the pet stays summoned but drives no Demonic Pact procs. If the rotation contains this action the pet starts the encounter not attacking. Use a condition to delay engaging until a trinket/cooldown is up and snapshot a larger Demonic Pact for the group.',
+		includeIf: (player: Player<any>) => player.spec == Spec.SpecWarlock,
+		newValue: () => WarlockAction.create({
+			action: {
+				oneofKind: 'petAttack',
+				petAttack: WarlockActionPetAttack.create(),
+			},
+		}),
+		fields: [
+			// Use 'action' here to target the oneof wrapper field
+			warlockPetCommandFieldConfig('action'),
 		],
 	}),
 };

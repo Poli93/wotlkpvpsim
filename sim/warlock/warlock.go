@@ -75,6 +75,13 @@ type Warlock struct {
 	PreviousTime  time.Duration
 
 	petStmBonusSP float64
+
+	// Set at APL-construction time if the rotation contains a Pet Attack or Pet
+	// Passive action. When true, the pet starts summoned but holds (no
+	// swings/abilities, so no Demonic Pact procs) until a Pet Attack action sends
+	// it in. Pet Passive can then stop it again, and Pet Attack resume it. This
+	// lets the warlock delay engaging to snapshot a larger Demonic Pact.
+	petStartsHeld bool
 }
 
 func (warlock *Warlock) GetCharacter() *core.Character {

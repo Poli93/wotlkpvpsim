@@ -17,6 +17,12 @@ type WarlockPet struct {
 	primaryAbility   *core.Spell
 	secondaryAbility *core.Spell
 
+	interceptAbility *core.Spell
+
+	// When true, the pet is summoned but withholding its attack (see
+	// Warlock.petAttackViaAPL). Cleared by the Pet Attack APL action.
+	holdingFire bool
+
 	DemonicEmpowermentAura *core.Aura
 }
 
@@ -294,16 +300,72 @@ func (wp *WarlockPet) Initialize() {
 	}
 }
 
-func (wp *WarlockPet) Reset(_ *core.Simulation) {
+func (wp *WarlockPet) Reset(sim *core.Simulation) {
+	// If the rotation contains a Pet Attack or Pet Passive action, the pet starts
+	// summoned but holds its attack until commanded (see Warlock.petStartsHeld).
+	wp.holdingFire = wp.owner.petStartsHeld
+
+	if wp.holdingFire {
+		// Push the first auto-attack far past the end of the fight. This runs
+		// before core enables auto-swinging, and EnableAutoSwing only ever moves
+		// swingAt forward (max), so the pet never lands a white hit while held -
+		// without which a stray swing could crit and fire an early, weak Demonic
+		// Pact proc. The ability rotation is gated separately in
+		// ExecuteCustomRotation.
+		wp.AutoAttacks.StopMeleeUntil(sim, time.Hour, false)
+	}
 }
 
 func (wp *WarlockPet) ExecuteCustomRotation(sim *core.Simulation) {
+	if wp.holdingFire {
+		// Summoned but idle: no abilities (and no swings, see Reset), so no
+		// Demonic Pact procs. The Pet Attack APL action calls sendToAttack.
+		return
+	}
+
 	if !wp.primaryAbility.IsReady(sim) {
 		wp.WaitUntil(sim, wp.primaryAbility.CD.ReadyAt())
 		return
 	}
 
 	wp.primaryAbility.Cast(sim, wp.CurrentTarget)
+}
+
+// sendToAttack releases a holding pet: it starts auto-attacking again, charges
+// in with Intercept (felguard) and resumes its ability rotation. The first
+// Demonic Pact proc then lands on the pet's first crit after this point,
+// snapshotting the warlock's spell power (including any active trinkets) at
+// that instant.
+func (wp *WarlockPet) sendToAttack(sim *core.Simulation) {
+	if !wp.holdingFire {
+		return
+	}
+	wp.holdingFire = false
+
+	// Resume auto-attacks starting one swing from now.
+	wp.AutoAttacks.StopMeleeUntil(sim, sim.CurrentTime, false)
+
+	if wp.interceptAbility != nil && wp.interceptAbility.IsReady(sim) {
+		wp.interceptAbility.Cast(sim, wp.CurrentTarget)
+	}
+
+	// Resume the ability rotation now, respecting any GCD the Intercept cast
+	// imposed.
+	wp.SetGCDTimer(sim, max(sim.CurrentTime, wp.NextGCDAt()))
+}
+
+// sendToPassive re-holds an attacking pet: it stops swinging and using abilities
+// (so it drives no more Demonic Pact procs) but stays summoned, until a Pet
+// Attack action sends it back in. Movement back to the warlock is not modeled.
+func (wp *WarlockPet) sendToPassive(sim *core.Simulation) {
+	if wp.holdingFire {
+		return
+	}
+	wp.holdingFire = true
+
+	// Push the next auto-attack past the end of the fight; the ability rotation
+	// stops on its next tick via the holdingFire check in ExecuteCustomRotation.
+	wp.AutoAttacks.StopMeleeUntil(sim, time.Hour, false)
 }
 
 func (warlock *Warlock) makeStatInheritance() core.PetStatInheritance {

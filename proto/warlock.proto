@@ -169,3 +169,28 @@ message Warlock {
 	}
 	Options options = 3;
 }
+
+// Warlock-specific APL actions. Exposed in the APL 'Add Action' menu for warlocks.
+message WarlockAction {
+	oneof action {
+		WarlockActionPetAttack pet_attack = 1;
+		WarlockActionPetPassive pet_passive = 2;
+	}
+}
+
+// Sends the (already-summoned) demon to attack the current target, charging in
+// with Intercept. This lets a warlock delay engaging until a trinket/cooldown
+// is up, snapshotting a larger Demonic Pact for the group.
+//
+// If the rotation contains a Pet Attack or Pet Passive action, the pet stays
+// summoned (still granting its passive contributions) but starts the encounter
+// NOT attacking - it swings and uses abilities, and thus drives Demonic Pact
+// procs, only while attacking.
+message WarlockActionPetAttack {
+}
+
+// Sets the (still-summoned) demon to passive: it stops swinging and using
+// abilities, so it drives no Demonic Pact procs, until a Pet Attack action
+// sends it back in. Movement back to the warlock is not modeled yet.
+message WarlockActionPetPassive {
+}
