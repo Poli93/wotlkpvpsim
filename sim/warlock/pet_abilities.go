@@ -74,8 +74,8 @@ func (wp *WarlockPet) registerInterceptSpell() {
 		ThreatMultiplier: 1,
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			baseDamage := 124 + spell.Unit.MHWeaponDamage(sim, spell.MeleeAttackPower())
-			spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMeleeSpecialHitAndCrit)
+			// Flat 189 physical damage - does NOT scale with weapon damage or  attack power.
+			spell.CalcAndDealDamage(sim, target, 189, spell.OutcomeMeleeSpecialHitAndCrit)
 		},
 	})
 }

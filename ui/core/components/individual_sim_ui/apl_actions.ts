@@ -762,7 +762,7 @@ const actionKindFactories: {[f in NonNullable<APLActionKind>]: ActionKindConfig<
 	['warlockAction']: inputBuilder({
 		label: 'Pet Command',
 		submenu: ['Warlock'],
-		shortDescription: 'Sends the (already-summoned) demon to <b>Attack</b> (charging in with Intercept) or <b>Passive</b> (stop attacking). While passive the pet stays summoned but drives no Demonic Pact procs. If the rotation contains this action the pet starts the encounter not attacking. Use a condition to delay engaging until a trinket/cooldown is up and snapshot a larger Demonic Pact for the group.',
+		shortDescription: 'Sends the (already-summoned) demon to <b>Attack</b> or <b>Passive</b>. While passive the pet stays summoned but drives no Demonic Pact procs. If the rotation contains this action the pet starts the encounter not attacking.',
 		includeIf: (player: Player<any>) => player.spec == Spec.SpecWarlock,
 		newValue: () => WarlockAction.create({
 			action: {
