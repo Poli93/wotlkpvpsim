@@ -70,7 +70,7 @@ func (wp *WarlockPet) registerInterceptSpell() {
 		},
 
 		DamageMultiplier: 1,
-		CritMultiplier:   2,
+		CritMultiplier:   1.5,
 		ThreatMultiplier: 1,
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
