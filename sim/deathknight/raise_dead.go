@@ -12,6 +12,10 @@ func (dk *Deathknight) registerRaiseDeadCD() {
 		return
 	}
 
+	// raise dead on Warmane does not start it's CD on cast, it is started when the Ghoul dies or despawns
+
+	raiseDeadCD := time.Minute*3 - time.Second*45*time.Duration(dk.Talents.NightOfTheDead)
+
 	raiseDeadAura := dk.RegisterAura(core.Aura{
 		Label:    "Raise Dead",
 		ActionID: core.ActionID{SpellID: 46584},
@@ -24,6 +28,11 @@ func (dk *Deathknight) registerRaiseDeadCD() {
 		},
 	})
 
+	// Start the cooldown when the ghoul is disabled. This fires on both despawn and Death pact sacrifice
+	dk.Ghoul.OnPetDisable = func(sim *core.Simulation) {
+		dk.RaiseDead.CD.Set(sim.CurrentTime + raiseDeadCD)
+	}
+
 	dk.RaiseDead = dk.RegisterSpell(core.SpellConfig{
 		ActionID: core.ActionID{SpellID: 46584},
 		Flags:    core.SpellFlagAPL,
@@ -34,7 +43,7 @@ func (dk *Deathknight) registerRaiseDeadCD() {
 			},
 			CD: core.Cooldown{
 				Timer:    dk.NewTimer(),
-				Duration: time.Minute*3 - time.Second*45*time.Duration(dk.Talents.NightOfTheDead),
+				Duration: raiseDeadCD,
 			},
 		},
 
