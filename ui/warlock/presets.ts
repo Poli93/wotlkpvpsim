@@ -59,7 +59,7 @@ import P4DemoGear from './gear_sets/p4_demo.gear.json';
 export const P4_DEMO_PRESET = PresetUtils.makePresetGear('P4 Demo', P4DemoGear, { tooltip: BIS_TOOLTIP, talentTree: 1 });
 import P5DemoAllianceGear from './gear_sets/p5_demo_alliance.gear.json';
 export const P5_DEMO_ALLIANCE_PRESET = PresetUtils.makePresetGear('P5 Demo [A]', P5DemoAllianceGear, { tooltip: BIS_TOOLTIP, talentTree: 1, faction: Faction.Alliance });
-import P5DemoHordeGear from './gear_sets/p3_demo_horde.gear.json';
+import P5DemoHordeGear from './gear_sets/p5_demo_horde.gear.json';
 export const P5_DEMO_HORDE_PRESET = PresetUtils.makePresetGear('P5 Demo [H]', P5DemoHordeGear, { tooltip: BIS_TOOLTIP, talentTree: 1, faction: Faction.Horde });
 import P3DestroAllianceGear from './gear_sets/p3_destro_alliance.gear.json';
 export const P3_DESTRO_ALLIANCE_PRESET = PresetUtils.makePresetGear('P3 Destro [A]', P3DestroAllianceGear, { tooltip: BIS_TOOLTIP, talentTree: 2, faction: Faction.Alliance });
