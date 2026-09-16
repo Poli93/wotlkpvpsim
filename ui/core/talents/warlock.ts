@@ -167,7 +167,7 @@ export const warlockGlyphsConfig: GlyphsConfig = {
 			iconUrl: 'https://wow.zamimg.com/images/wow/icons/large/spell_shadow_haunting.jpg',
 		},
 		[WarlockMinorGlyph.GlyphOfSubjugateDemon]: {
-			name: 'Glyph of Subjugate Demon',
+			name: 'Glyph of Enslave Demon',
 			description: 'Reduces the cast time of your Subjugate Demon spell by 50%.',
 			iconUrl: 'https://wow.zamimg.com/images/wow/icons/large/spell_shadow_enslavedemon.jpg',
 		},
