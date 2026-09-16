@@ -566,8 +566,8 @@ func (warrior *Warrior) applyFlurry() {
 	})
 }
 
-// Enrage (Fury talent): being struck by a crit increases physical damage done
-// by 5% per point for 12 sec. The warrior taking damage isn't modeled, so the
+// Enrage (Fury talent): being struck by a damaging attack increases damage done
+// by 2% per point for 12 sec. The warrior taking damage isn't modeled, so the
 // proc is approximated with a fixed average uptime supplied via the UI, exactly
 // like Balance Druid's Owlkin Frenzy.
 func (warrior *Warrior) applyEnrage() {
@@ -575,7 +575,7 @@ func (warrior *Warrior) applyEnrage() {
 		return
 	}
 
-	bonus := 1 + 0.05*float64(warrior.Talents.Enrage)
+	bonus := 1 + 0.02*float64(warrior.Talents.Enrage)
 
 	warrior.EnrageAura = warrior.RegisterAura(core.Aura{
 		Label:    "Enrage (Talent)",
