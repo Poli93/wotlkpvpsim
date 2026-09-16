@@ -589,6 +589,9 @@ func (warrior *Warrior) applyEnrage() {
 		},
 	})
 
+	// Enrage shares the non-stacking "% damage done" family
+	core.RegisterPercentDamageModifierEffect(warrior.EnrageAura, bonus)
+
 	if warrior.EnrageUptime > 0 {
 		warrior.Env.RegisterPreFinalizeEffect(func() {
 			core.ApplyFixedUptimeAura(warrior.EnrageAura, warrior.EnrageUptime, time.Second*5, 0)
