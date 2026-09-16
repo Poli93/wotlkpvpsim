@@ -13,7 +13,7 @@ func (dk *Deathknight) registerRaiseDeadCD() {
 	}
 
 	// raise dead on Warmane does not start it's CD on cast, it is started when the Ghoul dies or despawns
-
+	// https://github.com/ClassicWoWCommunity/mop-classic-bugs/issues/402
 	raiseDeadCD := time.Minute*3 - time.Second*45*time.Duration(dk.Talents.NightOfTheDead)
 
 	raiseDeadAura := dk.RegisterAura(core.Aura{
