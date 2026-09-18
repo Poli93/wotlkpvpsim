@@ -606,17 +606,11 @@ func (warlock *Warlock) setupDemonicPact() {
 	warlock.procDemonicPact = func(sim *core.Simulation) {
 		icd.Use(sim)
 
-		spCategory := warlock.GetExclusiveEffectCategory("SpellPowerBonus")
-		dpEffect := warlock.DemonicPactAura.ExclusiveEffects[0]
-		activeSP := 0.0
-		if ae := spCategory.GetActiveEffect(); ae != nil {
-			activeSP = ae.Priority
+		lastBonus := 0.0
+		if warlock.DemonicPactAura.IsActive() {
+			lastBonus = warlock.DemonicPactAura.ExclusiveEffects[0].Priority
 		}
-		otherSP := 0.0
-		if oe := spCategory.GetHighestPrioActiveEffectExcept(dpEffect); oe != nil {
-			otherSP = oe.Priority
-		}
-		newSPBonus := math.Round(dpMult * (warlock.GetStat(stats.SpellPower) - activeSP + otherSP))
+		newSPBonus := math.Round(dpMult * (warlock.GetStat(stats.SpellPower) - lastBonus))
 
 		warlock.updateDPASP(sim)
 		for _, dpAura := range demonicPactAuras {
