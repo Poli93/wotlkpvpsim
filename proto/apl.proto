@@ -86,6 +86,7 @@ message APLAction {
         APLActionRelicSwap relic_swap = 24;
 
         WarlockAction warlock_action = 25;
+        WarlockProcDemonicPact warlock_proc_demonic_pact = 26;
     }
 }
 

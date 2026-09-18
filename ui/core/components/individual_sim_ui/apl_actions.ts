@@ -46,7 +46,7 @@ import { TextDropdownPicker } from '../dropdown_picker.js';
 import { ListItemPickerConfig, ListPicker } from '../list_picker.js';
 import { FeralDruid_Rotation_AplType } from '../../proto/druid.js';
 import { HunterAction, HunterActionWeave } from '../../proto/hunter.js';
-import { WarlockAction, WarlockActionPetAttack, WarlockActionPetPassive } from '../../proto/warlock.js';
+import { WarlockAction, WarlockActionPetAttack, WarlockActionPetPassive, WarlockProcDemonicPact } from '../../proto/warlock.js';
 
 import * as AplHelpers from './apl_helpers.js';
 import * as AplValues from './apl_values.js';
@@ -774,5 +774,13 @@ const actionKindFactories: {[f in NonNullable<APLActionKind>]: ActionKindConfig<
 			// Use 'action' here to target the oneof wrapper field
 			warlockPetCommandFieldConfig('action'),
 		],
+	}),
+	['warlockProcDemonicPact']: inputBuilder({
+		label: 'Proc Demonic Pact',
+		submenu: ['Warlock'],
+		shortDescription: 'Forces a Demonic Pact proc: snapshots the warlock\'s current spell power at the time of the proc and consumes the 20s ICD (Can only fire when DP ICD is ready.)',
+		includeIf: (player: Player<any>) => player.spec == Spec.SpecWarlock,
+		newValue: () => WarlockProcDemonicPact.create(),
+		fields: [],
 	}),
 };

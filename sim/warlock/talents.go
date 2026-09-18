@@ -602,6 +602,31 @@ func (warlock *Warlock) setupDemonicPact() {
 	// itself (that stays manual, via icd.IsReady/Use below).
 	warlock.DemonicPactAura.Icd = &icd
 
+	// forces a Demonic Pact proc
+	warlock.procDemonicPact = func(sim *core.Simulation) {
+		icd.Use(sim)
+
+		spCategory := warlock.GetExclusiveEffectCategory("SpellPowerBonus")
+		dpEffect := warlock.DemonicPactAura.ExclusiveEffects[0]
+		activeSP := 0.0
+		if ae := spCategory.GetActiveEffect(); ae != nil {
+			activeSP = ae.Priority
+		}
+		otherSP := 0.0
+		if oe := spCategory.GetHighestPrioActiveEffectExcept(dpEffect); oe != nil {
+			otherSP = oe.Priority
+		}
+		newSPBonus := math.Round(dpMult * (warlock.GetStat(stats.SpellPower) - activeSP + otherSP))
+
+		warlock.updateDPASP(sim)
+		for _, dpAura := range demonicPactAuras {
+			if dpAura != nil {
+				dpAura.ExclusiveEffects[0].SetPriority(sim, newSPBonus)
+				dpAura.Activate(sim)
+			}
+		}
+	}
+
 	warlock.Pet.RegisterAura(core.Aura{
 		Label:    "Demonic Pact Hidden Aura",
 		Duration: core.NeverExpires,
@@ -617,24 +642,7 @@ func (warlock *Warlock) setupDemonicPact() {
 				return
 			}
 
-			icd.Use(sim)
-
-			lastBonus := 0.0
-			if warlock.DemonicPactAura.IsActive() {
-				lastBonus = warlock.DemonicPactAura.ExclusiveEffects[0].Priority
-			}
-			newSPBonus := math.Round(dpMult * (warlock.GetStat(stats.SpellPower) - lastBonus))
-
-			// no SP check in 3.3.5, only 20s icd (implemented in core.Cooldown)
-			//if warlock.DemonicPactAura.RemainingDuration(sim) < 10*time.Second || newSPBonus >= lastBonus {
-			warlock.updateDPASP(sim)
-			for _, dpAura := range demonicPactAuras {
-				if dpAura != nil {
-					dpAura.ExclusiveEffects[0].SetPriority(sim, newSPBonus)
-					dpAura.Activate(sim)
-				}
-			}
-			//}
+			warlock.procDemonicPact(sim)
 		},
 	})
 }

@@ -9,6 +9,10 @@ import (
 
 // NewAPLAction handles warlock-specific APL actions.
 func (warlock *Warlock) NewAPLAction(rot *core.APLRotation, config *proto.APLAction) core.APLActionImpl {
+	if procDP := config.GetWarlockProcDemonicPact(); procDP != nil {
+		return warlock.newActionProcDemonicPact(rot, procDP)
+	}
+
 	warlockAction := config.GetWarlockAction()
 	if warlockAction == nil {
 		return nil
@@ -21,6 +25,14 @@ func (warlock *Warlock) NewAPLAction(rot *core.APLRotation, config *proto.APLAct
 		return warlock.newActionPetPassive(rot, warlockAction.GetPetPassive())
 	}
 	return nil
+}
+
+func (warlock *Warlock) newActionProcDemonicPact(_ *core.APLRotation, _ *proto.WarlockProcDemonicPact) core.APLActionImpl {
+	// Unlike the pet-control actions, this one must NOT hold the pet.
+	if warlock.Talents.DemonicPact == 0 || warlock.Pet == nil {
+		return nil
+	}
+	return &APLActionProcDemonicPact{warlock: warlock}
 }
 
 func (warlock *Warlock) newActionPetAttack(_ *core.APLRotation, _ *proto.WarlockActionPetAttack) core.APLActionImpl {
@@ -98,4 +110,29 @@ func (a *APLActionPetPassive) Execute(sim *core.Simulation) {
 
 func (a *APLActionPetPassive) String() string {
 	return "Pet Passive()"
+}
+
+type APLActionProcDemonicPact struct {
+	warlock *Warlock
+}
+
+func (a *APLActionProcDemonicPact) GetInnerActions() []*core.APLAction                 { return nil }
+func (a *APLActionProcDemonicPact) GetAPLValues() []core.APLValue                      { return nil }
+func (a *APLActionProcDemonicPact) Finalize(*core.APLRotation)                         {}
+func (a *APLActionProcDemonicPact) Reset(*core.Simulation)                             {}
+func (a *APLActionProcDemonicPact) GetNextAction(sim *core.Simulation) *core.APLAction { return nil }
+
+// IsReady gates on the Demonic Pact proc ICD (attached to the DP aura), so this
+// fires like a real proc and won't bypass the 20s cooldown or loop.
+func (a *APLActionProcDemonicPact) IsReady(sim *core.Simulation) bool {
+	dp := a.warlock.DemonicPactAura
+	return a.warlock.procDemonicPact != nil && dp != nil && dp.Icd != nil && dp.Icd.IsReady(sim)
+}
+
+func (a *APLActionProcDemonicPact) Execute(sim *core.Simulation) {
+	a.warlock.procDemonicPact(sim)
+}
+
+func (a *APLActionProcDemonicPact) String() string {
+	return "Proc Demonic Pact()"
 }

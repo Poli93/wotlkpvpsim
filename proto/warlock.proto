@@ -194,3 +194,6 @@ message WarlockActionPetAttack {
 // sends it back in. Movement back to the warlock is not modeled yet.
 message WarlockActionPetPassive {
 }
+
+message WarlockProcDemonicPact {
+}

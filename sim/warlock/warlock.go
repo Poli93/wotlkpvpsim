@@ -53,6 +53,7 @@ type Warlock struct {
 	DemonicEmpowerment     *core.Spell
 	DemonicEmpowermentAura *core.Aura
 	DemonicPactAura        *core.Aura
+	procDemonicPact        func(*core.Simulation)
 	DemonicSoulAura        *core.Aura
 	DeathsEmbraceAura      *core.Aura
 	Metamorphosis          *core.Spell

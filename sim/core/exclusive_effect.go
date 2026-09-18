@@ -58,6 +58,18 @@ func (ec *ExclusiveCategory) GetHighestPrioActiveEffect() *ExclusiveEffect {
 	return effect
 }
 
+// returns the highest-priority enabled effect other than `except`.
+// custom fit for the interaction between Demonic Pact and Totem of Wrath
+func (ec *ExclusiveCategory) GetHighestPrioActiveEffectExcept(except *ExclusiveEffect) *ExclusiveEffect {
+	var effect *ExclusiveEffect
+	for _, curEffect := range ec.effects {
+		if curEffect != except && curEffect.isEnabled && (effect == nil || curEffect.Priority > effect.Priority) {
+			effect = curEffect
+		}
+	}
+	return effect
+}
+
 func (ec *ExclusiveCategory) SetActive(sim *Simulation, newActiveEffect *ExclusiveEffect) {
 	if newActiveEffect == ec.activeEffect {
 		return
