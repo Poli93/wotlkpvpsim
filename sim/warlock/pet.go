@@ -28,6 +28,8 @@ type WarlockPet struct {
 
 const PetExpertiseScale = 1.53
 
+// changed base weapon damaged to measured values on Warmane by sheet and by damage minus AP contribution
+// ((AP/14)*speed)
 func (warlock *Warlock) NewWarlockPet() *WarlockPet {
 	var cfg struct {
 		Name          string
@@ -37,7 +39,6 @@ func (warlock *Warlock) NewWarlockPet() *WarlockPet {
 	}
 
 	switch warlock.Options.Summon {
-	// TODO: revisit base damage once blizzard fixes JamminL/wotlk-classic-bugs#328
 	case proto.Warlock_Options_Felguard:
 		cfg.Name = "Felguard"
 		cfg.PowerModifier = 0.77 // GetUnitPowerModifier("pet")
@@ -53,8 +54,8 @@ func (warlock *Warlock) NewWarlockPet() *WarlockPet {
 		}
 		cfg.AutoAttacks = core.AutoAttackOptions{
 			MainHand: core.Weapon{
-				BaseDamageMin:  88.8,
-				BaseDamageMax:  133.3,
+				BaseDamageMin:  329,
+				BaseDamageMax:  495,
 				SwingSpeed:     2,
 				CritMultiplier: 2,
 			},
@@ -89,8 +90,8 @@ func (warlock *Warlock) NewWarlockPet() *WarlockPet {
 		}
 		cfg.AutoAttacks = core.AutoAttackOptions{
 			MainHand: core.Weapon{
-				BaseDamageMin:  98,
-				BaseDamageMax:  147,
+				BaseDamageMin:  345.44,
+				BaseDamageMax:  519.75,
 				SwingSpeed:     2,
 				CritMultiplier: 2,
 			},
@@ -111,8 +112,8 @@ func (warlock *Warlock) NewWarlockPet() *WarlockPet {
 		}
 		cfg.AutoAttacks = core.AutoAttackOptions{
 			MainHand: core.Weapon{
-				BaseDamageMin:  88.8,
-				BaseDamageMax:  133.3,
+				BaseDamageMin:  263.20,
+				BaseDamageMax:  396,
 				SwingSpeed:     2,
 				CritMultiplier: 2,
 			},
