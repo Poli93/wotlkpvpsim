@@ -179,5 +179,8 @@ func (infernal *InfernalPet) Reset(_ *core.Simulation) {
 }
 
 func (infernal *InfernalPet) ExecuteCustomRotation(sim *core.Simulation) {
-	infernal.immolationAura.Cast(sim, nil)
+	// fixed a bug in wowsims: immolation aura is a pulsing aura, was spam applied by the infernal on every GCD and not dealing damage
+	if !infernal.immolationAura.AOEDot().IsActive() {
+		infernal.immolationAura.Cast(sim, nil)
+	}
 }
