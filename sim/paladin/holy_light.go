@@ -20,7 +20,7 @@ func (paladin *Paladin) registerHolyLightSpell() {
 			ActionID:    core.ActionID{SpellID: 54968},
 			SpellSchool: core.SpellSchoolHoly,
 			ProcMask:    core.ProcMaskSpellHealing,
-			Flags:       core.SpellFlagHelpful,
+			Flags:       core.SpellFlagHelpful | core.SpellFlagNoOnCastComplete,
 
 			DamageMultiplier: 1,
 			ThreatMultiplier: 0.5,
