@@ -880,8 +880,8 @@ func RuneOfRazoriceVulnerabilityAura(target *Unit) *Aura {
 	frostVulnPerStack := 0.02
 	aura := target.GetOrRegisterAura(Aura{
 		Label:     "RuneOfRazoriceVulnerability",
-		ActionID:  ActionID{SpellID: 50401},
-		Duration:  NeverExpires,
+		ActionID:  ActionID{SpellID: 51714},
+		Duration:  time.Second * 20,
 		MaxStacks: 5,
 		OnStacksChange: func(aura *Aura, sim *Simulation, oldStacks int32, newStacks int32) {
 			oldMultiplier := 1.0 + float64(oldStacks)*frostVulnPerStack
