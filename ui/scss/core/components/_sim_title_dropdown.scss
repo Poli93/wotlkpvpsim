@@ -13,6 +13,22 @@
 
       &> .dropdown-menu {
         width: 100%;
+
+        // Set when the menu doesn't fit the viewport (max-height is set from JS)
+        &.sim-title-dropdown-scroll {
+          overflow-y: auto;
+
+          .dropdown-menu {
+            position: relative !important;
+            inset: 0 !important;
+            transform: none !important;
+            min-width: 0;
+          }
+        }
+
+        @include media-breakpoint-down(lg) {
+          overflow-y: auto;
+        }
       }
     }
   }

@@ -94,6 +94,16 @@ export class SimTitleDropdown extends Component {
 		this.dropdownMenu = this.rootElem.getElementsByClassName('dropdown-menu')[0] as HTMLElement;
 		this.buildDropdown();
 
+		// The menu hangs off the sticky sim title, so page scrolling can't reveal items past the bottom of the viewport
+		// (e.g. Warrior on tablets/phones). Cap it to the viewport and let it scroll instead.
+		const rootToggle = this.dropdownMenu.previousElementSibling as HTMLElement;
+		this.dropdownMenu.parentElement?.addEventListener('shown.bs.dropdown', event => {
+			if (event.target === rootToggle) this.fitDropdownToViewport(rootToggle);
+		});
+		window.addEventListener('resize', () => {
+			if (this.dropdownMenu?.classList.contains('show')) this.fitDropdownToViewport(rootToggle);
+		});
+
 		// Prevent Bootstrap from closing the menu instead of opening class menus
 		this.dropdownMenu.addEventListener('click', event => {
 			const target = event.target as HTMLElement;
@@ -104,6 +114,18 @@ export class SimTitleDropdown extends Component {
 				event.preventDefault();
 			}
 		});
+	}
+
+	private fitDropdownToViewport(toggle: HTMLElement) {
+		const menu = this.dropdownMenu;
+		if (!menu) return;
+
+		menu.classList.remove('sim-title-dropdown-scroll');
+		// Measure from the toggle: Popper hasn't positioned the menu yet when 'shown' fires
+		const available = Math.max(window.innerHeight - toggle.getBoundingClientRect().bottom, 0);
+		menu.style.maxHeight = `${available}px`;
+		// Scrolling clips the side flyouts of class sub-menus, so those expand inline when scrolling is needed
+		menu.classList.toggle('sim-title-dropdown-scroll', menu.scrollHeight > available);
 	}
 
 	private buildDropdown() {
