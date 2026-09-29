@@ -135,6 +135,9 @@ export interface IndividualSimUIConfig<SpecType extends Spec> extends PlayerConf
 	// So enable it only where it is supported.
 	itemSwapSlots?: Array<ItemSlot>;
 	itemSwapCustomInputs?: Array<IconInputs.IconInputConfig<Player<SpecType>, any>>;
+	// Optional second swap set ("Swap2"). Set the slots where a spec cycles a slot through 3+
+	// items (e.g. an off-hand alternating between its default and two proc enchants).
+	itemSwap2Slots?: Array<ItemSlot>;
 
 	// Relic (idol/libram/totem/sigil) swapping. Set the relic slot(s) where it's supported.
 	relicSwapSlots?: Array<ItemSlot>;
@@ -341,7 +344,7 @@ export abstract class IndividualSimUI<SpecType extends Spec> extends SimUI {
 			const savedSettings = window.localStorage.getItem(this.getSettingsStorageKey());
 			if (savedSettings != null) {
 				try {
-					const settings = IndividualSimSettings.fromJsonString(savedSettings);
+					const settings = IndividualSimSettings.fromJsonString(savedSettings, { ignoreUnknownFields: true });
 					this.fromProto(initEventID, settings);
 				} catch (e) {
 					console.warn('Failed to parse saved settings: ' + e);
