@@ -49,6 +49,19 @@ export const DisableHSOffhandSpecialMiss = InputHelpers.makeSpecOptionsBooleanIn
 		'Disables Desyncing for the Heroic Strike / Cleave bug where queuing the ability lets off-hand white swings use the 8% special miss chance instead of the 27% dual-wield white miss chance. Leave unchecked to match live/Warmane behavior.',
 });
 
+export const EnableDeepWoundsMunchVomit = InputHelpers.makeSpecOptionsBooleanInput<Spec.SpecWarrior>({
+	fieldName: 'disableDeepWoundsMunchVomit',
+	label: 'Enable DW Munch/Vomit',
+	labelTooltip:
+		'models Warmane Deep Wounds behavior. DW banks are read on the next server batch after a crit, and written ~150ms later; a tick in between is dealt but never subtracted (vomit), crits that read on the same batch overwrite each other (munch).',
+	getValue: player => !player.getSpecOptions().disableDeepWoundsMunchVomit,
+	setValue: (eventID, player, newVal) => {
+		const options = player.getSpecOptions();
+		options.disableDeepWoundsMunchVomit = !newVal;
+		player.setSpecOptions(eventID, options);
+	},
+});
+
 export const EnrageUptime = InputHelpers.makeSpecOptionsNumberInput<Spec.SpecWarrior>({
 	fieldName: 'enrageUptime',
 	label: 'Enrage Uptime (%)',

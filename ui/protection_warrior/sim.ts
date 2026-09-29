@@ -31,6 +31,7 @@ import * as OtherInputs from '../core/components/other_inputs.js';
 import * as AplUtils from '../core/proto_utils/apl_utils.js';
 
 import * as ProtectionWarriorInputs from './inputs.js';
+import { makeDeepWoundsMechanismInputs } from '../warrior/deep_wounds_inputs.js';
 import * as Presets from './presets.js';
 
 const SPEC_CONFIG = registerSpecConfig(Spec.SpecProtectionWarrior, {
@@ -184,6 +185,8 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecProtectionWarrior, {
 			OtherInputs.HpPercentForDefensives,
 			OtherInputs.InspirationUptime,
 			ProtectionWarriorInputs.StartingRage,
+			ProtectionWarriorInputs.EnableDeepWoundsMunchVomit,
+			...makeDeepWoundsMechanismInputs<Spec.SpecProtectionWarrior>(),
 			OtherInputs.InFrontOfTarget,
 		],
 	},

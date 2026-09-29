@@ -28,6 +28,7 @@ import * as OtherInputs from '../core/components/other_inputs.js';
 import * as Mechanics from '../core/constants/mechanics.js';
 
 import * as WarriorInputs from './inputs.js';
+import { makeDeepWoundsMechanismInputs } from './deep_wounds_inputs.js';
 import * as Presets from './presets.js';
 
 const SPEC_CONFIG = registerSpecConfig(Spec.SpecWarrior, {
@@ -158,6 +159,8 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecWarrior, {
 			WarriorInputs.StanceSnapshot,
 			WarriorInputs.DisableExpertiseGemming,
 			WarriorInputs.DisableHSOffhandSpecialMiss,
+			WarriorInputs.EnableDeepWoundsMunchVomit,
+			...makeDeepWoundsMechanismInputs<Spec.SpecWarrior>(),
 			OtherInputs.TankAssignment,
 			OtherInputs.InFrontOfTarget,
 		],

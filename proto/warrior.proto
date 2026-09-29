@@ -144,6 +144,23 @@ enum WarriorShout {
 	WarriorShoutCommanding = 2;
 }
 
+// Tunables for the Deep Wounds munch/vomit model (bank READ on the next batch step after the crit, WRITE a
+// fixed delay later -- measured on Warmane). Only used unless disable_deep_wounds_munch_vomit is set.
+// Every numeric field: 0 = built-in default, negative = an explicit 0.
+message DeepWoundsMechanism {
+	// Fixed delay (ms) between the batch step (READ) and the Deep Wounds write. Default 160.
+	int32 delay_moment_ms = 1;
+	// Batch-clock period (ms); crits whose reads share a step munch. Default 160.
+	int32 batch_period_ms = 2;
+	// SD (ms) of each batch step's length around the period: the clock's phase drifts. Default 11.
+	int32 batch_drift_ms = 4;
+	// Removed option (a munch always loses the overwritten crit's damage, as measured). Kept only so saved
+	// settings that still carry it keep loading; ignored.
+	bool munch_keeps_damage = 5;
+	// Removed research options (read delay, mechanism order, legacy model, read at crit).
+	reserved 3, 6, 7, 8;
+}
+
 message Warrior {
 	message Rotation {
 	}
@@ -164,6 +181,13 @@ message Warrior {
 		// 8% special miss instead of the 27% dual-wield white miss). Defaults to
 		// false, i.e. the mechanic is active to match live behavior.
 		bool disable_hs_offhand_special_miss = 5;
+		// Superseded by disable_deep_wounds_munch_vomit (the model is now on by default). Kept only so saved
+		// settings that still carry it keep loading; ignored.
+		bool enable_deep_wounds_munch_vomit = 9;
+		DeepWoundsMechanism deep_wounds_mechanism = 10;
+		// When true, Deep Wounds uses the vanilla instant application with plain rollover. Default false = the
+		// Warmane read/write model (batch-step read, delayed write, munch and vomit) is ON.
+		bool disable_deep_wounds_munch_vomit = 11;
 	}
 	Options options = 3;
 }
@@ -179,6 +203,11 @@ message ProtectionWarrior {
 		bool use_shattering_throw = 8;
 		bool use_recklessness = 9;
 		bool use_retaliation = 10;
+		// Superseded by disable_deep_wounds_munch_vomit; kept only so saved settings keep loading; ignored.
+		bool enable_deep_wounds_munch_vomit = 11;
+		DeepWoundsMechanism deep_wounds_mechanism = 12;
+		// See Warrior.Options.disable_deep_wounds_munch_vomit. Default false = model ON.
+		bool disable_deep_wounds_munch_vomit = 13;
 	}
 	Options options = 3;
 }

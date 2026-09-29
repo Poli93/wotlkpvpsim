@@ -18,6 +18,12 @@ type WarriorInputs struct {
 	// Average uptime (0-1) of the Enrage talent buff, supplied manually since
 	// the warrior taking damage isn't modeled.
 	EnrageUptime float64
+	// When true (the default, from proto disable_deep_wounds_munch_vomit = false), use the Warmane DW model
+	// (batch-step read, delayed write, munch + vomit). When false, DW applies instantly on crit with plain
+	// rollover -- no delay, munch, or vomit. See deep_wounds.go.
+	EnableDeepWoundsMunchVomit bool
+	// Tunables for that model (UI "Other" section); nil / zero fields = built-in defaults.
+	DeepWoundsMechanism *proto.DeepWoundsMechanism
 }
 
 const (
@@ -52,9 +58,12 @@ type Warrior struct {
 	lastOverpowerProc  time.Duration
 	LastAMTick         time.Duration
 
-	dwLastCritTime     []time.Duration
-	dwLastChunk        []float64
-	dwLastRetainedTick []time.Duration
+	// Warmane Deep Wounds model state (deep_wounds.go, deep_wounds_warmane.go).
+	dw           dwConfig        // resolved timings: defaults + UI overrides (resolveDWConfig)
+	dwCritSeq    int64           // crit order within the iteration; the last write of an update wins
+	dwBatchPhase time.Duration   // random phase of the batch clock this iteration
+	dwSteps      []time.Duration // generated batch-clock steps (drifting clock), see dwNextStep
+	dwQueues     []dwTargetQueue // per-target pending writes
 
 	BattleShout     *core.Spell
 	CommandingShout *core.Spell
