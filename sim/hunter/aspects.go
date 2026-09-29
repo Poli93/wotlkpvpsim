@@ -133,6 +133,47 @@ func (hunter *Hunter) registerAspectOfTheViperSpell() {
 	hunter.AspectOfTheViper.ResourceMetrics = hunter.NewManaMetrics(hunter.AspectOfTheViper.ActionID)
 }
 
+func (hunter *Hunter) registerAspectOfTheBeastSpell() {
+	actionID := core.ActionID{SpellID: 13161}
+
+	// Melee attack power of the hunter and the pet (not ranged AP). Not affected by
+	// Aspect Mastery.
+	const apMultiplier = 1.10
+
+	hunterDep := hunter.NewDynamicMultiplyStat(stats.AttackPower, apMultiplier)
+	var petDep *stats.StatDependency
+	if hunter.pet != nil {
+		petDep = hunter.pet.NewDynamicMultiplyStat(stats.AttackPower, apMultiplier)
+	}
+
+	hunter.AspectOfTheBeastAura = hunter.RegisterAura(core.Aura{
+		Label:    "Aspect of the Beast",
+		ActionID: actionID,
+		OnGain: func(aura *core.Aura, sim *core.Simulation) {
+			hunter.EnableDynamicStatDep(sim, hunterDep)
+			if petDep != nil {
+				hunter.pet.EnableDynamicStatDep(sim, petDep)
+			}
+		},
+		OnExpire: func(aura *core.Aura, sim *core.Simulation) {
+			hunter.DisableDynamicStatDep(sim, hunterDep)
+			if petDep != nil {
+				hunter.pet.DisableDynamicStatDep(sim, petDep)
+			}
+		},
+	})
+	hunter.applySharedAspectConfig(false, hunter.AspectOfTheBeastAura)
+
+	hunter.AspectOfTheBeast = hunter.RegisterSpell(core.SpellConfig{
+		ActionID: actionID,
+		Flags:    core.SpellFlagAPL,
+
+		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
+			hunter.AspectOfTheBeastAura.Activate(sim)
+		},
+	})
+}
+
 func (hunter *Hunter) applySharedAspectConfig(isHawk bool, aura *core.Aura) {
 	if isHawk {
 		aura.OnReset = func(aura *core.Aura, sim *core.Simulation) {

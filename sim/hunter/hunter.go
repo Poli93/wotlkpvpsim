@@ -49,6 +49,7 @@ type Hunter struct {
 	// added back twice (which would leave a duplicate that fires mid-cast).
 	meleeWeavePaused bool
 
+	AspectOfTheBeast      *core.Spell
 	AspectOfTheDragonhawk *core.Spell
 	AspectOfTheViper      *core.Spell
 
@@ -77,6 +78,7 @@ type Hunter struct {
 	curQueueAura       *core.Aura
 	curQueuedAutoSpell *core.Spell
 
+	AspectOfTheBeastAura      *core.Aura
 	AspectOfTheDragonhawkAura *core.Aura
 	AspectOfTheViperAura      *core.Aura
 	ImprovedSteadyShotAura    *core.Aura
@@ -131,6 +133,7 @@ func (hunter *Hunter) Initialize() {
 
 	hunter.registerAspectOfTheDragonhawkSpell()
 	hunter.registerAspectOfTheViperSpell()
+	hunter.registerAspectOfTheBeastSpell()
 
 	multiShotTimer := hunter.NewTimer()
 	arcaneShotTimer := hunter.NewTimer()
