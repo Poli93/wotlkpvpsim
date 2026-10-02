@@ -477,6 +477,13 @@ export class ActionId {
 			iconUrl = ActionId.makeIconUrl(overrideTooltipData['icon']);
 		}
 
+		// Some pseudo-abilities borrow a real spell's icon but need their own display name
+		// (e.g. the sim's weapon-swap timeline markers). Force the label when overridden.
+		const nameOverride = nameOverrides[idString];
+		if (nameOverride) {
+			return new ActionId(this.itemId, this.spellId, this.otherId, this.tag, nameOverride, nameOverride, iconUrl);
+		}
+
 		return new ActionId(this.itemId, this.spellId, this.otherId, this.tag, baseName, name, iconUrl);
 	}
 
@@ -632,6 +639,13 @@ idOverrides[ActionId.fromSpellId(37212).toProtoString()] = ActionId.fromItemId(2
 idOverrides[ActionId.fromSpellId(37223).toProtoString()] = ActionId.fromItemId(29040); // Improved Strength of Earth Totem
 idOverrides[ActionId.fromSpellId(37447).toProtoString()] = ActionId.fromItemId(30720); // Serpent-Coil Braid
 idOverrides[ActionId.fromSpellId(37443).toProtoString()] = ActionId.fromItemId(30196); // Robes of Tirisfal (4pc bonus)
+
+// Display-name overrides for pseudo-abilities that borrow a real spell only for its icon.
+// The sim logs these ids on each in-combat weapon swap (see sim/core/item_swaps.go); both use
+// the generic Trade_Engineering icon, and here we give them meaningful timeline labels.
+const nameOverrides: Record<string, string> = {};
+nameOverrides[ActionId.fromSpellId(4039).toProtoString()] = 'Swapped Set'; // swapped into the swap set
+nameOverrides[ActionId.fromSpellId(6119).toProtoString()] = 'Main Set'; // swapped back to the main set
 
 export const defaultTargetIcon = 'https://wow.zamimg.com/images/wow/icons/large/spell_shadow_metamorphosis.jpg';
 

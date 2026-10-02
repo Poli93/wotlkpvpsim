@@ -408,7 +408,13 @@ func (dk *Deathknight) registerItems() {
 			ActionID: core.ActionID{SpellID: 50401},
 			Duration: core.NeverExpires,
 			OnReset: func(aura *core.Aura, sim *core.Simulation) {
-				aura.Activate(sim)
+				// Only arm the listener if Razorice is actually on an equipped weapon at the
+				// start. When it lives only in the swap set (e.g. Berserking/FC on the mains,
+				// Razorice on the swap), leaving this unconditional showed a phantom "Razorice"
+				// aura from t=0; the swap callback below arms it once the weapon is equipped.
+				if character.GetProcMaskForEnchant(3370) != core.ProcMaskUnknown {
+					aura.Activate(sim)
+				}
 			},
 			OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 				if !result.Landed() || !spell.ProcMask.Matches(procMask) {
@@ -428,7 +434,15 @@ func (dk *Deathknight) registerItems() {
 		})
 
 		character.RegisterOnItemSwap(func(sim *core.Simulation) {
-			if character.GetProcMaskForEnchant(3370) == core.ProcMaskUnknown {
+			// Refresh the captured proc mask to match the now-equipped weapons. Without this,
+			// procMask keeps the value it had at setup: if Razorice starts in the swap set (e.g.
+			// Berserking/FC on the main weapons, Razorice on the swap set), that value is
+			// ProcMaskUnknown (0), so the OnSpellHitDealt Matches(procMask) check below stays
+			// false forever and Razorice never applies its frost hit / vulnerability stacks even
+			// after being swapped in. The OnSpellHitDealt closure shares this variable, so
+			// reassigning it here updates the live proc check.
+			procMask = character.GetProcMaskForEnchant(3370)
+			if procMask == core.ProcMaskUnknown {
 				aura.Deactivate(sim)
 			} else {
 				aura.Activate(sim)

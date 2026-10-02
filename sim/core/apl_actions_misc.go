@@ -157,6 +157,20 @@ type APLActionItemSwap struct {
 	defaultAPLActionImpl
 	character *Character
 	swapSet   proto.APLActionItemSwap_SwapSet
+	targetSet int
+}
+
+// itemSwapSetIndex maps the APL swap-set enum to the engine's set index (Main == 0, Swap1 == 1,
+// Swap2 == 2).
+func itemSwapSetIndex(s proto.APLActionItemSwap_SwapSet) int {
+	switch s {
+	case proto.APLActionItemSwap_Swap1:
+		return 1
+	case proto.APLActionItemSwap_Swap2:
+		return 2
+	default:
+		return 0
+	}
 }
 
 func (rot *APLRotation) newActionItemSwap(config *proto.APLActionItemSwap) APLActionImpl {
@@ -173,24 +187,27 @@ func (rot *APLRotation) newActionItemSwap(config *proto.APLActionItemSwap) APLAc
 		return nil
 	}
 
+	targetSet := itemSwapSetIndex(config.SwapSet)
+	if targetSet > character.ItemSwap.NumSwapSets() {
+		rot.ValidationWarning("Swap set %s is not configured in Settings.", config.SwapSet)
+		return nil
+	}
+
 	return &APLActionItemSwap{
 		character: character,
 		swapSet:   config.SwapSet,
+		targetSet: targetSet,
 	}
 }
 func (action *APLActionItemSwap) IsReady(sim *Simulation) bool {
-	return (action.swapSet == proto.APLActionItemSwap_Main) == action.character.ItemSwap.IsSwapped()
+	return action.character.ItemSwap.CurrentSet() != action.targetSet
 }
 func (action *APLActionItemSwap) Execute(sim *Simulation) {
 	if sim.Log != nil {
 		action.character.Log(sim, "Item Swap to set %s", action.swapSet)
 	}
 
-	if action.swapSet == proto.APLActionItemSwap_Main {
-		action.character.ItemSwap.reset(sim)
-	} else {
-		action.character.ItemSwap.SwapItems(sim, action.character.ItemSwap.slots)
-	}
+	action.character.ItemSwap.swapTo(sim, action.targetSet)
 }
 func (action *APLActionItemSwap) String() string {
 	return fmt.Sprintf("Item Swap(%s)", action.swapSet)

@@ -305,11 +305,19 @@ export class IconItemSwapPicker extends Component {
 	private _items: Array<Item> = [];
 	private _enchants: Array<Enchant> = [];
 
-	constructor(parent: HTMLElement, simUI: SimUI, player: Player<any>, slot: ItemSlot) {
+	// swapSet selects which swap set this picker edits: 1 (default) == the primary swap set,
+	// 2 == the optional second set (Swap2).
+	constructor(parent: HTMLElement, simUI: SimUI, player: Player<any>, slot: ItemSlot, swapSet: number = 1) {
 		super(parent, 'icon-picker-root');
 		this.rootElem.classList.add('icon-picker');
 		this.player = player;
 		this.slot = slot;
+
+		const isSet2 = swapSet === 2;
+		const equipItem = (eventID: EventID, newItem: EquippedItem | null) =>
+			isSet2 ? player.equipItemSwapitem2(eventID, this.slot, newItem) : player.equipItemSwapitem(eventID, this.slot, newItem);
+		const getSwapItem = () => (isSet2 ? player.getItemSwapItem2(this.slot) : player.getItemSwapItem(this.slot));
+		const getSwapGear = () => (isSet2 ? player.getItemSwapGear2() : player.getItemSwapGear());
 
 		this.iconAnchor = document.createElement('a');
 		this.iconAnchor.classList.add('icon-picker-button');
@@ -325,9 +333,9 @@ export class IconItemSwapPicker extends Component {
 			this._enchants = this.player.getEnchants(slot);
 			const gearData = {
 				equipItem: (eventID: EventID, newItem: EquippedItem | null) => {
-					player.equipItemSwapitem(eventID, this.slot, newItem);
+					equipItem(eventID, newItem);
 				},
-				getEquippedItem: () => player.getItemSwapItem(this.slot),
+				getEquippedItem: () => getSwapItem(),
 				changeEvent: player.itemSwapChangeEmitter,
 			};
 
@@ -336,7 +344,7 @@ export class IconItemSwapPicker extends Component {
 				new SelectorModal(simUI.rootElem, simUI, this.player, {
 					selectedTab: SelectorModalTabs.Items,
 					slot: this.slot,
-					equippedItem: this.player.getItemSwapGear().getEquippedItem(slot),
+					equippedItem: getSwapGear().getEquippedItem(slot),
 					eligibleItems: this._items,
 					eligibleEnchants: this._enchants,
 					gearData: gearData,
@@ -345,7 +353,7 @@ export class IconItemSwapPicker extends Component {
 		});
 
 		player.itemSwapChangeEmitter.on(() => {
-			this.update(player.getItemSwapGear().getEquippedItem(slot));
+			this.update(getSwapGear().getEquippedItem(slot));
 		});
 	}
 

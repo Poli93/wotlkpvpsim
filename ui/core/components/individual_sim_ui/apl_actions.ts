@@ -268,6 +268,7 @@ function itemSwapSetFieldConfig(field: string): AplHelpers.APLPickerBuilderField
 			values: [
 				{ value: ItemSwapSet.Main, label: 'Main' },
 				{ value: ItemSwapSet.Swap1, label: 'Swapped' },
+				{ value: ItemSwapSet.Swap2, label: 'Swapped 2' },
 			],
 		}),
 	};

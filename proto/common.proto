@@ -897,9 +897,17 @@ message CustomSpell {
 }
 
 message ItemSwap {
+	// First swap set ("Swap1").
 	ItemSpec mh_item = 1;
 	ItemSpec oh_item = 2;
 	ItemSpec ranged_item = 3;
+
+	// Optional second swap set ("Swap2"), used to cycle a slot through 3+ items (e.g. an
+	// off-hand that alternates between its default enchant and two proc enchants). An empty
+	// item leaves the corresponding slot on the main-set item, same as the first set.
+	ItemSpec mh_item2 = 4;
+	ItemSpec oh_item2 = 5;
+	ItemSpec ranged_item2 = 6;
 }
 
 // Swap set for the relic slot (idol / libram / totem / sigil). This is a separate

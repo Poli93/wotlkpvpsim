@@ -347,41 +347,43 @@ func (character *Character) applyItemEffects(agent Agent) {
 		}
 	}
 
-	/*
-		if character.ItemSwap.IsEnabled() {
-			offset := int(proto.ItemSlot_ItemSlotMainHand)
-			for i, item := range character.ItemSwap.unEquippedItems {
-				if applyEnchantEffect, ok := enchantEffects[item.Enchant.EffectID]; ok {
-					applyEnchantEffect(agent)
-				}
-
-				if applyWeaponEffect, ok := weaponEffects[item.Enchant.EffectID]; ok {
-					applyWeaponEffect(agent, proto.ItemSlot(offset+i))
-				}
-			}
-		} */
 	if character.ItemSwap.IsEnabled() {
 		offset := int(proto.ItemSlot_ItemSlotMainHand)
-		for i, item := range character.ItemSwap.unEquippedItems {
-
-			// initializes the actual item effects (I.E Rod of the Sun King)
-			if applyItemEffect, ok := itemEffects[item.ID]; ok {
-				applyItemEffect(agent)
-			}
-
-			// initializes unique Gem effects on the swapped gear
-			for _, g := range item.Gems {
-				if applyGemEffect, ok := itemEffects[g.ID]; ok {
-					applyGemEffect(agent)
+		// Register the item/gem/enchant effects of every swap set's gear so its procs work once
+		// it is swapped in. Dedupe across sets (and slots) so an effect shared by two sets -- or a
+		// same-name weapon appearing in both -- is only initialized once per character.
+		appliedItem := map[int32]bool{}
+		appliedGem := map[int32]bool{}
+		appliedEnchant := map[int32]bool{}
+		for _, set := range character.ItemSwap.SwapSets() {
+			for i, item := range set {
+				// initializes the actual item effects (I.E Rod of the Sun King)
+				if item.ID != 0 && !appliedItem[item.ID] {
+					appliedItem[item.ID] = true
+					if applyItemEffect, ok := itemEffects[item.ID]; ok {
+						applyItemEffect(agent)
+					}
 				}
-			}
 
-			if applyEnchantEffect, ok := enchantEffects[item.Enchant.EffectID]; ok {
-				applyEnchantEffect(agent)
-			}
+				// initializes unique Gem effects on the swapped gear
+				for _, g := range item.Gems {
+					if g.ID != 0 && !appliedGem[g.ID] {
+						appliedGem[g.ID] = true
+						if applyGemEffect, ok := itemEffects[g.ID]; ok {
+							applyGemEffect(agent)
+						}
+					}
+				}
 
-			if applyWeaponEffect, ok := weaponEffects[item.Enchant.EffectID]; ok {
-				applyWeaponEffect(agent, proto.ItemSlot(offset+i))
+				if item.Enchant.EffectID != 0 && !appliedEnchant[item.Enchant.EffectID] {
+					appliedEnchant[item.Enchant.EffectID] = true
+					if applyEnchantEffect, ok := enchantEffects[item.Enchant.EffectID]; ok {
+						applyEnchantEffect(agent)
+					}
+					if applyWeaponEffect, ok := weaponEffects[item.Enchant.EffectID]; ok {
+						applyWeaponEffect(agent, proto.ItemSlot(offset+i))
+					}
+				}
 			}
 		}
 	}

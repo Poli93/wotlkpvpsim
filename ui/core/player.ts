@@ -255,6 +255,8 @@ export class Player<SpecType extends Spec> {
 	//private bulkEquipmentSpec: BulkEquipmentSpec = BulkEquipmentSpec.create();
 	private enableItemSwap: boolean = false;
 	private itemSwapGear: ItemSwapGear = new ItemSwapGear({});
+	// Optional second swap set ("Swap2"), used to cycle a slot through 3+ items.
+	private itemSwapGear2: ItemSwapGear = new ItemSwapGear({});
 	private enableRelicSwap: boolean = false;
 	private relicSwapGear: RelicSwapGear = new RelicSwapGear({});
 	private swapReactionTime: number = 0;
@@ -663,6 +665,27 @@ export class Player<SpecType extends Spec> {
 			return;
 
 		this.itemSwapGear = newItemSwapGear;
+		this.itemSwapChangeEmitter.emit(eventID);
+	}
+
+	// Second swap set ("Swap2") — mirrors the first set's accessors.
+	equipItemSwapitem2(eventID: EventID, slot: ItemSlot, newItem: EquippedItem | null) {
+		this.setItemSwapGear2(eventID, this.itemSwapGear2.withEquippedItem(slot, newItem, this.canDualWield2H()));
+	}
+
+	getItemSwapItem2(slot: ItemSlot): EquippedItem | null {
+		return this.itemSwapGear2.getEquippedItem(slot);
+	}
+
+	getItemSwapGear2(): ItemSwapGear {
+		return this.itemSwapGear2;
+	}
+
+	setItemSwapGear2(eventID: EventID, newItemSwapGear: ItemSwapGear) {
+		if (newItemSwapGear.equals(this.itemSwapGear2))
+			return;
+
+		this.itemSwapGear2 = newItemSwapGear;
 		this.itemSwapChangeEmitter.emit(eventID);
 	}
 
@@ -1455,8 +1478,11 @@ export class Player<SpecType extends Spec> {
 	private toDatabase(): SimDatabase {
 		const dbGear = this.getGear().toDatabase()
 		const dbItemSwapGear = this.getItemSwapGear().toDatabase();
+		const dbItemSwapGear2 = this.getItemSwapGear2().toDatabase();
 		const dbRelicSwapGear = this.getRelicSwapGear().toDatabase();
-		return Database.mergeSimDatabases(Database.mergeSimDatabases(dbGear, dbItemSwapGear), dbRelicSwapGear);
+		return Database.mergeSimDatabases(
+			Database.mergeSimDatabases(Database.mergeSimDatabases(dbGear, dbItemSwapGear), dbItemSwapGear2),
+			dbRelicSwapGear);
 	}
 
 	toProto(forExport?: boolean, forSimming?: boolean, exportCategories?: Array<SimSettingCategories>): PlayerProto {
@@ -1477,7 +1503,14 @@ export class Player<SpecType extends Spec> {
 				equipment: gear.asSpec(),
 				bonusStats: this.getBonusStats().toProto(),
 				enableItemSwap: this.getEnableItemSwap(),
-				itemSwap: this.getItemSwapGear().toProto(),
+				itemSwap: (() => {
+					const swap = this.getItemSwapGear().toProto();
+					const swap2 = this.getItemSwapGear2().toProto();
+					swap.mhItem2 = swap2.mhItem;
+					swap.ohItem2 = swap2.ohItem;
+					swap.rangedItem2 = swap2.rangedItem;
+					return swap;
+				})(),
 				enableRelicSwap: this.getEnableRelicSwap(),
 				relicSwap: this.getRelicSwapGear().toProto(),
 			});
@@ -1541,6 +1574,7 @@ export class Player<SpecType extends Spec> {
 				this.setGear(eventID, proto.equipment ? this.sim.db.lookupEquipmentSpec(proto.equipment) : new Gear({}));
 				this.setEnableItemSwap(eventID, proto.enableItemSwap);
 				this.setItemSwapGear(eventID, proto.itemSwap ? this.sim.db.lookupItemSwap(proto.itemSwap) : new ItemSwapGear({}));
+				this.setItemSwapGear2(eventID, proto.itemSwap ? this.sim.db.lookupItemSwap2(proto.itemSwap) : new ItemSwapGear({}));
 				this.setEnableRelicSwap(eventID, proto.enableRelicSwap);
 				this.setRelicSwapGear(eventID, proto.relicSwap ? this.sim.db.lookupRelicSwap(proto.relicSwap) : new RelicSwapGear({}));
 				this.setBonusStats(eventID, Stats.fromProto(proto.bonusStats || UnitStats.create()));
@@ -1596,6 +1630,7 @@ export class Player<SpecType extends Spec> {
 		TypedEvent.freezeAllAndDo(() => {
 			this.setEnableItemSwap(eventID, false);
 			this.setItemSwapGear(eventID, new ItemSwapGear({}));
+			this.setItemSwapGear2(eventID, new ItemSwapGear({}));
 			this.setEnableRelicSwap(eventID, false);
 			this.setRelicSwapGear(eventID, new RelicSwapGear({}));
 			this.setReactionTime(eventID, 200);

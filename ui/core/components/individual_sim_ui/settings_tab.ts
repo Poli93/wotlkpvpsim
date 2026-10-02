@@ -173,6 +173,7 @@ export class SettingsTab extends SimTab {
 		const settings = this.simUI.individualConfig.otherInputs?.inputs.filter(inputs => !inputs.extraCssClasses?.includes('within-raid-sim-hide') || true);
 
 		const swapSlots = this.simUI.individualConfig.itemSwapSlots || [];
+		const swap2Slots = this.simUI.individualConfig.itemSwap2Slots || [];
 		const relicSwapSlots = this.simUI.individualConfig.relicSwapSlots || [];
 		if (settings.length > 0 || swapSlots.length > 0 || relicSwapSlots.length > 0) {
 			const contentBlock = new ContentBlock(this.column2, 'other-settings', {
@@ -190,6 +191,13 @@ export class SettingsTab extends SimTab {
 				const _itemSwapPicker = new ItemSwapPicker(contentBlock.bodyElement, this.simUI, this.simUI.player, {
 					itemSlots: swapSlots,
 					customIconInputs: this.simUI.individualConfig.itemSwapCustomInputs,
+				});
+			}
+
+			if (swap2Slots.length > 0) {
+				const _itemSwap2Picker = new ItemSwapPicker(contentBlock.bodyElement, this.simUI, this.simUI.player, {
+					itemSlots: swap2Slots,
+					swapSet: 2,
 				});
 			}
 

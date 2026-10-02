@@ -228,6 +228,15 @@ export class Database {
 		});
 	}
 
+	// The optional second swap set ("Swap2"), stored in the *2 fields of the same ItemSwap proto.
+	lookupItemSwap2(itemSwap: ItemSwap): ItemSwapGear {
+		return new ItemSwapGear({
+			[ItemSlot.ItemSlotMainHand]: itemSwap.mhItem2 ? this.lookupItemSpec(itemSwap.mhItem2): null,
+			[ItemSlot.ItemSlotOffHand]: itemSwap.ohItem2 ? this.lookupItemSpec(itemSwap.ohItem2): null,
+			[ItemSlot.ItemSlotRanged]: itemSwap.rangedItem2 ? this.lookupItemSpec(itemSwap.rangedItem2): null,
+		});
+	}
+
 	lookupRelicSwap(relicSwap: RelicSwap): RelicSwapGear {
 		return new RelicSwapGear({
 			[ItemSlot.ItemSlotRanged]: relicSwap.relicItem ? this.lookupItemSpec(relicSwap.relicItem): null,
