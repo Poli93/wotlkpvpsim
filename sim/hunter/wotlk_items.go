@@ -152,6 +152,22 @@ var ItemSetAhnKaharBloodHuntersBattlegear = core.NewItemSet(core.ItemSet{
 				},
 			})
 
+			// "Your Auto Shots have a 5% chance to cause you and your pet to deal 15% additional damage for 10 sec."
+			var petProcAura *core.Aura
+			if hunter.pet != nil {
+				petProcAura = hunter.pet.RegisterAura(core.Aura{
+					Label:    "AhnKahar 2pc Pet Proc",
+					ActionID: actionID,
+					Duration: time.Second * 10,
+					OnGain: func(aura *core.Aura, sim *core.Simulation) {
+						aura.Unit.PseudoStats.DamageDealtMultiplier *= 1.15
+					},
+					OnExpire: func(aura *core.Aura, sim *core.Simulation) {
+						aura.Unit.PseudoStats.DamageDealtMultiplier /= 1.15
+					},
+				})
+			}
+
 			hunter.RegisterAura(core.Aura{
 				Label:    "AhnKahar 2pc",
 				Duration: core.NeverExpires,
@@ -161,6 +177,9 @@ var ItemSetAhnKaharBloodHuntersBattlegear = core.NewItemSet(core.ItemSet{
 				OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 					if spell == hunter.AutoAttacks.RangedAuto() && sim.RandomFloat("AhnKahar 2pc") < procChance {
 						procAura.Activate(sim)
+						if petProcAura != nil && hunter.pet.IsEnabled() {
+							petProcAura.Activate(sim)
+						}
 					}
 				},
 			})
