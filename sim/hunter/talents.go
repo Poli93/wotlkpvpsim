@@ -757,11 +757,7 @@ func (hunter *Hunter) applySniperTraining() {
 		return
 	}
 
-	uptime := hunter.Options.SniperTrainingUptime
-	if uptime <= 0 {
-		return
-	}
-	uptime = min(1, uptime)
+	uptime := min(1, hunter.Options.SniperTrainingUptime)
 
 	dmgMod := .02 * float64(hunter.Talents.SniperTraining)
 
@@ -797,7 +793,73 @@ func (hunter *Hunter) applySniperTraining() {
 		},
 	})
 
-	core.ApplyFixedUptimeAura(stAura, uptime, time.Second*15, 1)
+	// Without APL movement, the user-configured fixed uptime is used (ST Uptime option).
+	//
+	// With movement, Sniper Training follows the server implementation (spell 53302: periodic
+	// trigger every 1 sec, base value 6; same logic as the AzerothCore/TrinityCore script).
+	// The server samples movement only on its 1s ticks: a tick that finds the hunter moving
+	// resets a counter to 6, a tick that finds them standing still decrements it, and when
+	// it reaches 0 the 15s buff is applied/refreshed and the counter restarts. Steps that
+	// fall between ticks are never seen, which is why meleeweavers keep partial uptime.
+	// The tick grid's phase depends on when the talent aura was applied before the pull, so
+	// it's random per iteration. The hunter is assumed to have stood still before the pull.
+	const stTickPeriod = time.Second
+	const stTicksNeeded = 6
+	stCounter := stTicksNeeded
+
+	// How long after a stop the server still counts the hunter as moving (latency / batching).
+	// Default 0 (the option is hidden in the UI for now): the server sees steps exactly as long as
+	// they are, giving the ~70-80% meleeweave uptime considered realistic.
+	stopDelay := time.Duration(max(0, hunter.Options.SniperTrainingStopDelayMs) * float64(time.Millisecond))
+	lastStopAt := core.NeverExpires
+	hunter.RegisterMovementCallback(func(sim *core.Simulation, _ float64, kind core.MovementUpdateType) {
+		if kind == core.MovementEnd {
+			lastStopAt = sim.CurrentTime
+		}
+	})
+	seenMoving := func(sim *core.Simulation) bool {
+		return hunter.Moving || (lastStopAt != core.NeverExpires && sim.CurrentTime < lastStopAt+stopDelay)
+	}
+
+	hunter.RegisterResetEffect(func(sim *core.Simulation) {
+		if !hunter.UsesMovement() {
+			if uptime > 0 {
+				core.StartFixedUptimeAura(sim, stAura, uptime, time.Second*15, 1)
+			}
+			return
+		}
+
+		stCounter = stTicksNeeded
+		lastStopAt = core.NeverExpires
+		core.StartDelayedAction(sim, core.DelayedActionOptions{
+			DoAt: 0,
+			OnAction: func(sim *core.Simulation) {
+				stAura.Activate(sim)
+			},
+		})
+
+		phase := core.DurationFromSeconds(sim.RandomFloat("Sniper Training Tick Phase") * stTickPeriod.Seconds())
+		core.StartDelayedAction(sim, core.DelayedActionOptions{
+			DoAt: phase,
+			OnAction: func(sim *core.Simulation) {
+				core.StartPeriodicAction(sim, core.PeriodicActionOptions{
+					Period:          stTickPeriod,
+					TickImmediately: true,
+					OnAction: func(sim *core.Simulation) {
+						if seenMoving(sim) {
+							stCounter = stTicksNeeded
+						} else {
+							stCounter--
+						}
+						if stCounter <= 0 {
+							stAura.Activate(sim)
+							stCounter = stTicksNeeded
+						}
+					},
+				})
+			},
+		})
+	})
 }
 
 func (hunter *Hunter) applyHuntingParty() {

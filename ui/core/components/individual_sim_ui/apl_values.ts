@@ -54,6 +54,8 @@ import {
 	APLValueSpellCurrentCost,
 	APLValueChannelClipDelay,
 	APLValueFrontOfTarget,
+	APLValueUnitIsMoving,
+	APLValueDistanceFromTarget,
 	APLValueAuraIsActive,
 	//APLValueAuraIsKnown,
 	APLValueAuraIsActiveWithReactionTime,
@@ -556,6 +558,22 @@ const valueKindFactories: {[f in NonNullable<APLValueKind>]: ValueKindConfig<APL
 		fields: [],
 	}),
 
+	// Movement
+	'unitIsMoving': inputBuilder({
+		label: 'Is Moving',
+		submenu: ['Movement'],
+		shortDescription: '<b>True</b> while the unit is moving (see the Move / Move Duration actions).',
+		newValue: APLValueUnitIsMoving.create,
+		fields: [AplHelpers.unitFieldConfig('sourceUnit', 'aura_sources')],
+	}),
+	'distanceFromTarget': inputBuilder({
+		label: 'Distance From Target',
+		submenu: ['Movement'],
+		shortDescription: 'Current distance from the target, in yards. Updates continuously while moving.',
+		newValue: APLValueDistanceFromTarget.create,
+		fields: [AplHelpers.unitFieldConfig('sourceUnit', 'aura_sources')],
+	}),
+
 	// Boss
 	'bossSpellIsCasting': inputBuilder({
 		label: 'Spell is Casting',
@@ -753,9 +771,9 @@ const valueKindFactories: {[f in NonNullable<APLValueKind>]: ValueKindConfig<APL
 	'autoTimeToNext': inputBuilder({
 		label: 'Time To Next Auto',
 		submenu: ['Auto'],
-		shortDescription: 'Amount of time remaining before the next Main-hand or Off-hand melee attack, or <b>0</b> if autoattacks are not engaged.',
+		shortDescription: 'Amount of time remaining before the next Main-hand or Off-hand melee attack (<b>Melee</b>) or ranged auto attack such as Auto Shot (<b>Ranged</b>), or <b>0</b> if it is already due. The timers keep running while the attack can\'t be made (out of range, or moving for Ranged).',
 		newValue: APLValueAutoTimeToNext.create,
-		fields: [],
+		fields: [AplHelpers.autoTypeFieldConfig('autoType')],
 	}),
 
 	// Spells

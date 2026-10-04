@@ -87,10 +87,14 @@ message APLAction {
 
         WarlockAction warlock_action = 25;
         WarlockProcDemonicPact warlock_proc_demonic_pact = 26;
+
+        // Movement
+        APLActionMove move = 27;
+        APLActionMoveDuration move_duration = 28;
     }
 }
 
-// NextIndex: 66
+// NextIndex: 68
 message APLValue {
     oneof value {
         // Operators
@@ -175,6 +179,10 @@ message APLValue {
         // Properties
         APLValueChannelClipDelay channel_clip_delay = 58;
         APLValueFrontOfTarget front_of_target = 63;
+
+        // Movement values
+        APLValueUnitIsMoving unit_is_moving = 66;
+        APLValueDistanceFromTarget distance_from_target = 67;
 
         // Class or Spec-specific values
         APLValueTotemRemainingTime totem_remaining_time = 49;
@@ -283,6 +291,14 @@ message APLActionItemSwap {
 
     // The set to swap to.
     SwapSet swap_set = 1;
+}
+
+message APLActionMove {
+    APLValue range_from_target = 1;
+}
+
+message APLActionMoveDuration {
+    APLValue duration = 1;
 }
 
 message APLActionRelicSwap {
@@ -462,7 +478,13 @@ message APLValueRuneSlotGrace{
 message APLValueGCDIsReady {}
 message APLValueGCDTimeToReady {}
 
-message APLValueAutoTimeToNext {}
+message APLValueAutoTimeToNext {
+    enum AutoType {
+        AutoTypeMelee = 0; // Next main-hand / off-hand swing (default, previous behavior).
+        AutoTypeRanged = 1; // Next ranged auto (Auto Shot / wand).
+    }
+    AutoType auto_type = 1;
+}
 
 message APLValueSpellCanCast {
     ActionID spell_id = 1;
@@ -479,6 +501,14 @@ message APLValueSpellCastTime {
 message APLValueChannelClipDelay {
 }
 message APLValueFrontOfTarget {
+}
+
+message APLValueUnitIsMoving {
+    UnitReference source_unit = 1;
+}
+
+message APLValueDistanceFromTarget {
+    UnitReference source_unit = 1;
 }
 
 message APLValueSpellTravelTime {

@@ -175,8 +175,9 @@ func (hunter *Hunter) Reset(sim *core.Simulation) {
 	hunter.meleeWeavePaused = false
 	hunter.DistanceFromTarget = hunter.rangedDistance
 
-	// disable/enable on Reset
-	hunter.AutoAttacks.AutoSwingMelee = hunter.DistanceFromTarget <= 5
+	// disable/enable on Reset. With APL movement, melee stays armed and simply only
+	// lands while within melee range (core range gating).
+	hunter.AutoAttacks.AutoSwingMelee = hunter.DistanceFromTarget <= 5 || hunter.UsesMovement()
 	hunter.AutoAttacks.AutoSwingRanged = true
 	// hunter.AutoAttacks.AutoSwingRanged = true
 	hunter.curQueueAura = nil
@@ -188,9 +189,21 @@ func (hunter *Hunter) Reset(sim *core.Simulation) {
 	// range first. AutoAttacks.reset already set swingAt=0 and startPull (which
 	// schedules the swing) runs after this, so bumping swingAt here offsets the
 	// first swing to t=reaction. Later swings get the delay via applyMeleeWeaveDelay.
-	if hunter.AutoAttacks.AutoSwingMelee && hunter.WeaveReactionTime > 0 {
+	if hunter.AutoAttacks.AutoSwingMelee && hunter.WeaveReactionTime > 0 && !hunter.UsesMovement() {
 		hunter.AutoAttacks.DelayMeleeBy(sim, hunter.WeaveReactionTime)
 	}
+
+	// With APL movement, Auto Shot obeys the ranged minimum range: it can't be fired from
+	// melee range (5 yards). Without movement the legacy weave fires it from any distance.
+	// Set every reset since a ranged item swap rebuilds the weapon.
+	hunter.AutoAttacks.Ranged().MinRange = core.TernaryFloat64(hunter.UsesMovement(), core.MaxMeleeRange, 0)
+}
+
+// usesLegacyMeleeWeave reports whether the reaction-time based meleeweave model is in
+// effect (TimeToMeleeWeaveMs + Weave APL action). It is bypassed when the rotation
+// uses real movement (Move / Move Duration), which models the walking itself.
+func (hunter *Hunter) usesLegacyMeleeWeave() bool {
+	return hunter.WeaveReactionTime > 0 && !hunter.UsesMovement()
 }
 
 func NewHunter(character *core.Character, options *proto.Player) *Hunter {
@@ -252,7 +265,7 @@ func NewHunter(character *core.Character, options *proto.Player) *Hunter {
 	})
 	// Ensure melee auto-attacks are initialized in reset, so that they can be enabled later.
 	hunter.RegisterResetEffect(func(sim *core.Simulation) {
-		hunter.AutoAttacks.AutoSwingMelee = hunter.DistanceFromTarget <= 5
+		hunter.AutoAttacks.AutoSwingMelee = hunter.DistanceFromTarget <= 5 || hunter.UsesMovement()
 	})
 	hunter.AutoAttacks.MHConfig().ExtraCastCondition = func(sim *core.Simulation, target *core.Unit) bool {
 		return hunter.DistanceFromTarget <= 5
@@ -299,7 +312,7 @@ func NewHunter(character *core.Character, options *proto.Player) *Hunter {
 // the human reaction delay. Adding it once per landed swing means it does not
 // compound across the many ranged events that happen between two melee swings.
 func (hunter *Hunter) applyMeleeWeaveDelay(sim *core.Simulation) {
-	if hunter.WeaveReactionTime <= 0 {
+	if !hunter.usesLegacyMeleeWeave() {
 		return
 	}
 	// Per-swing spacing: the next melee is weaponSpeed + reaction after this one.
@@ -328,7 +341,7 @@ func (hunter *Hunter) applyMeleeWeaveDelay(sim *core.Simulation) {
 //   - WeaveRaptorOnly: hold only for an imminent queued Raptor Strike.
 //   - ShotsFirst: never hold; melee still weaves around shots via the walk-out/floor.
 func (hunter *Hunter) holdForMeleeWeave(sim *core.Simulation) bool {
-	if hunter.WeaveReactionTime <= 0 || !hunter.AutoAttacks.AutoSwingMelee {
+	if !hunter.usesLegacyMeleeWeave() || !hunter.AutoAttacks.AutoSwingMelee {
 		return false
 	}
 	switch hunter.Options.MeleeWeaveShotPriority {
@@ -350,7 +363,7 @@ func (hunter *Hunter) holdForMeleeWeave(sim *core.Simulation) bool {
 // (adds only the shortfall), so a swing already scheduled later is untouched and it
 // never compounds.
 func (hunter *Hunter) applyMeleeWeaveFloor(sim *core.Simulation) {
-	if hunter.WeaveReactionTime <= 0 || !hunter.AutoAttacks.AutoSwingMelee {
+	if !hunter.usesLegacyMeleeWeave() || !hunter.AutoAttacks.AutoSwingMelee {
 		return
 	}
 	if shortfall := sim.CurrentTime + hunter.WeaveReactionTime - hunter.AutoAttacks.NextAttackAt(); shortfall > 0 {
@@ -384,6 +397,26 @@ func (hunter *Hunter) applyMeleeWeaveToSpecials() {
 		spell.ApplyEffects = func(sim *core.Simulation, target *core.Unit, s *core.Spell) {
 			prevEffects(sim, target, s)
 			hunter.applyMeleeWeaveFloor(sim)
+		}
+	}
+
+	// With APL movement, ranged shots obey the ranged minimum range: none of them can be
+	// used from melee range (5 yards), same as Auto Shot.
+	for _, spell := range []*core.Spell{
+		hunter.AimedShot, hunter.ArcaneShot, hunter.BlackArrow, hunter.ChimeraShot,
+		hunter.ExplosiveShotR4, hunter.ExplosiveShotR3, hunter.KillShot, hunter.MultiShot,
+		hunter.ScorpidSting, hunter.SerpentSting, hunter.ScatterShot, hunter.SteadyShot,
+		hunter.Volley, hunter.SilencingShot,
+	} {
+		if spell == nil {
+			continue
+		}
+		prevCond := spell.ExtraCastCondition
+		spell.ExtraCastCondition = func(sim *core.Simulation, target *core.Unit) bool {
+			if hunter.UsesMovement() && hunter.DistanceFromTarget <= core.MaxMeleeRange {
+				return false
+			}
+			return prevCond == nil || prevCond(sim, target)
 		}
 	}
 }

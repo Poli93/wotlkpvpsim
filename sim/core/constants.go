@@ -16,6 +16,8 @@ const GCDDefault = time.Millisecond * 1500
 // unique to Warmane; it does not exist on Blizzlike realms.
 const SpellQueueWindow = time.Millisecond * 400
 
+const MaxMeleeRange = 5.0 // in yards
+
 const DefaultAttackPowerPerDPS = 14.0
 const ArmorPenPerPercentArmor = 13.99
 

@@ -184,6 +184,12 @@ func (rot *APLRotation) newAPLActionImpl(config *proto.APLAction) APLActionImpl 
 	case *proto.APLAction_RelicSwap:
 		return rot.newActionRelicSwap(config.GetRelicSwap())
 
+	// Movement
+	case *proto.APLAction_Move:
+		return rot.newActionMove(config.GetMove())
+	case *proto.APLAction_MoveDuration:
+		return rot.newActionMoveDuration(config.GetMoveDuration())
+
 	case *proto.APLAction_CustomRotation:
 		return rot.newActionCustomRotation(config.GetCustomRotation())
 

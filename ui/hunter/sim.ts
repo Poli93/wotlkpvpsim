@@ -239,6 +239,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecHunter, {
 			HunterInputs.MeleeWeaveShotPriorityInput,
 			HunterInputs.MeleeWeaveHoldThresholdMs,
 			HunterInputs.SniperTrainingUptime,
+			// HunterInputs.SniperTrainingStopDelayMs, // hidden for now; the sim defaults to 200ms
 			OtherInputs.TankAssignment,
 			OtherInputs.DistanceFromTarget,
 			OtherInputs.InFrontOfTarget,

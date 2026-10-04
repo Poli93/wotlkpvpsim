@@ -50,7 +50,8 @@ func (hunter *Hunter) registerRaptorStrikeSpell() {
 			// and must apply the same meleeweave reaction delay to the next swing.
 			hunter.applyMeleeWeaveDelay(sim)
 
-			if hunter.DistanceFromTarget <= 5 {
+			// Legacy weave only: with APL movement the rotation walks back out itself.
+			if hunter.DistanceFromTarget <= 5 && !hunter.UsesMovement() {
 				hunter.SwitchToRanged(sim) // TEST
 			}
 		},

@@ -48,13 +48,30 @@ export const UseHuntersMark = InputHelpers.makeSpecOptionsBooleanIconInput<Spec.
 export const SniperTrainingUptime = InputHelpers.makeSpecOptionsNumberInput<Spec.SpecHunter>({
 	fieldName: 'sniperTrainingUptime',
 	label: 'ST Uptime (%)',
-	labelTooltip: 'Uptime for the Sniper Training talent, as a percent of the fight duration.',
+	labelTooltip:
+		'Uptime for the Sniper Training talent, as a percent of the fight duration. Ignored when the rotation uses Move / Move Duration: Sniper Training is then modeled from movement (applied after standing still for 6 sec, refreshed every 6 sec of standing still, runs down while moving).',
 	percent: true,
 	showWhen: (player: Player<Spec.SpecHunter>) => player.getTalents().sniperTraining > 0,
 	changeEmitter: (player: Player<Spec.SpecHunter>) => TypedEvent.onAny([player.specOptionsChangeEmitter, player.talentsChangeEmitter]),
 });
 
-export const TimeToTrapWeaveMs = InputHelpers.makeSpecOptionsNumberInput<Spec.SpecHunter>({
+export const SniperTrainingStopDelayMs = InputHelpers.makeSpecOptionsNumberInput<Spec.SpecHunter>({
+	fieldName: 'sniperTrainingStopDelayMs',
+	label: 'ST Stop Delay (ms)',
+	labelTooltip:
+		'<b>Only used when your rotation contains Move or Move Duration.</b> Otherwise ST Uptime (%) is used.' +
+		'<br><br><b>How Sniper Training works on the server:</b> once every second the server checks whether you are moving. ' +
+		'Each check that finds you standing still counts down from 6; a check that finds you moving starts the count over. ' +
+		'After 6 still checks in a row the buff is applied (or refreshed) for 15 seconds. Moving never removes the buff, it just stops it from being refreshed.' +
+		'<br><br><b>What this setting does:</b> after you stop moving, the server keeps treating you as moving for this many milliseconds (network latency / server batching). ' +
+		'This makes every step look longer to the server, so its once-per-second checks catch more of your meleeweave steps and reset the count more often.' +
+		'<br><br><b>Higher value = lower Sniper Training uptime.</b> 0 = the server sees your steps exactly as long as they are.' +
+		'<br><br><b>Default 0</b>: gives the ~70-80% meleeweave Sniper Training uptime considered realistic.',
+	showWhen: (player: Player<Spec.SpecHunter>) => player.getTalents().sniperTraining > 0,
+	changeEmitter: (player: Player<Spec.SpecHunter>) => TypedEvent.onAny([player.specOptionsChangeEmitter, player.talentsChangeEmitter]),
+});
+
+export const TimeToTrapWeaveMs =InputHelpers.makeSpecOptionsNumberInput<Spec.SpecHunter>({
 	fieldName: 'timeToTrapWeaveMs',
 	label: 'Trap Weave Time',
 	labelTooltip: 'Amount of time for Explosive Trap, in milliseconds, between when you start moving towards the boss and when you re-engage your ranged autos.',

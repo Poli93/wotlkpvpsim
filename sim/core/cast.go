@@ -17,6 +17,17 @@ type Hardcast struct {
 	ActionID   ActionID
 	OnComplete func(*Simulation, *Unit)
 	Target     *Unit
+	CanMove    bool // The unit may start moving without interrupting this cast.
+}
+
+// canCastWhileMoving reports whether a cast with the given cast time may be started
+// while the unit is moving. Instants always can; hardcasts and channels need
+// SpellFlagCanCastWhileMoving.
+func (spell *Spell) canCastWhileMoving(castTime time.Duration) bool {
+	if spell.Flags.Matches(SpellFlagCanCastWhileMoving) {
+		return true
+	}
+	return castTime == 0 && !spell.Flags.Matches(SpellFlagChanneled)
 }
 
 // Input for constructing the CastSpell function for a spell.
@@ -127,6 +138,11 @@ func (spell *Spell) makeCastFunc(config CastConfig) CastSuccessFunc {
 			spell.CurCast.CastTime = spell.Unit.ApplyCastSpeedForSpell(spell.CurCast.CastTime, spell)
 		}
 
+		// Checked before any CD / GCD is committed, so a refused cast costs nothing.
+		if spell.Unit.Moving && !spell.canCastWhileMoving(spell.CurCast.CastTime) {
+			return spell.castFailureHelper(sim, "casting/channeling while moving not allowed!")
+		}
+
 		if config.CD.Timer != nil {
 			// By panicking if spell is on CD, we force each sim to properly check for their own CDs.
 			if !spell.CD.IsReady(sim) {
@@ -199,7 +215,8 @@ func (spell *Spell) makeCastFunc(config CastConfig) CastSuccessFunc {
 						spell.Unit.OnCastComplete(sim, spell)
 					}
 				},
-				Target: target,
+				Target:  target,
+				CanMove: spell.Flags.Matches(SpellFlagCanCastWhileMoving),
 			}
 
 			if spell.Unit.Hardcast.Expires != spell.Unit.NextGCDAt() {

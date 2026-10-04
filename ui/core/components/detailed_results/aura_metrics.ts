@@ -1,3 +1,4 @@
+import { OtherAction } from '../../proto/common.js';
 import { ActionId } from '../../proto_utils/action_id';
 import { AuraMetrics, SimResult, SimResultFilter } from '../../proto_utils/sim_result';
 import { formatDeltaTextElem } from '../../utils.js';
@@ -141,9 +142,13 @@ export class AuraMetricsTable extends MetricsTable<AuraMetrics> {
 			}
 			const player = players[0];
 
-			const auras = player.auras;
+			// Every unit registers a Movement aura; hide it unless the unit actually moved.
+			const usedAuras = (auras: Array<AuraMetrics>) =>
+				auras.filter(aura => !(aura.actionId.otherId === OtherAction.OtherActionMove && aura.uptimePercent == 0));
+
+			const auras = usedAuras(player.auras);
 			const actionGroups = AuraMetrics.groupById(auras);
-			const petGroups = player.pets.map(pet => pet.auras);
+			const petGroups = player.pets.map(pet => usedAuras(pet.auras)).filter(group => group.length > 0);
 
 			return actionGroups.concat(petGroups);
 		}

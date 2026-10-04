@@ -14,9 +14,10 @@ func init() {
 
 func TestProtectionWarrior(t *testing.T) {
 	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
-		Class:      proto.Class_ClassWarrior,
-		Race:       proto.Race_RaceOrc,
-		OtherRaces: []proto.Race{proto.Race_RaceHuman},
+		DistanceFromTarget: core.Ptr(0.0), // melee range (suite default is 30 yards)
+		Class:              proto.Class_ClassWarrior,
+		Race:               proto.Race_RaceOrc,
+		OtherRaces:         []proto.Race{proto.Race_RaceHuman},
 
 		GearSet:     core.GetGearSet("../../../ui/protection_warrior/gear_sets", "p1_balanced"),
 		Talents:     DefaultTalents,
@@ -54,9 +55,10 @@ func TestProtectionWarrior(t *testing.T) {
 
 func TestProtectionWarriorPhase4(t *testing.T) {
 	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
-		Class:      proto.Class_ClassWarrior,
-		Race:       proto.Race_RaceOrc,
-		OtherRaces: []proto.Race{proto.Race_RaceHuman},
+		DistanceFromTarget: core.Ptr(0.0), // melee range (suite default is 30 yards)
+		Class:              proto.Class_ClassWarrior,
+		Race:               proto.Race_RaceOrc,
+		OtherRaces:         []proto.Race{proto.Race_RaceHuman},
 
 		GearSet:     core.GetGearSet("../../../ui/protection_warrior/gear_sets", "p4"),
 		Talents:     DefaultTalents,

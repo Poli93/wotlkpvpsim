@@ -1,5 +1,5 @@
 import { Player, UnitMetadata } from '../../player.js';
-import { APLValueRuneSlot, APLValueRuneType } from '../../proto/apl.js';
+import { APLValueAutoTimeToNext_AutoType, APLValueRuneSlot, APLValueRuneType } from '../../proto/apl.js';
 import { ActionID, OtherAction, UnitReference, UnitReference_Type as UnitType } from '../../proto/common.js';
 import { FeralDruid_Rotation_AplType } from '../../proto/druid.js';
 import { ActionId, defaultTargetIcon, getPetIconFromName } from '../../proto_utils/action_id.js';
@@ -663,6 +663,24 @@ export function runeSlotFieldConfig(field: string): APLPickerBuilderFieldConfig<
 					{ value: APLValueRuneSlot.SlotRightFrost, label: 'Frost Right' },
 					{ value: APLValueRuneSlot.SlotLeftUnholy, label: 'Unholy Left' },
 					{ value: APLValueRuneSlot.SlotRightUnholy, label: 'Unholy Right' },
+				],
+			}),
+	};
+}
+
+export function autoTypeFieldConfig(field: string): APLPickerBuilderFieldConfig<any, any> {
+	return {
+		field: field,
+		label: 'Type',
+		newValue: () => APLValueAutoTimeToNext_AutoType.AutoTypeMelee,
+		factory: (parent, player, config) =>
+			new TextDropdownPicker(parent, player, {
+				...config,
+				defaultLabel: 'Melee',
+				equals: (a, b) => a == b,
+				values: [
+					{ value: APLValueAutoTimeToNext_AutoType.AutoTypeMelee, label: 'Melee' },
+					{ value: APLValueAutoTimeToNext_AutoType.AutoTypeRanged, label: 'Ranged' },
 				],
 			}),
 	};

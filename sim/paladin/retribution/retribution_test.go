@@ -14,9 +14,10 @@ func init() {
 
 func TestRetribution(t *testing.T) {
 	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
-		Class:      proto.Class_ClassPaladin,
-		Race:       proto.Race_RaceBloodElf,
-		OtherRaces: []proto.Race{proto.Race_RaceHuman, proto.Race_RaceDraenei, proto.Race_RaceDwarf},
+		DistanceFromTarget: core.Ptr(0.0), // melee range (suite default is 30 yards)
+		Class:              proto.Class_ClassPaladin,
+		Race:               proto.Race_RaceBloodElf,
+		OtherRaces:         []proto.Race{proto.Race_RaceHuman, proto.Race_RaceDraenei, proto.Race_RaceDwarf},
 
 		GearSet:     core.GetGearSet("../../../ui/retribution_paladin/gear_sets", "p1"),
 		Talents:     StandardTalents,
@@ -80,9 +81,10 @@ func TestRetribution(t *testing.T) {
 
 func TestRetributionPhase4(t *testing.T) {
 	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
-		Class:      proto.Class_ClassPaladin,
-		Race:       proto.Race_RaceBloodElf,
-		OtherRaces: []proto.Race{proto.Race_RaceHuman, proto.Race_RaceDraenei, proto.Race_RaceDwarf},
+		DistanceFromTarget: core.Ptr(0.0), // melee range (suite default is 30 yards)
+		Class:              proto.Class_ClassPaladin,
+		Race:               proto.Race_RaceBloodElf,
+		OtherRaces:         []proto.Race{proto.Race_RaceHuman, proto.Race_RaceDraenei, proto.Race_RaceDwarf},
 
 		GearSet:     core.GetGearSet("../../../ui/retribution_paladin/gear_sets", "p4"),
 		Talents:     StandardTalents,

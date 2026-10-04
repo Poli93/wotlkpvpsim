@@ -210,6 +210,9 @@ const (
 	// still proc normal on-hit effects (trinkets, etc.), so their proc mask stays.
 	SpellFlagNoJoWProc
 
+	// Allows a spell with a cast time (or a channel) to be cast while moving.
+	SpellFlagCanCastWhileMoving
+
 	SpellFlagIgnoreModifiers = SpellFlagIgnoreAttackerModifiers | SpellFlagIgnoreTargetModifiers
 )
 

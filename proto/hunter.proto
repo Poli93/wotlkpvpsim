@@ -287,6 +287,12 @@ message Hunter {
 		// always use time_to_melee_weave_ms.
 		double melee_weave_hold_threshold_ms = 11;
 
+		// Sniper Training with APL movement: how long after the hunter stops moving the server
+		// still counts them as moving on its 1s Sniper Training ticks (latency / batching).
+		// Longer = ticks catch more weave steps = lower Sniper Training uptime.
+		// Default 0 = no delay. (Hidden in the UI for now.)
+		double sniper_training_stop_delay_ms = 12;
+
 		bool use_hunters_mark = 5;
 	}
 	Options options = 3;

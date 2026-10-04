@@ -14,14 +14,15 @@ func init() {
 
 func TestCombat(t *testing.T) {
 	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
-		Class:       proto.Class_ClassRogue,
-		Race:        proto.Race_RaceHuman,
-		OtherRaces:  []proto.Race{proto.Race_RaceOrc},
-		GearSet:     core.GetGearSet("../../ui/rogue/gear_sets", "p1_combat"),
-		Talents:     CombatTalents,
-		Glyphs:      CombatGlyphs,
-		Consumes:    FullConsumes,
-		SpecOptions: core.SpecOptionsCombo{Label: "MH Deadly OH Instant", SpecOptions: PlayerOptionsCombatDI},
+		DistanceFromTarget: core.Ptr(0.0), // melee range (suite default is 30 yards)
+		Class:              proto.Class_ClassRogue,
+		Race:               proto.Race_RaceHuman,
+		OtherRaces:         []proto.Race{proto.Race_RaceOrc},
+		GearSet:            core.GetGearSet("../../ui/rogue/gear_sets", "p1_combat"),
+		Talents:            CombatTalents,
+		Glyphs:             CombatGlyphs,
+		Consumes:           FullConsumes,
+		SpecOptions:        core.SpecOptionsCombo{Label: "MH Deadly OH Instant", SpecOptions: PlayerOptionsCombatDI},
 		OtherSpecOptions: []core.SpecOptionsCombo{
 			{Label: "MH Instant OH Deadly", SpecOptions: PlayerOptionsCombatID},
 			{Label: "MH Instant OH Instant", SpecOptions: PlayerOptionsCombatII},
@@ -46,14 +47,15 @@ func TestCombat(t *testing.T) {
 
 func TestAssassination(t *testing.T) {
 	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
-		Class:       proto.Class_ClassRogue,
-		Race:        proto.Race_RaceHuman,
-		OtherRaces:  []proto.Race{proto.Race_RaceOrc},
-		GearSet:     core.GetGearSet("../../ui/rogue/gear_sets", "p1_assassination"),
-		Talents:     AssassinationTalents,
-		Glyphs:      AssassinationGlyphs,
-		Consumes:    FullConsumes,
-		SpecOptions: core.SpecOptionsCombo{Label: "Assassination", SpecOptions: PlayerOptionsAssassinationDI},
+		DistanceFromTarget: core.Ptr(0.0), // melee range (suite default is 30 yards)
+		Class:              proto.Class_ClassRogue,
+		Race:               proto.Race_RaceHuman,
+		OtherRaces:         []proto.Race{proto.Race_RaceOrc},
+		GearSet:            core.GetGearSet("../../ui/rogue/gear_sets", "p1_assassination"),
+		Talents:            AssassinationTalents,
+		Glyphs:             AssassinationGlyphs,
+		Consumes:           FullConsumes,
+		SpecOptions:        core.SpecOptionsCombo{Label: "Assassination", SpecOptions: PlayerOptionsAssassinationDI},
 		OtherSpecOptions: []core.SpecOptionsCombo{
 			{Label: "MH Instant OH Deadly", SpecOptions: PlayerOptionsAssassinationID},
 			{Label: "MH Instant OH Instant", SpecOptions: PlayerOptionsAssassinationII},
@@ -83,14 +85,15 @@ func TestAssassination(t *testing.T) {
 
 func TestCombatPhase4(t *testing.T) {
 	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
-		Class:       proto.Class_ClassRogue,
-		Race:        proto.Race_RaceHuman,
-		OtherRaces:  []proto.Race{proto.Race_RaceOrc},
-		GearSet:     core.GetGearSet("../../ui/rogue/gear_sets", "p4_combat"),
-		Talents:     CombatTalents,
-		Glyphs:      CombatGlyphs,
-		Consumes:    FullConsumes,
-		SpecOptions: core.SpecOptionsCombo{Label: "MH Deadly OH Instant", SpecOptions: PlayerOptionsCombatDI},
+		DistanceFromTarget: core.Ptr(0.0), // melee range (suite default is 30 yards)
+		Class:              proto.Class_ClassRogue,
+		Race:               proto.Race_RaceHuman,
+		OtherRaces:         []proto.Race{proto.Race_RaceOrc},
+		GearSet:            core.GetGearSet("../../ui/rogue/gear_sets", "p4_combat"),
+		Talents:            CombatTalents,
+		Glyphs:             CombatGlyphs,
+		Consumes:           FullConsumes,
+		SpecOptions:        core.SpecOptionsCombo{Label: "MH Deadly OH Instant", SpecOptions: PlayerOptionsCombatDI},
 		OtherSpecOptions: []core.SpecOptionsCombo{
 			{Label: "MH Instant OH Deadly", SpecOptions: PlayerOptionsCombatID},
 			{Label: "MH Instant OH Instant", SpecOptions: PlayerOptionsCombatII},
@@ -115,14 +118,15 @@ func TestCombatPhase4(t *testing.T) {
 
 func TestAssassinationPhase4(t *testing.T) {
 	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
-		Class:       proto.Class_ClassRogue,
-		Race:        proto.Race_RaceHuman,
-		OtherRaces:  []proto.Race{proto.Race_RaceOrc},
-		GearSet:     core.GetGearSet("../../ui/rogue/gear_sets", "p4_assassination"),
-		Talents:     AssassinationTalents,
-		Glyphs:      AssassinationGlyphs,
-		Consumes:    FullConsumes,
-		SpecOptions: core.SpecOptionsCombo{Label: "Assassination", SpecOptions: PlayerOptionsAssassinationDI},
+		DistanceFromTarget: core.Ptr(0.0), // melee range (suite default is 30 yards)
+		Class:              proto.Class_ClassRogue,
+		Race:               proto.Race_RaceHuman,
+		OtherRaces:         []proto.Race{proto.Race_RaceOrc},
+		GearSet:            core.GetGearSet("../../ui/rogue/gear_sets", "p4_assassination"),
+		Talents:            AssassinationTalents,
+		Glyphs:             AssassinationGlyphs,
+		Consumes:           FullConsumes,
+		SpecOptions:        core.SpecOptionsCombo{Label: "Assassination", SpecOptions: PlayerOptionsAssassinationDI},
 		OtherSpecOptions: []core.SpecOptionsCombo{
 			{Label: "MH Instant OH Deadly", SpecOptions: PlayerOptionsAssassinationID},
 			{Label: "MH Instant OH Instant", SpecOptions: PlayerOptionsAssassinationII},
@@ -152,15 +156,16 @@ func TestAssassinationPhase4(t *testing.T) {
 
 func TestSubtlety(t *testing.T) {
 	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
-		Class:       proto.Class_ClassRogue,
-		Race:        proto.Race_RaceBloodElf,
-		OtherRaces:  []proto.Race{proto.Race_RaceOrc},
-		GearSet:     core.GetGearSet("../../ui/rogue/gear_sets", "p2_hemosub"),
-		Talents:     SubtletyTalents,
-		Glyphs:      SubtletyGlyphs,
-		Consumes:    FullConsumes,
-		SpecOptions: core.SpecOptionsCombo{Label: "Subtlety", SpecOptions: PlayerOptionsSubtletyID},
-		Rotation:    core.GetAplRotation("../../ui/rogue/apls", "combat_expose"),
+		DistanceFromTarget: core.Ptr(0.0), // melee range (suite default is 30 yards)
+		Class:              proto.Class_ClassRogue,
+		Race:               proto.Race_RaceBloodElf,
+		OtherRaces:         []proto.Race{proto.Race_RaceOrc},
+		GearSet:            core.GetGearSet("../../ui/rogue/gear_sets", "p2_hemosub"),
+		Talents:            SubtletyTalents,
+		Glyphs:             SubtletyGlyphs,
+		Consumes:           FullConsumes,
+		SpecOptions:        core.SpecOptionsCombo{Label: "Subtlety", SpecOptions: PlayerOptionsSubtletyID},
+		Rotation:           core.GetAplRotation("../../ui/rogue/apls", "combat_expose"),
 		ItemFilter: core.ItemFilter{
 			ArmorType: proto.ArmorType_ArmorTypeLeather,
 			RangedWeaponTypes: []proto.RangedWeaponType{

@@ -104,7 +104,7 @@ func (hunter *Hunter) registerSteadyShotSpell() {
 				// to now+reaction. This adds only the shortfall (a max, not a fixed +delay):
 				// a swing already scheduled beyond now+reaction is left alone, and it never
 				// compounds with the per-swing delay in applyMeleeWeaveDelay.
-				if hunter.WeaveReactionTime > 0 {
+				if hunter.usesLegacyMeleeWeave() {
 					if shortfall := sim.CurrentTime + hunter.WeaveReactionTime - hunter.AutoAttacks.NextAttackAt(); shortfall > 0 {
 						hunter.AutoAttacks.DelayMeleeBy(sim, shortfall)
 					}

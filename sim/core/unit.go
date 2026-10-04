@@ -63,8 +63,18 @@ type Unit struct {
 	prevCastOverhang time.Duration // max(0, castTime - GCD) of the previous GCD cast
 
 	// How far this unit is from its target(s). Measured in yards, this is used
-	// for calculating spell travel time for certain spells.
-	DistanceFromTarget float64
+	// for calculating spell travel time for certain spells, and auto attack range.
+	// Changes during an iteration through movement (see movement.go) and is restored
+	// to StartDistanceFromTarget on reset.
+	DistanceFromTarget      float64
+	StartDistanceFromTarget float64
+
+	// Movement state, see movement.go.
+	Moving            bool
+	movementCallbacks []MovementCallback
+	moveAura          *Aura
+	moveSpell         *Spell
+	movementAction    *MovementAction
 
 	// How many casts on average a Valkyr will get off during its lifetime.
 	NibelungAverageCasts float64
@@ -418,6 +428,11 @@ func (unit *Unit) finalize() {
 	unit.defaultTarget = unit.CurrentTarget
 	unit.applyParryHaste()
 	unit.updateCastSpeed()
+	unit.initMovement()
+
+	// Captured here (not in the constructor) so any distance set up by class code
+	// during construction is what each iteration starts from.
+	unit.StartDistanceFromTarget = unit.DistanceFromTarget
 
 	// All stats added up to this point are part of the 'initial' stats.
 	unit.initialStatsWithoutDeps = unit.stats
@@ -445,6 +460,9 @@ func (unit *Unit) reset(sim *Simulation, _ Agent) {
 	unit.prevCastEndTime = startingCDTime
 	unit.prevCastOverhang = 0
 	unit.ChanneledDot = nil
+	unit.DistanceFromTarget = unit.StartDistanceFromTarget
+	unit.Moving = false
+	unit.movementAction = nil
 	unit.Metrics.reset()
 	unit.ResetStatDeps()
 	unit.statsWithoutDeps = unit.initialStatsWithoutDeps

@@ -101,6 +101,12 @@ func (rot *APLRotation) newAPLValue(config *proto.APLValue) APLValue {
 		return rot.newValueBossSpellTimeToReady(config.GetBossSpellTimeToReady())
 
 	// Resources
+	// Movement
+	case *proto.APLValue_UnitIsMoving:
+		return rot.newValueUnitIsMoving(config.GetUnitIsMoving())
+	case *proto.APLValue_DistanceFromTarget:
+		return rot.newValueDistanceFromTarget(config.GetDistanceFromTarget())
+
 	case *proto.APLValue_CurrentHealth:
 		return rot.newValueCurrentHealth(config.GetCurrentHealth())
 	case *proto.APLValue_CurrentHealthPercent:

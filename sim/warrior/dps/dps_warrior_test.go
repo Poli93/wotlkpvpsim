@@ -14,9 +14,10 @@ func init() {
 
 func TestFury(t *testing.T) {
 	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
-		Class:      proto.Class_ClassWarrior,
-		Race:       proto.Race_RaceOrc,
-		OtherRaces: []proto.Race{proto.Race_RaceHuman},
+		DistanceFromTarget: core.Ptr(0.0), // melee range (suite default is 30 yards)
+		Class:              proto.Class_ClassWarrior,
+		Race:               proto.Race_RaceOrc,
+		OtherRaces:         []proto.Race{proto.Race_RaceHuman},
 
 		Talents:     FuryTalents,
 		Glyphs:      FuryGlyphs,
@@ -41,9 +42,10 @@ func TestFury(t *testing.T) {
 
 func TestFuryPhase4(t *testing.T) {
 	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
-		Class:      proto.Class_ClassWarrior,
-		Race:       proto.Race_RaceOrc,
-		OtherRaces: []proto.Race{proto.Race_RaceHuman},
+		DistanceFromTarget: core.Ptr(0.0), // melee range (suite default is 30 yards)
+		Class:              proto.Class_ClassWarrior,
+		Race:               proto.Race_RaceOrc,
+		OtherRaces:         []proto.Race{proto.Race_RaceHuman},
 
 		Talents:     FuryTalents,
 		Glyphs:      FuryGlyphs,
@@ -56,9 +58,10 @@ func TestFuryPhase4(t *testing.T) {
 
 func TestArms(t *testing.T) {
 	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
-		Class:      proto.Class_ClassWarrior,
-		Race:       proto.Race_RaceOrc,
-		OtherRaces: []proto.Race{proto.Race_RaceHuman},
+		DistanceFromTarget: core.Ptr(0.0), // melee range (suite default is 30 yards)
+		Class:              proto.Class_ClassWarrior,
+		Race:               proto.Race_RaceOrc,
+		OtherRaces:         []proto.Race{proto.Race_RaceHuman},
 
 		Talents:     ArmsTalents,
 		Glyphs:      ArmsGlyphs,
@@ -83,9 +86,10 @@ func TestArms(t *testing.T) {
 
 func TestArmsPhase4(t *testing.T) {
 	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
-		Class:      proto.Class_ClassWarrior,
-		Race:       proto.Race_RaceOrc,
-		OtherRaces: []proto.Race{proto.Race_RaceHuman},
+		DistanceFromTarget: core.Ptr(0.0), // melee range (suite default is 30 yards)
+		Class:              proto.Class_ClassWarrior,
+		Race:               proto.Race_RaceOrc,
+		OtherRaces:         []proto.Race{proto.Race_RaceHuman},
 
 		Talents:     ArmsTalents,
 		Glyphs:      ArmsGlyphs,

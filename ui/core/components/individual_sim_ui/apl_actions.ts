@@ -31,6 +31,8 @@ import {
 	APLActionItemSwap_SwapSet as ItemSwapSet,
 	APLActionRelicSwap,
 	APLActionRelicSwap_SwapSet as RelicSwapSet,
+	APLActionMove,
+	APLActionMoveDuration,
 	APLActionCustomRotation,
 	APLActionCatOptimalRotationAction,
 
@@ -682,6 +684,30 @@ const actionKindFactories: {[f in NonNullable<APLActionKind>]: ActionKindConfig<
 		newValue: () => APLActionRelicSwap.create(),
 		fields: [
 			relicSwapSetFieldConfig('swapSet'),
+		],
+	}),
+	['move']: inputBuilder({
+		label: 'Move',
+		submenu: ['Misc'],
+		shortDescription: 'Starts moving to the desired range from the target (7 yards/second). Hardcasts and channels are not possible while moving, and auto attacks stop / resume as you leave / enter their range.',
+		newValue: () => APLActionMove.create(),
+		fields: [
+			AplValues.valueFieldConfig('rangeFromTarget', {
+				label: 'to Range',
+				labelTooltip: 'Desired range from target, in yards.',
+			}),
+		],
+	}),
+	['moveDuration']: inputBuilder({
+		label: 'Move Duration',
+		submenu: ['Misc'],
+		shortDescription: 'Moves for the given duration without changing the range from the target (e.g. dodging a void zone). Hardcasts and channels are not possible while moving.',
+		newValue: () => APLActionMoveDuration.create(),
+		fields: [
+			AplValues.valueFieldConfig('duration', {
+				label: 'Duration',
+				labelTooltip: 'Amount of time the character should move.',
+			}),
 		],
 	}),
 

@@ -28,6 +28,10 @@ type Weapon struct {
 	NormalizedSwingSpeed float64
 	CritMultiplier       float64
 	SpellSchool          SpellSchool
+
+	// Range constraints for auto attacks, in yards. 0 means unconstrained.
+	MinRange float64
+	MaxRange float64
 }
 
 func (weapon *Weapon) DPS() float64 {
@@ -46,7 +50,21 @@ func newWeaponFromUnarmed(critMultiplier float64) Weapon {
 		NormalizedSwingSpeed: 1,
 		CritMultiplier:       critMultiplier,
 		AttackPowerPerDPS:    DefaultAttackPowerPerDPS,
+		MaxRange:             MaxMeleeRange,
 	}
+}
+
+func getWeaponMaxRange(item *Item) float64 {
+	if item.RangedWeaponType == proto.RangedWeaponType_RangedWeaponTypeUnknown {
+		return MaxMeleeRange
+	}
+
+	// TODO: Ranged weapons are left unconstrained (no 5yd minimum, no 30/35yd maximum)
+	// for now: the hunter melee-weave implementation fires Auto Shot from inside 5 yards
+	// (it fakes stepping in by setting DistanceFromTarget = 5), and nothing caps the
+	// configured distance. Add the real ranges (+ Hawk Eye) when hunter weaving moves to
+	// the APL Move() actions.
+	return 0
 }
 
 func newWeaponFromItem(item *Item, critMultiplier float64, bonusDps float64) Weapon {
@@ -66,6 +84,7 @@ func newWeaponFromItem(item *Item, critMultiplier float64, bonusDps float64) Wea
 		NormalizedSwingSpeed: normalizedWeaponSpeed,
 		CritMultiplier:       critMultiplier,
 		AttackPowerPerDPS:    DefaultAttackPowerPerDPS,
+		MaxRange:             getWeaponMaxRange(item),
 	}
 }
 
@@ -245,6 +264,10 @@ type WeaponAttack struct {
 
 	curSwingSpeed    float64
 	curSwingDuration time.Duration
+
+	// Whether this weapon is currently scheduled in sim.weaponAttacks. A weapon can be
+	// unscheduled while AutoAttacks are enabled, e.g. when out of range.
+	enabled bool
 }
 
 func (wa *WeaponAttack) getWeapon() *Weapon {
@@ -259,6 +282,9 @@ func (wa *WeaponAttack) setWeapon(weapon Weapon) {
 
 // inlineable stub for swing
 func (wa *WeaponAttack) trySwing(sim *Simulation) time.Duration {
+	if !wa.enabled {
+		return NeverExpires
+	}
 	// No weapon in this slot (zero base swing speed) means a zero swing duration.
 	// Auto-swinging it would reschedule at the current instant forever and stall
 	// advanceWeaponAttacks in an infinite loop, so skip it entirely. This happens
@@ -307,10 +333,33 @@ func (wa *WeaponAttack) updateSwingDuration(curSwingSpeed float64) {
 	wa.curSwingDuration = DurationFromSeconds(wa.SwingSpeed / wa.curSwingSpeed)
 }
 
+// Schedules this weapon's auto attacks if it is in range. Safe to call when already
+// scheduled (only refreshes the swing duration and next swing time).
 func (wa *WeaponAttack) addWeaponAttack(sim *Simulation, swingSpeed float64) {
 	wa.updateSwingDuration(swingSpeed)
-	sim.addWeaponAttack(wa)
+	if !wa.enabled {
+		if !wa.IsInRange() {
+			return
+		}
+		wa.enabled = true
+		sim.addWeaponAttack(wa)
+	}
 	sim.rescheduleWeaponAttack(wa.swingAt)
+}
+
+func (wa *WeaponAttack) removeWeaponAttack(sim *Simulation) {
+	if wa.enabled {
+		wa.enabled = false
+		sim.removeWeaponAttack(wa)
+	}
+}
+
+func (wa *WeaponAttack) IsInRange() bool {
+	return wa.isInRangeAt(wa.unit.DistanceFromTarget)
+}
+
+func (wa *WeaponAttack) isInRangeAt(distance float64) bool {
+	return (wa.MinRange == 0 || wa.MinRange < distance) && (wa.MaxRange == 0 || distance <= wa.MaxRange)
 }
 
 type AutoAttacks struct {
@@ -461,6 +510,10 @@ func (aa *AutoAttacks) reset(sim *Simulation) {
 	}
 
 	aa.enabled = false
+	// sim.weaponAttacks is cleared on reset, so nothing is scheduled anymore.
+	aa.mh.enabled = false
+	aa.oh.enabled = false
+	aa.ranged.enabled = false
 
 	aa.mh.swingAt = NeverExpires
 	aa.oh.swingAt = NeverExpires
@@ -542,14 +595,12 @@ func (aa *AutoAttacks) CancelAutoSwing(sim *Simulation) {
 	aa.enabled = false
 
 	if aa.AutoSwingMelee {
-		sim.removeWeaponAttack(&aa.mh)
-		if aa.IsDualWielding {
-			sim.removeWeaponAttack(&aa.oh)
-		}
+		aa.mh.removeWeaponAttack(sim)
+		aa.oh.removeWeaponAttack(sim)
 	}
 
 	if aa.AutoSwingRanged {
-		sim.removeWeaponAttack(&aa.ranged)
+		aa.ranged.removeWeaponAttack(sim)
 	}
 }
 
@@ -641,10 +692,8 @@ func (aa *AutoAttacks) CancelMeleeSwing(sim *Simulation) {
 		return
 	}
 
-	sim.removeWeaponAttack(&aa.mh)
-	if aa.IsDualWielding {
-		sim.removeWeaponAttack(&aa.oh)
-	}
+	aa.mh.removeWeaponAttack(sim)
+	aa.oh.removeWeaponAttack(sim)
 }
 
 // Re-enables ONLY the melee auto swings.
@@ -709,6 +758,12 @@ func (aa *AutoAttacks) DelayRangedUntil(sim *Simulation, readyAt time.Duration) 
 // Returns the time at which the next attack will occur.
 func (aa *AutoAttacks) NextAttackAt() time.Duration {
 	return min(aa.mh.swingAt, aa.oh.swingAt)
+}
+
+// Returns the time at which the next ranged auto attack is due. The ranged timer keeps
+// running while the shot can't be fired (moving / out of range).
+func (aa *AutoAttacks) NextRangedAttackAt() time.Duration {
+	return aa.ranged.swingAt
 }
 
 type PPMManager struct {
@@ -824,4 +879,65 @@ func (unit *Unit) applyParryHaste() {
 			sim.rescheduleWeaponAttack(newReadyAt)
 		},
 	})
+}
+
+// onDistanceChanged starts / stops auto attacks as weapons enter or leave their range
+// after the unit moved (see movement.go). Only range *transitions* act, so a swing that
+// was cancelled for another reason (e.g. a hunter casting Steady Shot) is never
+// re-enabled just because the unit moved within range.
+func (aa *AutoAttacks) onDistanceChanged(sim *Simulation, oldDistance float64) {
+	if !aa.enabled {
+		return
+	}
+
+	if aa.AutoSwingMelee {
+		if wasInRange, inRange := aa.mh.isInRangeAt(oldDistance), aa.mh.IsInRange(); wasInRange != inRange {
+			if inRange {
+				aa.EnableMeleeSwing(sim)
+			} else {
+				aa.CancelMeleeSwing(sim)
+			}
+		}
+	}
+
+	if aa.AutoSwingRanged {
+		if wasInRange, inRange := aa.ranged.isInRangeAt(oldDistance), aa.ranged.IsInRange(); wasInRange != inRange {
+			if inRange && !aa.ranged.unit.Moving { // while moving, onMovementEnd resumes it
+				aa.ranged.swingAt = max(aa.ranged.swingAt, sim.CurrentTime)
+				aa.ranged.addWeaponAttack(sim, aa.ranged.unit.RangedSwingSpeed())
+			} else {
+				aa.ranged.removeWeaponAttack(sim)
+			}
+		}
+	}
+}
+
+// Ranged auto attacks (Auto Shot, wands) can't be fired while moving. The swing timer keeps
+// running, and a shot that came due during the movement fires as soon as the unit stops.
+func (aa *AutoAttacks) onMovementStart(sim *Simulation) {
+	if aa.enabled && aa.AutoSwingRanged {
+		aa.ranged.removeWeaponAttack(sim)
+	}
+}
+
+func (aa *AutoAttacks) onMovementEnd(sim *Simulation) {
+	if aa.enabled && aa.AutoSwingRanged && !aa.ranged.enabled && aa.ranged.IsInRange() {
+		aa.ranged.swingAt = max(aa.ranged.swingAt, sim.CurrentTime)
+		aa.ranged.addWeaponAttack(sim, aa.ranged.unit.RangedSwingSpeed())
+	}
+}
+
+// rangeBoundaries returns the distances at which an auto attack can enter or leave
+// its range, used to schedule exact position updates during movement.
+func (aa *AutoAttacks) rangeBoundaries() []float64 {
+	var boundaries []float64
+	for _, wa := range []*WeaponAttack{&aa.mh, &aa.oh, &aa.ranged} {
+		if wa.MinRange != 0 {
+			boundaries = append(boundaries, wa.MinRange)
+		}
+		if wa.MaxRange != 0 {
+			boundaries = append(boundaries, wa.MaxRange)
+		}
+	}
+	return boundaries
 }

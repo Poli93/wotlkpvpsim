@@ -14,9 +14,10 @@ func init() {
 
 func TestEnhancement(t *testing.T) {
 	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
-		Class:      proto.Class_ClassShaman,
-		Race:       proto.Race_RaceTroll,
-		OtherRaces: []proto.Race{proto.Race_RaceOrc},
+		DistanceFromTarget: core.Ptr(0.0), // melee range (suite default is 30 yards)
+		Class:              proto.Class_ClassShaman,
+		Race:               proto.Race_RaceTroll,
+		OtherRaces:         []proto.Race{proto.Race_RaceOrc},
 
 		GearSet:     core.GetGearSet("../../../ui/enhancement_shaman/gear_sets", "p1"),
 		Talents:     StandardTalents,
@@ -52,9 +53,10 @@ func TestEnhancement(t *testing.T) {
 
 func TestEnhancementPhase4(t *testing.T) {
 	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
-		Class:      proto.Class_ClassShaman,
-		Race:       proto.Race_RaceTroll,
-		OtherRaces: []proto.Race{proto.Race_RaceOrc},
+		DistanceFromTarget: core.Ptr(0.0), // melee range (suite default is 30 yards)
+		Class:              proto.Class_ClassShaman,
+		Race:               proto.Race_RaceTroll,
+		OtherRaces:         []proto.Race{proto.Race_RaceOrc},
 
 		GearSet:     core.GetGearSet("../../../ui/enhancement_shaman/gear_sets", "p4_ft"),
 		Talents:     StandardTalents,

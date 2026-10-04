@@ -14,9 +14,10 @@ func init() {
 
 func TestBloodTank(t *testing.T) {
 	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
-		Class:      proto.Class_ClassDeathknight,
-		Race:       proto.Race_RaceOrc,
-		OtherRaces: []proto.Race{proto.Race_RaceHuman},
+		DistanceFromTarget: core.Ptr(0.0), // melee range (suite default is 30 yards)
+		Class:              proto.Class_ClassDeathknight,
+		Race:               proto.Race_RaceOrc,
+		OtherRaces:         []proto.Race{proto.Race_RaceHuman},
 
 		GearSet:     core.GetGearSet("../../../ui/tank_deathknight/gear_sets", "p1_blood"),
 		Talents:     BloodTankTalents,
@@ -45,9 +46,10 @@ func TestBloodTank(t *testing.T) {
 
 func TestBloodTankPhase4(t *testing.T) {
 	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
-		Class:      proto.Class_ClassDeathknight,
-		Race:       proto.Race_RaceOrc,
-		OtherRaces: []proto.Race{proto.Race_RaceHuman},
+		DistanceFromTarget: core.Ptr(0.0), // melee range (suite default is 30 yards)
+		Class:              proto.Class_ClassDeathknight,
+		Race:               proto.Race_RaceOrc,
+		OtherRaces:         []proto.Race{proto.Race_RaceHuman},
 
 		GearSet:     core.GetGearSet("../../../ui/tank_deathknight/gear_sets", "p4_blood"),
 		Talents:     BloodTankTalents,

@@ -298,6 +298,8 @@ type PseudoStats struct {
 	MeleeSpeedMultiplier  float64
 	RangedSpeedMultiplier float64
 
+	MovementSpeedMultiplier float64 // Multiplier for movement speed, default 1. Base player speed is 7 yards/s; all movement effects are multipliers.
+
 	FiveSecondRuleRefreshTime time.Duration // last time a spell was cast
 	SpiritRegenRateCasting    float64       // percentage of spirit regen allowed during casting
 
@@ -394,6 +396,8 @@ func NewPseudoStats() PseudoStats {
 		MeleeSpeedMultiplier:  1,
 		RangedSpeedMultiplier: 1,
 		SpiritRegenMultiplier: 1,
+
+		MovementSpeedMultiplier: 1,
 
 		ThreatMultiplier: 1,
 

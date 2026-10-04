@@ -29,6 +29,13 @@ type APLRotation struct {
 	// Used to avoid recursive APL loops.
 	inLoop bool
 
+	// True if the rotation contains movement actions (Move / Move Duration). Such
+	// rotations are re-evaluated every aplMovementPollInterval even while the GCD is
+	// busy, so off-GCD movement (e.g. stepping in for an imminent melee swing) isn't
+	// held back until the GCD ends. Rotations without movement are unaffected.
+	usesMovement bool
+	pollAction   *PendingAction
+
 	// Validation warnings that occur during proto parsing.
 	// We return these back to the user for display in the UI.
 	curWarnings          []string
@@ -131,6 +138,13 @@ func (unit *Unit) newAPLRotation(config *proto.APLRotation) *APLRotation {
 		})
 	}
 
+	for _, action := range rotation.allAPLActions() {
+		switch action.impl.(type) {
+		case *APLActionMove, *APLActionMoveDuration:
+			rotation.usesMovement = true
+		}
+	}
+
 	// Remove MCDs that are referenced by APL actions, so that the Autocast Other Cooldowns
 	// action does not include them.
 	agent := unit.Env.GetAgentFromUnit(unit)
@@ -194,6 +208,7 @@ func (rot *APLRotation) allPrepullActions() []*APLAction {
 func (rot *APLRotation) reset(sim *Simulation) {
 	rot.controllingActions = nil
 	rot.inLoop = false
+	rot.pollAction = nil
 	rot.interruptChannelIf = nil
 	rot.allowChannelRecastOnInterrupt = false
 	for _, action := range rot.allAPLActions() {
@@ -220,6 +235,7 @@ func (apl *APLRotation) DoNextAction(sim *Simulation) {
 	i := 0
 	apl.inLoop = true
 
+	apl.unit.UpdatePosition(sim)
 	for nextAction := apl.getNextAction(sim); nextAction != nil; i, nextAction = i+1, apl.getNextAction(sim) {
 		if i > 1000 {
 			panic(fmt.Sprintf("[USER_ERROR] Infinite loop detected, current action:\n%s", nextAction))
@@ -236,7 +252,36 @@ func (apl *APLRotation) DoNextAction(sim *Simulation) {
 	gcdReady := apl.unit.GCD.IsReady(sim)
 	if gcdReady {
 		apl.unit.WaitUntil(sim, sim.CurrentTime+time.Millisecond*50)
+	} else if apl.usesMovement {
+		apl.schedulePoll(sim)
 	}
+}
+
+const aplMovementPollInterval = time.Millisecond * 50
+
+// schedulePoll re-runs the rotation after aplMovementPollInterval while the GCD is busy
+// (the GCD-ready case is already covered by the idle poll above). At most one poll is
+// pending at a time.
+func (apl *APLRotation) schedulePoll(sim *Simulation) {
+	pollAt := sim.CurrentTime + aplMovementPollInterval
+	if apl.pollAction != nil && !apl.pollAction.consumed && !apl.pollAction.cancelled && apl.pollAction.NextActionAt <= pollAt {
+		return
+	}
+	apl.pollAction = &PendingAction{
+		NextActionAt: pollAt,
+		Priority:     ActionPriorityLow,
+		OnAction: func(sim *Simulation) {
+			if !sim.Options.Interactive {
+				apl.DoNextAction(sim)
+			}
+		},
+	}
+	sim.AddPendingAction(apl.pollAction)
+}
+
+// UsesMovement reports whether this unit's rotation contains movement actions.
+func (unit *Unit) UsesMovement() bool {
+	return unit.Rotation != nil && unit.Rotation.usesMovement
 }
 
 func (apl *APLRotation) getNextAction(sim *Simulation) *APLAction {

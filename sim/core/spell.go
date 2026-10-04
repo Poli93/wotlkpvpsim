@@ -473,6 +473,13 @@ func (spell *Spell) CanCast(sim *Simulation, target *Unit) bool {
 		return false
 	}
 
+	// While moving only instant casts are possible. CastTimeMultiplier is included so
+	// procs that make a spell instant that way (Maelstrom, Brain Freeze, ...) still
+	// work; procs that zero the cast time inside ModifyCast are invisible here.
+	if spell.Unit.Moving && !spell.canCastWhileMoving(time.Duration(float64(spell.DefaultCast.CastTime)*spell.CastTimeMultiplier)) {
+		return false
+	}
+
 	// While casting or channeling, no other action is possible
 	if spell.Unit.Hardcast.Expires > sim.CurrentTime {
 		//if sim.Log != nil {

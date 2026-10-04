@@ -1124,6 +1124,7 @@ const DEFAULT_ACTION_CATEGORY = 3;
 const idToCategoryMap: Record<number, number> = {
 	[OtherAction.OtherActionAttack]: 0,
 	[OtherAction.OtherActionShoot]: 0.5,
+	[OtherAction.OtherActionMove]: 0.6,
 
 	// Druid
 	[48480]: 0.1, // Maul
