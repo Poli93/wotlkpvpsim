@@ -20,6 +20,87 @@
 			gap: map-get($spacers, 2);
 			white-space: nowrap;
 		}
+
+		.log-filter-toggle {
+			white-space: nowrap;
+		}
+	}
+
+	.log-filter-panel {
+		display: flex;
+		flex-direction: column;
+		gap: map-get($spacers, 2);
+		margin-top: map-get($spacers, 2);
+		padding: map-get($spacers, 2);
+		border: 1px solid $border-color;
+
+		.log-filter-panel-header {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: map-get($spacers, 2);
+
+			.log-filter-add {
+				width: auto;
+			}
+
+			.log-filter-hint {
+				font-size: 0.8rem;
+				opacity: 0.7;
+			}
+		}
+
+		.log-filter-groups {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: flex-start;
+			gap: map-get($spacers, 2);
+
+			&:empty {
+				display: none;
+			}
+		}
+
+		.log-filter-group {
+			display: flex;
+			flex-direction: column;
+			gap: map-get($spacers, 2);
+			width: 16rem;
+			padding: map-get($spacers, 2);
+			border: 1px solid $border-color;
+			background: rgba(255, 255, 255, 0.03);
+
+			.log-filter-group-head {
+				display: flex;
+				align-items: center;
+				gap: map-get($spacers, 2);
+			}
+
+			.log-filter-group-remove {
+				color: $link-danger-color;
+			}
+
+			.log-filter-group-items {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: map-get($spacers, 1);
+			}
+
+			.log-filter-chip {
+				display: inline-flex;
+				align-items: center;
+				padding: 0 map-get($spacers, 2);
+				border: 1px solid $brand;
+				color: $brand;
+				font-size: 0.85rem;
+
+				.btn-link {
+					color: inherit;
+					line-height: 1;
+				}
+			}
+		}
 	}
 
 	.log-runner-table {

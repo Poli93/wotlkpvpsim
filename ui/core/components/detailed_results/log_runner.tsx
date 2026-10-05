@@ -8,12 +8,14 @@ import { TypedEvent } from '../../typed_event.js';
 import { BaseModal } from '../base_modal.js';
 import { BooleanPicker } from '../boolean_picker.js';
 import { CopyButton } from '../copy_button.js';
+import { buildSuggestions, compileFilter, groupsWantDebug, LogFilterPanel } from './log_filters.js';
 import { ResultComponent, ResultComponentConfig, SimResultData } from './result_component.js';
 
 export class LogRunner extends ResultComponent {
 	private virtualScroll: CustomVirtualScroll | null = null;
 	private showDebug = false;
 	private filteredLogs: SimLog[] = [];
+	private readonly filterPanel: LogFilterPanel;
 	private ui: {
 		search: HTMLInputElement;
 		actions: HTMLDivElement;
@@ -43,15 +45,18 @@ export class LogRunner extends ResultComponent {
 		const scrollContainerRef = ref<HTMLDivElement>();
 		const contentContainerRef = ref<HTMLTableSectionElement>();
 
+		this.filterPanel = new LogFilterPanel(() => this.searchLogs(this.ui.search.value));
+
 		this.rootElem.appendChild(
 			<>
 				<div ref={actionsRef} className="log-runner-actions">
-					<input ref={searchRef} type="text" className="form-control log-search-input" placeholder="Filter logs" />
-					<button ref={exportAllRef} className="btn btn-primary log-runner-export-btn" title="Download every log line, ignoring the filter">
+					{this.filterPanel.toggleButton}
+					<input ref={searchRef} type="text" className="form-control log-search-input" placeholder="Search logs" />
+					<button ref={exportAllRef} className="btn btn-primary log-runner-export-btn" title="Download every log line, ignoring the search and filters">
 						<i className="fa fa-download me-1"></i>
 						Export Log
 					</button>
-					<button ref={exportFilteredRef} className="btn btn-outline-primary log-runner-export-btn" title="Download only the lines matching the current filter">
+					<button ref={exportFilteredRef} className="btn btn-outline-primary log-runner-export-btn" title="Download only the lines matching the current search and filters">
 						<i className="fa fa-filter me-1"></i>
 						Export Filtered
 					</button>
@@ -59,6 +64,7 @@ export class LogRunner extends ResultComponent {
 						Top
 					</button> */}
 				</div>
+				{this.filterPanel.panel}
 				<div ref={scrollContainerRef} className="log-runner-scroll">
 					<table className="metrics-table log-runner-table">
 						<thead>
@@ -136,11 +142,16 @@ export class LogRunner extends ResultComponent {
 		}
 		if (!this.cacheOutput.logsAsHTML) return;
 
+		const groups = this.filterPanel.getGroups();
+		const passesFilters = compileFilter(groups);
+		const showDebug = this.showDebug || groupsWantDebug(groups);
+
 		const filteredIndexes: number[] = [];
 		this.cacheOutput.logsAsText!.forEach((logText, index) => {
-			const logRaw = this.cacheOutput.logs![index].raw;
+			const log = this.cacheOutput.logs![index];
 
-			if (!this.showDebug && logRaw.match(/.*\[DEBUG\].*/)) return;
+			if (!showDebug && log.raw.match(/.*\[DEBUG\].*/)) return;
+			if (!passesFilters(log)) return;
 
 			const matches = keywords.every(keyword => {
 				if (keyword.startsWith('"') && keyword.endsWith('"')) {
@@ -177,7 +188,9 @@ export class LogRunner extends ResultComponent {
 		this.cacheOutput.resultData = resultData;
 		this.cacheOutput.logs = validLogs;
 		this.cacheOutput.logsAsHTML = validLogs.map(log => this.renderItem(log));
-		this.cacheOutput.logsAsText = this.cacheOutput.logsAsHTML.map(element => (element.textContent || '').trim().toLowerCase());
+		// The raw line too, so spell IDs (which the export shows instead of names) are searchable.
+		this.cacheOutput.logsAsText = this.cacheOutput.logsAsHTML.map((element, i) => `${(element.textContent || '').trim()} ${validLogs[i].raw}`.toLowerCase());
+		this.filterPanel.setSuggestions(buildSuggestions(validLogs));
 	}
 
 	renderItem(log: SimLog) {
