@@ -5,12 +5,15 @@ import debounce from 'lodash/debounce';
 
 import { SimLog } from '../../proto_utils/logs_parser.js';
 import { TypedEvent } from '../../typed_event.js';
+import { BaseModal } from '../base_modal.js';
 import { BooleanPicker } from '../boolean_picker.js';
+import { CopyButton } from '../copy_button.js';
 import { ResultComponent, ResultComponentConfig, SimResultData } from './result_component.js';
 
 export class LogRunner extends ResultComponent {
 	private virtualScroll: CustomVirtualScroll | null = null;
 	private showDebug = false;
+	private filteredLogs: SimLog[] = [];
 	private ui: {
 		search: HTMLInputElement;
 		actions: HTMLDivElement;
@@ -34,6 +37,8 @@ export class LogRunner extends ResultComponent {
 
 		const searchRef = ref<HTMLInputElement>();
 		const actionsRef = ref<HTMLDivElement>();
+		const exportAllRef = ref<HTMLButtonElement>();
+		const exportFilteredRef = ref<HTMLButtonElement>();
 		// const buttonToTopRef = ref<HTMLButtonElement>();
 		const scrollContainerRef = ref<HTMLDivElement>();
 		const contentContainerRef = ref<HTMLTableSectionElement>();
@@ -42,6 +47,14 @@ export class LogRunner extends ResultComponent {
 			<>
 				<div ref={actionsRef} className="log-runner-actions">
 					<input ref={searchRef} type="text" className="form-control log-search-input" placeholder="Filter logs" />
+					<button ref={exportAllRef} className="btn btn-primary log-runner-export-btn" title="Download every log line, ignoring the filter">
+						<i className="fa fa-download me-1"></i>
+						Export Log
+					</button>
+					<button ref={exportFilteredRef} className="btn btn-outline-primary log-runner-export-btn" title="Download only the lines matching the current filter">
+						<i className="fa fa-filter me-1"></i>
+						Export Filtered
+					</button>
 					{/* <button ref={buttonToTopRef} className="btn btn-primary order-last log-runner-scroll-to-top-btn">
 						Top
 					</button> */}
@@ -75,6 +88,12 @@ export class LogRunner extends ResultComponent {
 			this.searchLogs(this.ui.search.value);
 		};
 		this.ui.search?.addEventListener('input', debounce(onSearchHandler, 150));
+		exportAllRef.value!.addEventListener('click', () => this.exportLogs(this.cacheOutput.logs ?? [], 'Export Log'));
+		exportFilteredRef.value!.addEventListener('click', () => {
+			// Flush the debounced search so the export matches what is typed right now.
+			onSearchHandler();
+			this.exportLogs(this.filteredLogs, 'Export Filtered Log');
+		});
 		// this.ui.buttonToTop?.addEventListener('click', () => {
 		// 	this.virtualScroll?.scrollToTop();
 		// });
@@ -115,24 +134,32 @@ export class LogRunner extends ResultComponent {
 		while ((match = matchQuotesRegex.exec(searchQuery))) {
 			keywords.push(match[1] ? match[1].toLowerCase() : match[0].toLowerCase());
 		}
-		const filteredLogs = this.cacheOutput.logsAsHTML?.filter((_, index) => {
-			const logText = this.cacheOutput.logsAsText![index];
+		if (!this.cacheOutput.logsAsHTML) return;
+
+		const filteredIndexes: number[] = [];
+		this.cacheOutput.logsAsText!.forEach((logText, index) => {
 			const logRaw = this.cacheOutput.logs![index].raw;
 
-			if (!this.showDebug && logRaw.match(/.*\[DEBUG\].*/)) return false;
+			if (!this.showDebug && logRaw.match(/.*\[DEBUG\].*/)) return;
 
-			return keywords.every(keyword => {
+			const matches = keywords.every(keyword => {
 				if (keyword.startsWith('"') && keyword.endsWith('"')) {
 					// Remove quotes for exact phrase match
 					return logText.includes(keyword.slice(1, -1));
 				}
 				return logText.includes(keyword);
 			});
+			if (matches) filteredIndexes.push(index);
 		});
 
-		if (filteredLogs) {
-			this.virtualScroll?.setItems(filteredLogs);
-		}
+		this.filteredLogs = filteredIndexes.map(index => this.cacheOutput.logs![index]);
+		this.virtualScroll?.setItems(filteredIndexes.map(index => this.cacheOutput.logsAsHTML![index]));
+	}
+
+	// One line per log, "mm:ss:mmm;event", matching the newer sims' export format.
+	private exportLogs(logs: SimLog[], title: string): void {
+		const text = logs.map(log => `${log.formattedTimestamp()};${log.raw.replace(/^\[-?[0-9.]+\]\s*/, '')}`).join('\n');
+		new LogExporter(document.body, title, text);
 	}
 
 	onSimResult(resultData: SimResultData): void {
@@ -170,6 +197,45 @@ export class LogRunner extends ResultComponent {
 		const wrapper = <span></span>;
 		wrapper.innerHTML = eventString;
 		return wrapper;
+	}
+}
+
+// Same dialog as the sim's other exporters (textarea + Copy + Download), but without needing a SimUI,
+// since the detailed results can run in their own tab.
+class LogExporter extends BaseModal {
+	constructor(parent: HTMLElement, title: string, text: string) {
+		super(parent, 'exporter', { title, footer: true });
+
+		const textareaRef = ref<HTMLTextAreaElement>();
+		this.body.appendChild(<textarea ref={textareaRef} spellcheck={false} readOnly className="exporter-textarea form-control"></textarea>);
+		const textarea = textareaRef.value!;
+		textarea.value = text;
+
+		new CopyButton(this.footer!, {
+			extraCssClasses: ['btn-primary', 'me-2'],
+			getContent: () => textarea.value,
+			text: 'Copy',
+			tooltip: 'Copy to clipboard',
+		});
+
+		const downloadBtnRef = ref<HTMLButtonElement>();
+		this.footer!.appendChild(
+			<button ref={downloadBtnRef} className="exporter-button btn btn-primary download-button">
+				<i className="fa fa-download me-1"></i>
+				Download
+			</button>,
+		);
+		downloadBtnRef.value!.addEventListener('click', () => {
+			// A Blob URL rather than downloadString's data URI: full logs run to many MB.
+			const url = URL.createObjectURL(new Blob([textarea.value], { type: 'text/csv;charset=utf-8' }));
+			const anchor = document.createElement('a');
+			anchor.href = url;
+			anchor.download = 'wowsims-log.csv';
+			document.body.appendChild(anchor); // required for firefox
+			anchor.click();
+			anchor.remove();
+			setTimeout(() => URL.revokeObjectURL(url), 0);
+		});
 	}
 }
 

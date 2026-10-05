@@ -1,4 +1,27 @@
 .log-runner-root {
+	.log-runner-actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: map-get($spacers, 2);
+
+		.log-search-input {
+			flex: 1 1 20rem;
+			width: auto;
+		}
+
+		.log-runner-export-btn {
+			white-space: nowrap;
+		}
+
+		.show-debug-picker {
+			width: auto;
+			margin-bottom: 0;
+			gap: map-get($spacers, 2);
+			white-space: nowrap;
+		}
+	}
+
 	.log-runner-table {
 		th {
 			padding: map-get($spacers, 2);

@@ -1,5 +1,7 @@
 @import "../../core/sim_ui";
 @import "../../core/components/detailed_results";
+// Log runner's Export Log dialog, when the results are opened in their own tab.
+@import "../../core/components/exporters";
 @import "../../sims/index";
 
 body {
