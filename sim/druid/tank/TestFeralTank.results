@@ -274,7 +274,7 @@ dps_results: {
  key: "TestFeralTank-AllItems-DreamwalkerGarb"
  value: {
   dps: 2131.82235
-  tps: 4559.31708
+  tps: 4559.09567
   dtps: 7.5117
  }
 }
@@ -418,7 +418,7 @@ dps_results: {
  key: "TestFeralTank-AllItems-Gladiator'sWildhide"
  value: {
   dps: 2116.35465
-  tps: 4509.83732
+  tps: 4508.04862
   dtps: 6.46429
  }
 }
@@ -595,7 +595,7 @@ dps_results: {
  key: "TestFeralTank-AllItems-LasherweaveRegalia"
  value: {
   dps: 2449.30365
-  tps: 5281.94013
+  tps: 5281.71718
   dtps: 7.83451
  }
 }
@@ -643,7 +643,7 @@ dps_results: {
  key: "TestFeralTank-AllItems-Malfurion'sRegalia"
  value: {
   dps: 2141.55134
-  tps: 4589.28173
+  tps: 4590.07504
   dtps: 7.24371
  }
 }
@@ -691,7 +691,7 @@ dps_results: {
  key: "TestFeralTank-AllItems-NightsongGarb"
  value: {
   dps: 2086.73401
-  tps: 4474.68724
+  tps: 4475.30957
   dtps: 7.24371
  }
 }
@@ -963,7 +963,7 @@ dps_results: {
  key: "TestFeralTank-AllItems-ThunderheartRegalia"
  value: {
   dps: 1880.45269
-  tps: 4037.53827
+  tps: 4038.68639
   dtps: 7.24371
  }
 }

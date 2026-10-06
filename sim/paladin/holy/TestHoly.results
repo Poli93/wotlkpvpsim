@@ -46,1096 +46,1096 @@ character_stats_results: {
 dps_results: {
  key: "TestHoly-AllItems-AegisBattlegear"
  value: {
-  dps: 147.58566
-  tps: 266.71008
-  hps: 7631.94632
+  dps: 147.59512
+  tps: 267.52228
+  hps: 7673.55969
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-AegisPlate"
  value: {
-  dps: 132.17324
-  tps: 244.1515
-  hps: 7108.09383
+  dps: 131.04183
+  tps: 243.2981
+  hps: 7120.2028
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-Althor'sAbacus-50359"
  value: {
-  dps: 77.32084
-  tps: 206.23691
-  hps: 10882.9804
+  dps: 76.77386
+  tps: 205.80084
+  hps: 10895.31828
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-Althor'sAbacus-50366"
  value: {
-  dps: 77.4478
-  tps: 206.36387
-  hps: 10945.98207
+  dps: 76.90082
+  tps: 205.9278
+  hps: 10958.56158
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-AshtongueTalismanofZeal-32489"
  value: {
-  dps: 80.0861
-  tps: 209.3173
-  hps: 10441.14255
+  dps: 79.79538
+  tps: 208.97694
+  hps: 10452.17991
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-AustereEarthsiegeDiamond"
  value: {
-  dps: 75.5559
-  tps: 205.91377
-  hps: 10572.2303
+  dps: 75.61332
+  tps: 206.30688
+  hps: 10573.16933
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-Bandit'sInsignia-40371"
  value: {
-  dps: 79.8901
-  tps: 209.22129
-  hps: 10435.70612
+  dps: 79.6006
+  tps: 208.88216
+  hps: 10452.72145
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-BaubleofTrueBlood-50354"
  value: {
-  dps: 71.84268
-  tps: 197.8833
-  hps: 10619.19256
+  dps: 71.67954
+  tps: 197.68244
+  hps: 10642.1807
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-BaubleofTrueBlood-50726"
  value: {
-  dps: 71.33336
-  tps: 197.01872
-  hps: 10673.93831
+  dps: 71.1408
+  tps: 196.69366
+  hps: 10668.41689
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-BeamingEarthsiegeDiamond"
  value: {
-  dps: 74.23096
-  tps: 205.49318
-  hps: 10715.29087
+  dps: 74.17864
+  tps: 205.72493
+  hps: 10719.16527
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-Beast-tamer'sShoulders-30892"
  value: {
-  dps: 76.17241
-  tps: 209.92333
-  hps: 10277.68691
+  dps: 76.32093
+  tps: 210.42948
+  hps: 10286.47725
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-BlessedBattlegearofUndeadSlaying"
  value: {
-  dps: 99.70273
-  tps: 223.45024
-  hps: 8156.37298
+  dps: 99.58519
+  tps: 223.55927
+  hps: 8169.40517
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-BlessedGarboftheUndeadSlayer"
  value: {
-  dps: 90.7435
-  tps: 217.21859
-  hps: 8574.6645
+  dps: 90.43258
+  tps: 216.94071
+  hps: 8584.63577
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-BlessedRegaliaofUndeadCleansing"
  value: {
-  dps: 82.94435
-  tps: 209.99986
-  hps: 8943.0795
+  dps: 82.42143
+  tps: 209.57357
+  hps: 8918.078
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-BracingEarthsiegeDiamond"
  value: {
-  dps: 75.70018
-  tps: 204.54404
-  hps: 10618.80769
+  dps: 75.7576
+  tps: 204.93601
+  hps: 10619.74946
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-ChaoticSkyflareDiamond"
  value: {
-  dps: 76.91905
-  tps: 207.45598
-  hps: 10598.86836
+  dps: 76.90449
+  tps: 207.50243
+  hps: 10592.59971
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-CorpseTongueCoin-50349"
  value: {
-  dps: 75.82389
-  tps: 205.05509
-  hps: 10441.14255
+  dps: 75.55163
+  tps: 204.73319
+  hps: 10452.17991
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-CorpseTongueCoin-50352"
  value: {
-  dps: 75.82389
-  tps: 205.05509
-  hps: 10441.14255
+  dps: 75.55163
+  tps: 204.73319
+  hps: 10452.17991
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-CorrodedSkeletonKey-50356"
  value: {
-  dps: 75.82389
-  tps: 205.05509
-  hps: 10441.14255
+  dps: 75.55163
+  tps: 204.73319
+  hps: 10452.17991
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-DarkmoonCard:Berserker!-42989"
  value: {
-  dps: 76.53302
-  tps: 206.18063
-  hps: 10478.75313
+  dps: 76.18089
+  tps: 205.7621
+  hps: 10493.36326
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-DarkmoonCard:Death-42990"
  value: {
-  dps: 77.41215
-  tps: 207.32104
-  hps: 10515.5923
+  dps: 77.20447
+  tps: 207.39995
+  hps: 10550.96471
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-DeadlyGladiator'sLibramofFortitude-42852"
  value: {
-  dps: 81.2156
-  tps: 225.19504
-  hps: 10287.33315
+  dps: 81.57904
+  tps: 225.443
+  hps: 10280.84516
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-Death'sChoice-47464"
  value: {
-  dps: 88.05594
-  tps: 217.28713
-  hps: 10441.14255
+  dps: 87.87789
+  tps: 217.05945
+  hps: 10452.17991
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-DeathKnight'sAnguish-38212"
  value: {
-  dps: 76.48375
-  tps: 206.13868
-  hps: 10475.0039
+  dps: 76.06878
+  tps: 205.49387
+  hps: 10491.41655
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-Deathbringer'sWill-50362"
  value: {
-  dps: 81.96221
-  tps: 211.6532
-  hps: 10531.07304
+  dps: 81.71282
+  tps: 211.494
+  hps: 10514.57233
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-Deathbringer'sWill-50363"
  value: {
-  dps: 83.99383
-  tps: 213.94371
-  hps: 10543.4256
+  dps: 84.35403
+  tps: 214.67028
+  hps: 10555.96751
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-Defender'sCode-40257"
  value: {
-  dps: 75.82389
-  tps: 205.05509
-  hps: 10441.14255
+  dps: 75.55163
+  tps: 204.73319
+  hps: 10452.17991
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-DestructiveSkyflareDiamond"
  value: {
-  dps: 75.88541
-  tps: 206.42234
-  hps: 10598.86836
+  dps: 75.87042
+  tps: 206.46836
+  hps: 10592.59971
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-DislodgedForeignObject-50348"
  value: {
-  dps: 77.40911
-  tps: 207.75069
-  hps: 10583.14809
+  dps: 77.55305
+  tps: 207.9537
+  hps: 10567.08306
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-DislodgedForeignObject-50353"
  value: {
-  dps: 77.42594
-  tps: 207.44302
-  hps: 10524.90961
+  dps: 77.68999
+  tps: 207.8271
+  hps: 10529.84977
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-EffulgentSkyflareDiamond"
  value: {
-  dps: 75.5559
-  tps: 205.91377
-  hps: 10572.2303
+  dps: 75.61332
+  tps: 206.30688
+  hps: 10573.16933
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-EmberSkyflareDiamond"
  value: {
-  dps: 74.33793
-  tps: 205.81768
-  hps: 10731.65956
+  dps: 74.222
+  tps: 205.41805
+  hps: 10739.8843
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-EnigmaticSkyflareDiamond"
  value: {
-  dps: 75.78756
-  tps: 206.32449
-  hps: 10598.86836
+  dps: 75.77256
+  tps: 206.37051
+  hps: 10592.59971
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-EnigmaticStarflareDiamond"
  value: {
-  dps: 75.59729
-  tps: 206.07907
-  hps: 10595.11547
+  dps: 75.53165
+  tps: 206.04688
+  hps: 10583.23183
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-EphemeralSnowflake-50260"
  value: {
-  dps: 74.67527
-  tps: 204.89333
-  hps: 10482.45766
+  dps: 74.56436
+  tps: 204.71363
+  hps: 10476.05504
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-EssenceofGossamer-37220"
  value: {
-  dps: 75.82389
-  tps: 205.05509
-  hps: 10441.14255
+  dps: 75.55163
+  tps: 204.73319
+  hps: 10452.17991
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-EternalEarthsiegeDiamond"
  value: {
-  dps: 75.5559
-  tps: 205.91377
-  hps: 10572.2303
+  dps: 75.61332
+  tps: 206.30688
+  hps: 10573.16933
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-ExtractofNecromanticPower-40373"
  value: {
-  dps: 77.68704
-  tps: 207.59763
-  hps: 10528.90564
+  dps: 77.43402
+  tps: 207.42609
+  hps: 10552.40129
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-EyeoftheBroodmother-45308"
  value: {
-  dps: 78.22458
-  tps: 208.09735
-  hps: 10754.1448
+  dps: 78.01374
+  tps: 208.08653
+  hps: 10783.84075
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-Figurine-SapphireOwl-42413"
  value: {
-  dps: 73.42137
-  tps: 202.79327
-  hps: 10577.14529
+  dps: 73.44989
+  tps: 203.16251
+  hps: 10583.92983
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-ForethoughtTalisman-40258"
  value: {
-  dps: 76.53846
-  tps: 205.681
-  hps: 10687.37242
+  dps: 76.27141
+  tps: 205.45297
+  hps: 10710.31576
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-ForgeEmber-37660"
  value: {
-  dps: 77.24985
-  tps: 207.1604
-  hps: 10504.49924
+  dps: 76.84618
+  tps: 206.529
+  hps: 10528.16836
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-ForlornSkyflareDiamond"
  value: {
-  dps: 75.70018
-  tps: 206.05804
-  hps: 10618.80769
+  dps: 75.7576
+  tps: 206.45116
+  hps: 10619.74946
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-ForlornStarflareDiamond"
  value: {
-  dps: 75.67132
-  tps: 206.02919
-  hps: 10609.49221
+  dps: 75.72874
+  tps: 206.4223
+  hps: 10610.43344
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-FuriousGladiator'sLibramofFortitude-42853"
  value: {
-  dps: 81.2156
-  tps: 225.19504
-  hps: 10287.33315
+  dps: 81.57904
+  tps: 225.443
+  hps: 10280.84516
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-FuryoftheFiveFlights-40431"
  value: {
-  dps: 77.05177
-  tps: 206.28296
-  hps: 10441.14255
+  dps: 76.8058
+  tps: 205.98736
+  hps: 10452.17991
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-FuturesightRune-38763"
  value: {
-  dps: 76.18169
-  tps: 205.41289
-  hps: 10556.63699
+  dps: 75.90943
+  tps: 205.09099
+  hps: 10567.79286
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-Gladiator'sVindication"
  value: {
-  dps: 182.90817
-  tps: 292.80111
-  hps: 7185.60863
+  dps: 183.08864
+  tps: 293.19956
+  hps: 7189.529
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-GlowingTwilightScale-54573"
  value: {
-  dps: 76.92038
-  tps: 206.15158
-  hps: 10795.07714
+  dps: 76.64812
+  tps: 205.82968
+  hps: 10806.47766
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-GlowingTwilightScale-54589"
  value: {
-  dps: 77.06466
-  tps: 206.29585
-  hps: 10841.64748
+  dps: 76.7924
+  tps: 205.97395
+  hps: 10853.09579
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-GnomishLightningGenerator-41121"
  value: {
-  dps: 77.41532
-  tps: 207.23294
-  hps: 10515.80923
+  dps: 77.20447
+  tps: 207.22212
+  hps: 10544.89887
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-HatefulGladiator'sLibramofFortitude-42851"
  value: {
-  dps: 81.2156
-  tps: 225.19504
-  hps: 10287.33315
+  dps: 81.57904
+  tps: 225.443
+  hps: 10280.84516
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-IllustrationoftheDragonSoul-40432"
  value: {
-  dps: 76.75889
-  tps: 205.99009
-  hps: 10803.0062
+  dps: 76.48663
+  tps: 205.66819
+  hps: 10814.39951
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-ImpassiveSkyflareDiamond"
  value: {
-  dps: 75.78756
-  tps: 206.32449
-  hps: 10598.86836
+  dps: 75.77256
+  tps: 206.37051
+  hps: 10592.59971
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-ImpassiveStarflareDiamond"
  value: {
-  dps: 75.59729
-  tps: 206.07907
-  hps: 10595.11547
+  dps: 75.53165
+  tps: 206.04688
+  hps: 10583.23183
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-IncisorFragment-37723"
  value: {
-  dps: 78.99125
-  tps: 208.22245
-  hps: 10441.14255
+  dps: 78.70557
+  tps: 207.88712
+  hps: 10452.17991
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-InsightfulEarthsiegeDiamond"
  value: {
-  dps: 71.14026
-  tps: 207.60008
-  hps: 10866.81779
+  dps: 71.07164
+  tps: 207.41956
+  hps: 10876.27258
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-InvigoratingEarthsiegeDiamond"
  value: {
-  dps: 76.71681
-  tps: 207.0347
-  hps: 10564.81056
+  dps: 76.76065
+  tps: 207.26936
+  hps: 10548.75567
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-LastWord-50179"
  value: {
-  dps: 71.14026
-  tps: 207.60008
-  hps: 10866.81779
+  dps: 71.07164
+  tps: 207.41956
+  hps: 10876.27258
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-LastWord-50708"
  value: {
-  dps: 71.14026
-  tps: 207.60008
-  hps: 10866.81779
+  dps: 71.07164
+  tps: 207.41956
+  hps: 10876.27258
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-Lavanthor'sTalisman-37872"
  value: {
-  dps: 75.82389
-  tps: 205.05509
-  hps: 10441.14255
+  dps: 75.55163
+  tps: 204.73319
+  hps: 10452.17991
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-LibramofFuriousBlows-37574"
  value: {
-  dps: 81.21502
-  tps: 225.26989
-  hps: 10291.10092
+  dps: 81.63119
+  tps: 225.53594
+  hps: 10283.82831
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-LibramofObstruction-40707"
  value: {
-  dps: 81.2156
-  tps: 225.19504
-  hps: 10287.33315
+  dps: 81.57904
+  tps: 225.443
+  hps: 10280.84516
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-LibramofReciprocation-40706"
  value: {
-  dps: 81.2156
-  tps: 225.19504
-  hps: 10287.33315
+  dps: 81.57904
+  tps: 225.443
+  hps: 10280.84516
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-LibramofThreeTruths-50455"
  value: {
-  dps: 81.2156
-  tps: 225.19504
-  hps: 10287.33315
+  dps: 81.57904
+  tps: 225.443
+  hps: 10280.84516
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-LibramofValiance-47661"
  value: {
-  dps: 81.2156
-  tps: 225.19504
-  hps: 10287.33315
+  dps: 81.57904
+  tps: 225.443
+  hps: 10280.84516
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-LibramoftheSacredShield-45145"
  value: {
-  dps: 81.2156
-  tps: 225.19504
-  hps: 10287.33315
+  dps: 81.57904
+  tps: 225.443
+  hps: 10280.84516
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-LightbringerBattlegear"
  value: {
-  dps: 141.3699
-  tps: 254.63791
-  hps: 6567.28213
+  dps: 140.66943
+  tps: 254.19193
+  hps: 6618.10276
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-LightswornBattlegear"
  value: {
-  dps: 214.12149
-  tps: 332.48701
-  hps: 7608.67961
+  dps: 213.06481
+  tps: 332.45218
+  hps: 7648.73308
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-LightswornPlate"
  value: {
-  dps: 173.36572
-  tps: 283.15143
-  hps: 6911.35465
+  dps: 172.4829
+  tps: 282.72153
+  hps: 6949.81391
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-MajesticDragonFigurine-40430"
  value: {
-  dps: 75.77496
-  tps: 205.00616
-  hps: 10448.50972
+  dps: 75.45018
+  tps: 204.49261
+  hps: 10456.40065
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-MeteoriteWhetstone-37390"
  value: {
-  dps: 77.00599
-  tps: 206.47861
-  hps: 10509.49928
+  dps: 77.10303
+  tps: 206.81379
+  hps: 10538.13926
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-NevermeltingIceCrystal-50259"
  value: {
-  dps: 76.46447
-  tps: 205.69567
-  hps: 10647.91486
+  dps: 76.19221
+  tps: 205.37377
+  hps: 10659.16439
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-OfferingofSacrifice-37638"
  value: {
-  dps: 75.82389
-  tps: 205.05509
-  hps: 10441.14255
+  dps: 75.55163
+  tps: 204.73319
+  hps: 10452.17991
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-PersistentEarthshatterDiamond"
  value: {
-  dps: 76.27569
-  tps: 206.63356
-  hps: 10572.2303
+  dps: 76.33311
+  tps: 207.02667
+  hps: 10573.16933
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-PersistentEarthsiegeDiamond"
  value: {
-  dps: 76.44505
-  tps: 206.80292
-  hps: 10572.2303
+  dps: 76.50247
+  tps: 207.19603
+  hps: 10573.16933
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-PetrifiedScarab-21685"
  value: {
-  dps: 75.82389
-  tps: 205.05509
-  hps: 10441.14255
+  dps: 75.55163
+  tps: 204.73319
+  hps: 10452.17991
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-PetrifiedTwilightScale-54571"
  value: {
-  dps: 75.82389
-  tps: 205.05509
-  hps: 10441.14255
+  dps: 75.55163
+  tps: 204.73319
+  hps: 10452.17991
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-PetrifiedTwilightScale-54591"
  value: {
-  dps: 75.82389
-  tps: 205.05509
-  hps: 10441.14255
+  dps: 75.55163
+  tps: 204.73319
+  hps: 10452.17991
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-PowerfulEarthshatterDiamond"
  value: {
-  dps: 75.5559
-  tps: 205.91377
-  hps: 10572.2303
+  dps: 75.61332
+  tps: 206.30688
+  hps: 10573.16933
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-PowerfulEarthsiegeDiamond"
  value: {
-  dps: 75.5559
-  tps: 205.91377
-  hps: 10572.2303
+  dps: 75.61332
+  tps: 206.30688
+  hps: 10573.16933
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-PurifiedShardoftheGods"
  value: {
-  dps: 75.82389
-  tps: 205.05509
-  hps: 10441.14255
+  dps: 75.55163
+  tps: 204.73319
+  hps: 10452.17991
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-RedemptionBattlegear"
  value: {
-  dps: 141.05072
-  tps: 259.94932
-  hps: 7592.16244
+  dps: 140.82274
+  tps: 260.12555
+  hps: 7619.76869
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-RedemptionPlate"
  value: {
-  dps: 129.54339
-  tps: 243.58069
-  hps: 7189.67818
+  dps: 129.53987
+  tps: 243.91882
+  hps: 7220.18858
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-ReignoftheDead-47316"
  value: {
-  dps: 76.68954
-  tps: 205.92074
-  hps: 10720.5646
+  dps: 76.41728
+  tps: 205.59884
+  hps: 10731.88866
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-ReignoftheDead-47477"
  value: {
-  dps: 76.79342
-  tps: 206.02462
-  hps: 10754.09524
+  dps: 76.52116
+  tps: 205.70272
+  hps: 10765.45371
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-RelentlessEarthsiegeDiamond"
  value: {
-  dps: 77.09964
-  tps: 207.45751
-  hps: 10572.2303
+  dps: 77.15294
+  tps: 207.8465
+  hps: 10573.16933
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-RelentlessGladiator'sLibramofFortitude-42854"
  value: {
-  dps: 81.2156
-  tps: 225.19504
-  hps: 10287.33315
+  dps: 81.57904
+  tps: 225.443
+  hps: 10280.84516
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-RevitalizingSkyflareDiamond"
  value: {
-  dps: 74.75779
-  tps: 204.66752
-  hps: 10769.39771
+  dps: 74.80212
+  tps: 204.89928
+  hps: 10759.76906
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-RuneofRepulsion-40372"
  value: {
-  dps: 75.82389
-  tps: 205.05509
-  hps: 10441.14255
+  dps: 75.55163
+  tps: 204.73319
+  hps: 10452.17991
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-SavageGladiator'sLibramofFortitude-42611"
  value: {
-  dps: 81.2156
-  tps: 225.19504
-  hps: 10287.33315
+  dps: 81.57904
+  tps: 225.443
+  hps: 10280.84516
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-SealofthePantheon-36993"
  value: {
-  dps: 75.82389
-  tps: 205.05509
-  hps: 10441.14255
+  dps: 75.55163
+  tps: 204.73319
+  hps: 10452.17991
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-ShinyShardoftheGods"
  value: {
-  dps: 70.62925
-  tps: 196.08287
-  hps: 10693.97947
+  dps: 70.3757
+  tps: 195.77903
+  hps: 10701.78413
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-Sindragosa'sFlawlessFang-50361"
  value: {
-  dps: 75.82389
-  tps: 205.05509
-  hps: 10441.14255
+  dps: 75.55163
+  tps: 204.73319
+  hps: 10452.17991
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-SliverofPureIce-50339"
  value: {
-  dps: 76.73571
-  tps: 205.96691
-  hps: 10735.4671
+  dps: 76.46345
+  tps: 205.64501
+  hps: 10746.80646
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-SliverofPureIce-50346"
  value: {
-  dps: 76.85113
-  tps: 206.08233
-  hps: 10772.72338
+  dps: 76.57887
+  tps: 205.76043
+  hps: 10784.10096
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-SouloftheDead-40382"
  value: {
-  dps: 73.87073
-  tps: 207.99975
-  hps: 10736.65325
+  dps: 73.75046
+  tps: 207.89058
+  hps: 10732.82608
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-SparkofLife-37657"
  value: {
-  dps: 73.57281
-  tps: 200.31196
-  hps: 10602.05302
+  dps: 73.50619
+  tps: 200.45702
+  hps: 10607.48531
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-SphereofRedDragon'sBlood-37166"
  value: {
-  dps: 76.47552
-  tps: 206.04915
-  hps: 10461.54277
+  dps: 76.06608
+  tps: 205.54566
+  hps: 10447.83471
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-StormshroudArmor"
  value: {
-  dps: 90.14552
-  tps: 212.50128
-  hps: 8118.26595
+  dps: 89.84674
+  tps: 212.79379
+  hps: 8147.52083
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-SwiftSkyflareDiamond"
  value: {
-  dps: 76.44505
-  tps: 206.80292
-  hps: 10572.2303
+  dps: 76.50247
+  tps: 207.19603
+  hps: 10573.16933
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-SwiftStarflareDiamond"
  value: {
-  dps: 76.27569
-  tps: 206.63356
-  hps: 10572.2303
+  dps: 76.33311
+  tps: 207.02667
+  hps: 10573.16933
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-SwiftWindfireDiamond"
  value: {
-  dps: 75.97931
-  tps: 206.33717
-  hps: 10572.2303
+  dps: 76.03673
+  tps: 206.73029
+  hps: 10573.16933
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-TalismanofTrollDivinity-37734"
  value: {
-  dps: 75.82389
-  tps: 205.05509
-  hps: 10441.14255
+  dps: 75.45226
+  tps: 204.53098
+  hps: 10447.04204
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-TearsoftheVanquished-47215"
  value: {
-  dps: 68.38007
-  tps: 203.5315
-  hps: 10873.66112
+  dps: 68.32889
+  tps: 203.66023
+  hps: 10882.87061
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-TheGeneral'sHeart-45507"
  value: {
-  dps: 75.82389
-  tps: 205.05509
-  hps: 10441.14255
+  dps: 75.55163
+  tps: 204.73319
+  hps: 10452.17991
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-TheTwinBladesofAzzinoth"
  value: {
-  dps: 85.19601
-  tps: 217.09897
-  hps: 9054.04741
+  dps: 85.88332
+  tps: 216.87906
+  hps: 8994.36301
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-ThunderingSkyflareDiamond"
  value: {
-  dps: 76.13786
-  tps: 206.91737
-  hps: 10582.8272
+  dps: 76.24052
+  tps: 207.05655
+  hps: 10601.19811
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-TinyAbominationinaJar-50351"
  value: {
-  dps: 76.01085
-  tps: 207.09628
-  hps: 10546.3472
+  dps: 76.14185
+  tps: 207.26361
+  hps: 10534.16526
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-TinyAbominationinaJar-50706"
  value: {
-  dps: 75.6714
-  tps: 207.05125
-  hps: 10538.01294
+  dps: 75.61578
+  tps: 207.13251
+  hps: 10543.86357
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-TirelessSkyflareDiamond"
  value: {
-  dps: 75.70018
-  tps: 206.05804
-  hps: 10618.80769
+  dps: 75.7576
+  tps: 206.45116
+  hps: 10619.74946
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-TirelessStarflareDiamond"
  value: {
-  dps: 75.67132
-  tps: 206.02919
-  hps: 10609.49221
+  dps: 75.72874
+  tps: 206.4223
+  hps: 10610.43344
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-TomeofArcanePhenomena-36972"
  value: {
-  dps: 76.21632
-  tps: 205.44752
-  hps: 10567.81387
+  dps: 75.94406
+  tps: 205.12562
+  hps: 10578.98121
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-TomeoftheLightbringer-32368"
  value: {
-  dps: 81.2156
-  tps: 225.19504
-  hps: 10287.33315
+  dps: 81.57904
+  tps: 225.443
+  hps: 10280.84516
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-TrenchantEarthshatterDiamond"
  value: {
-  dps: 75.67132
-  tps: 206.02919
-  hps: 10609.49221
+  dps: 75.72874
+  tps: 206.4223
+  hps: 10610.43344
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-TrenchantEarthsiegeDiamond"
  value: {
-  dps: 75.70018
-  tps: 206.05804
-  hps: 10618.80769
+  dps: 75.7576
+  tps: 206.45116
+  hps: 10619.74946
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-Turalyon'sBattlegear"
  value: {
-  dps: 154.91844
-  tps: 274.5572
-  hps: 7687.37334
+  dps: 154.52756
+  tps: 274.50669
+  hps: 7661.669
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-Turalyon'sPlate"
  value: {
-  dps: 139.81795
-  tps: 254.27637
-  hps: 7209.82475
+  dps: 139.36542
+  tps: 254.29918
+  hps: 7276.11187
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-UndeadSlayer'sBlessedArmor"
  value: {
-  dps: 100.82027
-  tps: 224.37234
-  hps: 8119.54892
+  dps: 100.23861
+  tps: 224.06504
+  hps: 8190.72536
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-Val'anyr,HammerofAncientKings-46017"
  value: {
-  dps: 77.33431
-  tps: 213.50894
-  hps: 11467.8576
+  dps: 77.26978
+  tps: 213.5536
+  hps: 11482.82524
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-WingedTalisman-37844"
  value: {
-  dps: 74.04956
-  tps: 201.5259
-  hps: 10522.74665
+  dps: 73.94734
+  tps: 201.51624
+  hps: 10525.62673
  }
 }
 dps_results: {
  key: "TestHoly-AllItems-WrathfulGladiator'sLibramofFortitude-51478"
  value: {
-  dps: 81.2156
-  tps: 225.19504
-  hps: 10287.33315
+  dps: 81.57904
+  tps: 225.443
+  hps: 10280.84516
  }
 }
 dps_results: {
  key: "TestHoly-Average-Default"
  value: {
-  dps: 71.93441
-  tps: 209.16666
-  hps: 10964.391
+  dps: 71.86388
+  tps: 209.23832
+  hps: 10968.84244
  }
 }
 dps_results: {
  key: "TestHoly-Burst-Default"
  value: {
   dps: 87.08219
-  tps: 267.62376
+  tps: 267.79797
   hps: 10787.37628
  }
 }
 dps_results: {
  key: "TestHoly-Settings-BloodElf-p1-Basic-default-FullBuffs-LongMultiTarget"
  value: {
-  dps: 76.94015
-  tps: 2883.90063
-  hps: 10971.97456
+  dps: 76.62075
+  tps: 2896.23511
+  hps: 10985.06774
  }
 }
 dps_results: {
  key: "TestHoly-Settings-BloodElf-p1-Basic-default-FullBuffs-LongSingleTarget"
  value: {
-  dps: 76.94015
-  tps: 217.28817
-  hps: 10971.97456
+  dps: 76.62075
+  tps: 217.60147
+  hps: 10985.06774
  }
 }
 dps_results: {
  key: "TestHoly-Settings-BloodElf-p1-Basic-default-FullBuffs-ShortSingleTarget"
  value: {
   dps: 76.5198
-  tps: 209.97423
+  tps: 210.48763
   hps: 11152.71718
  }
 }
 dps_results: {
  key: "TestHoly-Settings-BloodElf-p1-Basic-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 46.89463
-  tps: 2709.98279
-  hps: 7374.03334
+  dps: 46.70566
+  tps: 2720.13166
+  hps: 7435.36274
  }
 }
 dps_results: {
  key: "TestHoly-Settings-BloodElf-p1-Basic-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 46.89463
-  tps: 180.04904
-  hps: 7374.03334
+  dps: 46.70566
+  tps: 180.37696
+  hps: 7435.36274
  }
 }
 dps_results: {
  key: "TestHoly-Settings-BloodElf-p1-Basic-default-NoBuffs-ShortSingleTarget"
  value: {
   dps: 27.1169
-  tps: 141.37532
+  tps: 141.66825
   hps: 9749.02359
  }
 }
 dps_results: {
  key: "TestHoly-Settings-Human-p1-Basic-default-FullBuffs-LongMultiTarget"
  value: {
-  dps: 77.70953
-  tps: 2882.27642
-  hps: 10957.54818
+  dps: 77.11047
+  tps: 2896.05033
+  hps: 10985.65564
  }
 }
 dps_results: {
  key: "TestHoly-Settings-Human-p1-Basic-default-FullBuffs-LongSingleTarget"
  value: {
-  dps: 77.70953
-  tps: 217.93787
-  hps: 10957.54818
+  dps: 77.11047
+  tps: 218.05747
+  hps: 10985.65564
  }
 }
 dps_results: {
  key: "TestHoly-Settings-Human-p1-Basic-default-FullBuffs-ShortSingleTarget"
  value: {
   dps: 76.5911
-  tps: 210.54862
+  tps: 211.05926
   hps: 11151.2948
  }
 }
 dps_results: {
  key: "TestHoly-Settings-Human-p1-Basic-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 47.06989
-  tps: 2721.79167
-  hps: 7399.56339
+  dps: 47.07856
+  tps: 2728.73174
+  hps: 7434.0109
  }
 }
 dps_results: {
  key: "TestHoly-Settings-Human-p1-Basic-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 47.06989
-  tps: 180.80597
-  hps: 7399.56339
+  dps: 47.07856
+  tps: 181.16122
+  hps: 7434.0109
  }
 }
 dps_results: {
  key: "TestHoly-Settings-Human-p1-Basic-default-NoBuffs-ShortSingleTarget"
  value: {
   dps: 27.14641
-  tps: 141.37348
+  tps: 141.66642
   hps: 9747.77069
  }
 }
 dps_results: {
  key: "TestHoly-SwitchInFrontOfTarget-Default"
  value: {
-  dps: 76.94015
-  tps: 217.28817
-  hps: 10971.97456
+  dps: 76.62075
+  tps: 217.60147
+  hps: 10985.06774
  }
 }
