@@ -57,7 +57,7 @@ func (hunter *Hunter) registerExplosiveTrapSpell(timer *core.Timer) {
 		ActionID:    core.ActionID{SpellID: 49067},
 		SpellSchool: core.SpellSchoolFire,
 		ProcMask:    core.ProcMaskSpellDamage,
-		Flags:       core.SpellFlagAPL,
+		Flags:       core.SpellFlagAPL | core.SpellFlagNoJoWProc, // trap hit never procs JoW in-game (0/110)
 
 		ManaCost: core.ManaCostOptions{
 			BaseCost:   0.19,
