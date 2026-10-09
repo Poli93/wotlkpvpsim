@@ -50,12 +50,12 @@ func (druid *Druid) registerLacerateSpell() {
 				dot.SnapshotBaseDamage = druid.lacerateTickDamage() + 0.01*dot.Spell.MeleeAttackPower()
 				dot.SnapshotBaseDamage *= float64(dot.Aura.GetStacks())
 
-				if !isRollover {
-					attackTable := dot.Spell.Unit.AttackTables[target.UnitIndex]
-					dot.Spell.DamageMultiplier = tickDamageMul
-					dot.SnapshotCritChance = dot.Spell.PhysicalCritChance(attackTable)
-					dot.SnapshotAttackerMultiplier = dot.Spell.AttackerDamageMultiplier(attackTable)
-				}
+				// Every application (including stack-ups) re-snapshots the bleed with the
+				// current modifiers, so e.g. King of the Jungle from the first cast doesn't persist.
+				attackTable := dot.Spell.Unit.AttackTables[target.UnitIndex]
+				dot.Spell.DamageMultiplier = tickDamageMul
+				dot.SnapshotCritChance = dot.Spell.PhysicalCritChance(attackTable)
+				dot.SnapshotAttackerMultiplier = dot.Spell.AttackerDamageMultiplier(attackTable)
 			},
 			OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
 				if druid.Talents.PrimalGore {
