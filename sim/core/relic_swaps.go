@@ -7,9 +7,10 @@ import (
 
 // RelicSwap is a self-contained subsystem for swapping the relic slot (idol / libram /
 // totem / sigil), kept separate from ItemSwap (weapons) on purpose:
-//   - it only ever touches the single ranged/relic slot,
-//   - it does not reset the swing timer (a relic is not a weapon), and
+//   - it only ever touches the single ranged/relic slot, and
 //   - it uses a different in-combat GCD model than the weapon swap (see applyGCD).
+//
+// Like a weapon swap, an in-combat relic swap resets the melee swing timers (Warmane).
 //
 // Specs hook idol/libram/etc effects in via RegisterOnRelicSwap so the previous relic's
 // buff is removed and the new one applied as it enters/leaves the slot.
@@ -105,6 +106,11 @@ func (swap *RelicSwap) SwapRelic(sim *Simulation) {
 	// Toggle relic-specific buffs based on what is now equipped.
 	for _, onSwap := range swap.onSwapCallbacks {
 		onSwap(sim)
+	}
+
+	// Any equipment swap resets both melee swing timers, same as ItemSwap.
+	if character.AutoAttacks.AutoSwingMelee && sim.CurrentTime > 0 {
+		character.AutoAttacks.StopMeleeUntil(sim, sim.CurrentTime, false)
 	}
 
 	swap.applyGCD(sim)
