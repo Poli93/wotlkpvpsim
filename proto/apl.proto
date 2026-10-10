@@ -322,6 +322,10 @@ message APLActionCatOptimalRotationAction {
     bool use_bite = 7;
     float bite_time = 8;
     bool flower_weave = 9;
+    // Idol swap on returning to Cat Form to reset the swing timer.
+    bool idol_weave = 10;
+    // Flowerweave without /stopattack (keep auto-attacking in caster form).
+    bool flower_weave_no_stop_attack = 11;
 }
 
 message APLActionCustomRotation {

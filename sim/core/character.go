@@ -390,7 +390,8 @@ func (character *Character) applyItemEffects(agent Agent) {
 
 	// Register the effect (and gem/enchant effects) of the relic held in the swap set, so the
 	// idol/libram/etc that gets swapped in mid-fight has its effect aura available to toggle.
-	if character.RelicSwap.IsEnabled() {
+	// A duplicate of the equipped relic (swapped purely to reset the swing) is already registered.
+	if character.RelicSwap.IsEnabled() && character.RelicSwap.unEquippedRelic.ID != character.Equipment[relicSlot].ID {
 		relic := character.RelicSwap.unEquippedRelic
 		if applyItemEffect, ok := itemEffects[relic.ID]; ok {
 			applyItemEffect(agent)

@@ -631,7 +631,7 @@ const actionKindFactories: {[f in NonNullable<APLActionKind>]: ActionKindConfig<
 	['stopAttack']: inputBuilder({
 		label: 'Stop Attack',
 		submenu: ['Misc'],
-		shortDescription: 'Stops the swing timer for a specific amount of time, equivalent to /stopattack',
+		shortDescription: 'Stops auto attacks, equivalent to /stopattack. The swing timer keeps running, so a swing that comes due while stopped goes out as soon as attacks restart: after the duration, or earlier if something restarts them (e.g. shapeshifting into Cat or Bear Form).',
 		newValue: () => APLActionStopAttack.create({
 			duration: {
 				value: {
@@ -766,7 +766,13 @@ const actionKindFactories: {[f in NonNullable<APLActionKind>]: ActionKindConfig<
 				'labelTooltip': 'Min seconds remaining on Rip/Roar to allow a Bite. Ignored if not Biting during rotation.',
 			}),
 			AplHelpers.booleanFieldConfig('flowerWeave', 'Flower Weave', {
-				'labelTooltip': 'Fish for Clearcasting procs during AOE rotation with GotW. Ignored for Single Target rotation or if not using manual advanced parameters.',
+				'labelTooltip': 'Fish for Clearcasting procs with Gift of the Wild. Always on for the AOE rotation. Also enabled by the Flowerweaving option in Settings.',
+			}),
+			AplHelpers.booleanFieldConfig('flowerWeaveNoStopAttack', 'Flower Weave without /stopattack', {
+				'labelTooltip': 'Keep auto-attacking while casting Gift of the Wild: the pending swing lands in caster form with your weapon. Combine with Idol Weave to reset the slow weapon timer on returning to Cat Form.',
+			}),
+			AplHelpers.booleanFieldConfig('idolWeave', 'Idol Weave', {
+				'labelTooltip': 'Swap idols when shifting back into Cat Form to reset the swing timer, adding a 200ms delay to the shift GCD. Also enabled by the Idolweaving option in Settings.',
 			}),
 		],
 	}),

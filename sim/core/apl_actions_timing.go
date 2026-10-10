@@ -8,12 +8,15 @@ import (
 	"github.com/wowsims/wotlk/sim/core/proto"
 )
 
+// APLActionStopAttack is /stopattack: auto attacks stop but keep their swing timer, so a
+// swing that comes due while stopped goes out as soon as they restart. They restart after
+// the duration, or earlier if something else restarts them (e.g. a druid shapeshift).
 type APLActionStopAttack struct {
 	defaultAPLActionImpl
 	unit     *Unit
 	duration APLValue
 
-	curWaitTime time.Duration
+	restart *PendingAction
 }
 
 func (rot *APLRotation) newActionStopAttack(config *proto.APLActionStopAttack) APLActionImpl {
@@ -31,19 +34,33 @@ func (rot *APLRotation) newActionStopAttack(config *proto.APLActionStopAttack) A
 func (action *APLActionStopAttack) GetAPLValues() []APLValue {
 	return []APLValue{action.duration}
 }
+func (action *APLActionStopAttack) Reset(*Simulation) {
+	action.restart = nil
+}
 func (action *APLActionStopAttack) IsReady(sim *Simulation) bool {
-	return action.duration.GetDuration(sim) > 0
+	return action.unit.AutoAttacks.IsEnabled() && action.duration.GetDuration(sim) > 0
 }
 
 func (action *APLActionStopAttack) Execute(sim *Simulation) {
-	action.unit.Rotation.pushControllingAction(action) // needed?
-	action.curWaitTime = sim.CurrentTime + action.duration.GetDuration(sim)
+	if sim.Log != nil {
+		action.unit.Log(sim, "Stopping auto attacks")
+	}
+	action.unit.AutoAttacks.CancelAutoSwing(sim)
 
-	action.unit.AutoAttacks.DelayMeleeBy(sim, action.curWaitTime)
+	if action.restart != nil {
+		action.restart.Cancel(sim)
+	}
+	action.restart = &PendingAction{
+		NextActionAt: sim.CurrentTime + action.duration.GetDuration(sim),
+		OnAction: func(sim *Simulation) {
+			action.unit.AutoAttacks.EnableAutoSwing(sim)
+		},
+	}
+	sim.AddPendingAction(action.restart)
 }
 
 func (action *APLActionStopAttack) String() string {
-	return fmt.Sprintf("Wait(%s)", action.duration)
+	return fmt.Sprintf("Stop Attack(%s)", action.duration)
 }
 
 type APLActionWait struct {

@@ -121,6 +121,9 @@ func (cat *FeralDruid) newActionCatOptimalRotationAction(_ *core.APLRotation, co
 		HotUptime:          0.0,
 		FlowerWeave:        config.FlowerWeave,
 		ManualParams:       config.ManualParams,
+		IdolWeave:          config.IdolWeave,
+
+		FlowerWeaveNoStopAttack: config.FlowerWeaveNoStopAttack,
 	}
 
 	cat.setupRotation(rotationOptions)
