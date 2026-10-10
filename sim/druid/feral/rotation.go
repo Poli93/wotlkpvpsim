@@ -79,7 +79,8 @@ func (cat *FeralDruid) checkReplaceMaul(sim *core.Simulation, mhSwingSpell *core
 	// on that global.
 	curRage := cat.CurrentRage()
 
-	if !cat.MaulQueueSpell.CanCast(sim, cat.CurrentTarget) {
+	// Custom APLs decide Maul themselves via the Maul (Queue) action.
+	if !cat.usingHardcodedAPL || !cat.MaulQueueSpell.CanCast(sim, cat.CurrentTarget) {
 		return cat.TryMaul(sim, mhSwingSpell)
 	}
 
@@ -172,9 +173,29 @@ func (cat *FeralDruid) flowerCast(sim *core.Simulation) {
 	if !cat.GiftOfTheWild.Cast(sim, &cat.Unit) {
 		panic("gotw cast failed")
 	}
-	// Purposely just using 'Cancel' here to avoid any caster melee attacks
-	// Basically mimicing a '/stopattack' macro on cast
-	cat.AutoAttacks.CancelAutoSwing(sim)
+	// With /stopattack: no caster melee swings, and the held cat swing goes
+	// out on returning to Cat Form.
+	// Without it: the pending cat swing lands in caster form (weapon + caster
+	// stats, keeping the cat timer). Shifts keep the swing timer, so returning
+	// to Cat Form carries the weapon's timer unless idolweaving resets it.
+	if cat.FlowerWeaveStopAttack {
+		cat.AutoAttacks.CancelAutoSwing(sim)
+	}
+}
+
+// Delay a Warmane idol swap adds on top of the shift GCD it rides.
+const idolWeaveSwapDelay = 200 * time.Millisecond
+
+// idolWeave swaps idols alongside the shift back into Cat Form, resetting the
+// swing timer. Like a mid-GCD relic swap, it costs the swap delay on the GCD.
+func (cat *FeralDruid) idolWeave(sim *core.Simulation) {
+	cat.AutoAttacks.StopMeleeUntil(sim, sim.CurrentTime, false)
+	if !cat.GCD.IsReady(sim) {
+		cat.SetGCDTimer(sim, cat.NextGCDAt()+idolWeaveSwapDelay)
+	}
+	if sim.Log != nil {
+		cat.Log(sim, "Idol weave: swing timer reset")
+	}
 }
 
 func (cat *FeralDruid) canBite(sim *core.Simulation) bool {
@@ -287,9 +308,10 @@ func (cat *FeralDruid) preRotationCleanup(sim *core.Simulation) bool {
 	// the input delay is over.
 	if cat.readyToShift {
 		cat.shiftBearCat(sim, false)
-		// Reset swing timer from snek (or idol/weapon swap) when going into cat
-		if cat.InForm(druid.Cat) && cat.Rotation.SnekWeave {
-			cat.AutoAttacks.StopMeleeUntil(sim, sim.CurrentTime, false)
+		// Reset swing timer with an idol swap when going into cat, after
+		// either a bearweave or a flowerweave
+		if cat.InForm(druid.Cat) && cat.Rotation.IdolWeave {
+			cat.idolWeave(sim)
 		}
 		return false
 	}
@@ -605,14 +627,14 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) (bool, time.Duration) {
 			cat.Lacerate.Cast(sim, cat.CurrentTarget)
 			return false, 0
 		} else if shiftNow {
-			// If we are resetting our swing timer using Albino Snake or a
-			// duplicate weapon swap, then do an additional check here to
+			// If we are resetting our swing timer with an idol swap, then
+			// do an additional check here to
 			// see whether we can delay the shift until the next bear swing
 			// goes out in order to maximize the gains from the reset.
 			projectedDelay := nextSwing + 2*cat.latency - sim.CurrentTime
 			ripConflict := cat.ripRefreshPending && (ripDot.ExpiresAt() < sim.CurrentTime+projectedDelay+(1500*time.Millisecond))
 			nextCatSwing := sim.CurrentTime + cat.latency + time.Duration(float64(cat.AutoAttacks.MainhandSwingSpeed())/float64(2500*time.Millisecond))
-			canDelayShift := !ripConflict && cat.Rotation.SnekWeave && (curEnergy+10*projectedDelay.Seconds() <= furorCap) && (nextSwing < nextCatSwing)
+			canDelayShift := !ripConflict && cat.Rotation.IdolWeave && (curEnergy+10*projectedDelay.Seconds() <= furorCap) && (nextSwing < nextCatSwing)
 
 			if canDelayShift {
 				timeToNextAction = nextSwing - sim.CurrentTime
@@ -755,7 +777,7 @@ type FeralDruidRotation struct {
 	MaxFfDelay         time.Duration
 	RevitFreq          float64
 	LacerateTime       time.Duration
-	SnekWeave          bool
+	IdolWeave          bool
 	FlowerWeave        bool
 }
 
@@ -784,16 +806,12 @@ func (cat *FeralDruid) setupRotation(rotation *proto.FeralDruid_Rotation) {
 
 	rotation.BearWeaveType = cat.BearWeaveType
 
-	if cat.SnekWeaveActive {
-		rotation.SnekWeave = true
-	} else {
-		rotation.SnekWeave = false
-	}
-
-	if cat.FlowerWeaveActive {
-		rotation.FlowerWeave = true
-	} else {
-		rotation.FlowerWeave = false
+	// Weaves are enabled by either the Settings options or the APL action's
+	// own flags, so APL presets can carry a full weave setup.
+	rotation.IdolWeave = rotation.IdolWeave || cat.IdolWeaveActive
+	rotation.FlowerWeave = rotation.FlowerWeave || cat.FlowerWeaveActive
+	if rotation.FlowerWeaveNoStopAttack {
+		cat.FlowerWeaveStopAttack = false
 	}
 
 	cat.Rotation = FeralDruidRotation{
@@ -814,8 +832,7 @@ func (cat *FeralDruid) setupRotation(rotation *proto.FeralDruid_Rotation) {
 		RipLeeway:          time.Duration(float64(rotation.RipLeeway) * float64(time.Second)),
 		RevitFreq:          15.0 / (8 * float64(rotation.HotUptime)),
 		LacerateTime:       8.0 * time.Second,
-		//SnekWeave:          core.Ternary(rotation.BearWeaveType == proto.FeralDruid_Rotation_None, false, rotation.SnekWeave),
-		SnekWeave: rotation.SnekWeave,
+		IdolWeave:          rotation.IdolWeave,
 		//FlowerWeave: core.Ternary(rotation.RotationType == proto.FeralDruid_Rotation_Aoe, rotation.FlowerWeave, false),
 		FlowerWeave: rotation.FlowerWeave,
 	}

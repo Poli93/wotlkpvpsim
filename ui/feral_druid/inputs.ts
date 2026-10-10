@@ -58,10 +58,11 @@ export const BearWeaveType = InputHelpers.makeSpecOptionsEnumInput<Spec.SpecFera
 	extraCssClasses: ['within-raid-sim-hide'],
 })
 
-export const SnekWeaveActive = InputHelpers.makeSpecOptionsBooleanInput<Spec.SpecFeralDruid>({
-	fieldName: 'snekWeaveActive',
-	label: 'Enables Snakeweaving',
-	labelTooltip: 'Enables Snake/Idol/weapon weaving to reset swing-timer on top of the selected bearweave rotation.',
+export const IdolWeaveActive = InputHelpers.makeSpecOptionsBooleanInput<Spec.SpecFeralDruid>({
+	fieldName: 'idolWeaveActive',
+	label: 'Enables Idolweaving',
+	labelTooltip:
+		'Swaps idols when shifting back into Cat Form (after a bearweave or flowerweave) to reset the swing timer. Each swap adds a 200ms delay to the shift GCD, as on Warmane.',
 	extraCssClasses: ['within-raid-sim-hide'],
 })
 
@@ -69,6 +70,26 @@ export const FlowerWeaveActive = InputHelpers.makeSpecOptionsBooleanInput<Spec.S
 	fieldName: 'flowerWeaveActive',
 	label: 'Enables Flowerweaving',
 	labelTooltip: 'Enables Gift of the Wild weaving into the monocat rotation.',
+	extraCssClasses: ['within-raid-sim-hide'],
+})
+
+function IsFlowerweaving(player: Player<Spec.SpecFeralDruid>): boolean {
+	return player.getSpecOptions().flowerWeaveActive || player.getSimpleRotation().rotationType == AplType.Aoe;
+}
+
+export const FlowerWeaveStopAttack = InputHelpers.makeSpecOptionsBooleanInput<Spec.SpecFeralDruid>({
+	fieldName: 'flowerWeaveNoStopAttack',
+	label: 'Flowerweave /stopattack',
+	labelTooltip:
+		'Cast Gift of the Wild with /stopattack: no swing in caster form, and the held cat swing goes out as soon as you are back in Cat Form. Unchecked, the pending swing lands in caster form with your weapon, and its swing timer carries into Cat Form unless Idolweaving resets it.',
+	getValue: (player: Player<Spec.SpecFeralDruid>) => !player.getSpecOptions().flowerWeaveNoStopAttack,
+	setValue: (eventID: EventID, player: Player<Spec.SpecFeralDruid>, newValue: boolean) => {
+		const newOptions = player.getSpecOptions();
+		newOptions.flowerWeaveNoStopAttack = !newValue;
+		player.setSpecOptions(eventID, newOptions);
+	},
+	showWhen: IsFlowerweaving,
+	changeEmitter: (player: Player<Spec.SpecFeralDruid>) => TypedEvent.onAny([player.specOptionsChangeEmitter, player.rotationChangeEmitter]),
 	extraCssClasses: ['within-raid-sim-hide'],
 })
 

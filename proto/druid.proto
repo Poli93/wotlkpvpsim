@@ -186,7 +186,7 @@ message FeralDruid {
 	float min_roar_offset = 11;
 	BiteModeType bite_mode_type = 12;
 	float hot_uptime = 13;
-	bool snek_weave = 14;
+	bool idol_weave = 14;
 	bool flower_weave = 15;
 	int32 raid_targets = 16;
 	bool manual_params = 17;
@@ -194,6 +194,7 @@ message FeralDruid {
 	AplType rotation_type = 21;
 	bool pre_pop_berserk = 22;
 	bool pre_pop_ooc = 23;
+	bool flower_weave_no_stop_attack = 24;
   }
   Rotation rotation = 1;
 
@@ -203,11 +204,16 @@ message FeralDruid {
     bool assume_bleed_active = 4;
 	// Selects which hardcoded bearweave rotation variant to run (None / Mangle / Lacerate).
 	Rotation.BearweaveType bear_weave_type = 5;
-	bool snek_weave_active = 6;
+	// Idol swap on returning to Cat Form to reset the swing timer (replaces the
+	// old Albino Snake weave, which doesn't reset swings on Warmane).
+	bool idol_weave_active = 6;
 	bool flower_weave_active = 7;
 	// Number of targets to assume hit by Gift of the Wild when computing its
 	// Omen of Clarity proc chance. 0 falls back to the default (30 = 25man + pets).
 	int32 gift_of_the_wild_targets = 8;
+	// Flowerweave without /stopattack: keep auto-attacking in caster form.
+	// Negative so that unset keeps the default /stopattack behaviour.
+	bool flower_weave_no_stop_attack = 9;
   }
   Options options = 3;
 }

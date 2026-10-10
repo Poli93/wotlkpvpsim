@@ -29,8 +29,9 @@ type Druid struct {
 	BleedsActive             int
 	AssumeBleedActive        bool
 	BearWeaveType            proto.FeralDruid_Rotation_BearweaveType
-	SnekWeaveActive          bool
+	IdolWeaveActive          bool
 	FlowerWeaveActive        bool
+	FlowerWeaveStopAttack    bool
 	// Number of targets to assume hit by Gift of the Wild when computing its
 	// Omen of Clarity proc chance. Defaults to 30 (25-man raid + pets).
 	GiftOfTheWildTargets int32

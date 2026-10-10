@@ -43,6 +43,18 @@ export const APL_ROTATION_DEFAULT = PresetUtils.makePresetAPLRotation('APL Defau
 import LacerateweavingApl from './apls/lacerateweaving.apl.json';
 export const APL_ROTATION_LACERATEWEAVING = PresetUtils.makePresetAPLRotation('Lacerateweaving', LacerateweavingApl);
 
+import FlowerweaveIdolweaveApl from './apls/flowerweave_idolweave.apl.json';
+export const APL_ROTATION_FLOWERWEAVE_IDOLWEAVE = PresetUtils.makePresetAPLRotation('Flowerweave (no /stopattack) + Idolweave', FlowerweaveIdolweaveApl);
+
+import FlowerweaveStopattackApl from './apls/flowerweave_stopattack.apl.json';
+export const APL_ROTATION_FLOWERWEAVE_STOPATTACK = PresetUtils.makePresetAPLRotation('Flowerweave (/stopattack)', FlowerweaveStopattackApl);
+
+import FlowerweaveIdolweaveFullApl from './apls/flowerweave_idolweave_full.apl.json';
+export const APL_ROTATION_FLOWERWEAVE_IDOLWEAVE_FULL = PresetUtils.makePresetAPLRotation('Flowerweave Full APL (no /stopattack + idol swap)', FlowerweaveIdolweaveFullApl);
+
+import FlowerweaveStopattackFullApl from './apls/flowerweave_stopattack_full.apl.json';
+export const APL_ROTATION_FLOWERWEAVE_STOPATTACK_FULL = PresetUtils.makePresetAPLRotation('Flowerweave Full APL (/stopattack)', FlowerweaveStopattackFullApl);
+
 import CustomExampleApl from './apls/custom_apl_example.apl.json';
 export const APL_ROTATION_CUSTOM_EXAMPLE = PresetUtils.makePresetAPLRotation('Custom APL Example', CustomExampleApl);
 
@@ -65,7 +77,7 @@ export const DefaultRotation = FeralDruidRotation.create({
 	ripLeeway: 3.0,
 	maintainFaerieFire: true,
 	hotUptime: 0.0,
-	snekWeave: false,
+	idolWeave: false,
 	flowerWeave: false,
 	raidTargets: 30,
 	maxFfDelay: 0.1,
