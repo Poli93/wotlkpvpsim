@@ -62,7 +62,7 @@ export const IdolWeaveActive = InputHelpers.makeSpecOptionsBooleanInput<Spec.Spe
 	fieldName: 'idolWeaveActive',
 	label: 'Enables Idolweaving',
 	labelTooltip:
-		'Swaps idols when shifting back into Cat Form (after a bearweave or flowerweave) to reset the swing timer. Each swap adds a 200ms delay to the shift GCD, as on Warmane.',
+		'Swaps idols when shifting back into Cat Form (after a bearweave or flowerweave) to reset the swing timer. Each swap adds a 200ms delay to the shift GCD.',
 	extraCssClasses: ['within-raid-sim-hide'],
 })
 
