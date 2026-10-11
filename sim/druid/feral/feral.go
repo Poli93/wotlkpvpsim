@@ -52,10 +52,6 @@ func NewFeralDruid(character *core.Character, options *proto.Player) *FeralDruid
 	}
 	cat.maxRipTicks = cat.MaxRipTicks()
 
-	// Feral cat is an energy user with a 1.0s GCD, so an in-combat idol swap costs the 1.0s
-	// GCD floor rather than the default 1.5s.
-	cat.RelicSwapGCD = core.GCDMin
-
 	cat.EnableEnergyBar(100.0)
 
 	cat.EnableRageBar(core.RageBarOptions{RageMultiplier: 1, MHSwingSpeed: 2.5})
