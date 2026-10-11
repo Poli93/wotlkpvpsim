@@ -277,7 +277,7 @@ func (swap *ItemSwap) swapTo(sim *Simulation, targetSet int) {
 
 	// If GCD is ready then use the GCD, otherwise we assume it's being used along side a spell.
 	if character.GCD.IsReady(sim) {
-		newGCD := sim.CurrentTime + 1500*time.Millisecond
+		newGCD := sim.CurrentTime + character.SwapGCD
 		character.SetGCDTimer(sim, newGCD)
 	}
 
