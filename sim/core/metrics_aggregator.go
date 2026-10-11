@@ -164,6 +164,31 @@ type SpellMetrics struct {
 	TotalCastTime  time.Duration
 }
 
+// The outcome counters added to spellMetrics since prev.
+func (spellMetrics *SpellMetrics) outcomesSince(prev SpellMetrics) SpellMetrics {
+	return SpellMetrics{
+		Misses:  spellMetrics.Misses - prev.Misses,
+		Hits:    spellMetrics.Hits - prev.Hits,
+		Crits:   spellMetrics.Crits - prev.Crits,
+		Crushes: spellMetrics.Crushes - prev.Crushes,
+		Dodges:  spellMetrics.Dodges - prev.Dodges,
+		Glances: spellMetrics.Glances - prev.Glances,
+		Parries: spellMetrics.Parries - prev.Parries,
+		Blocks:  spellMetrics.Blocks - prev.Blocks,
+	}
+}
+
+func (spellMetrics *SpellMetrics) removeOutcomes(outcomes SpellMetrics) {
+	spellMetrics.Misses -= outcomes.Misses
+	spellMetrics.Hits -= outcomes.Hits
+	spellMetrics.Crits -= outcomes.Crits
+	spellMetrics.Crushes -= outcomes.Crushes
+	spellMetrics.Dodges -= outcomes.Dodges
+	spellMetrics.Glances -= outcomes.Glances
+	spellMetrics.Parries -= outcomes.Parries
+	spellMetrics.Blocks -= outcomes.Blocks
+}
+
 type TargetedActionMetrics struct {
 	UnitIndex int32
 

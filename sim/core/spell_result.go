@@ -3,6 +3,7 @@ package core
 import (
 	"fmt"
 	"math"
+	"time"
 
 	"github.com/wowsims/wotlk/sim/core/stats"
 )
@@ -19,6 +20,10 @@ type SpellResult struct {
 	ResistanceMultiplier float64 // Partial Resists / Armor multiplier
 	PreOutcomeDamage     float64 // Damage done by this cast before Outcome is applied
 
+	// Outcome metrics (hits/crits/misses/...) recorded while computing this result
+	// before the pull, so they can be withdrawn if its damage is dropped too.
+	prepullOutcomes SpellMetrics
+
 	inUse bool
 }
 
@@ -32,6 +37,7 @@ func (spell *Spell) NewResult(target *Unit) *SpellResult {
 	result.Damage = 0
 	result.Threat = 0
 	result.Outcome = OutcomeEmpty // for blocks
+	result.prepullOutcomes = SpellMetrics{}
 	result.inUse = true
 
 	return result
@@ -174,9 +180,41 @@ func (spell *Spell) CalcOutcome(sim *Simulation, target *Unit, outcomeApplier Ou
 	attackTable := spell.Unit.AttackTables[target.UnitIndex]
 	result := spell.NewResult(target)
 
-	outcomeApplier(sim, result, attackTable)
+	spell.applyOutcome(sim, result, attackTable, outcomeApplier)
 	result.Threat = spell.ThreatFromDamage(result.Outcome, result.Damage)
 	return result
+}
+
+// Before the pull, also remembers which outcome counters the applier
+// incremented, so dropPrepullResult can undo exactly those.
+func (spell *Spell) applyOutcome(sim *Simulation, result *SpellResult, attackTable *AttackTable, outcomeApplier OutcomeApplier) {
+	if sim.CurrentTime >= 0 {
+		outcomeApplier(sim, result, attackTable)
+		return
+	}
+	before := spell.SpellMetrics[result.Target.UnitIndex]
+	outcomeApplier(sim, result, attackTable)
+	result.prepullOutcomes = spell.SpellMetrics[result.Target.UnitIndex].outcomesSince(before)
+}
+
+// Damage dealt before the pull doesn't count (it's done to something other than
+// the boss, e.g. building combo points), so remove the cast and outcome counts
+// that came with it as well. Results still in flight at the pull (precasts) land
+// at t >= 0 and keep everything.
+func (spell *Spell) dropPrepullResult(isPeriodic bool, result *SpellResult) {
+	metrics := &spell.SpellMetrics[result.Target.UnitIndex]
+	metrics.removeOutcomes(result.prepullOutcomes)
+
+	// Every count before the pull is a prepull count, so any cast is one to drop.
+	// Secondary targets of an AoE cast have no cast recorded and are skipped.
+	if !isPeriodic && metrics.Casts > 0 {
+		metrics.TotalCastTime -= metrics.TotalCastTime / time.Duration(metrics.Casts)
+		metrics.Casts--
+		spell.casts--
+		if spell.Flags.Matches(SpellFlagAPL) {
+			spell.Unit.Metrics.agentCasts--
+		}
+	}
 }
 
 func (spell *Spell) calcDamageInternal(sim *Simulation, target *Unit, baseDamage float64, attackerMultiplier float64, isPeriodic bool, outcomeApplier OutcomeApplier) *SpellResult {
@@ -189,7 +227,7 @@ func (spell *Spell) calcDamageInternal(sim *Simulation, target *Unit, baseDamage
 		result.Damage *= attackerMultiplier
 		result.applyTargetModifiers(spell, attackTable, isPeriodic)
 		result.applyResistances(sim, spell, isPeriodic, attackTable)
-		outcomeApplier(sim, result, attackTable)
+		spell.applyOutcome(sim, result, attackTable, outcomeApplier)
 		spell.ApplyPostOutcomeDamageModifiers(sim, result)
 	} else {
 		result.Damage *= attackerMultiplier
@@ -198,7 +236,7 @@ func (spell *Spell) calcDamageInternal(sim *Simulation, target *Unit, baseDamage
 		afterResistances := result.Damage
 		result.applyTargetModifiers(spell, attackTable, isPeriodic)
 		afterTargetMods := result.Damage
-		outcomeApplier(sim, result, attackTable)
+		spell.applyOutcome(sim, result, attackTable, outcomeApplier)
 		afterOutcome := result.Damage
 		spell.ApplyPostOutcomeDamageModifiers(sim, result)
 		afterPostOutcome := result.Damage
@@ -239,6 +277,8 @@ func (spell *Spell) dealDamageInternal(sim *Simulation, isPeriodic bool, result 
 	if sim.CurrentTime >= 0 {
 		spell.SpellMetrics[result.Target.UnitIndex].TotalDamage += result.Damage
 		spell.SpellMetrics[result.Target.UnitIndex].TotalThreat += result.Threat
+	} else {
+		spell.dropPrepullResult(isPeriodic, result)
 	}
 
 	// Mark total damage done in raid so far for health based fights.
