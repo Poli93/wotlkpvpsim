@@ -118,8 +118,8 @@ func (swap *RelicSwap) SwapRelic(sim *Simulation) {
 
 // applyGCD models the in-combat cost of a relic swap:
 //   - When the GCD is ready (a fresh swap), it costs a full swap GCD. The swap GCD is
-//     Character.RelicSwapGCD (1.5s by default, haste-independent; 1.0s for energy users
-//     like rogues/ferals and DKs in Unholy Presence).
+//     Character.SwapGCD (1.5s, haste-independent, for everyone including cat form and
+//     Unholy Presence; 1.0s only for rogues).
 //   - When swapped while already mid-GCD, the swap rides the in-progress GCD and only adds
 //     the player's reaction time (Character.RelicSwapReactionTime, 0-300ms) on top.
 //
@@ -130,7 +130,7 @@ func (swap *RelicSwap) applyGCD(sim *Simulation) {
 	}
 
 	character := swap.character
-	swapGCD := character.RelicSwapGCD
+	swapGCD := character.SwapGCD
 	if swapGCD <= 0 {
 		swapGCD = GCDDefault
 	}
