@@ -48,10 +48,10 @@ type Character struct {
 
 	// Relic (idol/libram/totem/sigil) swap handler.
 	RelicSwap RelicSwap
-	// GCD imposed by an in-combat relic swap. Defaults to GCDDefault (1.5s, haste-independent);
-	// energy users (rogue, feral) lower it to GCDMin (1.0s) at init, and the DK toggles it
-	// with Unholy Presence.
-	RelicSwapGCD time.Duration
+	// GCD imposed by an in-combat weapon or relic swap on a free GCD. Defaults to GCDDefault
+	// (1.5s, haste-independent) for everyone, including cat form and Unholy Presence (Warmane);
+	// only rogues lower it to GCDMin (1.0s) at init.
+	SwapGCD time.Duration
 	// Player reaction time (0-300ms) added to a relic swap queued while already mid-GCD.
 	RelicSwapReactionTime time.Duration
 
@@ -197,7 +197,7 @@ func NewCharacter(party *Party, partyIndex int, player *proto.Player) Character 
 		character.enableItemSwap(player.ItemSwap, character.DefaultMeleeCritMultiplier(), character.DefaultMeleeCritMultiplier(), 0)
 	}
 
-	character.RelicSwapGCD = GCDDefault
+	character.SwapGCD = GCDDefault
 	character.RelicSwapReactionTime = min(300*time.Millisecond, max(0, time.Duration(player.SwapReactionTimeMs)*time.Millisecond))
 	if player.EnableRelicSwap && player.RelicSwap != nil {
 		character.enableRelicSwap(player.RelicSwap)
