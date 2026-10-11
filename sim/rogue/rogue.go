@@ -241,6 +241,8 @@ func NewRogue(character *core.Character, options *proto.Player) *Rogue {
 		maxEnergy += 10
 	}
 	rogue.EnableEnergyBar(maxEnergy)
+	// Rogues are the only class whose in-combat weapon swap costs the 1.0s GCD floor.
+	rogue.SwapGCD = core.GCDMin
 	rogue.ApplyEnergyTickMultiplier([]float64{0, 0.08, 0.16, 0.25}[rogue.Talents.Vitality])
 
 	rogue.EnableAutoAttacks(rogue, core.AutoAttackOptions{
