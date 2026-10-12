@@ -17,8 +17,9 @@ import (
 //   - the proc ICD is bound to the player, so it persists across re-sockets.
 //
 // Swapping back to the main meta on proc is always automatic (addon driven). Without a Meta Gem
-// Swap APL action, weaving is fully automatic: the fight starts with the weave gem socketed and
-// it goes back in whenever its ICD is ready. Once the APL uses that action, the APL owns the
+// Swap APL action, weaving is fully automatic: the weave gem is socketed just before the pull (no
+// earlier than its proc buff would still last into combat, see reset) and goes back in whenever
+// its ICD is ready. Once the APL uses that action, the APL owns the
 // swap-in: the fight starts with the main meta (a prepull swap pulls with the weave gem), and
 // the weave gem only goes in via the action, which lets players weave only in the opener,
 // during Bloodlust, in execute, etc.
@@ -55,6 +56,8 @@ type MetaGemWeave struct {
 type metaGemProc struct {
 	passiveAura *Aura
 	icd         *Cooldown
+	// How long the proc's buff lasts (0 for instant effects like mana or heals).
+	buffDuration time.Duration
 }
 
 type metaCritAlt struct {
@@ -204,13 +207,18 @@ func (mgw *MetaGemWeave) adjustCritMultiplier(critMultiplier float64) float64 {
 
 // RegisterMetaGemProc registers a proc meta's always-on trigger aura and ICD, so weaving can turn
 // the trigger on/off as the gem is socketed/removed and time its swaps around the ICD. Proc metas
-// must also call OnMetaGemProc from their proc handler.
-func (character *Character) RegisterMetaGemProc(gemID int32, passiveAura *Aura, icd *Cooldown) {
+// must also call OnMetaGemProc from their proc handler. procAura is the buff the proc grants, or
+// nil for an instant effect.
+func (character *Character) RegisterMetaGemProc(gemID int32, passiveAura *Aura, icd *Cooldown, procAura *Aura) {
 	mgw := &character.MetaGemWeave
 	if !mgw.enabled || (gemID != mgw.mainGem.ID && gemID != mgw.weaveGem.ID) {
 		return
 	}
-	mgw.procs[gemID] = &metaGemProc{passiveAura: passiveAura, icd: icd}
+	proc := &metaGemProc{passiveAura: passiveAura, icd: icd}
+	if procAura != nil {
+		proc.buffDuration = procAura.Duration
+	}
+	mgw.procs[gemID] = proc
 }
 
 // OnMetaGemProc schedules the swap back to the main meta (and, unless the APL controls weaving,
@@ -338,10 +346,28 @@ func (mgw *MetaGemWeave) reset(sim *Simulation) {
 		proc.passiveAura.Deactivate(sim)
 	}
 
-	// Automatic weaving pulls with the weave gem. An APL that owns weaving pulls with the main
-	// meta, unless it swaps the weave gem in during the prepull.
-	if !mgw.aplControlled {
-		// Pre-pull state, not an in-combat swap: no timeline marker.
-		mgw.setSocket(sim, true)
+	// An APL that owns weaving pulls with the main meta, unless it swaps the weave gem in during
+	// the prepull.
+	if mgw.aplControlled {
+		return
 	}
+
+	// Automatic weaving pulls with the weave gem, socketed only as close to the pull as its proc
+	// buff lasts: earlier prepull casts (buffs, Life Tap, ...) can't waste the proc, while a
+	// precast right before the pull can still proc it into combat. Instant effects (mana, heals)
+	// are socketed at the pull itself.
+	socketAt := -mgw.procs[mgw.weaveGem.ID].buffDuration
+	if socketAt <= sim.Environment.PrepullStartTime() {
+		// Nothing happens before then: start socketed (pre-pull state, no timeline marker).
+		mgw.setSocket(sim, true)
+		return
+	}
+	mgw.swapInAction = &PendingAction{
+		NextActionAt: socketAt,
+		Priority:     ActionPriorityPrePull,
+		OnAction: func(sim *Simulation) {
+			mgw.socket(sim, true)
+		},
+	}
+	sim.AddPendingAction(mgw.swapInAction)
 }
