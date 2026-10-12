@@ -1,6 +1,7 @@
 import { CharacterStats, StatMods } from './components/character_stats';
 import { ContentBlock } from './components/content_block';
 import { EmbeddedDetailedResults } from './components/detailed_results';
+import { SimHistory } from './components/detailed_results/sim_history';
 import { EncounterPickerConfig } from './components/encounter_picker';
 import * as Exporters from './components/exporters';
 import * as IconInputs from './components/icon_inputs';
@@ -40,6 +41,7 @@ import {
 } from './proto/common';
 import { IndividualSimSettings, SavedTalents } from './proto/ui';
 import { getMetaGemConditionDescription } from './proto_utils/gems';
+import { SimResult } from './proto_utils/sim_result';
 import { professionNames } from './proto_utils/names';
 import { Stats } from './proto_utils/stats';
 import {
@@ -184,6 +186,7 @@ export abstract class IndividualSimUI<SpecType extends Spec> extends SimUI {
 	readonly individualConfig: IndividualSimUIConfig<SpecType>;
 
 	private raidSimResultsManager: RaidSimResultsManager | null;
+	private simHistory: SimHistory | null = null;
 
 	prevEpIterations: number;
 	prevEpSimResult: StatWeightsResult | null;
@@ -432,11 +435,24 @@ export abstract class IndividualSimUI<SpecType extends Spec> extends SimUI {
 		`,
 		);
 
-		const _detailedResults = new EmbeddedDetailedResults(
+		const detailedResults = new EmbeddedDetailedResults(
 			this.rootElem.getElementsByClassName('detailed-results')[0] as HTMLElement,
 			this,
 			this.raidSimResultsManager!,
 		);
+
+		detailedResults.rootElem.querySelector('.sim-history-tab-tab')?.classList.remove('hide');
+		this.simHistory = new SimHistory(detailedResults.rootElem.querySelector('.sim-history') as HTMLElement, this);
+	}
+
+	async runSim(onProgress: (_?: any) => void): Promise<SimResult | null> {
+		// Snapshot before running, since settings can be changed while the sim is in progress.
+		const snapshot = this.simHistory?.takeSnapshot();
+		const result = await super.runSim(onProgress);
+		if (result && snapshot) {
+			this.simHistory!.addResult(snapshot, result);
+		}
+		return result;
 	}
 
 	private addTopbarComponents() {

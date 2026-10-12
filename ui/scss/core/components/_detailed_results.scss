@@ -3,6 +3,7 @@
 @import "./detailed_results/player_damage";
 @import "./detailed_results/resource_metrics";
 @import "./detailed_results/results_filter";
+@import "./detailed_results/sim_history";
 @import "./detailed_results/source_chart";
 @import "./detailed_results/timeline";
 @import "./detailed_results/topline_results";
@@ -53,7 +54,8 @@
 		}
 	}
 
-	&:not(.dr-no-results) {
+	&:not(.dr-no-results),
+	&:has(#historyTab.active) {
 		#noResultsTab {
 			display: none;
 		}

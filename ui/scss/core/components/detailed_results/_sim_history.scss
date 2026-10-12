@@ -1,0 +1,57 @@
+.sim-history-root {
+	padding-right: 10px;
+	overflow-x: auto;
+
+	.sim-history-header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin-bottom: map-get($spacers, 2);
+	}
+
+	.sim-history-count,
+	.sim-history-muted {
+		opacity: .6;
+	}
+
+	.sim-history-table {
+		width: 100%;
+
+		thead tr {
+			border-bottom: 2px solid white;
+		}
+
+		th {
+			padding: .25rem .5rem;
+			font-weight: normal;
+			white-space: nowrap;
+		}
+
+		tbody tr {
+			border-bottom: $border-default;
+
+			&:hover {
+				background-color: rgba(0, 0, 0, 0.5);
+			}
+		}
+
+		td {
+			padding: .5rem;
+			white-space: nowrap;
+		}
+
+		.sim-history-actions {
+			display: flex;
+		}
+
+		.sim-history-avg {
+			font-weight: bold;
+		}
+	}
+
+	.sim-history-empty {
+		text-align: center;
+		padding: calc(map-get($spacers, 3) * 2);
+		font-size: 1rem;
+	}
+}

@@ -125,6 +125,17 @@ const layoutHTML = `
 					aria-selected="false"
 				>Log</a>
 			</li>
+			<li class="nav-item dr-tab-tab sim-history-tab-tab hide" role="presentation">
+				<a
+					class="nav-link"
+					data-bs-toggle="tab"
+					data-bs-target="#historyTab"
+					type="button"
+					role="tab"
+					aria-controls="historyTab"
+					aria-selected="false"
+				>History</a>
+			</li>
 		</ul>
 	</div>
 	<div class="tab-content">
@@ -197,6 +208,10 @@ const layoutHTML = `
 			<div class="dr-row">
 				<div class="log">
 				</div>
+			</div>
+		</div>
+		<div id="historyTab" class="tab-pane dr-tab-content history-content fade">
+			<div class="sim-history">
 			</div>
 		</div>
 	</div>

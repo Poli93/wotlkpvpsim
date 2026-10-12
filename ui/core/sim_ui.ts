@@ -9,6 +9,7 @@ import { SocialLinks } from './components/social_links.jsx';
 import { LaunchStatus } from './launched_sims.js';
 import { Spec } from './proto/common.js';
 import { ActionId } from './proto_utils/action_id.js';
+import { SimResult } from './proto_utils/sim_result.js';
 import { Sim, SimError } from './sim.js';
 import { EventID, TypedEvent } from './typed_event.js';
 
@@ -260,13 +261,15 @@ export abstract class SimUI extends Component {
 		return this.rootElem.classList.contains('individual-sim-ui');
 	}
 
-	async runSim(onProgress: (_?: any) => void) {
+	// Returns the result, or null if the sim failed.
+	async runSim(onProgress: (_?: any) => void): Promise<SimResult | null> {
 		this.resultsViewer.setPending();
 		try {
-			await this.sim.runRaidSim(TypedEvent.nextEventID(), onProgress);
+			return await this.sim.runRaidSim(TypedEvent.nextEventID(), onProgress);
 		} catch (e) {
 			this.resultsViewer.hideAll();
 			this.handleCrash(e);
+			return null;
 		}
 	}
 

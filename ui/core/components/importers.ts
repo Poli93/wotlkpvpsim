@@ -170,14 +170,7 @@ export class IndividualLinkImporter {
 
 		// Remove leading '#'
 		hash = hash.substring(1);
-		const binary = atob(hash);
-		const bytes = new Uint8Array(binary.length);
-		for (let i = 0; i < bytes.length; i++) {
-			bytes[i] = binary.charCodeAt(i);
-		}
-
-		const settingsBytes = pako.inflate(bytes);
-		const settings = IndividualSimSettings.fromBinary(settingsBytes);
+		const settings = IndividualLinkImporter.decodeSettings(hash);
 
 		let exportCategories = IndividualLinkImporter.DEFAULT_CATEGORIES;
 		const urlParams = new URLSearchParams(window.location.search);
@@ -193,6 +186,18 @@ export class IndividualLinkImporter {
 			settings: settings,
 			categories: exportCategories,
 		};
+	}
+
+	// Inverse of IndividualLinkExporter.encodeSettings.
+	static decodeSettings(encoded: string): IndividualSimSettings {
+		const binary = atob(encoded);
+		const bytes = new Uint8Array(binary.length);
+		for (let i = 0; i < bytes.length; i++) {
+			bytes[i] = binary.charCodeAt(i);
+		}
+
+		const settingsBytes = pako.inflate(bytes);
+		return IndividualSimSettings.fromBinary(settingsBytes);
 	}
 }
 
