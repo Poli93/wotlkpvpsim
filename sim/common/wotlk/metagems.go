@@ -62,7 +62,7 @@ func init() {
 				character.OnMetaGemProc(sim, 41385)
 			},
 		})
-		character.RegisterMetaGemProc(41385, triggerAura, triggerAura.Icd)
+		character.RegisterMetaGemProc(41385, triggerAura, triggerAura.Icd, nil)
 	})
 
 	core.NewItemEffect(41389, func(agent core.Agent) {
@@ -97,7 +97,7 @@ func init() {
 			},
 		})
 		procAura.Icd = triggerAura.Icd
-		character.RegisterMetaGemProc(41400, triggerAura, triggerAura.Icd)
+		character.RegisterMetaGemProc(41400, triggerAura, triggerAura.Icd, procAura)
 	})
 
 	core.NewItemEffect(41401, func(agent core.Agent) {
@@ -115,7 +115,7 @@ func init() {
 			},
 			ProcMask: ^core.ProcMaskProc & ^core.ProcMaskWeaponProc,
 		})
-		character.RegisterMetaGemProc(41401, triggerAura, triggerAura.Icd)
+		character.RegisterMetaGemProc(41401, triggerAura, triggerAura.Icd, nil)
 	})
 
 	// These are handled in character.go, but create empty effects so they are included in tests.

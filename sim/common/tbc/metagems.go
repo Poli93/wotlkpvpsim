@@ -37,7 +37,7 @@ func init() {
 				character.OnMetaGemProc(sim, 25893)
 			},
 		})
-		character.RegisterMetaGemProc(25893, triggerAura, &icd)
+		character.RegisterMetaGemProc(25893, triggerAura, &icd, procAura)
 	})
 
 	core.NewItemEffect(25899, func(agent core.Agent) {
@@ -67,7 +67,7 @@ func init() {
 				character.OnMetaGemProc(sim, 25901)
 			},
 		})
-		character.RegisterMetaGemProc(25901, triggerAura, &icd)
+		character.RegisterMetaGemProc(25901, triggerAura, &icd, nil)
 	})
 
 	core.NewItemEffect(32410, func(agent core.Agent) {
@@ -104,7 +104,7 @@ func init() {
 				}
 			},
 		})
-		character.RegisterMetaGemProc(32410, triggerAura, &icd)
+		character.RegisterMetaGemProc(32410, triggerAura, &icd, procAura)
 	})
 
 	// Eternal Earthstorm
