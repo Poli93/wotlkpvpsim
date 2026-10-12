@@ -254,6 +254,48 @@ func (action *APLActionRelicSwap) String() string {
 	return fmt.Sprintf("Relic Swap(%s)", action.swapSet)
 }
 
+type APLActionMetaGemSwap struct {
+	defaultAPLActionImpl
+	character *Character
+	target    proto.APLActionMetaGemSwap_Target
+}
+
+func (rot *APLRotation) newActionMetaGemSwap(config *proto.APLActionMetaGemSwap) APLActionImpl {
+	if config.Target == proto.APLActionMetaGemSwap_Unknown {
+		rot.ValidationWarning("Unknown meta gem swap target")
+		return nil
+	}
+
+	character := rot.unit.Env.Raid.GetPlayerFromUnit(rot.unit).GetCharacter()
+	if !character.MetaGemWeave.IsEnabled() {
+		rot.ValidationWarning("Meta gem weaving is not enabled in Settings.")
+		return nil
+	}
+
+	// The APL now decides when to weave (and whether to pull with the weave gem, via a prepull
+	// swap); the swap back on proc stays automatic.
+	character.MetaGemWeave.aplControlled = true
+
+	return &APLActionMetaGemSwap{
+		character: character,
+		target:    config.Target,
+	}
+}
+func (action *APLActionMetaGemSwap) IsReady(sim *Simulation) bool {
+	mgw := &action.character.MetaGemWeave
+	if action.target == proto.APLActionMetaGemSwap_Main {
+		return mgw.IsWeaveSocketed()
+	}
+	// Socketing the weave gem while its ICD is still running would only lose the main meta.
+	return !mgw.IsWeaveSocketed() && mgw.WeaveReady(sim)
+}
+func (action *APLActionMetaGemSwap) Execute(sim *Simulation) {
+	action.character.MetaGemWeave.socket(sim, action.target == proto.APLActionMetaGemSwap_Weave)
+}
+func (action *APLActionMetaGemSwap) String() string {
+	return fmt.Sprintf("Meta Gem Swap(%s)", action.target)
+}
+
 type APLActionCustomRotation struct {
 	defaultAPLActionImpl
 	unit  *Unit

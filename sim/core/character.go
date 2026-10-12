@@ -48,6 +48,8 @@ type Character struct {
 
 	// Relic (idol/libram/totem/sigil) swap handler.
 	RelicSwap RelicSwap
+	// Meta gem weaving handler (helm meta <-> proc meta re-sockets).
+	MetaGemWeave MetaGemWeave
 	// GCD imposed by an in-combat weapon or relic swap on a free GCD. Defaults to GCDDefault
 	// (1.5s, haste-independent) for everyone, including cat form and Unholy Presence (Warmane);
 	// only rogues lower it to GCDMin (1.0s) at init.
@@ -192,6 +194,9 @@ func NewCharacter(party *Party, partyIndex int, player *proto.Player) Character 
 	}
 	character.PseudoStats.InFrontOfTarget = player.InFrontOfTarget
 	character.PseudoStats.PvpMode = player.PvpMode
+
+	// Must come before any crit multiplier is computed (see calculateCritMultiplier).
+	character.enableMetaGemWeave(player.MetaGemWeave)
 
 	if player.EnableItemSwap && player.ItemSwap != nil {
 		character.enableItemSwap(player.ItemSwap, character.DefaultMeleeCritMultiplier(), character.DefaultMeleeCritMultiplier(), 0)
@@ -405,6 +410,14 @@ func (character *Character) applyItemEffects(agent Agent) {
 			applyEnchantEffect(agent)
 		}
 	}
+
+	// Register the woven-in meta gem's effect so its proc exists to be toggled by re-sockets.
+	if character.MetaGemWeave.IsEnabled() {
+		if applyGemEffect, ok := itemEffects[character.MetaGemWeave.weaveGem.ID]; ok {
+			applyGemEffect(agent)
+		}
+		character.MetaGemWeave.finalizeSetup()
+	}
 }
 
 func (character *Character) AddPet(pet PetAgent) {
@@ -425,6 +438,9 @@ func (character *Character) GetBaseStats() stats.Stats {
 // https://github.com/TheGroxEmpire/TBC_DPS_Warrior_Sim/issues/30
 // TODO "primaryModifiers" could be modelled as a PseudoStat, since they're unit-specific. "secondaryModifiers" apply to a specific set of spells.
 func (character *Character) calculateCritMultiplier(normalCritDamage float64, primaryModifiers float64, secondaryModifiers float64) float64 {
+	if character.MetaGemWeave.involvesCritMeta(isCritDamageMeta) {
+		return character.weavedCritMultiplier(normalCritDamage, primaryModifiers, secondaryModifiers, false)
+	}
 	if character.HasMetaGemEquipped(34220) ||
 		character.HasMetaGemEquipped(32409) ||
 		character.HasMetaGemEquipped(41285) ||
@@ -434,10 +450,23 @@ func (character *Character) calculateCritMultiplier(normalCritDamage float64, pr
 	return 1.0 + (normalCritDamage*primaryModifiers-1.0)*(1.0+secondaryModifiers)
 }
 func (character *Character) calculateHealingCritMultiplier(normalCritDamage float64, primaryModifiers float64, secondaryModifiers float64) float64 {
+	if character.MetaGemWeave.involvesCritMeta(isCritHealingMeta) {
+		return character.weavedCritMultiplier(normalCritDamage, primaryModifiers, secondaryModifiers, true)
+	}
 	if character.HasMetaGemEquipped(41376) {
 		primaryModifiers *= 1.03
 	}
 	return 1.0 + (normalCritDamage*primaryModifiers-1.0)*(1.0+secondaryModifiers)
+}
+
+// With meta gem weaving the crit meta comes and goes mid-fight: return the multiplier with the
+// meta, and remember its value without it for the crits that land while it isn't socketed.
+func (character *Character) weavedCritMultiplier(normalCritDamage float64, primaryModifiers float64, secondaryModifiers float64, healing bool) float64 {
+	off := 1.0 + (normalCritDamage*primaryModifiers-1.0)*(1.0+secondaryModifiers)
+	primaryModifiers *= 1.03
+	on := 1.0 + (normalCritDamage*primaryModifiers-1.0)*(1.0+secondaryModifiers)
+	character.MetaGemWeave.recordCritAlt(on, off, healing)
+	return on
 }
 func (character *Character) SpellCritMultiplier(primaryModifiers float64, secondaryModifiers float64) float64 {
 	return character.calculateCritMultiplier(1.5, primaryModifiers, secondaryModifiers)
@@ -486,6 +515,7 @@ func (character *Character) initialize(agent Agent) {
 	character.majorCooldownManager.initialize(character)
 	character.ItemSwap.initialize(character)
 	character.RelicSwap.initialize(character)
+	character.MetaGemWeave.initialize(character)
 
 	character.gcdAction = &PendingAction{
 		Priority: ActionPriorityGCD,
@@ -566,6 +596,7 @@ func (character *Character) reset(sim *Simulation, agent Agent) {
 	character.majorCooldownManager.reset(sim)
 	character.ItemSwap.reset(sim)
 	character.RelicSwap.reset(sim)
+	character.MetaGemWeave.reset(sim)
 	character.CurrentTarget = character.defaultTarget
 
 	agent.Reset(sim)

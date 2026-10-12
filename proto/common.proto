@@ -911,6 +911,19 @@ message ItemSwap {
 	ItemSpec ranged_item2 = 6;
 }
 
+// Meta gem weaving (see Player.meta_gem_weave). Socketing destroys the old gem, costs no GCD
+// and doesn't reset the swing timer; a proc's buff survives the gem being removed and the
+// proc ICD is bound to the player, so it persists across re-sockets. Weaving is automatic
+// unless the APL uses APLActionMetaGemSwap, which then decides when the weave gem goes in.
+message MetaGemWeave {
+	bool enabled = 1;
+	// The proc meta gem that gets woven in (e.g. 41400 Thundering Skyflare Diamond).
+	int32 gem_id = 2;
+	// Delay before each swap (ICD ready -> weave gem in, proc -> main meta back). 0 models
+	// addon-automated weaving; manual weavers can add their reaction time.
+	int32 reaction_time_ms = 3;
+}
+
 // Swap set for the relic slot (idol / libram / totem / sigil). This is a separate
 // subsystem from ItemSwap (weapons): it occupies only the ranged/relic slot and uses a
 // different in-combat GCD model (see Player.swap_reaction_time_ms).

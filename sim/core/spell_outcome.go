@@ -33,9 +33,9 @@ func (dot *Dot) OutcomeTickCounted(_ *Simulation, result *SpellResult, _ *Attack
 func (dot *Dot) OutcomeTickPhysicalCrit(sim *Simulation, result *SpellResult, attackTable *AttackTable) {
 	if dot.Spell.PhysicalCritCheck(sim, attackTable) {
 		result.Outcome = OutcomeCrit
-		// result.Damage *= dot.Spell.CritMultiplier
+		// result.Damage *= dot.Spell.EffectiveCritMultiplier()
 		resilCritMultiplier := 1 - result.Target.stats[stats.Resilience]/ResilienceRatingPerCritDamageReductionPercent/100
-		result.Damage *= dot.Spell.CritMultiplier * resilCritMultiplier
+		result.Damage *= dot.Spell.EffectiveCritMultiplier() * resilCritMultiplier
 	} else {
 		result.Outcome = OutcomeHit
 	}
@@ -47,9 +47,9 @@ func (dot *Dot) OutcomeSnapshotCrit(sim *Simulation, result *SpellResult, _ *Att
 	}
 	if sim.RandomFloat("Snapshot Crit Roll") < dot.SnapshotCritChance {
 		result.Outcome = OutcomeCrit
-		// result.Damage *= dot.Spell.CritMultiplier
+		// result.Damage *= dot.Spell.EffectiveCritMultiplier()
 		resilCritMultiplier := 1 - result.Target.stats[stats.Resilience]/ResilienceRatingPerCritDamageReductionPercent/100
-		result.Damage *= dot.Spell.CritMultiplier * resilCritMultiplier
+		result.Damage *= dot.Spell.EffectiveCritMultiplier() * resilCritMultiplier
 		dot.Spell.SpellMetrics[result.Target.UnitIndex].Crits++
 	} else {
 		result.Outcome = OutcomeHit
@@ -64,9 +64,9 @@ func (dot *Dot) OutcomeMagicHitAndSnapshotCrit(sim *Simulation, result *SpellRes
 	if dot.Spell.MagicHitCheck(sim, attackTable) {
 		if sim.RandomFloat("Snapshot Crit Roll") < dot.SnapshotCritChance {
 			result.Outcome = OutcomeCrit
-			// result.Damage *= dot.Spell.CritMultiplier
+			// result.Damage *= dot.Spell.EffectiveCritMultiplier()
 			resilCritMultiplier := 1 - result.Target.stats[stats.Resilience]/ResilienceRatingPerCritDamageReductionPercent/100
-			result.Damage *= dot.Spell.CritMultiplier * resilCritMultiplier
+			result.Damage *= dot.Spell.EffectiveCritMultiplier() * resilCritMultiplier
 			dot.Spell.SpellMetrics[result.Target.UnitIndex].Crits++
 		} else {
 			result.Outcome = OutcomeHit
@@ -86,9 +86,9 @@ func (spell *Spell) OutcomeMagicHitAndCrit(sim *Simulation, result *SpellResult,
 	if spell.MagicHitCheck(sim, attackTable) {
 		if spell.MagicCritCheck(sim, result.Target) {
 			result.Outcome = OutcomeCrit
-			// result.Damage *= spell.CritMultiplier
+			// result.Damage *= spell.EffectiveCritMultiplier()
 			resilCritMultiplier := 1 - result.Target.stats[stats.Resilience]/ResilienceRatingPerCritDamageReductionPercent/100
-			result.Damage *= spell.CritMultiplier * resilCritMultiplier
+			result.Damage *= spell.EffectiveCritMultiplier() * resilCritMultiplier
 			spell.SpellMetrics[result.Target.UnitIndex].Crits++
 		} else {
 			result.Outcome = OutcomeHit
@@ -107,9 +107,9 @@ func (spell *Spell) OutcomeMagicCrit(sim *Simulation, result *SpellResult, _ *At
 	}
 	if spell.MagicCritCheck(sim, result.Target) {
 		result.Outcome = OutcomeCrit
-		// result.Damage *= spell.CritMultiplier
+		// result.Damage *= spell.EffectiveCritMultiplier()
 		resilCritMultiplier := 1 - result.Target.stats[stats.Resilience]/ResilienceRatingPerCritDamageReductionPercent/100
-		result.Damage *= spell.CritMultiplier * resilCritMultiplier
+		result.Damage *= spell.EffectiveCritMultiplier() * resilCritMultiplier
 		spell.SpellMetrics[result.Target.UnitIndex].Crits++
 	} else {
 		result.Outcome = OutcomeHit
@@ -128,7 +128,7 @@ func (spell *Spell) OutcomeHealingCrit(sim *Simulation, result *SpellResult, _ *
 	}
 	if spell.HealingCritCheck(sim) {
 		result.Outcome = OutcomeCrit
-		result.Damage *= spell.CritMultiplier
+		result.Damage *= spell.EffectiveCritMultiplier()
 		spell.SpellMetrics[result.Target.UnitIndex].Crits++
 	} else {
 		result.Outcome = OutcomeHit
@@ -489,9 +489,9 @@ func (result *SpellResult) applyAttackTableCrit(spell *Spell, attackTable *Attac
 	if roll < *chance {
 		result.Outcome = OutcomeCrit
 		spell.SpellMetrics[result.Target.UnitIndex].Crits++
-		// result.Damage *= spell.CritMultiplier
+		// result.Damage *= spell.EffectiveCritMultiplier()
 		resilCritMultiplier := 1 - result.Target.stats[stats.Resilience]/ResilienceRatingPerCritDamageReductionPercent/100
-		result.Damage *= spell.CritMultiplier * resilCritMultiplier
+		result.Damage *= spell.EffectiveCritMultiplier() * resilCritMultiplier
 		return true
 	}
 	return false
@@ -504,9 +504,9 @@ func (result *SpellResult) applyAttackTableCritSeparateRoll(sim *Simulation, spe
 	if spell.PhysicalCritCheck(sim, attackTable) {
 		result.Outcome = OutcomeCrit
 		spell.SpellMetrics[result.Target.UnitIndex].Crits++
-		// result.Damage *= spell.CritMultiplier
+		// result.Damage *= spell.EffectiveCritMultiplier()
 		resilCritMultiplier := 1 - result.Target.stats[stats.Resilience]/ResilienceRatingPerCritDamageReductionPercent/100
-		result.Damage *= spell.CritMultiplier * resilCritMultiplier
+		result.Damage *= spell.EffectiveCritMultiplier() * resilCritMultiplier
 		return true
 	}
 	return false
@@ -517,9 +517,9 @@ func (result *SpellResult) applyAttackTableCritSeparateRollSnapshot(sim *Simulat
 	}
 	if sim.RandomFloat("Physical Crit Roll") < dot.SnapshotCritChance {
 		result.Outcome = OutcomeCrit
-		// result.Damage *= dot.Spell.CritMultiplier
+		// result.Damage *= dot.Spell.EffectiveCritMultiplier()
 		resilCritMultiplier := 1 - result.Target.stats[stats.Resilience]/ResilienceRatingPerCritDamageReductionPercent/100
-		result.Damage *= dot.Spell.CritMultiplier * resilCritMultiplier
+		result.Damage *= dot.Spell.EffectiveCritMultiplier() * resilCritMultiplier
 		dot.Spell.SpellMetrics[result.Target.UnitIndex].Crits++
 		return true
 	}
@@ -647,7 +647,7 @@ func (spell *Spell) OutcomeExpectedMagicCrit(_ *Simulation, result *SpellResult,
 	averageMultiplier := 1.0
 	// averageMultiplier += spell.SpellCritChance(result.Target) * (spell.CritMultiplier - 1)
 	resilCritMultiplier := 1 - result.Target.stats[stats.Resilience]/ResilienceRatingPerCritDamageReductionPercent/100
-	averageMultiplier += spell.SpellCritChance(result.Target) * (spell.CritMultiplier*resilCritMultiplier - 1)
+	averageMultiplier += spell.SpellCritChance(result.Target) * (spell.EffectiveCritMultiplier()*resilCritMultiplier - 1)
 
 	result.Damage *= averageMultiplier
 }
@@ -661,7 +661,7 @@ func (spell *Spell) OutcomeExpectedMagicHitAndCrit(_ *Simulation, result *SpellR
 	averageMultiplier -= spell.SpellChanceToMiss(attackTable)
 	// averageMultiplier += averageMultiplier * spell.SpellCritChance(result.Target) * (spell.CritMultiplier - 1)
 	resilCritMultiplier := 1 - result.Target.stats[stats.Resilience]/ResilienceRatingPerCritDamageReductionPercent/100
-	averageMultiplier += averageMultiplier * spell.SpellCritChance(result.Target) * (spell.CritMultiplier*resilCritMultiplier - 1)
+	averageMultiplier += averageMultiplier * spell.SpellCritChance(result.Target) * (spell.EffectiveCritMultiplier()*resilCritMultiplier - 1)
 
 	result.Damage *= averageMultiplier
 }
@@ -674,7 +674,7 @@ func (dot *Dot) OutcomeExpectedMagicSnapshotCrit(_ *Simulation, result *SpellRes
 	averageMultiplier := 1.0
 	// averageMultiplier += dot.SnapshotCritChance * (dot.Spell.CritMultiplier - 1)
 	resilCritMultiplier := 1 - result.Target.stats[stats.Resilience]/ResilienceRatingPerCritDamageReductionPercent/100
-	averageMultiplier += dot.SnapshotCritChance * (dot.Spell.CritMultiplier*resilCritMultiplier - 1)
+	averageMultiplier += dot.SnapshotCritChance * (dot.Spell.EffectiveCritMultiplier()*resilCritMultiplier - 1)
 
 	result.Damage *= averageMultiplier
 }

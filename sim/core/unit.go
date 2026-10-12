@@ -175,6 +175,9 @@ type Unit struct {
 
 	// The currently-channeled DOT spell, otherwise nil.
 	ChanneledDot *Dot
+
+	// Set only for players with meta gem weaving enabled (see Spell.EffectiveCritMultiplier).
+	metaGemWeave *MetaGemWeave
 }
 
 // Units can be disabled for several reasons:

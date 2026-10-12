@@ -183,6 +183,8 @@ func (rot *APLRotation) newAPLActionImpl(config *proto.APLAction) APLActionImpl 
 		return rot.newActionItemSwap(config.GetItemSwap())
 	case *proto.APLAction_RelicSwap:
 		return rot.newActionRelicSwap(config.GetRelicSwap())
+	case *proto.APLAction_MetaGemSwap:
+		return rot.newActionMetaGemSwap(config.GetMetaGemSwap())
 
 	// Movement
 	case *proto.APLAction_Move:

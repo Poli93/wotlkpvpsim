@@ -91,6 +91,8 @@ message APLAction {
         // Movement
         APLActionMove move = 27;
         APLActionMoveDuration move_duration = 28;
+
+        APLActionMetaGemSwap meta_gem_swap = 29;
     }
 }
 
@@ -310,6 +312,21 @@ message APLActionRelicSwap {
 
     // The relic set to swap to.
     SwapSet swap_set = 1;
+}
+
+// Re-sockets the helm's meta gem (see Player.meta_gem_weave). Off the GCD and without a
+// swing reset. Once an APL uses this action it owns the swap-in: the fight starts with the
+// main meta (a prepull Weave swap pulls with the weave meta), and the weave meta is only
+// socketed by this action, once its proc ICD (+ reaction time) is ready. The swap back to the
+// main meta on proc stays automatic.
+message APLActionMetaGemSwap {
+    enum Target {
+        Unknown = 0;
+        Main = 1;
+        Weave = 2;
+    }
+
+    Target target = 1;
 }
 
 message APLActionCatOptimalRotationAction {

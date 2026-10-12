@@ -37,6 +37,12 @@ message Player {
 	// while already mid-GCD. A fresh relic swap instead costs a full swap GCD.
 	int32 swap_reaction_time_ms = 51;
 
+	// Meta gem weaving: the helm's meta gem (e.g. Relentless Earthsiege) is the main meta, and
+	// the weave gem (e.g. Thundering Skyflare) is socketed over it whenever its proc ICD is
+	// ready (or when the APL's Meta Gem Swap action says so), then the main meta is
+	// re-socketed as soon as it procs.
+	MetaGemWeave meta_gem_weave = 52;
+
 	IndividualBuffs buffs = 15;
 
 	oneof spec {

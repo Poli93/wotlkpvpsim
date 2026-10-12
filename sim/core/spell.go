@@ -317,6 +317,15 @@ func (unit *Unit) GetOrRegisterSpell(config SpellConfig) *Spell {
 	}
 }
 
+// EffectiveCritMultiplier is the crit multiplier to apply right now: CritMultiplier, minus a
+// crit-damage meta's bonus while meta gem weaving has it out of the helm.
+func (spell *Spell) EffectiveCritMultiplier() float64 {
+	if mgw := spell.Unit.metaGemWeave; mgw != nil {
+		return mgw.adjustCritMultiplier(spell.CritMultiplier)
+	}
+	return spell.CritMultiplier
+}
+
 func (spell *Spell) Dot(target *Unit) *Dot {
 	return spell.dots.Get(target)
 }

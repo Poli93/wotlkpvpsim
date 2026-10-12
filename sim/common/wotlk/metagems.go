@@ -50,7 +50,7 @@ func init() {
 			},
 		})
 
-		core.MakeProcTriggerAura(&character.Unit, core.ProcTrigger{
+		triggerAura := core.MakeProcTriggerAura(&character.Unit, core.ProcTrigger{
 			Name:       "Invigorating Earthsiege Diamond",
 			ProcMask:   core.ProcMaskMeleeOrRanged,
 			Callback:   core.CallbackOnSpellHitDealt | core.CallbackOnPeriodicDamageDealt | core.CallbackOnHealDealt | core.CallbackOnPeriodicHealDealt,
@@ -59,8 +59,10 @@ func init() {
 			ICD:        time.Second * 45,
 			Handler: func(sim *core.Simulation, _ *core.Spell, _ *core.SpellResult) {
 				healSpell.Cast(sim, &character.Unit)
+				character.OnMetaGemProc(sim, 41385)
 			},
 		})
+		character.RegisterMetaGemProc(41385, triggerAura, triggerAura.Icd)
 	})
 
 	core.NewItemEffect(41389, func(agent core.Agent) {
@@ -91,25 +93,29 @@ func init() {
 			ICD:        time.Second * 40,
 			Handler: func(sim *core.Simulation, _ *core.Spell, _ *core.SpellResult) {
 				procAura.Activate(sim)
+				character.OnMetaGemProc(sim, 41400)
 			},
 		})
 		procAura.Icd = triggerAura.Icd
+		character.RegisterMetaGemProc(41400, triggerAura, triggerAura.Icd)
 	})
 
 	core.NewItemEffect(41401, func(agent core.Agent) {
 		character := agent.GetCharacter()
 		manaMetrics := character.NewManaMetrics(core.ActionID{SpellID: 55382})
 
-		core.MakeProcTriggerAura(&character.Unit, core.ProcTrigger{
+		triggerAura := core.MakeProcTriggerAura(&character.Unit, core.ProcTrigger{
 			Name:       "Insightful Earthsiege Diamond",
 			Callback:   core.CallbackOnCastComplete,
 			ProcChance: 0.05,
 			ICD:        time.Second * 15,
 			Handler: func(sim *core.Simulation, _ *core.Spell, _ *core.SpellResult) {
 				character.AddMana(sim, 600, manaMetrics)
+				character.OnMetaGemProc(sim, 41401)
 			},
 			ProcMask: ^core.ProcMaskProc & ^core.ProcMaskWeaponProc,
 		})
+		character.RegisterMetaGemProc(41401, triggerAura, triggerAura.Icd)
 	})
 
 	// These are handled in character.go, but create empty effects so they are included in tests.

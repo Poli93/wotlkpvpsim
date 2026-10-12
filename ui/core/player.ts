@@ -9,11 +9,13 @@ import {
 	HealingModel,
 	IndividualBuffs,
 	ItemSlot,
+	MetaGemWeave,
 	Profession,
 	PseudoStat,
 	Race,
 	UnitReference,
 	SimDatabase,
+	SimGem,
 	Spec,
 	Stat,
 	UnitStats,
@@ -260,6 +262,7 @@ export class Player<SpecType extends Spec> {
 	private enableRelicSwap: boolean = false;
 	private relicSwapGear: RelicSwapGear = new RelicSwapGear({});
 	private swapReactionTime: number = 0;
+	private metaGemWeave: MetaGemWeave = MetaGemWeave.create();
 	private race: Race;
 	private profession1: Profession = 0;
 	private profession2: Profession = 0;
@@ -301,6 +304,7 @@ export class Player<SpecType extends Spec> {
 	readonly gearChangeEmitter = new TypedEvent<void>('PlayerGear');
 	readonly itemSwapChangeEmitter = new TypedEvent<void>('PlayerItemSwap');
 	readonly relicSwapChangeEmitter = new TypedEvent<void>('PlayerRelicSwap');
+	readonly metaGemWeaveChangeEmitter = new TypedEvent<void>('PlayerMetaGemWeave');
 	readonly professionChangeEmitter = new TypedEvent<void>('PlayerProfession');
 	readonly raceChangeEmitter = new TypedEvent<void>('PlayerRace');
 	readonly rotationChangeEmitter = new TypedEvent<void>('PlayerRotation');
@@ -353,6 +357,7 @@ export class Player<SpecType extends Spec> {
 			this.gearChangeEmitter,
 			this.itemSwapChangeEmitter,
 			this.relicSwapChangeEmitter,
+			this.metaGemWeaveChangeEmitter,
 			this.professionChangeEmitter,
 			this.raceChangeEmitter,
 			this.rotationChangeEmitter,
@@ -719,6 +724,20 @@ export class Player<SpecType extends Spec> {
 
 		this.relicSwapGear = newRelicSwapGear;
 		this.relicSwapChangeEmitter.emit(eventID);
+	}
+
+	getMetaGemWeave(): MetaGemWeave {
+		// Make a defensive copy
+		return MetaGemWeave.clone(this.metaGemWeave);
+	}
+
+	setMetaGemWeave(eventID: EventID, newMetaGemWeave: MetaGemWeave) {
+		if (MetaGemWeave.equals(this.metaGemWeave, newMetaGemWeave))
+			return;
+
+		// Make a defensive copy
+		this.metaGemWeave = MetaGemWeave.clone(newMetaGemWeave);
+		this.metaGemWeaveChangeEmitter.emit(eventID);
 	}
 
 	getSwapReactionTime(): number {
@@ -1480,9 +1499,15 @@ export class Player<SpecType extends Spec> {
 		const dbItemSwapGear = this.getItemSwapGear().toDatabase();
 		const dbItemSwapGear2 = this.getItemSwapGear2().toDatabase();
 		const dbRelicSwapGear = this.getRelicSwapGear().toDatabase();
+		const weaveGem = this.metaGemWeave.enabled ? this.sim.db.lookupGem(this.metaGemWeave.gemId) : null;
+		const dbMetaGemWeave = SimDatabase.create({
+			gems: weaveGem ? [SimGem.fromJson(Gem.toJson(weaveGem), { ignoreUnknownFields: true })] : [],
+		});
 		return Database.mergeSimDatabases(
-			Database.mergeSimDatabases(Database.mergeSimDatabases(dbGear, dbItemSwapGear), dbItemSwapGear2),
-			dbRelicSwapGear);
+			Database.mergeSimDatabases(
+				Database.mergeSimDatabases(Database.mergeSimDatabases(dbGear, dbItemSwapGear), dbItemSwapGear2),
+				dbRelicSwapGear),
+			dbMetaGemWeave);
 	}
 
 	toProto(forExport?: boolean, forSimming?: boolean, exportCategories?: Array<SimSettingCategories>): PlayerProto {
@@ -1513,6 +1538,7 @@ export class Player<SpecType extends Spec> {
 				})(),
 				enableRelicSwap: this.getEnableRelicSwap(),
 				relicSwap: this.getRelicSwapGear().toProto(),
+				metaGemWeave: this.getMetaGemWeave(),
 			});
 		}
 		if (exportCategory(SimSettingCategories.Talents)) {
@@ -1577,6 +1603,7 @@ export class Player<SpecType extends Spec> {
 				this.setItemSwapGear2(eventID, proto.itemSwap ? this.sim.db.lookupItemSwap2(proto.itemSwap) : new ItemSwapGear({}));
 				this.setEnableRelicSwap(eventID, proto.enableRelicSwap);
 				this.setRelicSwapGear(eventID, proto.relicSwap ? this.sim.db.lookupRelicSwap(proto.relicSwap) : new RelicSwapGear({}));
+				this.setMetaGemWeave(eventID, proto.metaGemWeave || MetaGemWeave.create());
 				this.setBonusStats(eventID, Stats.fromProto(proto.bonusStats || UnitStats.create()));
 				//this.setBulkEquipmentSpec(eventID, BulkEquipmentSpec.create()); // Do not persist the bulk equipment settings.
 			}
@@ -1633,6 +1660,7 @@ export class Player<SpecType extends Spec> {
 			this.setItemSwapGear2(eventID, new ItemSwapGear({}));
 			this.setEnableRelicSwap(eventID, false);
 			this.setRelicSwapGear(eventID, new RelicSwapGear({}));
+			this.setMetaGemWeave(eventID, MetaGemWeave.create());
 			this.setReactionTime(eventID, 200);
 			this.setSwapReactionTime(eventID, 200);
 			this.setInFrontOfTarget(eventID, isTankSpec(this.spec));

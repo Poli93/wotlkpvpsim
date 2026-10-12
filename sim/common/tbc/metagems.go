@@ -20,7 +20,9 @@ func init() {
 			Duration: time.Second * 35,
 		}
 
-		character.RegisterAura(core.Aura{
+		procAura.Icd = &icd
+
+		triggerAura := character.RegisterAura(core.Aura{
 			Label:    "Mystical Skyfire Diamond",
 			Duration: core.NeverExpires,
 			OnReset: func(aura *core.Aura, sim *core.Simulation) {
@@ -32,8 +34,10 @@ func init() {
 				}
 				icd.Use(sim)
 				procAura.Activate(sim)
+				character.OnMetaGemProc(sim, 25893)
 			},
 		})
+		character.RegisterMetaGemProc(25893, triggerAura, &icd)
 	})
 
 	core.NewItemEffect(25899, func(agent core.Agent) {
@@ -48,7 +52,7 @@ func init() {
 		}
 		manaMetrics := character.NewManaMetrics(core.ActionID{ItemID: 25901})
 
-		character.RegisterAura(core.Aura{
+		triggerAura := character.RegisterAura(core.Aura{
 			Label:    "Insightful Earthstorm Diamond",
 			Duration: core.NeverExpires,
 			OnReset: func(aura *core.Aura, sim *core.Simulation) {
@@ -60,8 +64,10 @@ func init() {
 				}
 				icd.Use(sim)
 				character.AddMana(sim, 300, manaMetrics)
+				character.OnMetaGemProc(sim, 25901)
 			},
 		})
+		character.RegisterMetaGemProc(25901, triggerAura, &icd)
 	})
 
 	core.NewItemEffect(32410, func(agent core.Agent) {
@@ -74,7 +80,9 @@ func init() {
 		}
 		ppmm := character.AutoAttacks.NewPPMManager(1.5, core.ProcMaskWhiteHit) // Mask 68, melee or ranged auto attacks.
 
-		character.RegisterAura(core.Aura{
+		procAura.Icd = &icd
+
+		triggerAura := character.RegisterAura(core.Aura{
 			Label:    "Thundering Skyfire Diamond",
 			Duration: core.NeverExpires,
 			OnReset: func(aura *core.Aura, sim *core.Simulation) {
@@ -92,9 +100,11 @@ func init() {
 				if ppmm.Proc(sim, spell.ProcMask, "Thundering Skyfire Diamond") {
 					icd.Use(sim)
 					procAura.Activate(sim)
+					character.OnMetaGemProc(sim, 32410)
 				}
 			},
 		})
+		character.RegisterMetaGemProc(32410, triggerAura, &icd)
 	})
 
 	// Eternal Earthstorm

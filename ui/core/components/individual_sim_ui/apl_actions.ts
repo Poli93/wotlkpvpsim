@@ -31,6 +31,8 @@ import {
 	APLActionItemSwap_SwapSet as ItemSwapSet,
 	APLActionRelicSwap,
 	APLActionRelicSwap_SwapSet as RelicSwapSet,
+	APLActionMetaGemSwap,
+	APLActionMetaGemSwap_Target as MetaGemSwapTarget,
 	APLActionMove,
 	APLActionMoveDuration,
 	APLActionCustomRotation,
@@ -287,6 +289,22 @@ function relicSwapSetFieldConfig(field: string): AplHelpers.APLPickerBuilderFiel
 			values: [
 				{ value: RelicSwapSet.Main, label: 'Main' },
 				{ value: RelicSwapSet.Swap1, label: 'Swapped' },
+			],
+		}),
+	};
+}
+
+function metaGemSwapTargetFieldConfig(field: string): AplHelpers.APLPickerBuilderFieldConfig<any, any> {
+	return {
+		field: field,
+		newValue: () => MetaGemSwapTarget.Weave,
+		factory: (parent, player, config) => new TextDropdownPicker(parent, player, {
+			...config,
+			defaultLabel: 'None',
+			equals: (a, b) => a == b,
+			values: [
+				{ value: MetaGemSwapTarget.Main, label: 'Main Meta' },
+				{ value: MetaGemSwapTarget.Weave, label: 'Swapped Meta' },
 			],
 		}),
 	};
@@ -684,6 +702,19 @@ const actionKindFactories: {[f in NonNullable<APLActionKind>]: ActionKindConfig<
 		newValue: () => APLActionRelicSwap.create(),
 		fields: [
 			relicSwapSetFieldConfig('swapSet'),
+		],
+	}),
+	['metaGemSwap']: inputBuilder({
+		label: 'Meta Gem Swap',
+		submenu: ['Misc'],
+		shortDescription: 'Swaps meta gem, using the swap set specified in Settings.',
+		fullDescription: `
+		<p>Using this action anywhere (prepull or priority list) disables the auto gem swap behaviour and hands the decision of when to weave to the APL.</p>
+		`,
+		includeIf: (player: Player<any>, isPrepull: boolean) => player.getMetaGemWeave().enabled,
+		newValue: () => APLActionMetaGemSwap.create(),
+		fields: [
+			metaGemSwapTargetFieldConfig('target'),
 		],
 	}),
 	['move']: inputBuilder({
