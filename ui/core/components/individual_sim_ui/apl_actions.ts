@@ -711,7 +711,6 @@ const actionKindFactories: {[f in NonNullable<APLActionKind>]: ActionKindConfig<
 		fullDescription: `
 		<p>Using this action anywhere (prepull or priority list) disables the auto gem swap behaviour and hands the decision of when to weave to the APL.</p>
 		`,
-		includeIf: (player: Player<any>, isPrepull: boolean) => player.getMetaGemWeave().enabled,
 		newValue: () => APLActionMetaGemSwap.create(),
 		fields: [
 			metaGemSwapTargetFieldConfig('target'),
