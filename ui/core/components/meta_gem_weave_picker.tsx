@@ -13,7 +13,6 @@ const WEAVE_GEMS: Array<{ name: string, value: number }> = [
 	{ name: 'Mystical Skyfire Diamond', value: 25893 },
 	{ name: 'Insightful Earthsiege Diamond', value: 41401 },
 	{ name: 'Insightful Earthstorm Diamond', value: 25901 },
-	{ name: 'Invigorating Earthsiege Diamond', value: 41385 },
 ];
 
 // Settings widget for meta gem weaving: the helm's meta gem is the main meta, and the chosen proc
