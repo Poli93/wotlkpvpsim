@@ -171,6 +171,10 @@ func (rot *APLRotation) newAPLValue(config *proto.APLValue) APLValue {
 		return rot.newValueSpellIsChanneling(config.GetSpellIsChanneling())
 	case *proto.APLValue_SpellChanneledTicks:
 		return rot.newValueSpellChanneledTicks(config.GetSpellChanneledTicks())
+	case *proto.APLValue_SpellCurrentCost:
+		return rot.newValueSpellCurrentCost(config.GetSpellCurrentCost())
+	case *proto.APLValue_SpellExpectedDamage:
+		return rot.newValueSpellExpectedDamage(config.GetSpellExpectedDamage())
 
 	// Auras
 	// disabled to avoid confusion by players (temp)
@@ -208,6 +212,8 @@ func (rot *APLRotation) newAPLValue(config *proto.APLValue) APLValue {
 	// Properties
 	case *proto.APLValue_ChannelClipDelay:
 		return rot.newValueChannelClipDelay(config.GetChannelClipDelay())
+	case *proto.APLValue_FrontOfTarget:
+		return rot.newValueFrontOfTarget(config.GetFrontOfTarget())
 
 	default:
 		return nil

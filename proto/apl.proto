@@ -96,7 +96,7 @@ message APLAction {
     }
 }
 
-// NextIndex: 68
+// NextIndex: 69
 message APLValue {
     oneof value {
         // Operators
@@ -159,6 +159,7 @@ message APLValue {
         APLValueSpellIsChanneling spell_is_channeling = 56;
         APLValueSpellChanneledTicks spell_channeled_ticks = 57;
         APLValueSpellCurrentCost spell_current_cost = 62;
+        APLValueSpellExpectedDamage spell_expected_damage = 68;
 
         // Aura values
 		APLValueAuraIsActive aura_is_active = 22;
@@ -546,6 +547,11 @@ message APLValueSpellChanneledTicks {
 }
 message APLValueSpellCurrentCost {
     ActionID spell_id = 1;
+}
+// Expected damage of casting the spell now: initial hit plus every DoT tick that fits before the fight ends.
+message APLValueSpellExpectedDamage {
+    ActionID spell_id = 1;
+    UnitReference target_unit = 2;
 }
 
 message APLValueAuraIsActive {

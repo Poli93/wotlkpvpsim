@@ -52,6 +52,7 @@ import {
 	APLValueSpellIsChanneling,
 	APLValueSpellChanneledTicks,
 	APLValueSpellCurrentCost,
+	APLValueSpellExpectedDamage,
 	APLValueChannelClipDelay,
 	APLValueFrontOfTarget,
 	APLValueUnitIsMoving,
@@ -783,6 +784,21 @@ const valueKindFactories: {[f in NonNullable<APLValueKind>]: ValueKindConfig<APL
 		shortDescription: 'Returns current resource cost of spell',
 		newValue: APLValueSpellCurrentCost.create,
 		fields: [
+			AplHelpers.actionIdFieldConfig('spellId', 'castable_spells', ''),
+		],
+	}),
+	'spellExpectedDamage': inputBuilder({
+		label: 'Expected Damage',
+		submenu: ['Spell'],
+		shortDescription: 'Expected damage of casting the spell right now: its initial hit plus every DoT tick that lands before the fight ends, at current stats (crit included as an average).',
+		fullDescription: `
+			<p>Divide by the spell's base cost to get damage per resource, e.g. cast Rake only while <code>Expected Damage(Rake) / 35 > Expected Damage(Shred) / 42</code>.</p>
+			<p>Prefer a constant base cost over <b>Current Cost</b> here: Current Cost drops to 0 on Clearcasting, which makes both sides infinite.</p>
+			<p>Only spells with an expected damage model are supported (currently Rake, Shred, and several Shadow Priest and Warlock spells).</p>
+		`,
+		newValue: APLValueSpellExpectedDamage.create,
+		fields: [
+			AplHelpers.unitFieldConfig('targetUnit', 'targets'),
 			AplHelpers.actionIdFieldConfig('spellId', 'castable_spells', ''),
 		],
 	}),

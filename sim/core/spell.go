@@ -584,6 +584,34 @@ func (spell *Spell) ExpectedTickDamage(sim *Simulation, target *Unit) float64 {
 	spell.finalizeExpectedDamage(result)
 	return result.Damage
 }
+func (spell *Spell) HasExpectedDamage() bool {
+	return spell.expectedInitialDamageInternal != nil || spell.expectedTickDamageInternal != nil
+}
+
+// Expected damage of casting this spell on target right now: the initial hit plus every DoT
+// tick that lands before the fight ends, at current stats (dots snapshot on application).
+func (spell *Spell) ExpectedCastDamage(sim *Simulation, target *Unit) float64 {
+	damage := 0.0
+	if spell.expectedInitialDamageInternal != nil {
+		damage += spell.ExpectedInitialDamage(sim, target)
+	}
+	if spell.expectedTickDamageInternal != nil {
+		dot := spell.AOEDot()
+		if dot == nil {
+			dot = spell.Dot(target)
+		}
+		if dot != nil {
+			tickPeriod := dot.TickLength
+			if dot.AffectedByCastSpeed {
+				tickPeriod = spell.Unit.ApplyCastSpeedForSpell(dot.TickLength, spell)
+			}
+			numTicks := min(dot.NumberOfTicks, int32(sim.GetRemainingDuration()/tickPeriod))
+			damage += spell.ExpectedTickDamage(sim, target) * float64(numTicks)
+		}
+	}
+	return damage
+}
+
 func (spell *Spell) ExpectedTickDamageFromCurrentSnapshot(sim *Simulation, target *Unit) float64 {
 	result := spell.expectedTickDamageInternal(sim, target, spell, true)
 	spell.finalizeExpectedDamage(result)

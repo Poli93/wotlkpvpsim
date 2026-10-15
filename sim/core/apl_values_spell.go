@@ -228,3 +228,33 @@ func (value *APLValueSpellCurrentCost) GetFloat(_ *Simulation) float64 {
 func (value *APLValueSpellCurrentCost) String() string {
 	return fmt.Sprintf("CurrentCost(%s)", value.spell.ActionID)
 }
+
+type APLValueSpellExpectedDamage struct {
+	DefaultAPLValueImpl
+	spell     *Spell
+	targetRef UnitReference
+}
+
+func (rot *APLRotation) newValueSpellExpectedDamage(config *proto.APLValueSpellExpectedDamage) APLValue {
+	spell := rot.GetAPLSpell(config.SpellId)
+	if spell == nil {
+		return nil
+	}
+	if !spell.HasExpectedDamage() {
+		rot.ValidationWarning("%s has no expected damage calculation", spell.ActionID)
+		return nil
+	}
+	return &APLValueSpellExpectedDamage{
+		spell:     spell,
+		targetRef: rot.GetTargetUnit(config.TargetUnit),
+	}
+}
+func (value *APLValueSpellExpectedDamage) Type() proto.APLValueType {
+	return proto.APLValueType_ValueTypeFloat
+}
+func (value *APLValueSpellExpectedDamage) GetFloat(sim *Simulation) float64 {
+	return value.spell.ExpectedCastDamage(sim, value.targetRef.Get())
+}
+func (value *APLValueSpellExpectedDamage) String() string {
+	return fmt.Sprintf("ExpectedDamage(%s)", value.spell.ActionID)
+}
