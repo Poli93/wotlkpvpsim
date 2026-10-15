@@ -2,6 +2,22 @@
 	width: 50%;
 	margin-top: map-get($spacers, 5);
 
+	.gem-summary-actions {
+		margin-left: auto;
+		display: flex;
+		gap: map-get($spacers, 3);
+
+		.btn {
+			white-space: nowrap;
+		}
+	}
+
+	.gem-equip-all-button {
+		display: flex;
+		align-items: center;
+		padding: 0;
+	}
+
 	.gem-summary-link {
 		--gem-width: 2rem;
 

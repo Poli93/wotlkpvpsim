@@ -894,27 +894,58 @@ export class BulkTab extends SimTab {
 	}
 }
 
-class GemSelectorModal extends BaseModal {
+export interface GemSelectorModalOptions {
+	title?: string;
+	// Restricts which gems are listed.
+	gemFilter?: (gem: UIGem) => boolean;
+	// Hides Remove Gem and Match Socket, for pickers not tied to a single socket.
+	hideSocketControls?: boolean;
+}
+
+export class GemSelectorModal extends BaseModal {
 	private readonly simUI: IndividualSimUI<Spec>;
 
 	private readonly contentElem: HTMLElement;
 	private ilist: ItemList<UIGem> | null;
 	private socketColor: GemColor;
 	private onSelect: (itemData: ItemData<UIGem>) => void;
+	private gemFilter: (gem: UIGem) => boolean;
+	private hideSocketControls: boolean;
 
-	constructor(parent: HTMLElement, simUI: IndividualSimUI<Spec>, socketColor: GemColor, onSelect: (itemData: ItemData<UIGem>) => void) {
+	constructor(
+		parent: HTMLElement,
+		simUI: IndividualSimUI<Spec>,
+		socketColor: GemColor,
+		onSelect: (itemData: ItemData<UIGem>) => void,
+		options: GemSelectorModalOptions = {},
+	) {
 		super(parent, 'selector-modal');
 
 		this.simUI = simUI;
 		this.onSelect = onSelect;
 		this.socketColor = socketColor;
+		this.gemFilter = options.gemFilter ?? (() => true);
+		this.hideSocketControls = options.hideSocketControls ?? false;
 		this.ilist = null;
 
 		window.scrollTo({ top: 0 });
 
-		this.header!.insertAdjacentHTML('afterbegin', `<span>Choose Default Gem</span>`);
+		this.header!.insertAdjacentHTML('afterbegin', `<span>${options.title ?? 'Choose Default Gem'}</span>`);
 		this.body.innerHTML = `<div class="tab-content selector-modal-tab-content"></div>`;
 		this.contentElem = this.rootElem.querySelector('.selector-modal-tab-content') as HTMLElement;
+		this.body.insertAdjacentHTML(
+			'beforeend',
+			`<div class="d-flex align-items-center form-text mt-3">
+				<i class="fas fa-circle-exclamation fa-xl me-2"></i>
+				<span>
+					If gear is missing, check the selected phase and your gear filters.
+					<br />
+					If the problem persists, save any un-saved data, click the
+					<i class="fas fa-cog mx-1"></i>
+					to open your sim options, then click the "Restore Defaults".
+				</span>
+			</div>`,
+		);
 	}
 
 	show() {
@@ -922,7 +953,7 @@ class GemSelectorModal extends BaseModal {
 		// This makes startup faster and also means we are sure to have item database loaded.
 		if (this.ilist == null) {
 			this.ilist = new ItemList<UIGem>(
-				this.body,
+				this.contentElem,
 				this.simUI,
 				{
 					selectedTab: SelectorModalTabs.Gem1,
@@ -938,7 +969,7 @@ class GemSelectorModal extends BaseModal {
 				},
 				this.simUI.player,
 				'Gem1',
-				this.simUI.player.getGems(this.socketColor).map((gem: UIGem) => {
+				this.simUI.player.getGems(this.socketColor).filter(this.gemFilter).map((gem: UIGem) => {
 					return {
 						item: gem,
 						id: gem.id,
@@ -963,6 +994,11 @@ class GemSelectorModal extends BaseModal {
 				this.onSelect,
 			);
 
+			if (this.hideSocketControls) {
+				(this.body.querySelector('.selector-modal-remove-button') as HTMLElement).hidden = true;
+				(this.body.querySelector('.selector-modal-show-matching-gems') as HTMLElement).style.display = 'none';
+			}
+
 			// let invokeUpdate = () => {this.ilist?.updateSelected()}
 			const applyFilter = () => {
 				this.ilist?.applyFilters();
@@ -978,5 +1014,10 @@ class GemSelectorModal extends BaseModal {
 		}
 
 		this.open();
+	}
+
+	protected override onShow(e: Event) {
+		// The list can only be laid out once the modal is visible.
+		this.ilist?.sizeRefresh();
 	}
 }
