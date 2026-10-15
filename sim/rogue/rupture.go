@@ -48,6 +48,7 @@ func (rogue *Rogue) registerRupture() {
 		ThreatMultiplier: 1,
 
 		Dot: core.DotConfig{
+			IsBleed: true,
 			Aura: core.Aura{
 				Label: "Rupture",
 				Tag:   RogueBleedTag,

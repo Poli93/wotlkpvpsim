@@ -39,9 +39,10 @@ func (druid *Druid) registerRipSpell() {
 		ThreatMultiplier: 1,
 
 		Dot: core.DotConfig{
-			Aura: druid.applyRendAndTear(core.Aura{
+			IsBleed: true,
+			Aura: core.Aura{
 				Label: "Rip",
-			}),
+			},
 			NumberOfTicks: ripBaseNumTicks,
 			TickLength:    time.Second * 2,
 

@@ -26,7 +26,6 @@ type Druid struct {
 	RebirthTiming            float64
 	InFlightPredatoryStrikes int32
 	PredatoryStrikesApplier  func(sim *core.Simulation, numPoints int32)
-	BleedsActive             int
 	AssumeBleedActive        bool
 	BearWeaveType            proto.FeralDruid_Rotation_BearweaveType
 	IdolWeaveActive          bool
@@ -208,6 +207,12 @@ func (druid *Druid) RegisterSpell(formMask DruidForm, config core.SpellConfig) *
 func (druid *Druid) Initialize() {
 	druid.BleedCategories = druid.GetEnemyExclusiveCategories(core.BleedEffectCategory)
 
+	// Assume Bleed Active stands in for other players' bleeds in individual sims.
+	// In raid sims those players are simulated, so only real bleeds on the target count.
+	if !druid.Env.Raid.IsIndividualSim() {
+		druid.AssumeBleedActive = false
+	}
+
 	if druid.Talents.PrimalPrecision > 0 {
 		druid.PrimalPrecisionRecoveryMetrics = druid.NewEnergyMetrics(core.ActionID{SpellID: 48410})
 	}
@@ -271,7 +276,6 @@ func (druid *Druid) RegisterFeralTankSpells() {
 }
 
 func (druid *Druid) Reset(_ *core.Simulation) {
-	druid.BleedsActive = 0
 	druid.form = druid.StartingForm
 	druid.disabledMCDs = []*core.MajorCooldown{}
 	druid.RebirthUsed = false

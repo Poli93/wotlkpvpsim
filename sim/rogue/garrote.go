@@ -43,6 +43,7 @@ func (rogue *Rogue) registerGarrote() {
 		ThreatMultiplier: 1,
 
 		Dot: core.DotConfig{
+			IsBleed: true,
 			Aura: core.Aura{
 				Label: "Garrote",
 				Tag:   RogueBleedTag,

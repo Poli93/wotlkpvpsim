@@ -195,18 +195,10 @@ func (rogue *Rogue) registerHungerForBlood() {
 				GCD: time.Second,
 			},
 		},
-		// Added missing validation check for bleeds
 		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			// 1. Check if the user toggled the UI option to assume bleeds are always active
-			if rogue.Options.AssumeBleedActive {
-				return true
-			}
-
-			// 2. Otherwise, check if the Rogue's own bleed DoTs are actively ticking on the target
-			garroteActive := rogue.Garrote != nil && rogue.Garrote.Dot(target) != nil && rogue.Garrote.Dot(target).IsActive()
-			ruptureActive := rogue.Rupture != nil && rogue.Rupture.Dot(target) != nil && rogue.Rupture.Dot(target).IsActive()
-
-			return garroteActive || ruptureActive
+			// Assume Bleed Active stands in for other players' bleeds, so it only applies to individual sims.
+			// Otherwise any bleed on the target counts (own Garrote/Rupture, a warrior's Rend/Deep Wounds, etc).
+			return (rogue.Options.AssumeBleedActive && rogue.Env.Raid.IsIndividualSim()) || target.IsBleeding()
 		},
 		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
 			rogue.HungerForBloodAura.Activate(sim)

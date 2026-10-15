@@ -80,6 +80,7 @@ func (warrior *Warrior) applyDeepWounds() {
 		ThreatMultiplier: 1,
 
 		Dot: core.DotConfig{
+			IsBleed: true,
 			Aura: core.Aura{
 				Label: "DeepWounds",
 			},

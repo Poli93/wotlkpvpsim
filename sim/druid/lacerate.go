@@ -38,11 +38,12 @@ func (druid *Druid) registerLacerateSpell() {
 		// FlatThreatBonus:  515.5, // Handled below
 
 		Dot: core.DotConfig{
-			Aura: druid.applyRendAndTear(core.Aura{
+			IsBleed: true,
+			Aura: core.Aura{
 				Label:     "Lacerate",
 				MaxStacks: 5,
 				Duration:  time.Second * 15,
-			}),
+			},
 			NumberOfTicks: 5,
 			TickLength:    time.Second * 3,
 

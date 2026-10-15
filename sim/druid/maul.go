@@ -34,7 +34,7 @@ func (druid *Druid) registerMaulSpell() {
 			if druid.BleedCategories.Get(target).AnyActive() {
 				modifier += .3
 			}
-			if druid.AssumeBleedActive || druid.Rip.Dot(target).IsActive() || druid.Rake.Dot(target).IsActive() || druid.Lacerate.Dot(target).IsActive() {
+			if druid.IsRendAndTearActive(target) {
 				modifier *= 1.0 + (0.04 * float64(druid.Talents.RendAndTear))
 			}
 

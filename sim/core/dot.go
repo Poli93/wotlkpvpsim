@@ -11,6 +11,7 @@ type OnTick func(sim *Simulation, target *Unit, dot *Dot)
 type DotConfig struct {
 	IsAOE    bool // Set to true for AOE dots (Blizzard, Hurricane, Consecrate, etc)
 	SelfOnly bool // Set to true to only create the self-hot.
+	IsBleed  bool // Set to true for bleed effects (Rend, Rip, Rupture, etc), tracked per target by Unit.IsBleeding().
 
 	// Optional, will default to the corresponding spell.
 	Spell *Spell
@@ -331,7 +332,20 @@ func (spell *Spell) createDots(config DotConfig, isHot bool) {
 			if isHot != caster.IsOpponent(target) {
 				dot.Aura = target.GetOrRegisterAura(auraConfig)
 				spell.dots[target.UnitIndex] = newDot(dot)
+				if config.IsBleed {
+					dot.Aura.ApplyOnGain(func(aura *Aura, sim *Simulation) {
+						aura.Unit.activeBleeds++
+					})
+					dot.Aura.ApplyOnExpire(func(aura *Aura, sim *Simulation) {
+						aura.Unit.activeBleeds--
+					})
+				}
 			}
 		}
 	}
+}
+
+// IsBleeding returns true if any bleed effect, from any caster, is active on this unit.
+func (unit *Unit) IsBleeding() bool {
+	return unit.activeBleeds > 0
 }

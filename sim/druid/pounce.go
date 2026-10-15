@@ -28,10 +28,11 @@ func (druid *Druid) registerPounceSpell() {
 		ThreatMultiplier: 1,
 
 		Dot: core.DotConfig{
-			Aura: druid.applyRendAndTear(core.Aura{
+			IsBleed: true,
+			Aura: core.Aura{
 				Label:    "Pounce",
 				Duration: time.Second * 18,
-			}),
+			},
 			NumberOfTicks: 6,
 			TickLength:    time.Second * 3,
 			OnSnapshot: func(sim *core.Simulation, target *core.Unit, dot *core.Dot, isRollover bool) {

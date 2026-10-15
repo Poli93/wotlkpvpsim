@@ -176,6 +176,9 @@ type Unit struct {
 	// The currently-channeled DOT spell, otherwise nil.
 	ChanneledDot *Dot
 
+	// Number of bleed dots (from any caster) currently active on this unit.
+	activeBleeds int32
+
 	// Set only for players with meta gem weaving enabled (see Spell.EffectiveCritMultiplier).
 	metaGemWeave *MetaGemWeave
 }
@@ -463,6 +466,7 @@ func (unit *Unit) reset(sim *Simulation, _ Agent) {
 	unit.prevCastEndTime = startingCDTime
 	unit.prevCastOverhang = 0
 	unit.ChanneledDot = nil
+	unit.activeBleeds = 0
 	unit.DistanceFromTarget = unit.StartDistanceFromTarget
 	unit.Moving = false
 	unit.movementAction = nil

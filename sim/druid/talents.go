@@ -271,28 +271,9 @@ func (druid *Druid) applyPrimalFury() {
 	})
 }
 
-// Modifies the Bleed aura to apply the bonus.
-func (druid *Druid) applyRendAndTear(aura core.Aura) core.Aura {
-	if druid.FerociousBite == nil || druid.Talents.RendAndTear == 0 || druid.AssumeBleedActive {
-		return aura
-	}
-
-	bonusCrit := 5.0 * float64(druid.Talents.RendAndTear) * core.CritRatingPerCritChance
-
-	aura.ApplyOnGain(func(aura *core.Aura, sim *core.Simulation) {
-		if druid.BleedsActive == 0 {
-			druid.FerociousBite.BonusCritRating += bonusCrit
-		}
-		druid.BleedsActive++
-	})
-	aura.ApplyOnExpire(func(aura *core.Aura, sim *core.Simulation) {
-		druid.BleedsActive--
-		if druid.BleedsActive == 0 {
-			druid.FerociousBite.BonusCritRating -= bonusCrit
-		}
-	})
-
-	return aura
+// Rend and Tear applies on any bleeding target, including bleeds from other raid members (Rend, Deep Wounds, Rupture, etc).
+func (druid *Druid) IsRendAndTearActive(target *core.Unit) bool {
+	return druid.AssumeBleedActive || target.IsBleeding()
 }
 
 // We're using an aura so that the APL can know if the Druid has furor for powershifting logic

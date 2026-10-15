@@ -559,6 +559,7 @@ func (hp *HunterPet) newRake() *core.Spell {
 		MaxDmg:  67,
 		APRatio: 0.0175,
 		Dot: core.DotConfig{
+			IsBleed: true,
 			Aura: core.Aura{
 				Label: "Rake",
 			},
@@ -633,6 +634,7 @@ func (hp *HunterPet) newSavageRend() *core.Spell {
 		ThreatMultiplier: 1,
 
 		Dot: core.DotConfig{
+			IsBleed: true,
 			Aura: core.Aura{
 				Label: "SavageRend",
 			},

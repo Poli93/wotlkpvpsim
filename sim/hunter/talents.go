@@ -290,6 +290,7 @@ func (hunter *Hunter) applyPiercingShots() {
 		ThreatMultiplier: 1,
 
 		Dot: core.DotConfig{
+			IsBleed: true,
 			Aura: core.Aura{
 				Label:    "PiercingShots",
 				Duration: time.Second * 8,

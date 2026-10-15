@@ -31,10 +31,11 @@ func (druid *Druid) registerRakeSpell() {
 		ThreatMultiplier: 1,
 
 		Dot: core.DotConfig{
-			Aura: druid.applyRendAndTear(core.Aura{
+			IsBleed: true,
+			Aura: core.Aura{
 				Label:    "Rake",
 				Duration: time.Second * 9,
-			}),
+			},
 			NumberOfTicks: 3 + core.TernaryInt32(druid.HasSetBonus(ItemSetMalfurionsBattlegear, 2), 1, 0),
 			TickLength:    time.Second * 3,
 			OnSnapshot: func(sim *core.Simulation, target *core.Unit, dot *core.Dot, isRollover bool) {
