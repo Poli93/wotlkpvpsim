@@ -47,42 +47,42 @@ dps_results: {
  key: "TestBalancePhase2-AllItems-Althor'sAbacus-50359"
  value: {
   dps: 8707.32566
-  tps: 8455.70956
+  tps: 8455.7164
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-Althor'sAbacus-50366"
  value: {
   dps: 8746.09688
-  tps: 8493.43111
+  tps: 8493.43795
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-AshtongueTalismanofEquilibrium-32486"
  value: {
   dps: 8488.77524
-  tps: 8244.5667
+  tps: 8244.57354
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-AustereEarthsiegeDiamond"
  value: {
   dps: 8561.23695
-  tps: 8316.91717
+  tps: 8317.07099
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-Bandit'sInsignia-40371"
  value: {
   dps: 8391.86886
-  tps: 8148.79334
+  tps: 8148.80018
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-BaubleofTrueBlood-50354"
  value: {
   dps: 8391.27307
-  tps: 8146.40887
+  tps: 8146.47922
   hps: 95.284
  }
 }
@@ -90,7 +90,7 @@ dps_results: {
  key: "TestBalancePhase2-AllItems-BaubleofTrueBlood-50726"
  value: {
   dps: 8391.27307
-  tps: 8146.12653
+  tps: 8146.16283
   hps: 95.284
  }
 }
@@ -98,56 +98,56 @@ dps_results: {
  key: "TestBalancePhase2-AllItems-BeamingEarthsiegeDiamond"
  value: {
   dps: 8608.54001
-  tps: 8366.13314
+  tps: 8366.28635
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-BlessedRegaliaofUndeadCleansing"
  value: {
-  dps: 6493.32694
-  tps: 6238.75177
+  dps: 6431.95583
+  tps: 6176.49991
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-BracingEarthsiegeDiamond"
  value: {
   dps: 8604.83738
-  tps: 8194.43555
+  tps: 8194.58937
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-BrutalGladiator'sIdolofResolve-35019"
  value: {
   dps: 8748.85419
-  tps: 8501.49699
+  tps: 8501.61239
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-ChaoticSkyflareDiamond"
  value: {
   dps: 8857.86757
-  tps: 8610.51037
+  tps: 8610.62578
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-CorpseTongueCoin-50349"
  value: {
   dps: 8391.86886
-  tps: 8148.79334
+  tps: 8148.80018
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-CorpseTongueCoin-50352"
  value: {
   dps: 8391.86886
-  tps: 8148.79334
+  tps: 8148.80018
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-CorrodedSkeletonKey-50356"
  value: {
   dps: 8391.86886
-  tps: 8148.79334
+  tps: 8148.80018
   hps: 64
  }
 }
@@ -155,378 +155,378 @@ dps_results: {
  key: "TestBalancePhase2-AllItems-DarkmoonCard:Berserker!-42989"
  value: {
   dps: 8553.73552
-  tps: 8313.62289
+  tps: 8313.75887
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-DarkmoonCard:Death-42990"
  value: {
   dps: 8621.84997
-  tps: 8382.79112
+  tps: 8382.7559
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-DarkmoonCard:Greatness-44255"
  value: {
   dps: 8559.21999
-  tps: 8324.4014
+  tps: 8324.34765
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-DeadlyGladiator'sIdolofResolve-42588"
  value: {
   dps: 8748.85419
-  tps: 8501.49699
+  tps: 8501.61239
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-Death'sChoice-47464"
  value: {
   dps: 8391.86886
-  tps: 8148.79334
+  tps: 8148.80018
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-DeathKnight'sAnguish-38212"
  value: {
   dps: 8454.60568
-  tps: 8212.78082
+  tps: 8212.76049
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-Deathbringer'sWill-50362"
  value: {
   dps: 8391.86886
-  tps: 8148.79334
+  tps: 8148.80018
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-Deathbringer'sWill-50363"
  value: {
   dps: 8391.86886
-  tps: 8148.79334
+  tps: 8148.80018
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-Defender'sCode-40257"
  value: {
   dps: 8391.86886
-  tps: 8148.79334
+  tps: 8148.80018
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-DestructiveSkyflareDiamond"
  value: {
   dps: 8613.53175
-  tps: 8370.1594
+  tps: 8370.3449
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-DislodgedForeignObject-50348"
  value: {
   dps: 9193.88663
-  tps: 8953.52039
+  tps: 8953.4908
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-DislodgedForeignObject-50353"
  value: {
   dps: 9071.06066
-  tps: 8830.7812
+  tps: 8830.66635
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-DreamwalkerBattlegear"
  value: {
-  dps: 4492.608
-  tps: 4237.99897
+  dps: 4465.90924
+  tps: 4211.93906
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-DreamwalkerGarb"
  value: {
   dps: 7698.89586
-  tps: 7473.7052
+  tps: 7473.72843
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-EffulgentSkyflareDiamond"
  value: {
   dps: 8561.23695
-  tps: 8316.91717
+  tps: 8317.07099
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-EmberSkyflareDiamond"
  value: {
   dps: 8640.43663
-  tps: 8396.22353
+  tps: 8396.3747
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-EnigmaticSkyflareDiamond"
  value: {
   dps: 8608.54001
-  tps: 8365.0462
+  tps: 8365.1616
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-EnigmaticStarflareDiamond"
  value: {
   dps: 8601.36943
-  tps: 8357.61244
+  tps: 8357.73382
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-EphemeralSnowflake-50260"
  value: {
   dps: 8488.40027
-  tps: 8247.22373
+  tps: 8247.08993
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-EssenceofGossamer-37220"
  value: {
   dps: 8391.86886
-  tps: 8148.79334
+  tps: 8148.80018
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-EternalEarthsiegeDiamond"
  value: {
   dps: 8561.23695
-  tps: 8316.91717
+  tps: 8317.07099
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-ExtractofNecromanticPower-40373"
  value: {
   dps: 8626.37181
-  tps: 8388.33852
+  tps: 8388.60086
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-EyeoftheBroodmother-45308"
  value: {
   dps: 8749.15178
-  tps: 8505.31242
+  tps: 8505.45451
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-Figurine-SapphireOwl-42413"
  value: {
   dps: 8440.45198
-  tps: 8200.54559
+  tps: 8200.64337
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-ForethoughtTalisman-40258"
  value: {
   dps: 8587.48732
-  tps: 8339.11569
+  tps: 8339.12253
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-ForgeEmber-37660"
  value: {
   dps: 8661.81689
-  tps: 8419.64761
+  tps: 8419.794
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-ForlornSkyflareDiamond"
  value: {
   dps: 8604.83738
-  tps: 8359.33753
+  tps: 8359.49135
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-ForlornStarflareDiamond"
  value: {
   dps: 8596.1173
-  tps: 8350.85346
+  tps: 8351.00728
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-FuriousGladiator'sIdolofResolve-42589"
  value: {
   dps: 8748.85419
-  tps: 8501.49699
+  tps: 8501.61239
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-FuryoftheFiveFlights-40431"
  value: {
   dps: 8391.86886
-  tps: 8148.79334
+  tps: 8148.80018
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-FuturesightRune-38763"
  value: {
   dps: 8526.75303
-  tps: 8279.07793
+  tps: 8279.08477
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-Gladiator'sSanctuary"
  value: {
-  dps: 4859.30623
-  tps: 4612.86586
+  dps: 4872.71246
+  tps: 4624.66255
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-Gladiator'sWildhide"
  value: {
   dps: 8133.71805
-  tps: 7885.9835
+  tps: 7886.03017
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-GlowingTwilightScale-54573"
  value: {
   dps: 8726.71127
-  tps: 8474.57034
+  tps: 8474.57718
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-GlowingTwilightScale-54589"
  value: {
   dps: 8770.76948
-  tps: 8517.43573
+  tps: 8517.44257
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-GnomishLightningGenerator-41121"
  value: {
   dps: 8570.03681
-  tps: 8330.19318
+  tps: 8330.02261
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-HatefulGladiator'sIdolofResolve-42587"
  value: {
   dps: 8748.85419
-  tps: 8501.49699
+  tps: 8501.61239
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-Heartpierce-49982"
  value: {
   dps: 8857.86757
-  tps: 8610.51037
+  tps: 8610.62578
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-Heartpierce-50641"
  value: {
   dps: 8857.86757
-  tps: 8610.51037
+  tps: 8610.62578
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-IdolofLunarFury-47670"
  value: {
   dps: 8748.85419
-  tps: 8501.49699
+  tps: 8501.61239
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-IdolofMutilation-47668"
  value: {
   dps: 8748.85419
-  tps: 8501.49699
+  tps: 8501.61239
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-IdoloftheCorruptor-45509"
  value: {
   dps: 8748.85419
-  tps: 8501.49699
+  tps: 8501.61239
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-IdoloftheCryingMoon-50456"
  value: {
   dps: 8748.85419
-  tps: 8501.49699
+  tps: 8501.61239
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-IdoloftheLunarEclipse-50457"
  value: {
   dps: 9090.71495
-  tps: 8849.78928
+  tps: 8849.77859
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-IdoloftheRavenGoddess-32387"
  value: {
   dps: 8820.6167
-  tps: 8574.37576
+  tps: 8574.58152
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-IdoloftheUnseenMoon-33510"
  value: {
   dps: 8748.85419
-  tps: 8501.49699
+  tps: 8501.61239
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-IdoloftheWhiteStag-32257"
  value: {
   dps: 8748.85419
-  tps: 8501.49699
+  tps: 8501.61239
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-IllustrationoftheDragonSoul-40432"
  value: {
   dps: 8731.53245
-  tps: 8483.68478
+  tps: 8483.69162
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-ImpassiveSkyflareDiamond"
  value: {
   dps: 8608.54001
-  tps: 8365.0462
+  tps: 8365.1616
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-ImpassiveStarflareDiamond"
  value: {
   dps: 8601.36943
-  tps: 8357.61244
+  tps: 8357.73382
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-IncisorFragment-37723"
  value: {
   dps: 8387.64677
-  tps: 8144.83964
+  tps: 8144.75182
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-InsightfulEarthsiegeDiamond"
  value: {
   dps: 8590.41573
-  tps: 8354.36506
+  tps: 8354.34978
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-InvigoratingEarthsiegeDiamond"
  value: {
   dps: 8561.23695
-  tps: 8316.91717
+  tps: 8317.07099
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-LasherweaveBattlegear"
  value: {
-  dps: 4475.651
-  tps: 4223.91692
+  dps: 4478.5276
+  tps: 4226.62667
  }
 }
 dps_results: {
@@ -540,28 +540,28 @@ dps_results: {
  key: "TestBalancePhase2-AllItems-LastWord-50179"
  value: {
   dps: 8857.86757
-  tps: 8610.51037
+  tps: 8610.62578
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-LastWord-50708"
  value: {
   dps: 8857.86757
-  tps: 8610.51037
+  tps: 8610.62578
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-Lavanthor'sTalisman-37872"
  value: {
   dps: 8391.86886
-  tps: 8148.79334
+  tps: 8148.80018
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-MajesticDragonFigurine-40430"
  value: {
   dps: 8496.87771
-  tps: 8252.19593
+  tps: 8252.20277
  }
 }
 dps_results: {
@@ -582,35 +582,35 @@ dps_results: {
  key: "TestBalancePhase2-AllItems-MeteoriteWhetstone-37390"
  value: {
   dps: 8514.57297
-  tps: 8273.58415
+  tps: 8273.73805
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-NevermeltingIceCrystal-50259"
  value: {
   dps: 8649.26305
-  tps: 8402.07834
+  tps: 8402.01518
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-Nibelung-49992"
  value: {
   dps: 8857.86757
-  tps: 8610.51037
+  tps: 8610.62578
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-Nibelung-50648"
  value: {
   dps: 8857.86757
-  tps: 8610.51037
+  tps: 8610.62578
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-NightsongBattlegear"
  value: {
-  dps: 4615.91729
-  tps: 4362.77708
+  dps: 4570.50895
+  tps: 4317.63585
  }
 }
 dps_results: {
@@ -624,168 +624,168 @@ dps_results: {
  key: "TestBalancePhase2-AllItems-OfferingofSacrifice-37638"
  value: {
   dps: 8391.86886
-  tps: 8148.79334
+  tps: 8148.80018
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-PersistentEarthshatterDiamond"
  value: {
   dps: 8561.23695
-  tps: 8316.91717
+  tps: 8317.07099
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-PersistentEarthsiegeDiamond"
  value: {
   dps: 8561.23695
-  tps: 8316.91717
+  tps: 8317.07099
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-PetrifiedScarab-21685"
  value: {
   dps: 8391.86886
-  tps: 8148.79334
+  tps: 8148.80018
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-PetrifiedTwilightScale-54571"
  value: {
   dps: 8391.86886
-  tps: 8148.79334
+  tps: 8148.80018
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-PetrifiedTwilightScale-54591"
  value: {
   dps: 8391.86886
-  tps: 8148.79334
+  tps: 8148.80018
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-PowerfulEarthshatterDiamond"
  value: {
   dps: 8561.23695
-  tps: 8316.91717
+  tps: 8317.07099
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-PowerfulEarthsiegeDiamond"
  value: {
   dps: 8561.23695
-  tps: 8316.91717
+  tps: 8317.07099
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-PurifiedShardoftheGods"
  value: {
   dps: 8391.86886
-  tps: 8148.79334
+  tps: 8148.80018
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-ReignoftheDead-47316"
  value: {
   dps: 8860.23135
-  tps: 8610.1779
+  tps: 8609.98976
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-ReignoftheDead-47477"
  value: {
   dps: 8921.8161
-  tps: 8670.90382
+  tps: 8670.71569
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-RelentlessEarthsiegeDiamond"
  value: {
   dps: 8807.42815
-  tps: 8559.24499
+  tps: 8559.39882
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-RelentlessGladiator'sIdolofResolve-42591"
  value: {
   dps: 8748.85419
-  tps: 8501.49699
+  tps: 8501.61239
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-RevitalizingSkyflareDiamond"
  value: {
   dps: 8561.23695
-  tps: 8316.6269
+  tps: 8316.77179
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-RuneofRepulsion-40372"
  value: {
   dps: 8391.86886
-  tps: 8148.79334
+  tps: 8148.80018
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-SavageGladiator'sIdolofResolve-42574"
  value: {
   dps: 8748.85419
-  tps: 8501.49699
+  tps: 8501.61239
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-SealofthePantheon-36993"
  value: {
   dps: 8391.86886
-  tps: 8148.79334
+  tps: 8148.80018
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-ShinyShardoftheGods"
  value: {
   dps: 8391.86886
-  tps: 8146.43738
+  tps: 8146.4644
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-Sindragosa'sFlawlessFang-50361"
  value: {
   dps: 8391.86886
-  tps: 8148.79334
+  tps: 8148.80018
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-SliverofPureIce-50339"
  value: {
   dps: 8670.31676
-  tps: 8424.95867
+  tps: 8425.05206
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-SliverofPureIce-50346"
  value: {
   dps: 8705.56333
-  tps: 8459.88152
+  tps: 8459.97798
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-SoulPreserver-37111"
  value: {
   dps: 8524.0435
-  tps: 8277.38952
+  tps: 8277.39636
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-SouloftheDead-40382"
  value: {
   dps: 8537.42831
-  tps: 8302.26071
+  tps: 8302.25693
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-SparkofLife-37657"
  value: {
   dps: 8561.88072
-  tps: 8319.6847
+  tps: 8319.70673
  }
 }
 dps_results: {
@@ -798,57 +798,57 @@ dps_results: {
 dps_results: {
  key: "TestBalancePhase2-AllItems-StormshroudArmor"
  value: {
-  dps: 5256.25544
-  tps: 4995.02087
+  dps: 5218.53345
+  tps: 4956.94851
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-SwiftSkyflareDiamond"
  value: {
   dps: 8561.23695
-  tps: 8316.91717
+  tps: 8317.07099
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-SwiftStarflareDiamond"
  value: {
   dps: 8561.23695
-  tps: 8316.91717
+  tps: 8317.07099
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-SwiftWindfireDiamond"
  value: {
   dps: 8561.23695
-  tps: 8316.91717
+  tps: 8317.07099
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-TalismanofTrollDivinity-37734"
  value: {
   dps: 8435.17244
-  tps: 8190.92453
+  tps: 8190.93137
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-TearsoftheVanquished-47215"
  value: {
   dps: 8472.94987
-  tps: 8233.75725
+  tps: 8233.85535
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-TheGeneral'sHeart-45507"
  value: {
   dps: 8391.86886
-  tps: 8148.79334
+  tps: 8148.80018
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-ThunderheartHarness"
  value: {
-  dps: 3194.13883
-  tps: 2948.57035
+  dps: 3186.53764
+  tps: 2940.7758
  }
 }
 dps_results: {
@@ -862,7 +862,7 @@ dps_results: {
  key: "TestBalancePhase2-AllItems-ThunderingSkyflareDiamond"
  value: {
   dps: 8561.23695
-  tps: 8316.91717
+  tps: 8317.07099
  }
 }
 dps_results: {
@@ -883,126 +883,126 @@ dps_results: {
  key: "TestBalancePhase2-AllItems-TirelessSkyflareDiamond"
  value: {
   dps: 8604.83738
-  tps: 8359.33753
+  tps: 8359.49135
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-TirelessStarflareDiamond"
  value: {
   dps: 8596.1173
-  tps: 8350.85346
+  tps: 8351.00728
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-TomeofArcanePhenomena-36972"
  value: {
   dps: 8569.8481
-  tps: 8325.05919
+  tps: 8324.83479
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-TrenchantEarthshatterDiamond"
  value: {
   dps: 8596.1173
-  tps: 8350.85346
+  tps: 8351.00728
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-TrenchantEarthsiegeDiamond"
  value: {
   dps: 8604.83738
-  tps: 8359.33753
+  tps: 8359.49135
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-UndeadSlayer'sBlessedArmor"
  value: {
-  dps: 5210.64644
-  tps: 4949.65125
+  dps: 5127.38936
+  tps: 4864.93393
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-Val'anyr,HammerofAncientKings-46017"
  value: {
   dps: 8806.48597
-  tps: 8566.71911
+  tps: 8566.61248
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-VengefulGladiator'sIdolofResolve-33947"
  value: {
   dps: 8748.85419
-  tps: 8501.49699
+  tps: 8501.61239
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-WingedTalisman-37844"
  value: {
   dps: 8498.21379
-  tps: 8254.62902
+  tps: 8254.65287
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-WrathfulGladiator'sDragonhideGloves-51426"
  value: {
   dps: 8424.53525
-  tps: 8179.36128
+  tps: 8179.59032
  }
 }
 dps_results: {
  key: "TestBalancePhase2-AllItems-WrathfulGladiator'sIdolofResolve-51429"
  value: {
   dps: 8748.85419
-  tps: 8501.49699
+  tps: 8501.61239
  }
 }
 dps_results: {
  key: "TestBalancePhase2-Average-Default"
  value: {
   dps: 9003.71356
-  tps: 8761.81174
+  tps: 8761.7838
  }
 }
 dps_results: {
  key: "TestBalancePhase2-Burst-Default"
  value: {
   dps: 12398.77288
-  tps: 10629.58337
+  tps: 10629.48207
  }
 }
 dps_results: {
  key: "TestBalancePhase2-Settings-Tauren-p2-Default-p4_focus_glyph-FullBuffs-LongMultiTarget"
  value: {
   dps: 12725.30715
-  tps: 14812.5501
+  tps: 14817.78973
  }
 }
 dps_results: {
  key: "TestBalancePhase2-Settings-Tauren-p2-Default-p4_focus_glyph-FullBuffs-LongSingleTarget"
  value: {
   dps: 8857.86757
-  tps: 8610.51037
+  tps: 8610.62578
  }
 }
 dps_results: {
  key: "TestBalancePhase2-Settings-Tauren-p2-Default-p4_focus_glyph-FullBuffs-ShortSingleTarget"
  value: {
   dps: 10318.11091
-  tps: 9460.41345
+  tps: 9460.85542
  }
 }
 dps_results: {
  key: "TestBalancePhase2-Settings-Tauren-p2-Default-p4_focus_glyph-NoBuffs-LongMultiTarget"
  value: {
-  dps: 3379.68954
-  tps: 3612.1178
+  dps: 3408.19871
+  tps: 3646.15658
  }
 }
 dps_results: {
  key: "TestBalancePhase2-Settings-Tauren-p2-Default-p4_focus_glyph-NoBuffs-LongSingleTarget"
  value: {
-  dps: 2427.40396
-  tps: 2307.59619
+  dps: 2438.40183
+  tps: 2318.62862
  }
 }
 dps_results: {
@@ -1016,6 +1016,6 @@ dps_results: {
  key: "TestBalancePhase2-SwitchInFrontOfTarget-Default"
  value: {
   dps: 8817.15106
-  tps: 8610.51037
+  tps: 8610.62578
  }
 }

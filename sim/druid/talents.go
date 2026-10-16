@@ -478,9 +478,9 @@ func (druid *Druid) applyOmenOfClarity() {
 				druid.InFlightPredatoryStrikes--
 			}
 
-			if !result.Landed() {
-				return
-			}
+			// Warmane combat logs: white swings and spells proc OoC on miss/dodge/parry/block
+			// at the same rate as hits (only Immune never procs, which the sim doesn't model), so
+			// avoided attacks are not filtered out here.
 
 			// https://github.com/JamminL/wotlk-classic-bugs/issues/66#issuecomment-1182017571
 			if druid.HurricaneTickSpell.IsEqual(spell) {
