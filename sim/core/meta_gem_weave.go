@@ -117,7 +117,8 @@ func (character *Character) enableMetaGemWeave(config *proto.MetaGemWeave) {
 	if socketIdx < len(head.Gems) {
 		mainGem = head.Gems[socketIdx]
 	}
-	if mainGem.ID == weaveGem.ID || !isWeaveableMainMeta(mainGem.ID) {
+	// An empty meta socket has nothing to swap back to.
+	if mainGem.ID == 0 || mainGem.ID == weaveGem.ID || !isWeaveableMainMeta(mainGem.ID) {
 		return
 	}
 
