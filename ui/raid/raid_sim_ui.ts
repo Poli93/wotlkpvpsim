@@ -134,6 +134,16 @@ export class RaidSimUI extends SimUI {
 	}
 
 	private modifyRaidProto(raidProto: RaidProto) {
+		// "Assume Bleed Active" stands in for other players' bleeds in individual sims.
+		// In the raid sim those players are simulated, so only real bleeds on the target should count.
+		raidProto.parties.forEach(party => party.players.forEach(player => {
+			if (player.spec.oneofKind == 'feralDruid' && player.spec.feralDruid.options) {
+				player.spec.feralDruid.options.assumeBleedActive = false;
+			} else if (player.spec.oneofKind == 'rogue' && player.spec.rogue.options) {
+				player.spec.rogue.options.assumeBleedActive = false;
+			}
+		}));
+
 		// Apply blessings.
 		const numPaladins = this.getClassCount(Class.ClassPaladin);
 		const blessingsAssignments = this.blessingsPicker!.getAssignments();

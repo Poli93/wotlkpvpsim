@@ -272,6 +272,7 @@ func (druid *Druid) applyPrimalFury() {
 }
 
 // Rend and Tear applies on any bleeding target, including bleeds from other raid members (Rend, Deep Wounds, Rupture, etc).
+// Assume Bleed Active stands in for other players' bleeds in individual sims; the raid sim UI turns it off.
 func (druid *Druid) IsRendAndTearActive(target *core.Unit) bool {
 	return druid.AssumeBleedActive || target.IsBleeding()
 }

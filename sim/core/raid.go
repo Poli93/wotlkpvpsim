@@ -216,19 +216,6 @@ func (raid *Raid) Size() int {
 	return totalPlayers
 }
 
-// Returns true if the raid has only one real player (target dummies excluded), i.e. an individual sim.
-func (raid *Raid) IsIndividualSim() bool {
-	numPlayers := 0
-	for _, party := range raid.Parties {
-		for _, player := range party.Players {
-			if _, isDummy := player.(*TargetDummy); !isDummy {
-				numPlayers++
-			}
-		}
-	}
-	return numPlayers <= 1
-}
-
 // Returns (party, index within party)
 func (raid *Raid) GetFirstEmptyRaidIndex() (*Party, int) {
 	for _, party := range raid.Parties {

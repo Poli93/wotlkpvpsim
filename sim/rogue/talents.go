@@ -196,9 +196,9 @@ func (rogue *Rogue) registerHungerForBlood() {
 			},
 		},
 		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			// Assume Bleed Active stands in for other players' bleeds, so it only applies to individual sims.
-			// Otherwise any bleed on the target counts (own Garrote/Rupture, a warrior's Rend/Deep Wounds, etc).
-			return (rogue.Options.AssumeBleedActive && rogue.Env.Raid.IsIndividualSim()) || target.IsBleeding()
+			// Any bleed on the target counts (own Garrote/Rupture, a warrior's Rend/Deep Wounds, etc).
+			// Assume Bleed Active stands in for other players' bleeds; the raid sim UI turns it off.
+			return rogue.Options.AssumeBleedActive || target.IsBleeding()
 		},
 		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
 			rogue.HungerForBloodAura.Activate(sim)
