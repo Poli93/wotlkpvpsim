@@ -494,6 +494,13 @@ func (druid *Druid) applyOmenOfClarity() {
 				}
 			} else if druid.AutoAttacks.PPMProc(sim, 3.5, core.ProcMaskMeleeWhiteHit, "Omen of Clarity", spell) { // Melee
 				druid.ProcOoc(sim)
+			} else if druid.Maul.IsEqual(spell) {
+				// Warmane combat logs: Maul procs OoC like an instant spell (3.5/60 * 1.5s = 8.75%), not
+				// like the white swing it replaces, rolled once per target hit and on any outcome
+				// (dummy test 409/4879 = 8.4%). No other feral special attack procs it.
+				if sim.RandomFloat("Omen of Clarity") < (1.5/60)*3.5 {
+					druid.ProcOoc(sim)
+				}
 			} else if spell.Flags.Matches(SpellFlagOmenTrigger) { // Spells
 				// Heavily based on comment here
 				// https://github.com/JamminL/wotlk-classic-bugs/issues/66#issuecomment-1182017571
