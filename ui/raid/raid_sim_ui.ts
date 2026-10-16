@@ -110,6 +110,7 @@ export class RaidSimUI extends SimUI {
 		this.simHeader.addImportLink('WCL', (parent) => new ImportExport.RaidWCLImporter(this.rootElem, this));
 
 		this.simHeader.addExportLink('JSON', (parent) => new ImportExport.RaidJsonExporter(this.rootElem, this));
+		this.simHeader.addExportLink('CLI', (parent) => new ImportExport.RaidCLIExporter(this.rootElem, this));
 	}
 
 	private addRaidTab() {

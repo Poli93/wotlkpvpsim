@@ -3,7 +3,7 @@ import { Importer } from '../core/components/importers';
 import { Encounter } from '../core/encounter';
 import { RaidSimPreset } from '../core/individual_sim_ui';
 import { Player } from '../core/player';
-import { Party as PartyProto, Player as PlayerProto, Raid as RaidProto } from '../core/proto/api';
+import { Party as PartyProto, Player as PlayerProto, Raid as RaidProto, RaidSimRequest } from '../core/proto/api';
 import {
 	Class,
 	Encounter as EncounterProto,
@@ -71,6 +71,24 @@ export class RaidJsonExporter extends Exporter {
 
 	getData(): string {
 		return JSON.stringify(RaidSimSettings.toJson(this.simUI.toProto()), null, 2);
+	}
+}
+
+// Exports the exact request the raid sim sends (Auto rotations resolved, blessings applied),
+// for running the same raid outside the UI.
+export class RaidCLIExporter extends Exporter {
+	private readonly simUI: RaidSimUI;
+
+	constructor(parent: HTMLElement, simUI: RaidSimUI) {
+		super(parent, simUI, { title: 'CLI Export', allowDownload: true });
+		this.simUI = simUI;
+		this.init();
+	}
+
+	getData(): string {
+		const raidSimJson: any = RaidSimRequest.toJson(this.simUI.sim.makeRaidSimRequest(false));
+		raidSimJson.raid?.parties?.forEach((party: any) => party.players?.forEach((player: any) => delete player.database));
+		return JSON.stringify(raidSimJson, null, 2);
 	}
 }
 
