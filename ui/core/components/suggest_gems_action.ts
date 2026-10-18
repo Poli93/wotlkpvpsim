@@ -208,6 +208,63 @@ abstract class GemOptimizer {
 	}
 
 	async substituteJcGems(gear: Gear): Promise<Gear> {
+		let updatedGear = await this.upgradeJcGems(gear);
+
+		/*
+		 * Direct upgrades can leave JC slots unused when the only base gems
+		 * present are ones whose upgrade would overshoot their cap (e.g. Precise
+		 * rubies sitting right below the Expertise cap). In that case, swap one of
+		 * them for a lower priority JC gem instead, which also frees up room under
+		 * the cap for upgrading the remaining copies.
+		 */
+		while (this.numSocketedJcGems < 3) {
+			const crossGear = await this.crossSubstituteJcGem(updatedGear);
+
+			if (crossGear == null) {
+				break;
+			}
+
+			this.numSocketedJcGems += 1;
+			updatedGear = await this.upgradeJcGems(crossGear);
+		}
+
+		return updatedGear;
+	}
+
+	async crossSubstituteJcGem(gear: Gear): Promise<Gear | null> {
+		const socketedGems = gear.getAllGems(this.isBlacksmithing);
+
+		for (const [baseIdx, baseData] of this.jcUpgradePriority.entries()) {
+			const baseGem = this.sim.db.lookupGem(baseData.gemId);
+
+			if (!socketedGems.includes(baseGem!)) {
+				continue;
+			}
+
+			const baseEP = new Stats(baseGem!.stats).computeEP(this.epWeights);
+
+			for (const jcData of this.jcUpgradePriority.slice(baseIdx + 1)) {
+				const jcGem = this.sim.db.lookupGem(GemOptimizer.jcUpgradesById[jcData.gemId]);
+
+				// Keep the socket color (and thus socket bonuses) intact, and only accept swaps that gain EP.
+				if ((jcGem!.color != baseGem!.color) || (new Stats(jcGem!.stats).computeEP(this.epWeights) <= baseEP)) {
+					continue;
+				}
+
+				const testGear = gear.withSingleGemSubstitution(baseGem, jcGem, this.isBlacksmithing);
+				const newStats = await this.updateGear(testGear);
+
+				if (newStats.belowCaps(jcData.statCaps)) {
+					return testGear;
+				}
+			}
+		}
+
+		await this.updateGear(gear);
+		return null;
+	}
+
+	async upgradeJcGems(gear: Gear): Promise<Gear> {
 		let updatedGear: Gear = gear;
 		let gemIdx = 0;
 
