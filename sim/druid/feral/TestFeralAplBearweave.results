@@ -1,35 +1,35 @@
 character_stats_results: {
  key: "TestFeralAplBearweave-CharacterStats-Default"
  value: {
-  final_stats: 491.18916
-  final_stats: 2166.94104
-  final_stats: 2122.34154
+  final_stats: 407.93676
+  final_stats: 2218.0818
+  final_stats: 2154.45318
   final_stats: 385.33968
   final_stats: 394.85424
   final_stats: 500
   final_stats: 125
-  final_stats: 230
-  final_stats: 1296.66126
-  final_stats: 462
+  final_stats: 279
+  final_stats: 1208.66126
+  final_stats: 546
   final_stats: 0
-  final_stats: 12414.26043
-  final_stats: 230
-  final_stats: 3121.46682
-  final_stats: 462
-  final_stats: 601
-  final_stats: 214.97496
+  final_stats: 12302.49994
+  final_stats: 279
+  final_stats: 3061.63882
+  final_stats: 546
+  final_stats: 686
+  final_stats: 201.97496
   final_stats: 8996.0952
   final_stats: 0
   final_stats: 0
-  final_stats: 11084.38208
-  final_stats: 3304.4
+  final_stats: 11204.6636
+  final_stats: 3327.5
   final_stats: 0
   final_stats: 0
   final_stats: 0
-  final_stats: 2049.33878
+  final_stats: 2097.70408
   final_stats: 0
   final_stats: 0
-  final_stats: 28831.2654
+  final_stats: 29152.3818
   final_stats: 75
   final_stats: 75
   final_stats: 75
@@ -46,970 +46,970 @@ character_stats_results: {
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-Althor'sAbacus-50359"
  value: {
-  dps: 9845.04395
-  tps: 10807.89578
+  dps: 9928.76094
+  tps: 10981.64458
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-Althor'sAbacus-50366"
  value: {
-  dps: 9845.04395
-  tps: 10807.89578
+  dps: 9928.76094
+  tps: 10981.64458
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-AshtongueTalismanofEquilibrium-32486"
  value: {
-  dps: 9887.32053
-  tps: 10840.61367
+  dps: 10002.97014
+  tps: 11037.7075
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-AustereEarthsiegeDiamond"
  value: {
-  dps: 10087.96496
-  tps: 11083.26608
+  dps: 10205.10681
+  tps: 11276.13152
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-Bandit'sInsignia-40371"
  value: {
-  dps: 10041.02516
-  tps: 11043.73709
+  dps: 10131.11037
+  tps: 11227.21775
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-BaubleofTrueBlood-50354"
  value: {
-  dps: 9845.04395
-  tps: 10805.93448
-  hps: 91.11951
+  dps: 9928.76094
+  tps: 10979.64068
+  hps: 90.47701
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-BaubleofTrueBlood-50726"
  value: {
-  dps: 9845.04395
-  tps: 10805.74554
-  hps: 91.11951
+  dps: 9928.76094
+  tps: 10979.44307
+  hps: 90.47701
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-BeamingEarthsiegeDiamond"
  value: {
-  dps: 10113.88379
-  tps: 11158.87041
+  dps: 10233.26157
+  tps: 11302.65813
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-BlessedRegaliaofUndeadCleansing"
  value: {
-  dps: 7751.7769
-  tps: 8745.55426
+  dps: 7803.63248
+  tps: 8744.53492
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-BracingEarthsiegeDiamond"
  value: {
-  dps: 10087.96496
-  tps: 10862.0846
+  dps: 10205.10681
+  tps: 11051.09746
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-BrutalGladiator'sIdolofResolve-35019"
  value: {
-  dps: 10105.62758
-  tps: 11130.1703
+  dps: 10199.36736
+  tps: 11275.93458
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-ChaoticSkyflareDiamond"
  value: {
-  dps: 10339.93388
-  tps: 11394.61416
+  dps: 10454.52598
+  tps: 11550.39628
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-CorpseTongueCoin-50349"
  value: {
-  dps: 9845.04395
-  tps: 10807.89578
+  dps: 9928.76094
+  tps: 10981.64458
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-CorpseTongueCoin-50352"
  value: {
-  dps: 9845.04395
-  tps: 10807.89578
+  dps: 9928.76094
+  tps: 10981.64458
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-CorrodedSkeletonKey-50356"
  value: {
-  dps: 9845.04395
-  tps: 10807.89578
+  dps: 9928.76094
+  tps: 10981.64458
   hps: 64
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-DarkmoonCard:Berserker!-42989"
  value: {
-  dps: 9975.42429
-  tps: 11011.28333
+  dps: 10055.24309
+  tps: 11158.84717
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-DarkmoonCard:Death-42990"
  value: {
-  dps: 10032.29769
-  tps: 11107.0807
+  dps: 10096.78637
+  tps: 11180.99015
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-DarkmoonCard:Greatness-44255"
  value: {
-  dps: 10002.45675
-  tps: 10988.49692
+  dps: 10144.66652
+  tps: 11191.17365
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-DeadlyGladiator'sIdolofResolve-42588"
  value: {
-  dps: 10151.84713
-  tps: 11146.30873
+  dps: 10243.98204
+  tps: 11345.26494
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-Death'sChoice-47464"
  value: {
-  dps: 10344.6205
-  tps: 11410.9586
+  dps: 10486.70079
+  tps: 11595.94683
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-DeathKnight'sAnguish-38212"
  value: {
-  dps: 9984.90544
-  tps: 11012.68229
+  dps: 10039.68134
+  tps: 11140.99048
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-Deathbringer'sWill-50362"
  value: {
-  dps: 10508.42526
-  tps: 11578.75082
+  dps: 10513.14837
+  tps: 11597.47079
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-Deathbringer'sWill-50363"
  value: {
-  dps: 10528.88372
-  tps: 11606.9038
+  dps: 10625.41558
+  tps: 11668.63879
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-Defender'sCode-40257"
  value: {
-  dps: 9845.04395
-  tps: 10807.89578
+  dps: 9928.76094
+  tps: 10981.64458
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-DestructiveSkyflareDiamond"
  value: {
-  dps: 10110.92416
-  tps: 11169.4648
+  dps: 10225.85252
+  tps: 11298.48044
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-DislodgedForeignObject-50348"
  value: {
-  dps: 10028.8247
-  tps: 10976.2784
+  dps: 10245.98532
+  tps: 11300.87382
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-DislodgedForeignObject-50353"
  value: {
-  dps: 10026.28758
-  tps: 11025.21966
+  dps: 10141.77378
+  tps: 11156.47171
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-DreamwalkerBattlegear"
  value: {
-  dps: 8401.45714
-  tps: 9246.77392
+  dps: 8556.013
+  tps: 9414.97511
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-DreamwalkerGarb"
  value: {
-  dps: 7324.46666
-  tps: 8199.24376
+  dps: 7339.0846
+  tps: 8224.98993
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-EffulgentSkyflareDiamond"
  value: {
-  dps: 10087.96496
-  tps: 11083.26608
+  dps: 10205.10681
+  tps: 11276.13152
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-EmberSkyflareDiamond"
  value: {
-  dps: 10087.96496
-  tps: 11083.22855
+  dps: 10205.10681
+  tps: 11276.09538
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-EnigmaticSkyflareDiamond"
  value: {
-  dps: 10113.88379
-  tps: 11158.92859
+  dps: 10233.26157
+  tps: 11302.71439
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-EnigmaticStarflareDiamond"
  value: {
-  dps: 10115.87406
-  tps: 11145.27326
+  dps: 10228.52493
+  tps: 11297.09839
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-EphemeralSnowflake-50260"
  value: {
-  dps: 10006.68681
-  tps: 11083.35488
+  dps: 10091.88302
+  tps: 11090.66264
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-EssenceofGossamer-37220"
  value: {
-  dps: 9845.04395
-  tps: 10807.89578
+  dps: 9928.76094
+  tps: 10981.64458
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-EternalEarthsiegeDiamond"
  value: {
-  dps: 10087.96496
-  tps: 11083.26608
+  dps: 10205.10681
+  tps: 11276.13152
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-ExtractofNecromanticPower-40373"
  value: {
-  dps: 10025.39382
-  tps: 11096.91664
+  dps: 10075.93421
+  tps: 11169.36327
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-EyeoftheBroodmother-45308"
  value: {
-  dps: 9974.76126
-  tps: 11033.60396
+  dps: 10039.31904
+  tps: 11130.2066
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-Figurine-SapphireOwl-42413"
  value: {
-  dps: 9845.04395
-  tps: 10807.61237
+  dps: 9928.76094
+  tps: 10981.35073
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-ForethoughtTalisman-40258"
  value: {
-  dps: 9845.04395
-  tps: 10807.89578
+  dps: 9928.76094
+  tps: 10981.64458
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-ForgeEmber-37660"
  value: {
-  dps: 9979.25393
-  tps: 11014.51937
+  dps: 10017.3591
+  tps: 11107.82596
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-ForlornSkyflareDiamond"
  value: {
-  dps: 10087.96496
-  tps: 11083.26608
+  dps: 10205.10681
+  tps: 11276.13152
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-ForlornStarflareDiamond"
  value: {
-  dps: 10087.96496
-  tps: 11083.26608
+  dps: 10205.10681
+  tps: 11276.13152
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-FuriousGladiator'sIdolofResolve-42589"
  value: {
-  dps: 10160.6906
-  tps: 11156.36377
+  dps: 10253.34035
+  tps: 11356.03465
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-FuryoftheFiveFlights-40431"
  value: {
-  dps: 10083.54125
-  tps: 11097.05464
+  dps: 10168.87658
+  tps: 11272.43794
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-FuturesightRune-38763"
  value: {
-  dps: 9845.04395
-  tps: 10807.89578
+  dps: 9928.76094
+  tps: 10981.64458
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-Gladiator'sSanctuary"
  value: {
-  dps: 8890.98626
-  tps: 9888.80422
+  dps: 9076.00369
+  tps: 10080.89949
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-Gladiator'sWildhide"
  value: {
-  dps: 7343.65646
-  tps: 8195.17278
+  dps: 7492.08698
+  tps: 8380.71801
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-GlowingTwilightScale-54573"
  value: {
-  dps: 9845.04395
-  tps: 10807.89578
+  dps: 9928.76094
+  tps: 10981.64458
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-GlowingTwilightScale-54589"
  value: {
-  dps: 9845.04395
-  tps: 10807.89578
+  dps: 9928.76094
+  tps: 10981.64458
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-GnomishLightningGenerator-41121"
  value: {
-  dps: 10001.85918
-  tps: 11042.23963
+  dps: 10072.98168
+  tps: 11182.47451
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-HatefulGladiator'sIdolofResolve-42587"
  value: {
-  dps: 10129.12112
-  tps: 11157.65823
+  dps: 10223.66849
+  tps: 11304.41291
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-Heartpierce-49982"
  value: {
-  dps: 10494.93324
-  tps: 11507.048
+  dps: 10595.62094
+  tps: 11639.70388
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-Heartpierce-50641"
  value: {
-  dps: 10609.79327
-  tps: 11591.67839
+  dps: 10705.7685
+  tps: 11577.68792
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-IdolofLunarFury-47670"
  value: {
-  dps: 10105.62758
-  tps: 11130.1703
+  dps: 10199.36736
+  tps: 11275.93458
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-IdoloftheCorruptor-45509"
  value: {
-  dps: 10183.3198
-  tps: 11205.18569
+  dps: 10290.40554
+  tps: 11374.84039
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-IdoloftheCryingMoon-50456"
  value: {
-  dps: 10423.93896
-  tps: 11464.5281
+  dps: 10547.53275
+  tps: 11634.77293
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-IdoloftheLunarEclipse-50457"
  value: {
-  dps: 10105.62758
-  tps: 11130.1703
+  dps: 10199.36736
+  tps: 11275.93458
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-IdoloftheRavenGoddess-32387"
  value: {
-  dps: 10159.10495
-  tps: 11183.87146
+  dps: 10244.89548
+  tps: 11364.84606
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-IdoloftheUnseenMoon-33510"
  value: {
-  dps: 10105.62758
-  tps: 11130.1703
+  dps: 10199.36736
+  tps: 11275.93458
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-IdoloftheWhiteStag-32257"
  value: {
-  dps: 10153.33946
-  tps: 11161.47571
+  dps: 10238.68025
+  tps: 11338.27293
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-IllustrationoftheDragonSoul-40432"
  value: {
-  dps: 9845.04395
-  tps: 10807.89578
+  dps: 9928.76094
+  tps: 10981.64458
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-ImpassiveSkyflareDiamond"
  value: {
-  dps: 10113.88379
-  tps: 11158.92859
+  dps: 10233.26157
+  tps: 11302.71439
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-ImpassiveStarflareDiamond"
  value: {
-  dps: 10115.87406
-  tps: 11145.27326
+  dps: 10228.52493
+  tps: 11297.09839
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-IncisorFragment-37723"
  value: {
-  dps: 10060.11745
-  tps: 11149.8182
+  dps: 10178.8651
+  tps: 11202.69378
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-InsightfulEarthsiegeDiamond"
  value: {
-  dps: 10087.96496
-  tps: 11083.55662
+  dps: 10205.10681
+  tps: 11276.51452
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-InvigoratingEarthsiegeDiamond"
  value: {
-  dps: 10118.58969
-  tps: 11117.21112
-  hps: 17.64361
+  dps: 10238.96308
+  tps: 11316.17303
+  hps: 17.48431
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-LasherweaveBattlegear"
  value: {
-  dps: 10869.75142
-  tps: 12152.4416
+  dps: 10969.79393
+  tps: 12124.55399
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-LasherweaveRegalia"
  value: {
-  dps: 7820.48572
-  tps: 8721.69616
+  dps: 7835.46832
+  tps: 8706.39615
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-LastWord-50179"
  value: {
-  dps: 10545.28356
-  tps: 11596.39458
+  dps: 10649.51398
+  tps: 11774.73657
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-LastWord-50708"
  value: {
-  dps: 10570.64605
-  tps: 11622.76964
+  dps: 10676.65845
+  tps: 11805.10675
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-Lavanthor'sTalisman-37872"
  value: {
-  dps: 9845.04395
-  tps: 10807.89578
+  dps: 9928.76094
+  tps: 10981.64458
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-MajesticDragonFigurine-40430"
  value: {
-  dps: 9845.04395
-  tps: 10807.89151
+  dps: 9928.76094
+  tps: 10981.64458
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-Malfurion'sBattlegear"
  value: {
-  dps: 8925.37123
-  tps: 9893.91587
+  dps: 8956.64747
+  tps: 9911.30936
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-Malfurion'sRegalia"
  value: {
-  dps: 7363.47183
-  tps: 8238.86942
+  dps: 7316.42727
+  tps: 8207.32568
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-MeteoriteWhetstone-37390"
  value: {
-  dps: 10107.29106
-  tps: 11213.60049
+  dps: 10175.68801
+  tps: 11177.50166
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-NevermeltingIceCrystal-50259"
  value: {
-  dps: 10038.9797
-  tps: 11095.03561
+  dps: 10126.8495
+  tps: 11139.88208
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-Nibelung-49992"
  value: {
-  dps: 10350.00526
-  tps: 11384.46123
+  dps: 10467.33193
+  tps: 11572.19494
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-Nibelung-50648"
  value: {
-  dps: 10350.00526
-  tps: 11384.40541
+  dps: 10467.33193
+  tps: 11572.14242
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-NightsongBattlegear"
  value: {
-  dps: 8635.37848
-  tps: 9506.30125
+  dps: 8742.6794
+  tps: 9603.72258
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-NightsongGarb"
  value: {
-  dps: 7233.41132
-  tps: 8113.78624
+  dps: 7230.76627
+  tps: 8113.53506
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-OfferingofSacrifice-37638"
  value: {
-  dps: 9845.04395
-  tps: 10807.89578
+  dps: 9928.76094
+  tps: 10981.64458
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-PersistentEarthshatterDiamond"
  value: {
-  dps: 10112.7564
-  tps: 11110.7454
+  dps: 10232.30161
+  tps: 11308.01491
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-PersistentEarthsiegeDiamond"
  value: {
-  dps: 10118.58969
-  tps: 11117.21112
+  dps: 10238.96308
+  tps: 11316.17303
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-PetrifiedScarab-21685"
  value: {
-  dps: 9845.04395
-  tps: 10807.89578
+  dps: 9928.76094
+  tps: 10981.64458
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-PetrifiedTwilightScale-54571"
  value: {
-  dps: 9845.04395
-  tps: 10807.89578
+  dps: 9928.76094
+  tps: 10981.64458
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-PetrifiedTwilightScale-54591"
  value: {
-  dps: 9845.04395
-  tps: 10807.89578
+  dps: 9928.76094
+  tps: 10981.64458
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-PowerfulEarthshatterDiamond"
  value: {
-  dps: 10087.96496
-  tps: 11083.26608
+  dps: 10205.10681
+  tps: 11276.13152
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-PowerfulEarthsiegeDiamond"
  value: {
-  dps: 10087.96496
-  tps: 11083.26608
+  dps: 10205.10681
+  tps: 11276.13152
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-PurifiedShardoftheGods"
  value: {
-  dps: 9845.04395
-  tps: 10807.89578
+  dps: 9928.76094
+  tps: 10981.64458
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-ReignoftheDead-47316"
  value: {
-  dps: 9845.04395
-  tps: 10807.89578
+  dps: 9928.76094
+  tps: 10981.64458
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-ReignoftheDead-47477"
  value: {
-  dps: 9845.04395
-  tps: 10807.89578
+  dps: 9928.76094
+  tps: 10981.64458
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-RelentlessEarthsiegeDiamond"
  value: {
-  dps: 10350.00526
-  tps: 11385.21068
+  dps: 10467.33193
+  tps: 11572.91118
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-RelentlessGladiator'sIdolofResolve-42591"
  value: {
-  dps: 10171.00799
-  tps: 11168.09465
+  dps: 10264.25839
+  tps: 11368.59932
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-RevitalizingSkyflareDiamond"
  value: {
-  dps: 10087.96496
-  tps: 11082.90647
+  dps: 10205.10681
+  tps: 11275.78311
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-RuneofRepulsion-40372"
  value: {
-  dps: 9845.04395
-  tps: 10807.89578
+  dps: 9928.76094
+  tps: 10981.64458
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-SavageGladiator'sIdolofResolve-42574"
  value: {
-  dps: 10126.46147
-  tps: 11154.54639
+  dps: 10220.91741
+  tps: 11301.18895
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-SealofthePantheon-36993"
  value: {
-  dps: 9845.04395
-  tps: 10807.89578
+  dps: 9928.76094
+  tps: 10981.64458
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-ShinyShardoftheGods"
  value: {
-  dps: 9845.04395
-  tps: 10805.56391
+  dps: 9928.76094
+  tps: 10979.25348
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-Sindragosa'sFlawlessFang-50361"
  value: {
-  dps: 9845.04395
-  tps: 10807.89578
+  dps: 9928.76094
+  tps: 10981.64458
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-SliverofPureIce-50339"
  value: {
-  dps: 9845.04395
-  tps: 10808.0329
+  dps: 9928.76094
+  tps: 10981.78031
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-SliverofPureIce-50346"
  value: {
-  dps: 9845.04395
-  tps: 10808.0329
+  dps: 9928.76094
+  tps: 10981.78031
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-SoulPreserver-37111"
  value: {
-  dps: 9845.04395
-  tps: 10807.89578
+  dps: 9928.76094
+  tps: 10981.64458
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-SouloftheDead-40382"
  value: {
-  dps: 9969.79485
-  tps: 11018.12066
+  dps: 10046.18882
+  tps: 11137.36946
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-SparkofLife-37657"
  value: {
-  dps: 9869.38519
-  tps: 10926.16304
+  dps: 9994.04397
+  tps: 11043.46537
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-SphereofRedDragon'sBlood-37166"
  value: {
-  dps: 9981.9805
-  tps: 11031.08607
+  dps: 10098.77851
+  tps: 11129.48901
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-StormshroudArmor"
  value: {
-  dps: 7799.19148
-  tps: 8518.17533
+  dps: 7926.89115
+  tps: 8683.23801
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-SwiftSkyflareDiamond"
  value: {
-  dps: 10118.58969
-  tps: 11117.21112
+  dps: 10238.96308
+  tps: 11316.17303
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-SwiftStarflareDiamond"
  value: {
-  dps: 10112.7564
-  tps: 11110.7454
+  dps: 10232.30161
+  tps: 11308.01491
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-SwiftWindfireDiamond"
  value: {
-  dps: 10102.54816
-  tps: 11099.43039
+  dps: 10220.01759
+  tps: 11292.76477
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-TalismanofTrollDivinity-37734"
  value: {
-  dps: 9845.04395
-  tps: 10807.89405
+  dps: 9928.76094
+  tps: 10981.64458
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-TearsoftheVanquished-47215"
  value: {
-  dps: 9845.04395
-  tps: 10807.32418
+  dps: 9928.76094
+  tps: 10981.05969
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-TheGeneral'sHeart-45507"
  value: {
-  dps: 9845.04395
-  tps: 10807.89578
+  dps: 9928.76094
+  tps: 10981.64458
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-ThunderheartHarness"
  value: {
-  dps: 6820.70836
-  tps: 7552.79827
+  dps: 6915.60167
+  tps: 7756.92445
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-ThunderheartRegalia"
  value: {
-  dps: 6083.71731
-  tps: 6699.13228
+  dps: 6119.67736
+  tps: 6876.97986
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-ThunderingSkyflareDiamond"
  value: {
-  dps: 10140.95351
-  tps: 11215.99943
+  dps: 10358.18531
+  tps: 11425.27934
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-TinyAbominationinaJar-50351"
  value: {
-  dps: 10034.54657
-  tps: 11113.12302
+  dps: 10107.30513
+  tps: 11228.91106
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-TinyAbominationinaJar-50706"
  value: {
-  dps: 10130.99407
-  tps: 11245.97512
+  dps: 10126.47275
+  tps: 11160.70139
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-TirelessSkyflareDiamond"
  value: {
-  dps: 10087.96496
-  tps: 11083.26608
+  dps: 10205.10681
+  tps: 11276.13152
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-TirelessStarflareDiamond"
  value: {
-  dps: 10087.96496
-  tps: 11083.26608
+  dps: 10205.10681
+  tps: 11276.13152
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-TomeofArcanePhenomena-36972"
  value: {
-  dps: 9909.07825
-  tps: 10907.78812
+  dps: 10020.73715
+  tps: 10979.45416
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-TrenchantEarthshatterDiamond"
  value: {
-  dps: 10087.96496
-  tps: 11083.26608
+  dps: 10205.10681
+  tps: 11276.13152
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-TrenchantEarthsiegeDiamond"
  value: {
-  dps: 10087.96496
-  tps: 11083.26608
+  dps: 10205.10681
+  tps: 11276.13152
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-UndeadSlayer'sBlessedArmor"
  value: {
-  dps: 8030.53009
-  tps: 8998.33386
+  dps: 8087.07514
+  tps: 9011.71818
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-Val'anyr,HammerofAncientKings-46017"
  value: {
-  dps: 7516.78079
-  tps: 8232.64219
+  dps: 7618.85168
+  tps: 8279.24562
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-VengefulGladiator'sIdolofResolve-33947"
  value: {
-  dps: 10105.62758
-  tps: 11130.1703
+  dps: 10199.36736
+  tps: 11275.93458
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-WingedTalisman-37844"
  value: {
-  dps: 9842.47531
-  tps: 10927.02516
+  dps: 9968.57714
+  tps: 10999.93284
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-WrathfulGladiator'sDragonhideGloves-51426"
  value: {
-  dps: 10114.85167
-  tps: 11263.1028
+  dps: 10149.96306
+  tps: 11067.12822
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-WrathfulGladiator'sIdolofResolve-51429"
  value: {
-  dps: 10182.79928
-  tps: 11181.50138
+  dps: 10284.51112
+  tps: 11386.42865
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-Average-Default"
  value: {
-  dps: 10391.83235
-  tps: 11464.34958
+  dps: 10537.97397
+  tps: 11571.94125
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-Burst-Default"
  value: {
-  dps: 13960.95565
-  tps: 10873.26954
+  dps: 14316.67777
+  tps: 11144.96241
  }
 }
 dps_results: {
- key: "TestFeralAplBearweave-Settings-Tauren-p3-Bearweave-Default-lacerateweaving-FullBuffs-LongMultiTarget"
+ key: "TestFeralAplBearweave-Settings-Tauren-p3_horde-Bearweave-Default-lacerateweaving-FullBuffs-LongMultiTarget"
  value: {
-  dps: 10350.00526
-  tps: 11847.16887
+  dps: 10467.33193
+  tps: 12039.46673
  }
 }
 dps_results: {
- key: "TestFeralAplBearweave-Settings-Tauren-p3-Bearweave-Default-lacerateweaving-FullBuffs-LongSingleTarget"
+ key: "TestFeralAplBearweave-Settings-Tauren-p3_horde-Bearweave-Default-lacerateweaving-FullBuffs-LongSingleTarget"
  value: {
-  dps: 10350.00526
-  tps: 11385.21068
+  dps: 10467.33193
+  tps: 11572.91118
  }
 }
 dps_results: {
- key: "TestFeralAplBearweave-Settings-Tauren-p3-Bearweave-Default-lacerateweaving-FullBuffs-ShortSingleTarget"
+ key: "TestFeralAplBearweave-Settings-Tauren-p3_horde-Bearweave-Default-lacerateweaving-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 11824.80678
-  tps: 10961.79256
+  dps: 12185.49595
+  tps: 11667.18469
  }
 }
 dps_results: {
- key: "TestFeralAplBearweave-Settings-Tauren-p3-Bearweave-Default-lacerateweaving-NoBuffs-LongMultiTarget"
+ key: "TestFeralAplBearweave-Settings-Tauren-p3_horde-Bearweave-Default-lacerateweaving-NoBuffs-LongMultiTarget"
  value: {
-  dps: 5338.06906
-  tps: 6095.62288
+  dps: 5439.14334
+  tps: 6189.98085
  }
 }
 dps_results: {
- key: "TestFeralAplBearweave-Settings-Tauren-p3-Bearweave-Default-lacerateweaving-NoBuffs-LongSingleTarget"
+ key: "TestFeralAplBearweave-Settings-Tauren-p3_horde-Bearweave-Default-lacerateweaving-NoBuffs-LongSingleTarget"
  value: {
-  dps: 5338.06906
-  tps: 5949.13288
+  dps: 5439.14334
+  tps: 6043.69668
  }
 }
 dps_results: {
- key: "TestFeralAplBearweave-Settings-Tauren-p3-Bearweave-Default-lacerateweaving-NoBuffs-ShortSingleTarget"
+ key: "TestFeralAplBearweave-Settings-Tauren-p3_horde-Bearweave-Default-lacerateweaving-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 6523.30824
-  tps: 6081.84467
+  dps: 6630.14018
+  tps: 6153.68547
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-SwitchInFrontOfTarget-Default"
  value: {
-  dps: 4086.85554
-  tps: 2901.66743
+  dps: 4246.49292
+  tps: 3015.00997
  }
 }

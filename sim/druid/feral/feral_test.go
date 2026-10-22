@@ -66,7 +66,7 @@ func TestFeralApl(t *testing.T) {
 		Class: proto.Class_ClassDruid,
 		Race:  proto.Race_RaceTauren,
 
-		GearSet:     core.GetGearSet("../../../ui/feral_druid/gear_sets", "p3"),
+		GearSet:     core.GetGearSet("../../../ui/feral_druid/gear_sets", "p3_horde"),
 		Talents:     StandardTalents,
 		Glyphs:      StandardGlyphs,
 		Consumes:    FullConsumes,
@@ -81,7 +81,7 @@ func TestFeralAplBearweave(t *testing.T) {
 		Class: proto.Class_ClassDruid,
 		Race:  proto.Race_RaceTauren,
 
-		GearSet:     core.GetGearSet("../../../ui/feral_druid/gear_sets", "p3"),
+		GearSet:     core.GetGearSet("../../../ui/feral_druid/gear_sets", "p3_horde"),
 		Talents:     BearweaveTalents,
 		Glyphs:      StandardGlyphs,
 		Consumes:    FullConsumes,
