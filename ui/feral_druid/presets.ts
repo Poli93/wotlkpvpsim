@@ -1,5 +1,6 @@
 import {
 	Consumes,
+	Faction,
 	Food,
 	Potions,
 	Flask,
@@ -30,8 +31,10 @@ import P1Gear from './gear_sets/p1.gear.json';
 export const P1_PRESET = PresetUtils.makePresetGear('P1 Preset', P1Gear);
 import P2Gear from './gear_sets/p2.gear.json';
 export const P2_PRESET = PresetUtils.makePresetGear('P2 Preset', P2Gear);
-import P3Gear from './gear_sets/p3.gear.json';
-export const P3_PRESET = PresetUtils.makePresetGear('P3 Preset', P3Gear);
+import P3AllianceGear from './gear_sets/p3_alliance.gear.json';
+export const P3_PRESET_ALLI = PresetUtils.makePresetGear('P3 Preset [A]', P3AllianceGear, { faction: Faction.Alliance });
+import P3HordeGear from './gear_sets/p3_horde.gear.json';
+export const P3_PRESET_HORDE = PresetUtils.makePresetGear('P3 Preset [H]', P3HordeGear, { faction: Faction.Horde });
 import P4Gear from './gear_sets/p4.gear.json';
 export const P4_PRESET = PresetUtils.makePresetGear('P4 Preset', P4Gear);
 import P5Gear from './gear_sets/p5.gear.json';
