@@ -154,9 +154,7 @@ func (raid *Raid) ChangeLeaderOfThePackProvider(sim *Simulation, delta int32) {
 	if delta > 0 {
 		raid.lotpActiveProviders += delta
 		if raid.lotpActiveProviders == delta {
-			for _, aura := range raid.leaderOfThePackAuras {
-				aura.Activate(sim)
-			}
+			raid.activateLeaderOfThePack(sim)
 		}
 	} else {
 		raid.lotpActiveProviders += delta
@@ -167,6 +165,20 @@ func (raid *Raid) ChangeLeaderOfThePackProvider(sim *Simulation, delta int32) {
 			}
 		}
 	}
+}
+
+// Pets that aren't summoned are skipped; Pet.Enable applies the buff when they are.
+func (raid *Raid) activateLeaderOfThePack(sim *Simulation) {
+	for _, aura := range raid.leaderOfThePackAuras {
+		if aura.Unit.IsEnabled() {
+			aura.Activate(sim)
+		}
+	}
+}
+
+// leaderOfThePackActive reports whether a providing druid is currently in cat/bear form.
+func (raid *Raid) leaderOfThePackActive() bool {
+	return raid.lotpActiveProviders > 0 && !raid.lotpResetting
 }
 
 func (raid *Raid) GetActiveUnits() []*Unit {
@@ -409,9 +421,7 @@ func (raid *Raid) reset(sim *Simulation) {
 	raid.lotpResetting = false
 	raid.lotpActiveProviders = raid.lotpDynamicProviders
 	if raid.lotpActiveProviders > 0 {
-		for _, aura := range raid.leaderOfThePackAuras {
-			aura.Activate(sim)
-		}
+		raid.activateLeaderOfThePack(sim)
 	}
 }
 

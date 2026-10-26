@@ -83,14 +83,14 @@ func applyBuffEffects(agent Agent, raidBuffs *proto.RaidBuffs, partyBuffs *proto
 			stats.MeleeCrit: 5 * CritRatingPerCritChance,
 		})
 	} else if raidBuffs.LeaderOfThePack > 0 {
-		if character.Type != PetUnit && character.Env.Raid.lotpDynamicProviders > 0 {
+		if character.Env.Raid.lotpDynamicProviders > 0 {
 			// An actual feral/guardian druid is present in the raid, so model LotP
 			// dynamically: it's only active while a providing druid is in cat/bear
-			// form. Leaving form drops the +5% crit for the whole raid.
+			// form. Leaving form drops the +5% crit for the whole raid, pets included.
 			registerLeaderOfThePackAura(character)
 		} else {
-			// Individual sim, manually-configured raid buff, or pets: there is no
-			// actual druid whose form we can track, so assume the buff is always up.
+			// Individual sim or manually-configured raid buff: there is no actual
+			// druid whose form we can track, so assume the buff is always up.
 			character.AddStats(stats.Stats{
 				stats.MeleeCrit: 5 * CritRatingPerCritChance,
 			})
