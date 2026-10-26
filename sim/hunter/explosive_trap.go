@@ -8,9 +8,25 @@ import (
 	"github.com/wowsims/wotlk/sim/core/proto"
 )
 
+// The trap lands 2 yd in front of the hunter. On Warmane it goes off when the target's centre is inside
+// the trap model's box (1.0 x 0.9 yd) grown by 2.5 + 0.389 + the target's combat reach on every side,
+// turned by a bug in GameObject::IsInRange so that the reach straight ahead depends on the compass facing
+// (packet captures, 92/92 traps predicted). For a reach-1.5 boss it ranges from 4.81 yd (flat side
+// ahead) to 6.9 yd (corner ahead). The sim doesn't know the facing, so it uses the reach that fires at
+// every facing for any boss with reach 1.5 or more: 2 + 4.81 = 6.8 yd.
+const explosiveTrapReach = 2.0 + 4.8
+
 func (hunter *Hunter) registerExplosiveTrapSpell(timer *core.Timer) {
 	hasGlyph := hunter.HasMajorGlyph(proto.HunterMajorGlyph_GlyphOfExplosiveTrap)
 	bonusPeriodicDamageMultiplier := .10 * float64(hunter.Talents.TrapMastery)
+
+	// The legacy trap weave models its own run-in, so it lays the trap regardless of distance.
+	trapWeaveRunIn := false
+	castTrapWeave := func(sim *core.Simulation, target *core.Unit) {
+		trapWeaveRunIn = true
+		hunter.ExplosiveTrap.Cast(sim, target)
+		trapWeaveRunIn = false
+	}
 
 	// created 2 hidden "shadow" spells for traps 2 and 3.
 	explosiveTrapDots := make([]*core.Spell, 2)
@@ -58,6 +74,13 @@ func (hunter *Hunter) registerExplosiveTrapSpell(timer *core.Timer) {
 		SpellSchool: core.SpellSchoolFire,
 		ProcMask:    core.ProcMaskSpellDamage,
 		Flags:       core.SpellFlagAPL | core.SpellFlagNoJoWProc, // trap hit never procs JoW in-game (0/110)
+
+		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
+			// With APL movement, a trap laid out of reach would never go off (targets don't move).
+			// Prepull traps are laid where the boss gets pulled to.
+			return sim.CurrentTime < 0 || trapWeaveRunIn || !hunter.UsesMovement() ||
+				hunter.DistanceFromTarget < explosiveTrapReach
+		},
 
 		ManaCost: core.ManaCostOptions{
 			BaseCost:   0.19,
@@ -167,10 +190,18 @@ func (hunter *Hunter) registerExplosiveTrapSpell(timer *core.Timer) {
 		Flags:    core.SpellFlagNoOnCastComplete | core.SpellFlagNoMetrics | core.SpellFlagNoLogs | core.SpellFlagAPL,
 
 		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
+			trapWeaveRunIn = true
+			defer func() { trapWeaveRunIn = false }()
 			return hunter.ExplosiveTrap.CanCast(sim, target)
 		},
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+			// Already within reach: lay it in place, no run-in.
+			if hunter.UsesMovement() && hunter.DistanceFromTarget < explosiveTrapReach {
+				hunter.ExplosiveTrap.Cast(sim, target)
+				return
+			}
+
 			if sim.CurrentTime < 0 {
 				hunter.mayMoveAt = sim.CurrentTime
 			}
@@ -184,7 +215,7 @@ func (hunter *Hunter) registerExplosiveTrapSpell(timer *core.Timer) {
 			hunter.AutoAttacks.DelayRangedUntil(sim, doneAt+time.Millisecond*500)
 
 			if layTrapAt == sim.CurrentTime {
-				hunter.ExplosiveTrap.Cast(sim, target)
+				castTrapWeave(sim, target)
 				if doneAt > hunter.GCD.ReadyAt() {
 					hunter.GCD.Set(doneAt)
 				}
@@ -196,7 +227,7 @@ func (hunter *Hunter) registerExplosiveTrapSpell(timer *core.Timer) {
 					DoAt: layTrapAt,
 					OnAction: func(sim *core.Simulation) {
 						hunter.GCD.Reset()
-						hunter.ExplosiveTrap.Cast(sim, target)
+						castTrapWeave(sim, target)
 						if doneAt > hunter.GCD.ReadyAt() {
 							hunter.GCD.Set(doneAt)
 						}
