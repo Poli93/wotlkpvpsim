@@ -263,8 +263,10 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecHunter, {
 			Presets.ROTATION_PRESET_BM,
 			Presets.ROTATION_PRESET_MM,
 			Presets.ROTATION_PRESET_MM_ADVANCED,
+			Presets.ROTATION_PRESET_MM_MELEEWEAVE,
 			Presets.ROTATION_PRESET_SV,
 			Presets.ROTATION_PRESET_SV_ADVANCED,
+			Presets.ROTATION_PRESET_SV_MELEEWEAVE,
 			Presets.ROTATION_PRESET_AOE,
 		],
 		// Preset gear configurations that the user can quickly select.

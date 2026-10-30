@@ -73,6 +73,12 @@ import SvApl from './apls/sv.apl.json';
 export const ROTATION_PRESET_SV = PresetUtils.makePresetAPLRotation('SV', SvApl, { talentTree: 2 });
 import SvAdvApl from './apls/sv_advanced.apl.json';
 export const ROTATION_PRESET_SV_ADVANCED = PresetUtils.makePresetAPLRotation('SV (Advanced)', SvAdvApl, { talentTree: 2 });
+// Meleeweave rotations use the Move APL actions: they step into 5 yd for melee swings and back
+// out to 6.3 yd (set Distance From Target to 6.3). Traps are cast without moving.
+import MmMeleeweaveApl from './apls/mm_meleeweave.apl.json';
+export const ROTATION_PRESET_MM_MELEEWEAVE = PresetUtils.makePresetAPLRotation('MM (Meleeweave)', MmMeleeweaveApl, { talentTree: 1 });
+import SvMeleeweaveApl from './apls/sv_meleeweave.apl.json';
+export const ROTATION_PRESET_SV_MELEEWEAVE = PresetUtils.makePresetAPLRotation('SV (Meleeweave)', SvMeleeweaveApl, { talentTree: 2 });
 import AoeApl from './apls/aoe.apl.json';
 export const ROTATION_PRESET_AOE = PresetUtils.makePresetAPLRotation('AOE', AoeApl);
 

@@ -946,43 +946,43 @@ dps_results: {
 dps_results: {
  key: "TestMMPhase4-Settings-Dwarf-p4_mm-Basic-mm_advanced-FullBuffs-LongMultiTarget"
  value: {
-  dps: 23240.72911
-  tps: 23230.77658
+  dps: 25897.6035
+  tps: 25973.61775
  }
 }
 dps_results: {
  key: "TestMMPhase4-Settings-Dwarf-p4_mm-Basic-mm_advanced-FullBuffs-LongSingleTarget"
  value: {
-  dps: 14165.76706
-  tps: 13179.44276
+  dps: 14401.92311
+  tps: 13408.43552
  }
 }
 dps_results: {
  key: "TestMMPhase4-Settings-Dwarf-p4_mm-Basic-mm_advanced-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 16899.21739
-  tps: 15730.00921
+  dps: 17812.02589
+  tps: 16642.94239
  }
 }
 dps_results: {
  key: "TestMMPhase4-Settings-Dwarf-p4_mm-Basic-mm_advanced-NoBuffs-LongMultiTarget"
  value: {
-  dps: 12975.61008
-  tps: 14237.22491
+  dps: 14540.95151
+  tps: 15902.6375
  }
 }
 dps_results: {
  key: "TestMMPhase4-Settings-Dwarf-p4_mm-Basic-mm_advanced-NoBuffs-LongSingleTarget"
  value: {
-  dps: 7578.10751
-  tps: 7259.45127
+  dps: 7680.84151
+  tps: 7362.74328
  }
 }
 dps_results: {
  key: "TestMMPhase4-Settings-Dwarf-p4_mm-Basic-mm_advanced-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 9343.77867
-  tps: 8931.71747
+  dps: 9828.62499
+  tps: 9409.76299
  }
 }
 dps_results: {
@@ -1030,43 +1030,43 @@ dps_results: {
 dps_results: {
  key: "TestMMPhase4-Settings-Orc-p4_mm-Basic-mm_advanced-FullBuffs-LongMultiTarget"
  value: {
-  dps: 23401.662
-  tps: 23347.16593
+  dps: 26077.06969
+  tps: 26106.19343
  }
 }
 dps_results: {
  key: "TestMMPhase4-Settings-Orc-p4_mm-Basic-mm_advanced-FullBuffs-LongSingleTarget"
  value: {
-  dps: 14267.10674
-  tps: 13226.40763
+  dps: 14490.62099
+  tps: 13442.10641
  }
 }
 dps_results: {
  key: "TestMMPhase4-Settings-Orc-p4_mm-Basic-mm_advanced-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 17086.62682
-  tps: 15848.53561
+  dps: 18004.89199
+  tps: 16765.87106
  }
 }
 dps_results: {
  key: "TestMMPhase4-Settings-Orc-p4_mm-Basic-mm_advanced-NoBuffs-LongMultiTarget"
  value: {
-  dps: 13095.62148
-  tps: 14345.76265
+  dps: 14651.39319
+  tps: 15996.75413
  }
 }
 dps_results: {
  key: "TestMMPhase4-Settings-Orc-p4_mm-Basic-mm_advanced-NoBuffs-LongSingleTarget"
  value: {
-  dps: 7637.75987
-  tps: 7297.47468
+  dps: 7731.78424
+  tps: 7392.22565
  }
 }
 dps_results: {
  key: "TestMMPhase4-Settings-Orc-p4_mm-Basic-mm_advanced-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 9437.7952
-  tps: 9000.46953
+  dps: 9926.2823
+  tps: 9481.38157
  }
 }
 dps_results: {
