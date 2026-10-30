@@ -6,6 +6,11 @@ import (
 	"github.com/wowsims/wotlk/sim/core"
 )
 
+// The temporary ghoul spawns with the same 4.5s self stun as army ghouls (Risen
+// Ghoul Self Stun, 47466, see armyGhoulSpawnDelay). It counts against the ghoul's
+// duration, so a ghoul raised at least this long before the pull is ready at 0s.
+const raiseDeadGhoulSpawnDelay = 4500 * time.Millisecond
+
 func (dk *Deathknight) registerRaiseDeadCD() {
 	// If talented as permanent pet skip this spell
 	if dk.Talents.MasterOfGhouls {
@@ -22,6 +27,12 @@ func (dk *Deathknight) registerRaiseDeadCD() {
 		Duration: time.Minute * 1,
 		OnGain: func(aura *core.Aura, sim *core.Simulation) {
 			dk.Ghoul.Pet.Enable(sim, dk.Ghoul)
+
+			// Hold off auto-attacks and Claw until the ghoul has emerged.
+			if readyAt := sim.CurrentTime + raiseDeadGhoulSpawnDelay; readyAt > 0 {
+				dk.Ghoul.SetGCDTimer(sim, readyAt)
+				dk.Ghoul.AutoAttacks.StopMeleeUntil(sim, readyAt, false)
+			}
 		},
 		OnExpire: func(aura *core.Aura, sim *core.Simulation) {
 			dk.Ghoul.Pet.Disable(sim)
