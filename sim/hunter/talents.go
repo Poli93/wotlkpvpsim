@@ -915,7 +915,7 @@ func (hunter *Hunter) registerReadinessCD() {
 		},
 		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
 			// Don't use if there are no cooldowns to reset.
-			return !hunter.RapidFire.IsReady(sim)
+			// return !hunter.RapidFire.IsReady(sim) // removed as is no longer necessary when using the APLs
 		},
 
 		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
