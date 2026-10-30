@@ -16,6 +16,9 @@ import (
 // every facing for any boss with reach 1.5 or more: 2 + 4.81 = 6.8 yd.
 const explosiveTrapReach = 2.0 + 4.8
 
+// A laid trap can't go off for its first second (packet captures; earliest seen at 0.991 s).
+const explosiveTrapArmTime = time.Second
+
 func (hunter *Hunter) registerExplosiveTrapSpell(timer *core.Timer) {
 	hasGlyph := hunter.HasMajorGlyph(proto.HunterMajorGlyph_GlyphOfExplosiveTrap)
 	bonusPeriodicDamageMultiplier := .10 * float64(hunter.Talents.TrapMastery)
@@ -168,18 +171,15 @@ func (hunter *Hunter) registerExplosiveTrapSpell(timer *core.Timer) {
 				if sim.CurrentTime < -time.Second*30 {
 					return
 				}
-
-				// If using this on prepull, the trap effect will go off when the fight starts
-				// instead of immediately.
-				core.StartDelayedAction(sim, core.DelayedActionOptions{
-					DoAt: 0,
-					OnAction: func(sim *core.Simulation) {
-						triggerTrap()
-					},
-				})
-			} else {
-				triggerTrap()
 			}
+
+			// The trap goes off once it's armed, or when the fight starts for a prepull trap armed before then.
+			core.StartDelayedAction(sim, core.DelayedActionOptions{
+				DoAt: max(0, sim.CurrentTime+explosiveTrapArmTime),
+				OnAction: func(sim *core.Simulation) {
+					triggerTrap()
+				},
+			})
 		},
 	})
 
