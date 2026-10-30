@@ -1398,6 +1398,11 @@ export class Player<SpecType extends Spec> {
 			}
 		}
 
+		if (filters.stats.length > 0) {
+			itemData = filterItems(itemData, item => filters.stats.every(stat =>
+				item.stats[stat] > 0 || (stat == Stat.StatAttackPower && item.stats[Stat.StatRangedAttackPower] > 0)));
+		}
+
 		if (Player.ARMOR_SLOTS.includes(slot)) {
 			itemData = filterItems(itemData, item => {
 				if (!filters.armorTypes.includes(item.armorType)) {

@@ -1,6 +1,7 @@
 import {
 	ArmorType,
 	ItemSlot,
+	Stat,
 } from '../proto/common.js';
 import {
 	RaidFilterOption,
@@ -36,6 +37,32 @@ const factionRestrictionsToLabels: Record<UIItem_FactionRestriction, string> = {
 	[UIItem_FactionRestriction.HORDE_ONLY]: 'Horde only',
 	[UIItem_FactionRestriction.BOTH]: 'Both',
 };
+
+// Items carry the same value in the melee and spell versions of hit/crit/haste,
+// so a single checkbox covers both.
+const filterableStats: Array<{ stat: Stat, label: string }> = [
+	{ stat: Stat.StatStrength, label: 'Strength' },
+	{ stat: Stat.StatAgility, label: 'Agility' },
+	{ stat: Stat.StatStamina, label: 'Stamina' },
+	{ stat: Stat.StatIntellect, label: 'Intellect' },
+	{ stat: Stat.StatSpirit, label: 'Spirit' },
+	{ stat: Stat.StatAttackPower, label: 'Attack Power' },
+	{ stat: Stat.StatSpellPower, label: 'Spell Power' },
+	{ stat: Stat.StatMeleeHit, label: 'Hit Rating' },
+	{ stat: Stat.StatMeleeCrit, label: 'Crit Rating' },
+	{ stat: Stat.StatMeleeHaste, label: 'Haste Rating' },
+	{ stat: Stat.StatExpertise, label: 'Expertise' },
+	{ stat: Stat.StatArmorPenetration, label: 'Armor Pen' },
+	{ stat: Stat.StatSpellPenetration, label: 'Spell Pen' },
+	{ stat: Stat.StatMP5, label: 'MP5' },
+	{ stat: Stat.StatBonusArmor, label: 'Bonus Armor' },
+	{ stat: Stat.StatDefense, label: 'Defense' },
+	{ stat: Stat.StatDodge, label: 'Dodge' },
+	{ stat: Stat.StatParry, label: 'Parry' },
+	{ stat: Stat.StatBlock, label: 'Block' },
+	{ stat: Stat.StatBlockValue, label: 'Block Value' },
+	{ stat: Stat.StatResilience, label: 'Resilience' },
+];
 
 export class FiltersMenu extends BaseModal {
 	constructor(rootElem: HTMLElement, player: Player<any>, slot: ItemSlot) {
@@ -101,6 +128,26 @@ export class FiltersMenu extends BaseModal {
 						filters.raids.push(raid);
 					} else {
 						filters.raids = filters.raids.filter(v => v != raid);
+					}
+					sim.setFilters(eventID, filters);
+				},
+			});
+		});
+
+		section = this.newSection('Stats (item must have all checked)');
+		section.classList.add('filters-menu-section-bool-list');
+		filterableStats.forEach(({ stat, label }) => {
+			new BooleanPicker<Sim>(section, player.sim, {
+				label: label,
+				inline: true,
+				changedEvent: (sim: Sim) => sim.filtersChangeEmitter,
+				getValue: (sim: Sim) => sim.getFilters().stats.includes(stat),
+				setValue: (eventID: EventID, sim: Sim, newValue: boolean) => {
+					const filters = sim.getFilters();
+					if (newValue) {
+						filters.stats.push(stat);
+					} else {
+						filters.stats = filters.stats.filter(v => v != stat);
 					}
 					sim.setFilters(eventID, filters);
 				},

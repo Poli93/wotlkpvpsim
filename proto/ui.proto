@@ -246,6 +246,8 @@ message DatabaseFilters {
 	repeated SourceFilterOption sources = 17;
 	repeated RaidFilterOption raids = 18;
 	UIItem.FactionRestriction faction_restriction = 19;
+	// Items must have all of these stats. If empty, no stat filtering is applied.
+	repeated Stat stats = 20;
 
 	double min_mh_weapon_speed = 4;
 	double max_mh_weapon_speed = 5;
