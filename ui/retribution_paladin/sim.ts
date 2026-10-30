@@ -17,6 +17,7 @@ import { Stats } from '../core/proto_utils/stats.js';
 import { Player } from '../core/player.js';
 import { getSpecIcon } from '../core/proto_utils/utils.js';
 import { IndividualSimUI, registerSpecConfig } from '../core/individual_sim_ui.js';
+import { PhysicalDPSGemOptimizer } from '../core/components/suggest_gems_action.js';
 import { TypedEvent } from '../core/typed_event.js';
 
 import * as BuffDebuffInputs from '../core/components/inputs/buffs_debuffs.js';
@@ -248,5 +249,6 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecRetributionPaladin, {
 export class RetributionPaladinSimUI extends IndividualSimUI<Spec.SpecRetributionPaladin> {
 	constructor(parentElem: HTMLElement, player: Player<Spec.SpecRetributionPaladin>) {
 		super(parentElem, player, SPEC_CONFIG);
+		const _gemOptimizer = new PhysicalDPSGemOptimizer(this, true, true, false, true);
 	}
 }

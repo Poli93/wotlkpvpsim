@@ -5,7 +5,8 @@ import { Gear } from '../proto_utils/gear.js';
 import { EquippedItem } from '../proto_utils/equipped_item.js';
 import { TypedEvent } from '../typed_event.js';
 import { Stats } from '../proto_utils/stats.js';
-import { GemColor, Stat, Profession, ItemSlot, Spec } from '../proto/common.js';
+import { GemColor, Stat, Profession, ItemSlot, Spec, TristateEffect } from '../proto/common.js';
+import * as Mechanics from '../constants/mechanics.js';
 
 interface GemCapsData {
 	gemId: number
@@ -22,12 +23,23 @@ interface SocketBonusData {
 	socketBonus: number
 }
 
+// A gemming decision that the sim settles. Each option applies one setting, and the first is the default.
+interface GemChoice {
+	options: Array<() => void>
+}
+
+function makeGemChoice<T>(values: Array<T>, apply: (value: T) => void): GemChoice {
+	return { options: values.map(value => () => apply(value)) };
+}
+
 abstract class GemOptimizer {
 	protected readonly player: Player<Spec>;
 	protected readonly sim: Sim;
 	protected readonly gemPriorityByColor: Record<GemColor, Array<GemCapsData>>; 
 	abstract metaGemID: number;	
 	static allGemColors: Array<GemColor> = [GemColor.GemColorRed, GemColor.GemColorYellow, GemColor.GemColorBlue];
+	static minTrialIterations: number = 5000;
+	static numChoicePasses: number = 2;
 	epWeights!: Stats;
 	useJcGems!: boolean;
 	isBlacksmithing!: boolean;
@@ -40,6 +52,9 @@ abstract class GemOptimizer {
 		40112: 42143,
 		40111: 42142,
 		40119: 36767,
+		40114: 36766,
+		40113: 42144,
+		40128: 42150,
 	};
 
 	constructor(simUI: IndividualSimUI<any>) {
@@ -55,12 +70,104 @@ abstract class GemOptimizer {
 
 		this.jcUpgradePriority = new Array<GemCapsData>();	
 
-		simUI.addAction('Suggest Gems', 'suggest-gems-action', async () => {
-			this.optimizeGems();
+		const button = simUI.addAction('Suggest Gems', 'suggest-gems-action', async () => {
+			// The gear keeps changing until this finishes, so a sim started in the meantime would use a partial gem set.
+			const previousContents = button.innerHTML;
+			simUI.setActionsDisabled(true);
+			button.innerHTML = `<i class="fa fa-spinner fa-spin"></i>&nbsp;Running`;
+
+			try {
+				await this.optimizeGems();
+
+				// The automatic stat updates can finish out of order, so make sure the displayed stats match the final gear.
+				await this.sim.updateCharacterStats(TypedEvent.nextEventID());
+			} finally {
+				button.innerHTML = previousContents;
+				simUI.setActionsDisabled(false);
+			}
 		});
 	}
 
+	/*
+	 * The value of a gem depends on the gear, the rotation, and the encounter in
+	 * ways that neither EP weights nor hardcoded thresholds capture reliably. So
+	 * build the gem set for each option of each choice, and let the sim decide,
+	 * using a shared seed to cancel out most of the noise. Choices are settled
+	 * one at a time, so this is a local search rather than an exhaustive one. A
+	 * second pass catches options that only pay off after a later choice changed.
+	 */
 	async optimizeGems() {
+		const startingGear = this.player.getGear();
+		const choices = this.getGemChoices();
+		choices.forEach(choice => choice.options[0]());
+
+		await this.buildGemSet();
+
+		const iterations = Math.max(this.sim.getIterations(), GemOptimizer.minTrialIterations);
+		const rngSeed = this.sim.nextRngSeed();
+		let bestGear = this.player.getGear();
+		let bestDps: number | null = null;
+
+		const selected = choices.map(() => 0);
+
+		for (let pass = 0; pass < GemOptimizer.numChoicePasses; pass++) {
+			for (const [choiceIdx, choice] of choices.entries()) {
+				for (const [optionIdx, option] of choice.options.entries()) {
+					if (optionIdx == selected[choiceIdx]) {
+						continue;
+					}
+
+					option();
+					await this.buildGemSet();
+
+					const gear = this.player.getGear();
+
+					// Options often don't matter on a given gear set, so skip the sims in that case.
+					if (gear.equals(bestGear)) {
+						continue;
+					}
+
+					if (bestDps == null) {
+						await this.updateGear(bestGear);
+						bestDps = await this.sim.computeTrialDps(iterations, rngSeed);
+						await this.updateGear(gear);
+					}
+
+					const dps = await this.sim.computeTrialDps(iterations, rngSeed);
+
+					if (dps > bestDps) {
+						bestDps = dps;
+						bestGear = gear;
+						selected[choiceIdx] = optionIdx;
+					}
+				}
+
+				choice.options[selected[choiceIdx]]();
+			}
+		}
+
+		// The search can miss combinations that need several choices to change at once, so never replace gems that sim higher.
+		if (!startingGear.equals(bestGear)) {
+			if (bestDps == null) {
+				await this.updateGear(bestGear);
+				bestDps = await this.sim.computeTrialDps(iterations, rngSeed);
+			}
+
+			await this.updateGear(startingGear);
+
+			if (await this.sim.computeTrialDps(iterations, rngSeed) > bestDps) {
+				bestGear = startingGear;
+			}
+		}
+
+		await this.updateGear(bestGear);
+	}
+
+	getGemChoices(): Array<GemChoice> {
+		return [];
+	}
+
+	async buildGemSet() {
 		// First, clear all existing gems
 		let optimizedGear = this.player.getGear().withoutGems();
 		this.numSocketedJcGems = 0;
@@ -97,9 +204,14 @@ abstract class GemOptimizer {
 	
 	async updateGear(gear: Gear): Promise<Stats> {
 		this.player.setGear(TypedEvent.nextEventID(), gear);
-		await this.sim.updateCharacterStats(TypedEvent.nextEventID());
-		return Stats.fromProto(this.player.getCurrentStats().finalStats);
+		const playerStats = await this.sim.computePlayerStats(this.player);
+		return Stats.fromProto(playerStats.finalStats);
 	}
+
+	gemEP(gemId: number): number {
+		return new Stats(this.sim.db.lookupGem(gemId)!.stats).computeEP(this.epWeights);
+	}
+
 
 	/**
 	 * Helper method for meta gem activation.
@@ -357,6 +469,13 @@ export class PhysicalDPSGemOptimizer extends GemOptimizer {
 	useExpGems: boolean;
 	useAgiGems: boolean;
 	useStrGems: boolean;
+	arpGemsDisabled: boolean = false;
+	expGemsDisabled: boolean = false;
+	jcQuickGems: boolean = false;
+	agiRedGemId: number = 40112; // Delicate Cardinal Ruby
+	agiHitGemId: number = 40148; // Glinting Ametrine
+	agiYellowGemId: number = 40147; // Deadly Ametrine
+	strYellowGemId: number = 40142; // Inscribed Ametrine
 	arpTarget!: number;
 	passiveArp!: number;
 	arpStackDetected!: boolean;
@@ -369,6 +488,45 @@ export class PhysicalDPSGemOptimizer extends GemOptimizer {
 		this.useExpGems = useExpGems;
 		this.useAgiGems = useAgiGems;
 		this.useStrGems = useStrGems;
+	}
+
+	getGemChoices(): Array<GemChoice> {
+		const choices = [
+			makeGemChoice([false, true], value => this.expGemsDisabled = value),
+
+			// Hit past the melee cap can still pay off, for white attacks and for spell hit on Rigid and Accurate gems.
+			makeGemChoice([8, 11, 15, 21], value => this.hitTarget = value * Mechanics.MELEE_HIT_RATING_PER_HIT_CHANCE),
+		];
+
+		if (this.useAgiGems && !this.useStrGems) {
+			choices.push(
+				makeGemChoice([40112, 40114, 40159, 40128], value => this.agiRedGemId = value), // Delicate or Bright Cardinal Ruby, Stark Ametrine, or Quick King's Amber
+				makeGemChoice([40148, 40157], value => this.agiHitGemId = value), // Glinting or Pristine Ametrine
+				makeGemChoice([40147, 40159, 40128], value => this.agiYellowGemId = value), // Deadly or Stark Ametrine, or Quick King's Amber
+			);
+
+			if (this.useJcGems) {
+				choices.push(makeGemChoice([false, true], value => this.jcQuickGems = value));
+			}
+		} else if (this.useStrGems && !this.useAgiGems) {
+			choices.push(makeGemChoice([40142, 40146], value => this.strYellowGemId = value)); // Inscribed or Fierce Ametrine
+		}
+
+		/*
+		 * ArP gems fill every socket, which hides the differences between the
+		 * options above. So settle those first, against the strongest gem set
+		 * that doesn't use ArP, rather than comparing ArP with untuned defaults.
+		 */
+		choices.push(makeGemChoice([true, false], value => this.arpGemsDisabled = value));
+		return choices;
+	}
+
+	shouldGemArp(): boolean {
+		return this.useArpGems && !this.arpGemsDisabled;
+	}
+
+	shouldGemExp(): boolean {
+		return this.useExpGems && !this.expGemsDisabled;
 	}
 
 	updateGemPriority(ungemmedGear: Gear, passiveStats: Stats) {
@@ -400,18 +558,18 @@ export class PhysicalDPSGemOptimizer extends GemOptimizer {
 		const redGemCaps = new Array<GemCapsData>();
 
 		// Fractured Cardinal Ruby
-		if (this.useArpGems) {
+		if (this.shouldGemArp()) {
 			redGemCaps.push({ gemId: 40117, statCaps: arpCap });
 		}
 
 		// Precise Cardinal Ruby
-		if (this.useExpGems) {
+		if (this.shouldGemExp()) {
 			redGemCaps.push({ gemId: 40118, statCaps: expCap });
 		}
 
-		// Delicate Cardinal Ruby
+		// Delicate or Bright Cardinal Ruby, Stark Ametrine, or Quick King's Amber
 		if (this.useAgiGems) {
-			redGemCaps.push({ gemId: 40112, statCaps: critCap });
+			redGemCaps.push({ gemId: this.agiRedGemId, statCaps: critCap });
 		}
 
 		// Bold Cardinal Ruby
@@ -425,7 +583,7 @@ export class PhysicalDPSGemOptimizer extends GemOptimizer {
 		const yellowGemCaps = new Array<GemCapsData>();
 
 		// Accurate Ametrine
-		if (this.useExpGems) {
+		if (this.shouldGemExp()) {
 			yellowGemCaps.push({ gemId: 40162, statCaps: hitCap.add(expCap) });
 		}
 
@@ -438,13 +596,13 @@ export class PhysicalDPSGemOptimizer extends GemOptimizer {
 		}
 		
 		// Accurate Ametrine (needed to add twice to catch some edge cases)
-		if (this.useExpGems) {
+		if (this.shouldGemExp()) {
 			yellowGemCaps.push({ gemId: 40162, statCaps: hitCap.add(expCap) });
 		}
 
-		// Glinting Ametrine
+		// Glinting or Pristine Ametrine
 		if (this.useAgiGems) {
-			yellowGemCaps.push({ gemId: 40148, statCaps: hitCap.add(critCap) });
+			yellowGemCaps.push({ gemId: this.agiHitGemId, statCaps: hitCap.add(critCap) });
 		}
 
 		// Etched Ametrine
@@ -452,14 +610,14 @@ export class PhysicalDPSGemOptimizer extends GemOptimizer {
 			yellowGemCaps.push({ gemId: 40143, statCaps: hitCap });
 		}
 
-		// Deadly Ametrine
+		// Deadly or Stark Ametrine, or Quick King's Amber
 		if (this.useAgiGems) {
-			yellowGemCaps.push({ gemId: 40147, statCaps: critCap });
+			yellowGemCaps.push({ gemId: this.agiYellowGemId, statCaps: critCap });
 		}
 
-		// Inscribed Ametrine
+		// Inscribed or Fierce Ametrine
 		if (this.useStrGems) {
-			yellowGemCaps.push({ gemId: 40142, statCaps: critCap });
+			yellowGemCaps.push({ gemId: this.strYellowGemId, statCaps: critCap });
 		}
 
 		// Fierce Ametrine
@@ -472,12 +630,15 @@ export class PhysicalDPSGemOptimizer extends GemOptimizer {
 		// Update JC upgrade priority
 		this.jcUpgradePriority = new Array<GemCapsData>();
 		
-		if (this.useExpGems) {
+		if (this.shouldGemExp()) {
 			this.jcUpgradePriority.push({ gemId: 40118, statCaps: expCap });
 		}
 		
-		if (this.useAgiGems) {
-			this.jcUpgradePriority.push({ gemId: 40112, statCaps: critCap });
+		// Quick Dragon's Eyes are only available once the yellow sockets are filled, so also skip the red upgrades in that case.
+		if (this.jcQuickGems && (this.agiYellowGemId == 40128)) {
+			this.jcUpgradePriority.push({ gemId: 40128, statCaps: new Stats() });
+		} else if (this.useAgiGems && (this.agiRedGemId in GemOptimizer.jcUpgradesById)) {
+			this.jcUpgradePriority.push({ gemId: this.agiRedGemId, statCaps: critCap });
 		}
 
 		if (this.useStrGems) {
@@ -486,7 +647,7 @@ export class PhysicalDPSGemOptimizer extends GemOptimizer {
 	}
 
 	detectArpStackConfiguration(ungemmedGear: Gear): boolean {
-		if (!this.useArpGems) {
+		if (!this.shouldGemArp()) {
 			return false;
 		}
 
@@ -646,7 +807,7 @@ export class PhysicalDPSGemOptimizer extends GemOptimizer {
 		 */
 		let updatedGear: Gear = gear;
 
-		if ((color == GemColor.GemColorRed) && this.useArpGems && this.useJcGems) {
+		if ((color == GemColor.GemColorRed) && this.shouldGemArp() && this.useJcGems) {
 			updatedGear = this.optimizeJcArpGems(updatedGear);
 		}
 
@@ -696,6 +857,165 @@ export class PhysicalDPSGemOptimizer extends GemOptimizer {
 
 		this.numSocketedJcGems += numJcHitGems;
 		return updatedGear;
+	}
+}
+
+export class SpellDPSGemOptimizer extends GemOptimizer {
+	metaGemID: number = 41285; // Chaotic Skyflare Diamond
+	numBlueGemsForMeta: number = 2;
+	blueGemId: number = 40133; // Purified Dreadstone
+	yellowGemId: number = 40155; // Reckless Ametrine
+	socketMatching: 'value' | 'all' | 'none' = 'value';
+	hitSlop: number = 4;
+	matchedSlots: Set<ItemSlot> = new Set<ItemSlot>();
+	hitCap!: Stats;
+
+	static runedRubyId: number = 40113;
+	static veiledAmetrineId: number = 40153;
+
+	getGemChoices(): Array<GemChoice> {
+		return [
+			makeGemChoice<'value' | 'all' | 'none'>(['value', 'all', 'none'], value => this.socketMatching = value),
+			makeGemChoice([40155, 40152], value => this.yellowGemId = value), // Reckless or Potent Ametrine
+		];
+	}
+
+	updateGemPriority(ungemmedGear: Gear, passiveStats: Stats) {
+		this.matchedSlots = new Set<ItemSlot>();
+		this.hitCap = new Stats().withStat(Stat.StatSpellHit, this.calcSpellHitTarget() + this.hitSlop);
+
+		this.gemPriorityByColor[GemColor.GemColorRed] = [{ gemId: SpellDPSGemOptimizer.runedRubyId, statCaps: new Stats() }];
+		this.gemPriorityByColor[GemColor.GemColorYellow] = [
+			{ gemId: SpellDPSGemOptimizer.veiledAmetrineId, statCaps: this.hitCap },
+			{ gemId: this.yellowGemId, statCaps: new Stats() },
+		];
+		this.gemPriorityByColor[GemColor.GemColorBlue] = [{ gemId: this.blueGemId, statCaps: new Stats() }];
+		this.jcUpgradePriority = [{ gemId: SpellDPSGemOptimizer.runedRubyId, statCaps: new Stats() }];
+	}
+
+	/*
+	 * The 17% cap is reduced by anything that isn't already in the final stats:
+	 * target debuffs here, and school-specific talents in spec subclasses.
+	 */
+	calcSpellHitTarget(): number {
+		const debuffs = this.sim.raid.getDebuffs();
+		const raidDebuffHit = (debuffs.misery || (debuffs.faerieFire == TristateEffect.TristateEffectImproved)) ? 3 : 0;
+		return (17 - Math.max(raidDebuffHit, this.ownSpellHitDebuffPercent())) * Mechanics.SPELL_HIT_RATING_PER_HIT_CHANCE;
+	}
+
+	ownSpellHitDebuffPercent(): number {
+		return 0;
+	}
+
+	// EP gained by matching an item's sockets, relative to filling them all with the best red gem.
+	calcSocketMatchValue(item: EquippedItem): number {
+		let matchValue = new Stats(item.item.socketBonus).computeEP(this.epWeights);
+		const redEP = this.gemEP(SpellDPSGemOptimizer.runedRubyId);
+
+		for (const socketColor of item.item.gemSockets) {
+			if (socketColor == GemColor.GemColorYellow) {
+				matchValue += this.gemEP(this.yellowGemId) - redEP;
+			} else if (socketColor == GemColor.GemColorBlue) {
+				matchValue += this.gemEP(this.blueGemId) - redEP;
+			}
+		}
+
+		return matchValue;
+	}
+
+	activateMetaGem(gear: Gear): Gear {
+		const blueGem = this.sim.db.lookupGem(this.blueGemId);
+		let updatedGear = gear;
+		let numBlueGems = 0;
+
+		// Prefer the blue sockets that cost the least EP to match.
+		const blueSocketValue = (slot: ItemSlot): number => {
+			const item = gear.getEquippedItem(slot)!;
+			return this.calcSocketMatchValue(item) / item.numSocketsOfColor(GemColor.GemColorBlue);
+		};
+		const blueSlots = gear.getItemSlots()
+			.filter(slot => (gear.getEquippedItem(slot)?.numSocketsOfColor(GemColor.GemColorBlue) ?? 0) > 0)
+			.sort((a, b) => blueSocketValue(b) - blueSocketValue(a));
+
+		for (const slot of blueSlots) {
+			if (numBlueGems >= this.numBlueGemsForMeta) {
+				break;
+			}
+
+			this.matchedSlots.add(slot);
+
+			for (const [socketIdx, socketColor] of gear.getEquippedItem(slot)!.allSocketColors().entries()) {
+				if (socketColor == GemColor.GemColorBlue) {
+					updatedGear = updatedGear.withGem(slot, socketIdx, blueGem);
+					numBlueGems += 1;
+				}
+			}
+		}
+
+		// With too few blue sockets, fall back to whichever other sockets are free.
+		for (const slot of updatedGear.getItemSlots()) {
+			const item = updatedGear.getEquippedItem(slot);
+
+			if (!item) {
+				continue;
+			}
+
+			for (const [socketIdx, socketColor] of item.curSocketColors(this.isBlacksmithing).entries()) {
+				if ((numBlueGems < this.numBlueGemsForMeta) && (socketColor != GemColor.GemColorMeta) && !item.hasSocketedGem(socketIdx)) {
+					updatedGear = updatedGear.withGem(slot, socketIdx, blueGem);
+					numBlueGems += 1;
+				}
+			}
+		}
+
+		return updatedGear;
+	}
+
+	allowGemInSocket(gemColor: GemColor, socketColor: GemColor, itemSlot: ItemSlot, item: EquippedItem): boolean {
+		const isMatchable = (socketColor == GemColor.GemColorYellow) || (socketColor == GemColor.GemColorBlue);
+
+		const matchByValue = (this.socketMatching == 'value') && (this.calcSocketMatchValue(item) > 0);
+
+		if (isMatchable && (this.matchedSlots.has(itemSlot) || (this.socketMatching == 'all') || matchByValue)) {
+			return gemColor == socketColor;
+		}
+
+		return gemColor == GemColor.GemColorRed;
+	}
+
+	async fillGemsByColor(gear: Gear, color: GemColor): Promise<Gear> {
+		const updatedGear = await super.fillGemsByColor(gear, color);
+
+		// Blue sockets are filled last, so any remaining hit deficit is now known.
+		return (color == GemColor.GemColorBlue) ? await this.fillRemainingHitGems(updatedGear) : updatedGear;
+	}
+
+	/*
+	 * Matched yellow sockets alone often can't reach the hit cap. Veiled
+	 * Ametrines also match red sockets, so they can replace Runed Rubies
+	 * without losing any socket bonuses.
+	 */
+	async fillRemainingHitGems(gear: Gear): Promise<Gear> {
+		const runedRuby = this.sim.db.lookupGem(SpellDPSGemOptimizer.runedRubyId);
+		const veiledAmetrine = this.sim.db.lookupGem(SpellDPSGemOptimizer.veiledAmetrineId);
+		let updatedGear = gear;
+
+		while (true) {
+			const testGear = updatedGear.withSingleGemSubstitution(runedRuby, veiledAmetrine, this.isBlacksmithing);
+
+			if (testGear === updatedGear) {
+				return updatedGear;
+			}
+
+			const newStats = await this.updateGear(testGear);
+
+			if (!newStats.belowCaps(this.hitCap)) {
+				await this.updateGear(updatedGear);
+				return updatedGear;
+			}
+
+			updatedGear = testGear;
+		}
 	}
 }
 

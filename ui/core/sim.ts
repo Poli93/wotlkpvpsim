@@ -266,6 +266,23 @@ export class Sim {
 		return simResult;
 	}
 
+	// Runs the current setup without publishing any results, so that candidate setups can be compared.
+	async computeTrialDps(iterations: number, rngSeed: number): Promise<number> {
+		await this.waitForInit();
+
+		const request = this.makeRaidSimRequest(false);
+		request.simOptions!.iterations = iterations;
+		request.simOptions!.randomSeed = BigInt(rngSeed);
+		request.simOptions!.debugFirstIteration = false;
+
+		const result = await this.workerPool.raidSimAsync(request, () => { });
+		if (result.errorResult != "") {
+			throw new SimError(result.errorResult);
+		}
+
+		return result.raidMetrics!.dps!.avg;
+	}
+
 	async runRaidSimWithLogs(eventID: EventID): Promise<SimResult> {
 		if (this.raid.isEmpty()) {
 			throw new Error('Raid is empty! Try adding some players first.');
@@ -283,6 +300,27 @@ export class Sim {
 		const simResult = await SimResult.makeNew(request, result);
 		this.simResultEmitter.emit(eventID, simResult);
 		return simResult;
+	}
+
+	/*
+	 * Computes a player's stats for the setup at the time of this call. Unlike
+	 * player.getCurrentStats(), the result can't be overwritten by responses to
+	 * other in-flight requests, which may finish out of order.
+	 */
+	async computePlayerStats(player: Player<any>) {
+		await this.waitForInit();
+
+		const playerIndex = this.raid.getPlayers().indexOf(player);
+		const result = await this.workerPool.computeStats(ComputeStatsRequest.create({
+			raid: this.getModifiedRaidProto(),
+			encounter: this.encounter.toProto(),
+		}));
+
+		if (result.errorResult != "") {
+			throw new SimError(result.errorResult);
+		}
+
+		return result.raidStats!.parties[Math.floor(playerIndex / 5)].players[playerIndex % 5];
 	}
 
 	// This should be invoked internally whenever stats might have changed.
@@ -425,7 +463,7 @@ export class Sim {
 	}
 
 	static MAX_RNG_SEED = Math.pow(2, 32) - 1;
-	private nextRngSeed(): number {
+	nextRngSeed(): number {
 		let rngSeed = 0;
 		if (this.fixedRngSeed) {
 			rngSeed = this.fixedRngSeed;

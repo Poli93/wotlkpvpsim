@@ -18,6 +18,7 @@ import { Stats } from '../core/proto_utils/stats.js';
 import { Player } from '../core/player.js';
 import { getSpecIcon } from '../core/proto_utils/utils.js';
 import { IndividualSimUI, registerSpecConfig } from '../core/individual_sim_ui.js';
+import { SpellDPSGemOptimizer } from '../core/components/suggest_gems_action.js';
 
 import * as BuffDebuffInputs from '../core/components/inputs/buffs_debuffs.js';
 import * as ConsumablesInputs from '../core/components/inputs/consumables.js';
@@ -304,5 +305,6 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecWarlock, {
 export class WarlockSimUI extends IndividualSimUI<Spec.SpecWarlock> {
 	constructor(parentElem: HTMLElement, player: Player<Spec.SpecWarlock>) {
 		super(parentElem, player, SPEC_CONFIG);
+		const _gemOptimizer = new SpellDPSGemOptimizer(this);
 	}
 }

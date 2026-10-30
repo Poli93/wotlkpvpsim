@@ -4,6 +4,7 @@ import {Stats} from '../core/proto_utils/stats.js';
 import { getSpecIcon } from '../core/proto_utils/utils.js';
 import {Player} from '../core/player.js';
 import {IndividualSimUI, registerSpecConfig} from '../core/individual_sim_ui.js';
+import {SpellDPSGemOptimizer} from '../core/components/suggest_gems_action.js';
 import {
 	Mage_Rotation as MageRotation,
 	Mage_Rotation_PrimaryFireSpell as PrimaryFireSpell,
@@ -407,5 +408,21 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecMage, {
 export class MageSimUI extends IndividualSimUI<Spec.SpecMage> {
 	constructor(parentElem: HTMLElement, player: Player<Spec.SpecMage>) {
 		super(parentElem, player, SPEC_CONFIG);
+		const _gemOptimizer = new MageGemOptimizer(this);
+	}
+}
+
+class MageGemOptimizer extends SpellDPSGemOptimizer {
+	readonly player: Player<Spec.SpecMage>;
+
+	constructor(simUI: IndividualSimUI<Spec.SpecMage>) {
+		super(simUI);
+		this.player = simUI.player;
+	}
+
+	calcSpellHitTarget(): number {
+		// Arcane Focus only applies to Arcane spells, so it isn't part of the final stats.
+		const arcaneFocus = (this.player.getTalentTree() === 0) ? this.player.getTalents().arcaneFocus : 0;
+		return super.calcSpellHitTarget() - arcaneFocus * Mechanics.SPELL_HIT_RATING_PER_HIT_CHANCE;
 	}
 }

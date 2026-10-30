@@ -14,6 +14,7 @@ import { Stats } from '../core/proto_utils/stats.js';
 import { Player } from '../core/player.js';
 import { getSpecIcon, specNames } from '../core/proto_utils/utils.js';
 import { IndividualSimUI, registerSpecConfig } from '../core/individual_sim_ui.js';
+import { SpellDPSGemOptimizer } from '../core/components/suggest_gems_action.js';
 
 import * as BuffDebuffInputs from '../core/components/inputs/buffs_debuffs.js';
 import * as OtherInputs from '../core/components/other_inputs.js';
@@ -204,5 +205,24 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecShadowPriest, {
 export class ShadowPriestSimUI extends IndividualSimUI<Spec.SpecShadowPriest> {
 	constructor(parentElem: HTMLElement, player: Player<Spec.SpecShadowPriest>) {
 		super(parentElem, player, SPEC_CONFIG);
+		const _gemOptimizer = new ShadowPriestGemOptimizer(this);
+	}
+}
+
+class ShadowPriestGemOptimizer extends SpellDPSGemOptimizer {
+	readonly player: Player<Spec.SpecShadowPriest>;
+
+	constructor(simUI: IndividualSimUI<Spec.SpecShadowPriest>) {
+		super(simUI);
+		this.player = simUI.player;
+	}
+
+	ownSpellHitDebuffPercent(): number {
+		return this.player.getTalents().misery;
+	}
+
+	calcSpellHitTarget(): number {
+		// Shadow Focus only applies to Shadow spells, so it isn't part of the final stats.
+		return super.calcSpellHitTarget() - this.player.getTalents().shadowFocus * Mechanics.SPELL_HIT_RATING_PER_HIT_CHANCE;
 	}
 }

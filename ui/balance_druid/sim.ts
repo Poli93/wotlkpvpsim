@@ -12,6 +12,7 @@ import { Stats } from '../core/proto_utils/stats.js';
 import { getSpecIcon, specNames } from '../core/proto_utils/utils.js';
 import { Player } from '../core/player.js';
 import { IndividualSimUI, registerSpecConfig } from '../core/individual_sim_ui.js';
+import { SpellDPSGemOptimizer } from '../core/components/suggest_gems_action.js';
 
 import * as BuffDebuffInputs from '../core/components/inputs/buffs_debuffs.js';
 import * as OtherInputs from '../core/components/other_inputs.js';
@@ -181,5 +182,19 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecBalanceDruid, {
 export class BalanceDruidSimUI extends IndividualSimUI<Spec.SpecBalanceDruid> {
 	constructor(parentElem: HTMLElement, player: Player<Spec.SpecBalanceDruid>) {
 		super(parentElem, player, SPEC_CONFIG);
+		const _gemOptimizer = new BalanceDruidGemOptimizer(this);
+	}
+}
+
+class BalanceDruidGemOptimizer extends SpellDPSGemOptimizer {
+	readonly player: Player<Spec.SpecBalanceDruid>;
+
+	constructor(simUI: IndividualSimUI<Spec.SpecBalanceDruid>) {
+		super(simUI);
+		this.player = simUI.player;
+	}
+
+	ownSpellHitDebuffPercent(): number {
+		return this.player.getTalents().improvedFaerieFire;
 	}
 }

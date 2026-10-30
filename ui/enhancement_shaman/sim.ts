@@ -18,6 +18,7 @@ import { Player } from '../core/player.js';
 import { Stats } from '../core/proto_utils/stats.js';
 import { getSpecIcon, specNames } from '../core/proto_utils/utils.js';
 import { IndividualSimUI, registerSpecConfig } from '../core/individual_sim_ui.js';
+import { PhysicalDPSGemOptimizer } from '../core/components/suggest_gems_action.js';
 import { TotemsSection } from '../core/components/totem_inputs.js';
 
 import * as BuffDebuffInputs from '../core/components/inputs/buffs_debuffs.js';
@@ -231,5 +232,6 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecEnhancementShaman, {
 export class EnhancementShamanSimUI extends IndividualSimUI<Spec.SpecEnhancementShaman> {
 	constructor(parentElem: HTMLElement, player: Player<Spec.SpecEnhancementShaman>) {
 		super(parentElem, player, SPEC_CONFIG);
+		const _gemOptimizer = new PhysicalDPSGemOptimizer(this, true, true, true, false);
 	}
 }

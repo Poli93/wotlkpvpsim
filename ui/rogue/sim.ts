@@ -20,6 +20,7 @@ import { Player } from '../core/player.js';
 import { Stats } from '../core/proto_utils/stats.js';
 import { getSpecIcon } from '../core/proto_utils/utils.js';
 import { IndividualSimUI, registerSpecConfig } from '../core/individual_sim_ui.js';
+import { PhysicalDPSGemOptimizer } from '../core/components/suggest_gems_action.js';
 
 import {
 	Rogue_Options_PoisonImbue,
@@ -411,6 +412,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecRogue, {
 export class RogueSimUI extends IndividualSimUI<Spec.SpecRogue> {
 	constructor(parentElem: HTMLElement, player: Player<Spec.SpecRogue>) {
 		super(parentElem, player, SPEC_CONFIG);
+		const _gemOptimizer = new PhysicalDPSGemOptimizer(this, true, true, true, false);
 		this.player.changeEmitter.on((c) => {
 			const options = this.player.getSpecOptions()
 			const encounter = this.sim.encounter

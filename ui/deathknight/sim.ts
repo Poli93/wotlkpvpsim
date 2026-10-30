@@ -18,6 +18,7 @@ import { Player } from '../core/player.js';
 import { Stats } from '../core/proto_utils/stats.js';
 import { getSpecIcon } from '../core/proto_utils/utils.js';
 import { IndividualSimUI, registerSpecConfig } from '../core/individual_sim_ui.js';
+import { PhysicalDPSGemOptimizer } from '../core/components/suggest_gems_action.js';
 
 import * as BuffDebuffInputs from '../core/components/inputs/buffs_debuffs.js';
 import * as ConsumablesInputs from '../core/components/inputs/consumables.js';
@@ -326,5 +327,6 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecDeathknight, {
 export class DeathknightSimUI extends IndividualSimUI<Spec.SpecDeathknight> {
 	constructor(parentElem: HTMLElement, player: Player<Spec.SpecDeathknight>) {
 		super(parentElem, player, SPEC_CONFIG);
+		const _gemOptimizer = new PhysicalDPSGemOptimizer(this, true, true, false, true);
 	}
 }

@@ -17,6 +17,7 @@ import { Player } from '../core/player.js';
 import { Stats } from '../core/proto_utils/stats.js';
 import { getSpecIcon, specNames } from '../core/proto_utils/utils.js';
 import { IndividualSimUI, registerSpecConfig } from '../core/individual_sim_ui.js';
+import { SpellDPSGemOptimizer } from '../core/components/suggest_gems_action.js';
 import { TypedEvent } from '../core/typed_event.js';
 import { TotemsSection } from '../core/components/totem_inputs.js';
 
@@ -217,5 +218,21 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecElementalShaman, {
 export class ElementalShamanSimUI extends IndividualSimUI<Spec.SpecElementalShaman> {
 	constructor(parentElem: HTMLElement, player: Player<Spec.SpecElementalShaman>) {
 		super(parentElem, player, SPEC_CONFIG);
+		const _gemOptimizer = new ElementalShamanGemOptimizer(this);
+	}
+}
+
+class ElementalShamanGemOptimizer extends SpellDPSGemOptimizer {
+	readonly player: Player<Spec.SpecElementalShaman>;
+	blueGemId: number = 40134; // Royal Dreadstone, since Shamans get nothing from Spirit
+
+	constructor(simUI: IndividualSimUI<Spec.SpecElementalShaman>) {
+		super(simUI);
+		this.player = simUI.player;
+	}
+
+	calcSpellHitTarget(): number {
+		// Elemental Precision is applied per spell, so it isn't part of the final stats.
+		return super.calcSpellHitTarget() - this.player.getTalents().elementalPrecision * Mechanics.SPELL_HIT_RATING_PER_HIT_CHANCE;
 	}
 }
