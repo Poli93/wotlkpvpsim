@@ -6,12 +6,12 @@ import (
 	"github.com/wowsims/wotlk/sim/core"
 )
 
-// On the server, army ghouls burrow up and path to their target before they
-// engage. Measured at ~5s from combat logs, during which the ghoul deals no
-// damage. This delay counts against the ghoul's 40s lifetime (so each ghoul is
-// only active for ~35s). Without it the sim front-loads ~5s of ghoul damage per
-// ghoul that doesn't happen in-game.
-const armyGhoulSpawnDelay = time.Second * 5
+// On the server, army ghouls spawn with a 4.5s self stun (Risen Ghoul Self Stun,
+// 47466, sniffed) and only then path to their target, during which the ghoul
+// deals no damage. Pathing time isn't included here, so this is the earliest a
+// ghoul can engage. This delay counts against the ghoul's 40s lifetime (so each
+// ghoul is only active for ~35.5s). Without it the sim front-loads ~4.5s of ghouls uptime
+const armyGhoulSpawnDelay = 4500 * time.Millisecond
 
 func (dk *Deathknight) registerArmyOfTheDeadCD() {
 	var ghoulIndex = 0
