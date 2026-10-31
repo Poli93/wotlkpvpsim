@@ -527,17 +527,19 @@ export class PhysicalDPSGemOptimizer extends GemOptimizer {
 			makeGemChoice([8, 11, 15, 21], value => this.hitTarget = value * Mechanics.MELEE_HIT_RATING_PER_HIT_CHANCE),
 		];
 
-		if (this.useAgiGems && !this.useStrGems) {
+		if (this.useAgiGems) {
 			choices.push(
-				makeGemChoice([40112, 40114, 40159, 40128], value => this.agiRedGemId = value), // Delicate or Bright Cardinal Ruby, Stark Ametrine, or Quick King's Amber
+				makeGemChoice([40112, 40114, 40147, 40150, 40156, 40159, 40128], value => this.agiRedGemId = value), // Delicate or Bright Cardinal Ruby, Deadly, Deft, Wicked, or Stark Ametrine, or Quick King's Amber
 				makeGemChoice([40148, 40157], value => this.agiHitGemId = value), // Glinting or Pristine Ametrine
-				makeGemChoice([40147, 40159, 40128], value => this.agiYellowGemId = value), // Deadly or Stark Ametrine, or Quick King's Amber
+				makeGemChoice([40147, 40150, 40156, 40159, 40128], value => this.agiYellowGemId = value), // Deadly, Deft, Wicked, or Stark Ametrine, or Quick King's Amber
 			);
 
 			if (this.useJcGems) {
 				choices.push(makeGemChoice([false, true], value => this.jcQuickGems = value));
 			}
-		} else if (this.useStrGems && !this.useAgiGems) {
+		}
+
+		if (this.useStrGems) {
 			choices.push(makeGemChoice([40142, 40146], value => this.strYellowGemId = value)); // Inscribed or Fierce Ametrine
 		}
 
@@ -905,7 +907,7 @@ export class SpellDPSGemOptimizer extends GemOptimizer {
 	getGemChoices(): Array<GemChoice> {
 		return [
 			makeGemChoice<'value' | 'all' | 'none'>(['value', 'all', 'none'], value => this.socketMatching = value),
-			makeGemChoice([40155, 40152], value => this.yellowGemId = value), // Reckless or Potent Ametrine
+			makeGemChoice([40155, 40152, 40151], value => this.yellowGemId = value), // Reckless, Potent, or Luminous Ametrine
 		];
 	}
 
