@@ -39,12 +39,17 @@ abstract class GemOptimizer {
 	abstract metaGemID: number;	
 	static allGemColors: Array<GemColor> = [GemColor.GemColorRed, GemColor.GemColorYellow, GemColor.GemColorBlue];
 	static minTrialIterations: number = 5000;
+	static screenIterations: number = 1000;
+	static screenMargin: number = 0.003;
 	static numChoicePasses: number = 2;
 	epWeights!: Stats;
 	useJcGems!: boolean;
 	isBlacksmithing!: boolean;
 	numSocketedJcGems!: number;
 	jcUpgradePriority: Array<GemCapsData>;
+	trialSeed: number = 0;
+	trialDpsCache: Map<string, number> = new Map<string, number>();
+	onProgress: (numTested: number, numToTest: number) => void = () => { };
 
 	static jcUpgradesById: Record<number, number> = {
 		40118: 42154,
@@ -75,6 +80,9 @@ abstract class GemOptimizer {
 			const previousContents = button.innerHTML;
 			simUI.setActionsDisabled(true);
 			button.innerHTML = `<i class="fa fa-spinner fa-spin"></i>&nbsp;Running`;
+			this.onProgress = (numTested, numToTest) => {
+				button.innerHTML = `<i class="fa fa-spinner fa-spin"></i>&nbsp;Running ${numTested}/${numToTest}`;
+			};
 
 			try {
 				await this.optimizeGems();
@@ -103,64 +111,85 @@ abstract class GemOptimizer {
 
 		await this.buildGemSet();
 
-		const iterations = Math.max(this.sim.getIterations(), GemOptimizer.minTrialIterations);
-		const rngSeed = this.sim.nextRngSeed();
-		let bestGear = this.player.getGear();
-		let bestDps: number | null = null;
+		this.trialSeed = this.sim.nextRngSeed();
+		this.trialDpsCache = new Map<string, number>();
 
+		const numOptions = choices.reduce((total, choice) => total + choice.options.length - 1, 0);
+		let numTested = 0;
+		let numToTest = GemOptimizer.numChoicePasses * numOptions;
+		let bestGear = this.player.getGear();
 		const selected = choices.map(() => 0);
 
 		for (let pass = 0; pass < GemOptimizer.numChoicePasses; pass++) {
+			let changed = false;
+
 			for (const [choiceIdx, choice] of choices.entries()) {
 				for (const [optionIdx, option] of choice.options.entries()) {
 					if (optionIdx == selected[choiceIdx]) {
 						continue;
 					}
 
+					numTested += 1;
+					this.onProgress(numTested, numToTest);
 					option();
 					await this.buildGemSet();
 
 					const gear = this.player.getGear();
 
 					// Options often don't matter on a given gear set, so skip the sims in that case.
-					if (gear.equals(bestGear)) {
-						continue;
-					}
-
-					if (bestDps == null) {
-						await this.updateGear(bestGear);
-						bestDps = await this.sim.computeTrialDps(iterations, rngSeed);
-						await this.updateGear(gear);
-					}
-
-					const dps = await this.sim.computeTrialDps(iterations, rngSeed);
-
-					if (dps > bestDps) {
-						bestDps = dps;
+					if (!gear.equals(bestGear) && await this.isGearBetter(gear, bestGear)) {
 						bestGear = gear;
 						selected[choiceIdx] = optionIdx;
+						changed = true;
 					}
 				}
 
 				choice.options[selected[choiceIdx]]();
 			}
+
+			// Another pass over the same selections would only repeat the same results.
+			if (!changed) {
+				numToTest = numTested;
+				break;
+			}
 		}
 
 		// The search can miss combinations that need several choices to change at once, so never replace gems that sim higher.
-		if (!startingGear.equals(bestGear)) {
-			if (bestDps == null) {
-				await this.updateGear(bestGear);
-				bestDps = await this.sim.computeTrialDps(iterations, rngSeed);
-			}
-
-			await this.updateGear(startingGear);
-
-			if (await this.sim.computeTrialDps(iterations, rngSeed) > bestDps) {
-				bestGear = startingGear;
-			}
+		if (!startingGear.equals(bestGear) && await this.isGearBetter(startingGear, bestGear)) {
+			bestGear = startingGear;
 		}
 
 		await this.updateGear(bestGear);
+	}
+
+	/*
+	 * Most candidates are clearly worse, so screen them with a short sim first,
+	 * and only spend a full-length sim on those within reach of the best so far.
+	 */
+	async isGearBetter(gear: Gear, bestGear: Gear): Promise<boolean> {
+		const iterations = Math.max(this.sim.getIterations(), GemOptimizer.minTrialIterations);
+		const screenDps = await this.computeGearDps(gear, GemOptimizer.screenIterations);
+		const bestScreenDps = await this.computeGearDps(bestGear, GemOptimizer.screenIterations);
+
+		if (screenDps < bestScreenDps * (1 - GemOptimizer.screenMargin)) {
+			return false;
+		}
+
+		return await this.computeGearDps(gear, iterations) > await this.computeGearDps(bestGear, iterations);
+	}
+
+	// Different options often produce the same gem set, and the shared seed makes a repeat sim pointless.
+	async computeGearDps(gear: Gear, iterations: number): Promise<number> {
+		const key = `${iterations}:${JSON.stringify(gear.asSpec())}`;
+		let dps = this.trialDpsCache.get(key);
+
+		if (dps == undefined) {
+			this.player.setGear(TypedEvent.nextEventID(), gear);
+			dps = await this.sim.computeTrialDps(iterations, this.trialSeed);
+			this.trialDpsCache.set(key, dps);
+		}
+
+		return dps;
 	}
 
 	getGemChoices(): Array<GemChoice> {
