@@ -633,6 +633,8 @@ export class Sim {
 			if (filters.raids.length == 0) {
 				filters.raids = Sim.ALL_RAIDS.slice();
 			}
+			// These used to be filterable; a saved selection would hide items with no checkbox left to clear it.
+			filters.stats = filters.stats.filter(stat => stat != Stat.StatStamina && stat != Stat.StatSpellPenetration);
 			this.setFilters(eventID, filters);
 		});
 	}

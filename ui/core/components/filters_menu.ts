@@ -43,7 +43,6 @@ const factionRestrictionsToLabels: Record<UIItem_FactionRestriction, string> = {
 const filterableStats: Array<{ stat: Stat, label: string }> = [
 	{ stat: Stat.StatStrength, label: 'Strength' },
 	{ stat: Stat.StatAgility, label: 'Agility' },
-	{ stat: Stat.StatStamina, label: 'Stamina' },
 	{ stat: Stat.StatIntellect, label: 'Intellect' },
 	{ stat: Stat.StatSpirit, label: 'Spirit' },
 	{ stat: Stat.StatAttackPower, label: 'Attack Power' },
@@ -53,7 +52,6 @@ const filterableStats: Array<{ stat: Stat, label: string }> = [
 	{ stat: Stat.StatMeleeHaste, label: 'Haste Rating' },
 	{ stat: Stat.StatExpertise, label: 'Expertise' },
 	{ stat: Stat.StatArmorPenetration, label: 'Armor Pen' },
-	{ stat: Stat.StatSpellPenetration, label: 'Spell Pen' },
 	{ stat: Stat.StatMP5, label: 'MP5' },
 	{ stat: Stat.StatBonusArmor, label: 'Bonus Armor' },
 	{ stat: Stat.StatDefense, label: 'Defense' },
