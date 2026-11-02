@@ -88,7 +88,8 @@ ${error?.message}`);
 		equipmentSpec: EquipmentSpec,
 		talentsStr: string,
 		glyphs: Glyphs | null,
-		professions: Array<Profession>,
+		// null = this source doesn't carry professions, leave them alone; [] = the character has none.
+		professions: Array<Profession> | null,
 	): Promise<void> {
 		const playerClass = simUI.player.getClass();
 		if (charClass != playerClass) {
@@ -118,7 +119,7 @@ ${error?.message}`);
 			if (glyphs) {
 				simUI.player.setGlyphs(eventID, glyphs);
 			}
-			if (professions.length > 0) {
+			if (professions) {
 				simUI.player.setProfessions(eventID, professions);
 			}
 		});
@@ -291,7 +292,7 @@ export class Individual80UImporter<SpecType extends Spec> extends Importer {
 
 		const gear = this.simUI.sim.db.lookupEquipmentSpec(equipmentSpec);
 
-		this.finishIndividualImport(this.simUI, charClass, race, equipmentSpec, talentsStr, null, []);
+		this.finishIndividualImport(this.simUI, charClass, race, equipmentSpec, talentsStr, null, null);
 	}
 }
 
@@ -462,7 +463,7 @@ export class IndividualWowheadGearPlannerImporter<SpecType extends Spec> extends
 		}
 		const gear = this.simUI.sim.db.lookupEquipmentSpec(equipmentSpec);
 
-		this.finishIndividualImport(this.simUI, charClass, race, equipmentSpec, talentsStr, hasGlyphs ? glyphs : null, []);
+		this.finishIndividualImport(this.simUI, charClass, race, equipmentSpec, talentsStr, hasGlyphs ? glyphs : null, null);
 	}
 
 	static slotIDs: Record<ItemSlot, number> = {
