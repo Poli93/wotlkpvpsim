@@ -101,6 +101,10 @@ func (mage *Mage) HasMinorGlyph(glyph proto.MageMinorGlyph) bool {
 }
 
 func (mage *Mage) AddRaidBuffs(raidBuffs *proto.RaidBuffs) {
+	if mage.Env.Raid.IsMultiPlayer() {
+		raidBuffs.ArcaneBrilliance = true
+	}
+
 	if mage.Talents.ArcaneEmpowerment == 3 {
 		raidBuffs.ArcaneEmpowerment = true
 	}

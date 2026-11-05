@@ -263,6 +263,22 @@ func (raid *Raid) Size() int {
 	return totalPlayers
 }
 
+// IsMultiPlayer is true in raid sims with more than one real player (healer sims' target dummies
+// don't count). Buffs a class casts on the whole raid (Gift of the Wild, Fortitude, Arcane
+// Brilliance, Horn of Winter, ...) are only provided automatically there; individual sims leave
+// them to the buff toggles so they can be turned off.
+func (raid *Raid) IsMultiPlayer() bool {
+	players := 0
+	for _, party := range raid.Parties {
+		for _, agent := range party.Players {
+			if _, isDummy := agent.(*TargetDummy); !isDummy {
+				players++
+			}
+		}
+	}
+	return players > 1
+}
+
 // Returns (party, index within party)
 func (raid *Raid) GetFirstEmptyRaidIndex() (*Party, int) {
 	for _, party := range raid.Parties {

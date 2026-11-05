@@ -132,6 +132,18 @@ func (druid *Druid) GetCharacter() *core.Character {
 }
 
 func (druid *Druid) AddRaidBuffs(raidBuffs *proto.RaidBuffs) {
+	if druid.Env.Raid.IsMultiPlayer() {
+		raidBuffs.GiftOfTheWild = max(raidBuffs.GiftOfTheWild, proto.TristateEffect_TristateEffectRegular)
+		if druid.Talents.ImprovedMarkOfTheWild == 2 {
+			raidBuffs.GiftOfTheWild = proto.TristateEffect_TristateEffectImproved
+		}
+
+		raidBuffs.Thorns = max(raidBuffs.Thorns, proto.TristateEffect_TristateEffectRegular)
+		if druid.Talents.Brambles == 3 {
+			raidBuffs.Thorns = proto.TristateEffect_TristateEffectImproved
+		}
+	}
+
 	if druid.InForm(Moonkin) && druid.Talents.MoonkinForm {
 		raidBuffs.MoonkinAura = max(raidBuffs.MoonkinAura, proto.TristateEffect_TristateEffectRegular)
 		if druid.Talents.ImprovedMoonkinForm > 0 {

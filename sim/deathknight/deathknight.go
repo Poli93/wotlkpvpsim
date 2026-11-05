@@ -236,6 +236,10 @@ func (dk *Deathknight) AddRaidBuffs(raidBuffs *proto.RaidBuffs) {
 	if dk.Talents.ImprovedIcyTalons {
 		raidBuffs.IcyTalons = true
 	}
+
+	if dk.Env.Raid.IsMultiPlayer() {
+		raidBuffs.HornOfWinter = true
+	}
 }
 
 func (dk *Deathknight) ApplyTalents() {
