@@ -99,10 +99,12 @@ export class ResultsFilter extends ResultComponent {
 			};
 		} else if (this.hasLastSimResult()) {
 			const simResult = this.getLastSimResult();
+			// Filter refs hold unitIndex (not raid/encounter index), matching what
+			// SimResult.getPlayers/getTargets(filter) and the damage table use.
 			const unit = ref.type == UnitType.Player
-				? simResult.result.getPlayerWithRaidIndex(ref.index)
-				: ref.type == UnitType.Target 
-					? simResult.result.getTargetWithEncounterIndex(ref.index)
+				? simResult.result.getPlayerWithIndex(ref.index)
+				: ref.type == UnitType.Target
+					? simResult.result.getTargetWithIndex(ref.index)
 					: null;
 
 			if (unit) {
@@ -140,7 +142,7 @@ export class ResultsFilter extends ResultComponent {
 		const allUnitsOption = UnitReference.create({type: isPlayer ? UnitType.AllPlayers : UnitType.AllTargets});
 
 		const unitOptions = (isPlayer ? simResult.getPlayers() : simResult.getTargets())
-			.map(unit => UnitReference.create({type: isPlayer ? UnitType.Player : UnitType.Target, index: unit.index}));
+			.map(unit => UnitReference.create({type: isPlayer ? UnitType.Player : UnitType.Target, index: unit.unitIndex}));
 
 		const options = [allUnitsOption].concat(unitOptions);
 
