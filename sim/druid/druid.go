@@ -146,7 +146,7 @@ func (druid *Druid) AddRaidBuffs(raidBuffs *proto.RaidBuffs) {
 		}
 		// Mark this druid as an actual provider so the buff can be modeled as a
 		// form-dependent aura instead of a static stat (see core.applyBuffEffects).
-		druid.Env.Raid.RegisterLeaderOfThePackProvider()
+		druid.Env.Raid.RegisterLeaderOfThePackProvider(&druid.Unit)
 	}
 }
 

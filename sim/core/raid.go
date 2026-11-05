@@ -135,21 +135,39 @@ type Raid struct {
 	lotpDynamicProviders int32   // Druids that provide LotP dynamically (set in GetRaidBuffs).
 	lotpActiveProviders  int32   // Providers currently in cat/bear form.
 	lotpResetting        bool    // True while resetting, to ignore form-change noise.
+
+	lotpProviderUnits []*Unit          // The providing druids themselves (set in GetRaidBuffs).
+	rampageRescans    []*rampageRescan // Providing druids whose crit waits on Rampage's rescan.
 }
 
 // RegisterLeaderOfThePackProvider records that an actual feral/guardian druid is
 // present and will provide LotP dynamically. Called from the druid's AddRaidBuffs.
-func (raid *Raid) RegisterLeaderOfThePackProvider() {
+func (raid *Raid) RegisterLeaderOfThePackProvider(unit *Unit) {
 	raid.lotpDynamicProviders++
+	raid.lotpProviderUnits = append(raid.lotpProviderUnits, unit)
+}
+
+func (raid *Raid) isLeaderOfThePackProvider(unit *Unit) bool {
+	for _, provider := range raid.lotpProviderUnits {
+		if provider == unit {
+			return true
+		}
+	}
+	return false
 }
 
 // ChangeLeaderOfThePackProvider is called when a providing druid enters (+1) or
 // leaves (-1) cat/bear form. The raid-wide crit aura is active whenever at least
 // one provider is in form.
-func (raid *Raid) ChangeLeaderOfThePackProvider(sim *Simulation, delta int32) {
+func (raid *Raid) ChangeLeaderOfThePackProvider(sim *Simulation, unit *Unit, delta int32) {
 	if raid.lotpResetting {
 		// Reset noise; the post-reset baseline is set in Raid.reset.
 		return
+	}
+	for _, r := range raid.rampageRescans {
+		if r.unit == unit {
+			r.formChange(sim, delta)
+		}
 	}
 	if delta > 0 {
 		raid.lotpActiveProviders += delta
@@ -277,6 +295,7 @@ func (raid *Raid) GetRaidBuffs(baseRaidBuffs *proto.RaidBuffs) *proto.RaidBuffs 
 	}
 	// Recomputed below as each providing druid is visited via AddRaidBuffs.
 	raid.lotpDynamicProviders = 0
+	raid.lotpProviderUnits = nil
 	for _, party := range raid.Parties {
 		for _, player := range party.Players {
 			player.AddRaidBuffs(raidBuffs)
@@ -422,6 +441,9 @@ func (raid *Raid) reset(sim *Simulation) {
 	raid.lotpActiveProviders = raid.lotpDynamicProviders
 	if raid.lotpActiveProviders > 0 {
 		raid.activateLeaderOfThePack(sim)
+	}
+	for _, r := range raid.rampageRescans {
+		r.reset(sim)
 	}
 }
 

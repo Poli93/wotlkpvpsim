@@ -150,7 +150,7 @@ func (druid *Druid) registerCatFormSpell() {
 
 			if !druid.Env.MeasuringStats {
 				if druid.Talents.LeaderOfThePack {
-					druid.Env.Raid.ChangeLeaderOfThePackProvider(sim, 1)
+					druid.Env.Raid.ChangeLeaderOfThePackProvider(sim, &druid.Unit, 1)
 				}
 
 				druid.AutoAttacks.SetReplaceMHSwing(nil)
@@ -186,7 +186,7 @@ func (druid *Druid) registerCatFormSpell() {
 
 			if !druid.Env.MeasuringStats {
 				if druid.Talents.LeaderOfThePack {
-					druid.Env.Raid.ChangeLeaderOfThePackProvider(sim, -1)
+					druid.Env.Raid.ChangeLeaderOfThePackProvider(sim, &druid.Unit, -1)
 				}
 
 				druid.AutoAttacks.SetReplaceMHSwing(nil)
@@ -301,7 +301,7 @@ func (druid *Druid) registerBearFormSpell() {
 
 			if !druid.Env.MeasuringStats {
 				if druid.Talents.LeaderOfThePack {
-					druid.Env.Raid.ChangeLeaderOfThePackProvider(sim, 1)
+					druid.Env.Raid.ChangeLeaderOfThePackProvider(sim, &druid.Unit, 1)
 				}
 
 				druid.AutoAttacks.SetReplaceMHSwing(druid.ReplaceBearMHFunc)
@@ -337,7 +337,7 @@ func (druid *Druid) registerBearFormSpell() {
 
 			if !druid.Env.MeasuringStats {
 				if druid.Talents.LeaderOfThePack {
-					druid.Env.Raid.ChangeLeaderOfThePackProvider(sim, -1)
+					druid.Env.Raid.ChangeLeaderOfThePackProvider(sim, &druid.Unit, -1)
 				}
 
 				druid.AutoAttacks.SetReplaceMHSwing(nil)
