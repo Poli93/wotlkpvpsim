@@ -172,13 +172,9 @@ func (pet *Pet) Enable(sim *Simulation, petAgent PetAgent) {
 
 	sim.addTracker(&pet.auraTracker)
 
-	// Dismissing a pet expires its auras, so re-apply Leader of the Pact on summon if a
-	// providing druid is in form.
-	if pet.Env.Raid.leaderOfThePackActive() {
-		if aura := pet.GetAura(LeaderOfThePackAuraLabel); aura != nil {
-			aura.Activate(sim)
-		}
-	}
+	// Dismissing a pet expires its auras, so re-apply its Leader of the Pack / Rampage
+	// crit on summon.
+	pet.Env.Raid.onPetEnabled(sim, &pet.Unit)
 
 	if pet.HasFocusBar() {
 		pet.focusBar.enable(sim)

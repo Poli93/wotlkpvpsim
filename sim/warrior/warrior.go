@@ -130,6 +130,7 @@ func (warrior *Warrior) GetCharacter() *core.Character {
 func (warrior *Warrior) AddRaidBuffs(raidBuffs *proto.RaidBuffs) {
 	if warrior.Talents.Rampage {
 		raidBuffs.Rampage = true
+		warrior.Env.Raid.RegisterRampageProvider(&warrior.Unit)
 	}
 }
 

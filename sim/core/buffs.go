@@ -77,10 +77,10 @@ func applyBuffEffects(agent Agent, raidBuffs *proto.RaidBuffs, partyBuffs *proto
 	}
 
 	if raidBuffs.Rampage {
-		if character.Env.Raid.isLeaderOfThePackProvider(&character.Unit) {
-			// A LotP druid's own crit drops out of form until Rampage's next ~3 s
-			// rescan on Warmane (see rampage_rescan.go).
-			registerRampageRescanAura(character)
+		if character.Env.Raid.lotpDynamicProviders > 0 && WarmaneAreaAuraRescanPeriod > 0 {
+			// An actual LotP druid is in the raid too: the two buffs take players
+			// from each other on Warmane's ~3 s rescans (see rampage_rescan.go).
+			registerLotpRampageRaceMember(character)
 		} else {
 			// Rampage is an always-on +5% melee crit buff. It's the same non-stacking
 			// effect as Leader of the Pack, so it's applied here as a flat stat.
