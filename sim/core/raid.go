@@ -136,8 +136,27 @@ type Raid struct {
 	lotpActiveProviders  int32   // Providers currently in cat/bear form.
 	lotpResetting        bool    // True while resetting, to ignore form-change noise.
 
-	lotpProviderUnits []*Unit          // The providing druids themselves (set in GetRaidBuffs).
-	rampageRescans    []*rampageRescan // Providing druids whose crit waits on Rampage's rescan.
+	lotpProviderUnits    []*Unit          // The providing druids themselves (set in GetRaidBuffs).
+	rampageProviderUnits []*Unit          // Rampage warriors (set in GetRaidBuffs).
+	lotpRampageRace      *lotpRampageRace // LotP + Rampage in one raid (see rampage_rescan.go).
+}
+
+// RegisterRampageProvider records a warrior whose Rampage aura is in the raid.
+// Called from the warrior's AddRaidBuffs.
+func (raid *Raid) RegisterRampageProvider(unit *Unit) {
+	raid.rampageProviderUnits = append(raid.rampageProviderUnits, unit)
+}
+
+// onPetEnabled re-applies a summoned pet's LotP/Rampage crit buff.
+func (raid *Raid) onPetEnabled(sim *Simulation, unit *Unit) {
+	if raid.lotpRampageRace != nil && raid.lotpRampageRace.onPetEnabled(sim, unit) {
+		return
+	}
+	if raid.leaderOfThePackActive() {
+		if aura := unit.GetAura(LeaderOfThePackAuraLabel); aura != nil {
+			aura.Activate(sim)
+		}
+	}
 }
 
 // RegisterLeaderOfThePackProvider records that an actual feral/guardian druid is
@@ -164,10 +183,8 @@ func (raid *Raid) ChangeLeaderOfThePackProvider(sim *Simulation, unit *Unit, del
 		// Reset noise; the post-reset baseline is set in Raid.reset.
 		return
 	}
-	for _, r := range raid.rampageRescans {
-		if r.unit == unit {
-			r.formChange(sim, delta)
-		}
+	if raid.lotpRampageRace != nil {
+		raid.lotpRampageRace.formChange(sim, unit, delta)
 	}
 	if delta > 0 {
 		raid.lotpActiveProviders += delta
@@ -296,6 +313,8 @@ func (raid *Raid) GetRaidBuffs(baseRaidBuffs *proto.RaidBuffs) *proto.RaidBuffs 
 	// Recomputed below as each providing druid is visited via AddRaidBuffs.
 	raid.lotpDynamicProviders = 0
 	raid.lotpProviderUnits = nil
+	raid.rampageProviderUnits = nil
+	raid.lotpRampageRace = nil
 	for _, party := range raid.Parties {
 		for _, player := range party.Players {
 			player.AddRaidBuffs(raidBuffs)
@@ -351,18 +370,20 @@ func (raid *Raid) applyCharacterEffects(raidConfig *proto.Raid) *proto.RaidStats
 		}
 
 		// Apply all buffs to the players in this party.
-		for playerIdx, player := range party.Players {
-			if playerIdx >= len(partyConfig.Players) {
+		for _, player := range party.Players {
+			char := player.GetCharacter()
+			// party.Players skips empty slots, so index the proto by the
+			// player's actual slot, not its position in the compacted list.
+			if char.PartyIndex >= len(partyConfig.Players) {
 				// This happens for target dummies.
 				continue
 			}
-			playerConfig := partyConfig.Players[playerIdx]
+			playerConfig := partyConfig.Players[char.PartyIndex]
 			individualBuffs := &proto.IndividualBuffs{}
 			if playerConfig.Buffs != nil {
 				individualBuffs = playerConfig.Buffs
 			}
 
-			char := player.GetCharacter()
 			char.EnableHealthBar()
 			char.trackChanceOfDeath(playerConfig.HealingModel)
 			partyStats.Players[char.PartyIndex] = char.applyAllEffects(player, raidBuffs, partyBuffs, individualBuffs)
@@ -442,8 +463,8 @@ func (raid *Raid) reset(sim *Simulation) {
 	if raid.lotpActiveProviders > 0 {
 		raid.activateLeaderOfThePack(sim)
 	}
-	for _, r := range raid.rampageRescans {
-		r.reset(sim)
+	if raid.lotpRampageRace != nil {
+		raid.lotpRampageRace.reset(sim)
 	}
 }
 

@@ -166,13 +166,16 @@ func (env *Environment) finalize(raidProto *proto.Raid, _ *proto.Encounter, raid
 
 	for partyIdx, party := range env.Raid.Parties {
 		partyProto := raidProto.Parties[partyIdx]
-		for playerIdx, player := range party.Players {
+		for _, player := range party.Players {
+			char := player.GetCharacter()
+			// party.Players skips empty slots, so index the proto by the
+			// player's actual slot, not its position in the compacted list.
+			playerIdx := char.PartyIndex
 			if playerIdx >= len(partyProto.Players) {
 				// This happens for target dummies.
 				continue
 			}
 			playerProto := partyProto.Players[playerIdx]
-			char := player.GetCharacter()
 			char.Rotation = char.newAPLRotation(playerProto.Rotation)
 		}
 	}
