@@ -145,14 +145,28 @@ export class IconEnumPicker<ModObject, T> extends Input<ModObject, T> {
 		this.init();
 	}
 
+	// Bumped on every button image change, so an icon that finishes loading after the value
+	// has already changed again can't overwrite the newer image.
+	private buttonImageVersion = 0;
+
 	private setActionImage(elem: HTMLAnchorElement, actionId: ActionId) {
-		actionId.fillAndSet(elem, true, true);
+		if (elem != this.buttonElem) {
+			actionId.fillAndSet(elem, true, true);
+			return;
+		}
+		const version = ++this.buttonImageVersion;
+		actionId.fill().then(filled => {
+			if (version != this.buttonImageVersion) return;
+			filled.setWowheadHref(elem);
+			filled.setBackground(elem);
+		});
 	}
 
 	private setImage(elem: HTMLAnchorElement, valueConfig: IconEnumValueConfig<ModObject, T>) {
 		if (valueConfig.actionId) {
 			this.setActionImage(elem, valueConfig.actionId);
 		} else {
+			if (elem == this.buttonElem) this.buttonImageVersion++;
 			elem.style.backgroundImage = '';
 			elem.style.backgroundColor = valueConfig.color!;
 		}

@@ -9,6 +9,7 @@ import { Blessings } from '../core/proto/paladin';
 import { BlessingsAssignments } from '../core/proto/ui';
 import { ActionId } from '../core/proto_utils/action_id';
 import {
+	makeBlankBlessingsAssignments,
 	makeDefaultBlessings,
 	classColors,
 	naturalSpecOrder,
@@ -121,7 +122,20 @@ export class BlessingsPicker extends Component {
 	}
 
 	setAssignments(eventID: EventID, newAssignments: BlessingsAssignments) {
-		this.assignments = BlessingsAssignments.clone(newAssignments);
+		// Imports and old saves can carry no assignments at all ("blessings": {}). Treat that as
+		// "not set" and use the defaults; an empty list would leave the picker unable to store
+		// any choice, so no player would ever receive a blessing.
+		const source = newAssignments.paladins.length > 0 ? newAssignments : makeDefaultBlessings(MAX_PALADINS);
+
+		// Pad to one full row per paladin slot so every picker has somewhere to write.
+		const assignments = makeBlankBlessingsAssignments(MAX_PALADINS);
+		source.paladins.slice(0, MAX_PALADINS).forEach((paladin, i) => {
+			paladin.blessings.forEach((blessing, spec) => {
+				assignments.paladins[i].blessings[spec] = blessing || Blessings.BlessingUnknown;
+			});
+		});
+
+		this.assignments = assignments;
 		this.changeEmitter.emit(eventID);
 	}
 }
