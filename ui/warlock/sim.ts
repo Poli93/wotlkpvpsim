@@ -211,31 +211,11 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecWarlock, {
 			iconUrl: getSpecIcon(Class.ClassWarlock, 0),
 
 			talents: Presets.AfflictionTalents.data,
-			specOptions: Presets.AfflictionOptions,
-			consumes: Presets.DefaultConsumes,
 			defaultFactionRaces: {
 				[Faction.Unknown]: Race.RaceUnknown,
 				[Faction.Alliance]: Race.RaceHuman,
 				[Faction.Horde]: Race.RaceOrc,
 			},
-			defaultGear: {
-				[Faction.Unknown]: {},
-				[Faction.Alliance]: {
-					1: Presets.P1_AFFLICTION_PRESET.gear,
-					2: Presets.P2_AFFLICTION_PRESET.gear,
-					3: Presets.P3_AFFLICTION_ALLIANCE_PRESET.gear,
-					4: Presets.P4_AFFLICTION_PRESET.gear,
-					5: Presets.P5_AFFLICTION_ALLIANCE_PRESET.gear,
-				},
-				[Faction.Horde]: {
-					1: Presets.P1_AFFLICTION_PRESET.gear,
-					2: Presets.P2_AFFLICTION_PRESET.gear,
-					3: Presets.P3_AFFLICTION_HORDE_PRESET.gear,
-					4: Presets.P4_AFFLICTION_PRESET.gear,
-					5: Presets.P5_AFFLICTION_HORDE_PRESET.gear,
-				},
-			},
-			otherDefaults: Presets.OtherDefaults,
 		},
 		{
 			spec: Spec.SpecWarlock,
@@ -245,28 +225,11 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecWarlock, {
 
 			talents: Presets.DemonologyTalents.data,
 			specOptions: Presets.DemonologyOptions,
-			consumes: Presets.DefaultConsumes,
 			defaultFactionRaces: {
 				[Faction.Unknown]: Race.RaceUnknown,
 				[Faction.Alliance]: Race.RaceHuman,
 				[Faction.Horde]: Race.RaceOrc,
 			},
-			defaultGear: {
-				[Faction.Unknown]: {},
-				[Faction.Alliance]: {
-					1: Presets.P1_DEMODESTRO_PRESET.gear,
-					2: Presets.P2_DEMODESTRO_PRESET.gear,
-					3: Presets.P3_DEMO_ALLIANCE_PRESET.gear,
-					4: Presets.P4_DEMO_PRESET.gear,
-				},
-				[Faction.Horde]: {
-					1: Presets.P1_DEMODESTRO_PRESET.gear,
-					2: Presets.P2_DEMODESTRO_PRESET.gear,
-					3: Presets.P3_DEMO_HORDE_PRESET.gear,
-					4: Presets.P4_DEMO_PRESET.gear,
-				},
-			},
-			otherDefaults: Presets.OtherDefaults,
 		},
 		{
 			spec: Spec.SpecWarlock,
@@ -276,28 +239,11 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecWarlock, {
 
 			talents: Presets.DestructionTalents.data,
 			specOptions: Presets.DestructionOptions,
-			consumes: Presets.DefaultConsumes,
 			defaultFactionRaces: {
 				[Faction.Unknown]: Race.RaceUnknown,
 				[Faction.Alliance]: Race.RaceHuman,
 				[Faction.Horde]: Race.RaceOrc,
 			},
-			defaultGear: {
-				[Faction.Unknown]: {},
-				[Faction.Alliance]: {
-					1: Presets.P1_DEMODESTRO_PRESET.gear,
-					2: Presets.P2_DEMODESTRO_PRESET.gear,
-					3: Presets.P3_DESTRO_ALLIANCE_PRESET.gear,
-					4: Presets.P4_DESTRO_PRESET.gear,
-				},
-				[Faction.Horde]: {
-					1: Presets.P1_DEMODESTRO_PRESET.gear,
-					2: Presets.P2_DEMODESTRO_PRESET.gear,
-					3: Presets.P3_DESTRO_HORDE_PRESET.gear,
-					4: Presets.P4_DESTRO_PRESET.gear,
-				},
-			},
-			otherDefaults: Presets.OtherDefaults,
 		},
 	],
 });

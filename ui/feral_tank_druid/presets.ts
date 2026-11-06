@@ -26,13 +26,13 @@ import * as PresetUtils from '../core/preset_utils.js';
 // keep them in a separate file.
 
 import P1Gear from './gear_sets/p1.gear.json';
-export const P1_PRESET = PresetUtils.makePresetGear('P1', P1Gear);
+export const P1_PRESET = PresetUtils.makePresetGear('P1', P1Gear, { phase: 1 });
 import P2Gear from './gear_sets/p2.gear.json';
-export const P2_PRESET = PresetUtils.makePresetGear('P2', P2Gear);
+export const P2_PRESET = PresetUtils.makePresetGear('P2', P2Gear, { phase: 2 });
 import P3Gear from './gear_sets/p3.gear.json';
-export const P3_PRESET = PresetUtils.makePresetGear('P3', P3Gear);
+export const P3_PRESET = PresetUtils.makePresetGear('P3', P3Gear, { phase: 3 });
 import P4Gear from './gear_sets/p4.gear.json';
-export const P4_PRESET = PresetUtils.makePresetGear('P4', P4Gear);
+export const P4_PRESET = PresetUtils.makePresetGear('P4', P4Gear, { phase: 4 });
 
 export const DefaultSimpleRotation = DruidRotation.create({
 	maulRageThreshold: 25,

@@ -353,27 +353,10 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecRogue, {
 			iconUrl: getSpecIcon(Class.ClassRogue, 0),
 
 			talents: Presets.AssassinationTalents137.data,
-			specOptions: Presets.DefaultOptions,
-			consumes: Presets.DefaultConsumes,
 			defaultFactionRaces: {
 				[Faction.Unknown]: Race.RaceUnknown,
 				[Faction.Alliance]: Race.RaceHuman,
 				[Faction.Horde]: Race.RaceOrc,
-			},
-			defaultGear: {
-				[Faction.Unknown]: {},
-				[Faction.Alliance]: {
-					1: Presets.P1_PRESET_ASSASSINATION.gear,
-					2: Presets.P2_PRESET_ASSASSINATION.gear,
-					3: Presets.P3_PRESET_ASSASSINATION.gear,
-					4: Presets.P4_PRESET_ASSASSINATION.gear,
-				},
-				[Faction.Horde]: {
-					1: Presets.P1_PRESET_ASSASSINATION.gear,
-					2: Presets.P2_PRESET_ASSASSINATION.gear,
-					3: Presets.P3_PRESET_ASSASSINATION.gear,
-					4: Presets.P4_PRESET_ASSASSINATION.gear,
-				},
 			},
 		},
 		{
@@ -383,27 +366,10 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecRogue, {
 			iconUrl: getSpecIcon(Class.ClassRogue, 1),
 
 			talents: Presets.CombatCQCTalents.data,
-			specOptions: Presets.DefaultOptions,
-			consumes: Presets.DefaultConsumes,
 			defaultFactionRaces: {
 				[Faction.Unknown]: Race.RaceUnknown,
 				[Faction.Alliance]: Race.RaceHuman,
 				[Faction.Horde]: Race.RaceOrc,
-			},
-			defaultGear: {
-				[Faction.Unknown]: {},
-				[Faction.Alliance]: {
-					1: Presets.P1_PRESET_COMBAT.gear,
-					2: Presets.P2_PRESET_COMBAT.gear,
-					3: Presets.P3_PRESET_COMBAT.gear,
-					4: Presets.P4_PRESET_COMBAT.gear,
-				},
-				[Faction.Horde]: {
-					1: Presets.P1_PRESET_COMBAT.gear,
-					2: Presets.P2_PRESET_COMBAT.gear,
-					3: Presets.P3_PRESET_COMBAT.gear,
-					4: Presets.P4_PRESET_COMBAT.gear,
-				},
 			},
 		},
 	],

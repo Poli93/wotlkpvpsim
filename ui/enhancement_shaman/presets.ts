@@ -31,21 +31,21 @@ import * as PresetUtils from '../core/preset_utils.js';
 // keep them in a separate file.
 
 import PreraidGear from './gear_sets/preraid.gear.json';
-export const PRERAID_PRESET = PresetUtils.makePresetGear('Preraid Preset', PreraidGear);
+export const PRERAID_PRESET = PresetUtils.makePresetGear('Preraid Preset', PreraidGear, { phase: 0 });
 import P1Gear from './gear_sets/p1.gear.json';
-export const P1_PRESET = PresetUtils.makePresetGear('P1 Preset', P1Gear);
+export const P1_PRESET = PresetUtils.makePresetGear('P1 Preset', P1Gear, { phase: 1 });
 import P2FtGear from './gear_sets/p2_ft.gear.json';
-export const P2_PRESET_FT = PresetUtils.makePresetGear('P2 Preset FT', P2FtGear);
+export const P2_PRESET_FT = PresetUtils.makePresetGear('P2 Preset FT', P2FtGear, { phase: 2 });
 import P2WfGear from './gear_sets/p2_wf.gear.json';
-export const P2_PRESET_WF = PresetUtils.makePresetGear('P2 Preset WF', P2WfGear);
+export const P2_PRESET_WF = PresetUtils.makePresetGear('P2 Preset WF', P2WfGear, { phase: 2 });
 import P3AllianceGear from './gear_sets/p3_alliance.gear.json';
-export const P3_PRESET_ALLIANCE = PresetUtils.makePresetGear('P3 Preset [A]', P3AllianceGear, { faction: Faction.Alliance });
+export const P3_PRESET_ALLIANCE = PresetUtils.makePresetGear('P3 Preset [A]', P3AllianceGear, { faction: Faction.Alliance, phase: 3 });
 import P3HordeGear from './gear_sets/p3_horde.gear.json';
-export const P3_PRESET_HORDE = PresetUtils.makePresetGear('P3 Preset [H]', P3HordeGear, { faction: Faction.Horde });
+export const P3_PRESET_HORDE = PresetUtils.makePresetGear('P3 Preset [H]', P3HordeGear, { faction: Faction.Horde, phase: 3 });
 import P4FtGear from './gear_sets/p4_ft.gear.json';
-export const P4_PRESET_FT = PresetUtils.makePresetGear('P4 Preset FT', P4FtGear);
+export const P4_PRESET_FT = PresetUtils.makePresetGear('P4 Preset FT', P4FtGear, { phase: 4 });
 import P4WfGear from './gear_sets/p4_wf.gear.json';
-export const P4_PRESET_WF = PresetUtils.makePresetGear('P4 Preset WF', P4WfGear);
+export const P4_PRESET_WF = PresetUtils.makePresetGear('P4 Preset WF', P4WfGear, { phase: 4 });
 
 import DefaultFt from './apls/default_ft.apl.json';
 export const ROTATION_FT_DEFAULT = PresetUtils.makePresetAPLRotation('Default FT', DefaultFt);

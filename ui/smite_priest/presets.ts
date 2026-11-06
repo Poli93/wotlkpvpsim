@@ -25,9 +25,9 @@ import * as PresetUtils from '../core/preset_utils.js';
 // keep them in a separate file.
 
 import PreraidGear from './gear_sets/preraid.gear.json';
-export const PRERAID_PRESET = PresetUtils.makePresetGear('Preraid Preset', PreraidGear);
+export const PRERAID_PRESET = PresetUtils.makePresetGear('Preraid Preset', PreraidGear, { phase: 0 });
 import P1Gear from './gear_sets/p1.gear.json';
-export const P1_PRESET = PresetUtils.makePresetGear('P1 Preset', P1Gear);
+export const P1_PRESET = PresetUtils.makePresetGear('P1 Preset', P1Gear, { phase: 1 });
 
 import DefaultApl from './apls/default.apl.json'
 export const ROTATION_PRESET_APL = PresetUtils.makePresetAPLRotation('Default', DefaultApl);

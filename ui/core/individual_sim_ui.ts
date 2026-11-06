@@ -79,15 +79,38 @@ export interface OtherDefaults {
 	nibelungAverageCasts?: number;
 }
 
+// Applies a spec's OtherDefaults (professions, distance, channel clip delay, Nibelung casts),
+// with the fallbacks used for anything left unset. Shared by the individual sims and the raid
+// sim so a player starts with the same settings in both.
+export function applyOtherDefaults(eventID: EventID, player: Player<any>, other?: OtherDefaults) {
+	const [profession1, profession2] = defaultProfessions(other);
+	player.setProfession1(eventID, profession1);
+	player.setProfession2(eventID, profession2);
+	player.setDistanceFromTarget(eventID, other?.distanceFromTarget || 0);
+	player.setChannelClipDelay(eventID, other?.channelClipDelay || 0);
+	player.setNibelungAverageCasts(eventID, other?.nibelungAverageCasts || 11);
+}
+
+export function defaultProfessions(other?: OtherDefaults): [Profession, Profession] {
+	return [other?.profession1 || Profession.Engineering, other?.profession2 || Profession.Jewelcrafting];
+}
+
+// One player build offered by the raid sim's "add player" picker. Gear is not listed here:
+// the raid sim picks it from this spec's `presets.gear` (see findPresetGearForPhase), so new
+// gear presets only need to be added once.
 export interface RaidSimPreset<SpecType extends Spec> {
 	spec: Spec;
 	talents: SavedTalents;
-	specOptions: SpecOptions<SpecType>;
-	consumes: Consumes;
+	// Defaults to the individual sim's `defaults.specOptions` / `defaults.consumes`.
+	specOptions?: SpecOptions<SpecType>;
+	consumes?: Consumes;
 
 	defaultName: string;
+	// Raid sim players get their race from the raid's faction, not the spec's best race.
 	defaultFactionRaces: Record<Faction, Race>;
-	defaultGear: Record<Faction, Record<number, EquipmentSpec>>;
+	// Gear presets from `presets.gear` this build should never start in (e.g. 2H sets for a
+	// dual-wield build, or the alternative of two same-phase sets).
+	excludeGear?: Array<PresetGear>;
 	otherDefaults?: OtherDefaults;
 
 	tooltip: string;
@@ -558,26 +581,7 @@ export abstract class IndividualSimUI<SpecType extends Spec> extends SimUI {
 			this.player.setEpWeights(eventID, this.individualConfig.defaults.epWeights);
 			const defaultRatios = this.player.getDefaultEpRatios(tankSpec, healingSpec);
 			this.player.setEpRatios(eventID, defaultRatios);
-			this.player.setProfession1(
-				eventID,
-				this.individualConfig.defaults.other?.profession1 || Profession.Engineering,
-			);
-			this.player.setProfession2(
-				eventID,
-				this.individualConfig.defaults.other?.profession2 || Profession.Jewelcrafting,
-			);
-			this.player.setDistanceFromTarget(
-				eventID,
-				this.individualConfig.defaults.other?.distanceFromTarget || 0,
-			);
-			this.player.setChannelClipDelay(
-				eventID,
-				this.individualConfig.defaults.other?.channelClipDelay || 0,
-			);
-			this.player.setNibelungAverageCasts(
-				eventID,
-				this.individualConfig.defaults.other?.nibelungAverageCasts || 11,
-			);
+			applyOtherDefaults(eventID, this.player, this.individualConfig.defaults.other);
 
 			if (this.isWithinRaidSim) {
 				this.sim.raid.setTargetDummies(eventID, 0);

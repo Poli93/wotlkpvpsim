@@ -6,7 +6,6 @@ import { Party } from '../core/party.js';
 import { Player } from '../core/player.js';
 import { Player as PlayerProto } from '../core/proto/api.js';
 import { Class } from '../core/proto/common.js';
-import { Profession } from '../core/proto/common.js';
 import { Spec } from '../core/proto/common.js';
 import { Faction } from '../core/proto/common.js';
 import { Glyphs } from '../core/proto/common.js';
@@ -19,7 +18,9 @@ import { formatDeltaTextElem } from '../core/utils.js';
 import { getEnumValues } from '../core/utils.js';
 
 import { RaidSimUI } from './raid_sim_ui.js';
-import { playerPresets, specSimFactories } from './presets.js';
+import { LATEST_PRESET_PHASE, playerPresets, specSimFactories } from './presets.js';
+import { findPresetGearForPhase } from '../core/preset_utils.js';
+import { applyOtherDefaults } from '../core/individual_sim_ui.js';
 
 import { BalanceDruid_Options as BalanceDruidOptions } from '../core/proto/druid.js';
 import { Mage_Options as MageOptions } from '../core/proto/mage.js';
@@ -28,8 +29,6 @@ import { BaseModal } from '../core/components/base_modal.js';
 import { Tooltip } from 'bootstrap';
 
 const NEW_PLAYER: number = -1;
-
-const LATEST_PHASE_WITH_ALL_PRESETS = Math.min(...playerPresets.map(preset => Math.max(...Object.keys(preset.defaultGear[Faction.Alliance]).map(k => parseInt(k)))));
 
 enum DragType {
 	None,
@@ -97,7 +96,7 @@ export class RaidPicker extends Component {
 		const _phaseSelector = new EnumPicker<NewPlayerPicker>(raidControls, this.newPlayerPicker, {
 			label: 'Default Gear',
 			labelTooltip: 'Newly-created players will start with approximate BIS gear from this phase.',
-			values: [...Array(LATEST_PHASE_WITH_ALL_PRESETS).keys()].map(val => {
+			values: [...Array(LATEST_PRESET_PHASE).keys()].map(val => {
 				const phase = val + 1;
 				return { name: 'Phase ' + phase, value: phase };
 			}),
@@ -674,15 +673,16 @@ class NewPlayerPicker extends Component {
 						newPlayer.setSpecOptions(eventID, matchingPreset.specOptions);
 						newPlayer.setConsumes(eventID, matchingPreset.consumes);
 						newPlayer.setName(eventID, matchingPreset.defaultName);
-						newPlayer.setProfession1(eventID, matchingPreset.otherDefaults?.profession1 || Profession.Engineering);
-						newPlayer.setProfession2(eventID, matchingPreset.otherDefaults?.profession2 || Profession.Jewelcrafting);
-						newPlayer.setDistanceFromTarget(eventID, matchingPreset.otherDefaults?.distanceFromTarget || 0);
+						applyOtherDefaults(eventID, newPlayer, matchingPreset.otherDefaults);
 
 						// Need to wait because the gear might not be loaded yet.
 						this.raidPicker.raid.sim.waitForInit().then(() => {
-							const phase = Math.min(this.raidPicker.getCurrentPhase(), LATEST_PHASE_WITH_ALL_PRESETS);
-							const gearSet = matchingPreset.defaultGear[this.raidPicker.getCurrentFaction()][phase];
-							newPlayer.setGear(eventID, this.raidPicker.raid.sim.db.lookupEquipmentSpec(gearSet));
+							// Same gear presets the individual sim offers this player (talent tree /
+							// faction filters), from the selected phase or the build's latest before it.
+							const gearPreset = findPresetGearForPhase(matchingPreset.gearPresets, newPlayer, this.raidPicker.getCurrentPhase());
+							if (gearPreset) {
+								newPlayer.setGear(eventID, this.raidPicker.raid.sim.db.lookupEquipmentSpec(gearPreset.gear));
+							}
 						});
 
 						this.raidPicker.setDragPlayer(newPlayer, NEW_PLAYER, DragType.New);

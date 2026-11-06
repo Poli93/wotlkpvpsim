@@ -25,17 +25,17 @@ import * as PresetUtils from '../core/preset_utils.js';
 // keep them in a separate file.
 
 import PreraidBalancedGear from './gear_sets/preraid_balanced.gear.json';
-export const PRERAID_BALANCED_PRESET = PresetUtils.makePresetGear('P1 PreRaid Preset', PreraidBalancedGear);
+export const PRERAID_BALANCED_PRESET = PresetUtils.makePresetGear('P1 PreRaid Preset', PreraidBalancedGear, { phase: 0 });
 import PreraidP4Gear from './gear_sets/p4_preraid.gear.json';
-export const P4_PRERAID_PRESET = PresetUtils.makePresetGear('P4 PreRaid Preset', PreraidP4Gear);
+export const P4_PRERAID_PRESET = PresetUtils.makePresetGear('P4 PreRaid Preset', PreraidP4Gear, { phase: 0 });
 import P1BalancedGear from './gear_sets/p1_balanced.gear.json';
-export const P1_BALANCED_PRESET = PresetUtils.makePresetGear('P1 Preset', P1BalancedGear);
+export const P1_BALANCED_PRESET = PresetUtils.makePresetGear('P1 Preset', P1BalancedGear, { phase: 1 });
 import P2SurvivalGear from './gear_sets/p2_survival.gear.json';
-export const P2_SURVIVAL_PRESET = PresetUtils.makePresetGear('P2 Preset', P2SurvivalGear);
+export const P2_SURVIVAL_PRESET = PresetUtils.makePresetGear('P2 Preset', P2SurvivalGear, { phase: 2 });
 import P3Gear from './gear_sets/p3.gear.json';
-export const P3_PRESET = PresetUtils.makePresetGear('P3 Preset', P3Gear);
+export const P3_PRESET = PresetUtils.makePresetGear('P3 Preset', P3Gear, { phase: 3 });
 import P4Gear from './gear_sets/p4.gear.json';
-export const P4_PRESET = PresetUtils.makePresetGear('P4 Preset', P4Gear);
+export const P4_PRESET = PresetUtils.makePresetGear('P4 Preset', P4Gear, { phase: 4 });
 
 import DefaultApl from './apls/default.apl.json';
 export const ROTATION_DEFAULT = PresetUtils.makePresetAPLRotation('Default APL', DefaultApl);

@@ -24,6 +24,9 @@ export interface PresetGear {
 	gear: EquipmentSpec;
 	tooltip?: string;
 	enableWhen?: (obj: Player<any>) => boolean;
+	// Content phase this set is BiS for (0 = pre-raid). The raid sim uses it to pick the
+	// starting gear of newly added players.
+	phase?: number;
 }
 
 export interface PresetRotation {
@@ -38,6 +41,7 @@ export interface PresetGearOptions {
     talentTrees?: Array<number>,
     faction?: Faction,
     customCondition?: (player: Player<any>) => boolean,
+    phase?: number,
 
     tooltip?: string,
 }
@@ -73,7 +77,28 @@ function makePresetGearHelper(name: string, gear: EquipmentSpec, options: Preset
         enableWhen: conditions.length > 0
             ? (player: Player<any>) => conditions.every(cond => cond(player))
             : undefined,
+        phase: options.phase,
     };
+}
+
+// Picks the gear a player starts with when added to the raid sim: among the presets the
+// player's individual sim would offer (same talent tree / faction / custom conditions),
+// the one from the highest phase that is <= `phase`. Ties go to the earliest preset in the
+// list unless `prefer` picks one.
+export function findPresetGearForPhase(
+    presets: Array<PresetGear>,
+    player: Player<any>,
+    phase: number,
+    prefer?: (preset: PresetGear) => boolean,
+): PresetGear | undefined {
+    const eligible = presets.filter(p =>
+        p.phase != undefined && p.phase <= phase && (!p.enableWhen || p.enableWhen(player)));
+    if (eligible.length == 0) {
+        return undefined;
+    }
+    const bestPhase = Math.max(...eligible.map(p => p.phase!));
+    const candidates = eligible.filter(p => p.phase == bestPhase);
+    return (prefer && candidates.find(prefer)) || candidates[0];
 }
 
 export function makePresetAPLRotation(name: string, rotationJson: any, options?: PresetRotationOptions): PresetRotation {

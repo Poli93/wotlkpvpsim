@@ -29,23 +29,23 @@ import * as PresetUtils from '../core/preset_utils.js';
 // keep them in a separate file.
 
 import PreraidGear from './gear_sets/preraid.gear.json';
-export const PRERAID_PRESET = PresetUtils.makePresetGear('Pre-raid Preset', PreraidGear);
+export const PRERAID_PRESET = PresetUtils.makePresetGear('Pre-raid Preset', PreraidGear, { phase: 0 });
 import P1Gear from './gear_sets/p1.gear.json';
-export const P1_PRESET = PresetUtils.makePresetGear('P1 Preset', P1Gear);
+export const P1_PRESET = PresetUtils.makePresetGear('P1 Preset', P1Gear, { phase: 1 });
 import P2Gear from './gear_sets/p2.gear.json';
-export const P2_PRESET = PresetUtils.makePresetGear('P2 Preset', P2Gear);
+export const P2_PRESET = PresetUtils.makePresetGear('P2 Preset', P2Gear, { phase: 2 });
 import P3AllianceGear from './gear_sets/p3_alliance.gear.json';
-export const P3_PRESET_ALLI = PresetUtils.makePresetGear('P3 Preset [A]', P3AllianceGear, { faction: Faction.Alliance });
+export const P3_PRESET_ALLI = PresetUtils.makePresetGear('P3 Preset [A]', P3AllianceGear, { faction: Faction.Alliance, phase: 3 });
 import P3HordeGear from './gear_sets/p3_horde.gear.json';
-export const P3_PRESET_HORDE = PresetUtils.makePresetGear('P3 Preset [H]', P3HordeGear, { faction: Faction.Horde });
+export const P3_PRESET_HORDE = PresetUtils.makePresetGear('P3 Preset [H]', P3HordeGear, { faction: Faction.Horde, phase: 3 });
 import P4AllianceGear from './gear_sets/p4_alliance.gear.json';
-export const P4_PRESET_ALLI = PresetUtils.makePresetGear('P4 Preset [A]', P4AllianceGear, { faction: Faction.Alliance });
+export const P4_PRESET_ALLI = PresetUtils.makePresetGear('P4 Preset [A]', P4AllianceGear, { faction: Faction.Alliance, phase: 4 });
 import P4HordeGear from './gear_sets/p4_horde.gear.json';
-export const P4_PRESET_HORDE = PresetUtils.makePresetGear('P4 Preset [H]', P4HordeGear, { faction: Faction.Horde });
+export const P4_PRESET_HORDE = PresetUtils.makePresetGear('P4 Preset [H]', P4HordeGear, { faction: Faction.Horde, phase: 4 });
 import P5AllianceGear from './gear_sets/p5_alliance.gear.json';
-export const P5_PRESET_ALLI = PresetUtils.makePresetGear('P5 Preset [A]', P5AllianceGear, { faction: Faction.Alliance });
+export const P5_PRESET_ALLI = PresetUtils.makePresetGear('P5 Preset [A]', P5AllianceGear, { faction: Faction.Alliance, phase: 5 });
 import P5HordeGear from './gear_sets/p5_horde.gear.json';
-export const P5_PRESET_HORDE = PresetUtils.makePresetGear('P5 Preset [H]', P5HordeGear, { faction: Faction.Horde });
+export const P5_PRESET_HORDE = PresetUtils.makePresetGear('P5 Preset [H]', P5HordeGear, { faction: Faction.Horde, phase: 5 });
 
 import BasicP3AplJson from './apls/basic_p3.apl.json';
 export const ROTATION_PRESET_P3_APL = PresetUtils.makePresetAPLRotation('P3', BasicP3AplJson);

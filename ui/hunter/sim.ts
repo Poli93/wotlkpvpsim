@@ -387,27 +387,10 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecHunter, {
 
 			talents: Presets.BeastMasteryTalents.data,
 			specOptions: Presets.BMDefaultOptions,
-			consumes: Presets.DefaultConsumes,
-			otherDefaults: Presets.OtherDefaults,
 			defaultFactionRaces: {
 				[Faction.Unknown]: Race.RaceUnknown,
 				[Faction.Alliance]: Race.RaceNightElf,
 				[Faction.Horde]: Race.RaceOrc,
-			},
-			defaultGear: {
-				[Faction.Unknown]: {},
-				[Faction.Alliance]: {
-					1: Presets.MM_P1_PRESET.gear,
-					2: Presets.MM_P2_PRESET.gear,
-					3: Presets.MM_P3_PRESET.gear,
-					4: Presets.MM_P4_PRESET.gear,
-				},
-				[Faction.Horde]: {
-					1: Presets.MM_P1_PRESET.gear,
-					2: Presets.MM_P2_PRESET.gear,
-					3: Presets.MM_P3_PRESET.gear,
-					4: Presets.MM_P4_PRESET.gear,
-				},
 			},
 		},
 		{
@@ -417,28 +400,10 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecHunter, {
 			iconUrl: getSpecIcon(Class.ClassHunter, 1),
 
 			talents: Presets.MarksmanTalents.data,
-			specOptions: Presets.DefaultOptions,
-			consumes: Presets.DefaultConsumes,
-			otherDefaults: Presets.OtherDefaults,
 			defaultFactionRaces: {
 				[Faction.Unknown]: Race.RaceUnknown,
 				[Faction.Alliance]: Race.RaceNightElf,
 				[Faction.Horde]: Race.RaceOrc,
-			},
-			defaultGear: {
-				[Faction.Unknown]: {},
-				[Faction.Alliance]: {
-					1: Presets.MM_P1_PRESET.gear,
-					2: Presets.MM_P2_PRESET.gear,
-					3: Presets.MM_P3_PRESET.gear,
-					4: Presets.MM_P4_PRESET.gear,
-				},
-				[Faction.Horde]: {
-					1: Presets.MM_P1_PRESET.gear,
-					2: Presets.MM_P2_PRESET.gear,
-					3: Presets.MM_P3_PRESET.gear,
-					4: Presets.MM_P4_PRESET.gear,
-				},
 			},
 		},
 		{
@@ -448,28 +413,10 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecHunter, {
 			iconUrl: getSpecIcon(Class.ClassHunter, 2),
 
 			talents: Presets.SurvivalTalents.data,
-			specOptions: Presets.DefaultOptions,
-			consumes: Presets.DefaultConsumes,
-			otherDefaults: Presets.OtherDefaults,
 			defaultFactionRaces: {
 				[Faction.Unknown]: Race.RaceUnknown,
 				[Faction.Alliance]: Race.RaceNightElf,
 				[Faction.Horde]: Race.RaceOrc,
-			},
-			defaultGear: {
-				[Faction.Unknown]: {},
-				[Faction.Alliance]: {
-					1: Presets.SV_P1_PRESET.gear,
-					2: Presets.SV_P2_PRESET.gear,
-					3: Presets.SV_P3_PRESET.gear,
-					4: Presets.SV_P4_PRESET.gear,
-				},
-				[Faction.Horde]: {
-					1: Presets.SV_P1_PRESET.gear,
-					2: Presets.SV_P2_PRESET.gear,
-					3: Presets.SV_P3_PRESET.gear,
-					4: Presets.SV_P4_PRESET.gear,
-				},
 			},
 		},
 	],

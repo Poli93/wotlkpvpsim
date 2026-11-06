@@ -223,27 +223,12 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecWarrior, {
 			iconUrl: getSpecIcon(Class.ClassWarrior, 0),
 
 			talents: Presets.ArmsTalents.data,
-			specOptions: Presets.DefaultOptions,
-			consumes: Presets.DefaultConsumes,
+			// Start in the 4p T9 set rather than the 2p one.
+			excludeGear: [Presets.P3_ARMS_2P_PRESET_ALLIANCE, Presets.P3_ARMS_2P_PRESET_HORDE],
 			defaultFactionRaces: {
 				[Faction.Unknown]: Race.RaceUnknown,
 				[Faction.Alliance]: Race.RaceHuman,
 				[Faction.Horde]: Race.RaceOrc,
-			},
-			defaultGear: {
-				[Faction.Unknown]: {},
-				[Faction.Alliance]: {
-					1: Presets.P1_ARMS_PRESET.gear,
-					2: Presets.P2_ARMS_PRESET.gear,
-					3: Presets.P3_ARMS_4P_PRESET_ALLIANCE.gear,
-					4: Presets.P4_ARMS_PRESET_ALLIANCE.gear,
-				},
-				[Faction.Horde]: {
-					1: Presets.P1_ARMS_PRESET.gear,
-					2: Presets.P2_ARMS_PRESET.gear,
-					3: Presets.P3_ARMS_4P_PRESET_HORDE.gear,
-					4: Presets.P4_ARMS_PRESET_HORDE.gear,
-				},
 			},
 		},
 		{
@@ -253,29 +238,10 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecWarrior, {
 			iconUrl: getSpecIcon(Class.ClassWarrior, 1),
 
 			talents: Presets.FuryTalents.data,
-			specOptions: Presets.DefaultOptions,
-			consumes: Presets.DefaultConsumes,
 			defaultFactionRaces: {
 				[Faction.Unknown]: Race.RaceUnknown,
 				[Faction.Alliance]: Race.RaceHuman,
 				[Faction.Horde]: Race.RaceOrc,
-			},
-			defaultGear: {
-				[Faction.Unknown]: {},
-				[Faction.Alliance]: {
-					1: Presets.P1_FURY_PRESET.gear,
-					2: Presets.P2_FURY_PRESET.gear,
-					3: Presets.P3_FURY_PRESET_ALLIANCE.gear,
-					4: Presets.P4_FURY_PRESET_ALLIANCE.gear,
-					5: Presets.P5_FURY_PRESET_ALLIANCE.gear,
-				},
-				[Faction.Horde]: {
-					1: Presets.P1_FURY_PRESET.gear,
-					2: Presets.P2_FURY_PRESET.gear,
-					3: Presets.P3_FURY_PRESET_HORDE.gear,
-					4: Presets.P4_FURY_PRESET_HORDE.gear,
-					5: Presets.P5_FURY_PRESET_HORDE.gear,
-				},
 			},
 		},
 	],

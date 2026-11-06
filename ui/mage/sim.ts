@@ -314,28 +314,10 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecMage, {
 			talents: Presets.ArcaneTalents.data,
 			specOptions: Presets.DefaultArcaneOptions,
 			consumes: Presets.DefaultArcaneConsumes,
-			otherDefaults: Presets.OtherDefaults,
 			defaultFactionRaces: {
 				[Faction.Unknown]: Race.RaceUnknown,
 				[Faction.Alliance]: Race.RaceGnome,
 				[Faction.Horde]: Race.RaceTroll,
-			},
-			defaultGear: {
-				[Faction.Unknown]: {},
-				[Faction.Alliance]: {
-					1: Presets.ARCANE_P1_PRESET.gear,
-					2: Presets.ARCANE_P2_PRESET.gear,
-					3: Presets.ARCANE_P3_PRESET_ALLIANCE.gear,
-					4: Presets.ARCANE_P4_PRESET_ALLIANCE.gear,
-					5: Presets.ARCANE_P5_PRESET.gear,
-				},
-				[Faction.Horde]: {
-					1: Presets.ARCANE_P1_PRESET.gear,
-					2: Presets.ARCANE_P2_PRESET.gear,
-					3: Presets.ARCANE_P3_PRESET_HORDE.gear,
-					4: Presets.ARCANE_P4_PRESET_HORDE.gear,
-					5: Presets.ARCANE_P5_PRESET.gear,
-				},
 			},
 		},
 		{
@@ -345,30 +327,10 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecMage, {
 			iconUrl: getSpecIcon(Class.ClassMage, 1),
 
 			talents: Presets.FireTalents.data,
-			specOptions: Presets.DefaultFireOptions,
-			consumes: Presets.DefaultFireConsumes,
-			otherDefaults: Presets.OtherDefaults,
 			defaultFactionRaces: {
 				[Faction.Unknown]: Race.RaceUnknown,
 				[Faction.Alliance]: Race.RaceGnome,
 				[Faction.Horde]: Race.RaceTroll,
-			},
-			defaultGear: {
-				[Faction.Unknown]: {},
-				[Faction.Alliance]: {
-					1: Presets.FIRE_P1_PRESET.gear,
-					2: Presets.FIRE_P2_PRESET.gear,
-					3: Presets.FIRE_P3_PRESET_ALLIANCE.gear,
-					4: Presets.FIRE_P4_PRESET_ALLIANCE.gear,
-					5: Presets.FIRE_P5_PRESET_ALLIANCE.gear,
-				},
-				[Faction.Horde]: {
-					1: Presets.FIRE_P1_PRESET.gear,
-					2: Presets.FIRE_P2_PRESET.gear,
-					3: Presets.FIRE_P3_PRESET_HORDE.gear,
-					4: Presets.FIRE_P4_PRESET_HORDE.gear,
-					5: Presets.FIRE_P5_PRESET_HORDE.gear,
-				},
 			},
 		},
 		{
@@ -379,27 +341,10 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecMage, {
 
 			talents: Presets.FrostfireTalents.data,
 			specOptions: Presets.DefaultFFBOptions,
-			consumes: Presets.DefaultFireConsumes,
-			otherDefaults: Presets.OtherDefaults,
 			defaultFactionRaces: {
 				[Faction.Unknown]: Race.RaceUnknown,
 				[Faction.Alliance]: Race.RaceGnome,
 				[Faction.Horde]: Race.RaceTroll,
-			},
-			defaultGear: {
-				[Faction.Unknown]: {},
-				[Faction.Alliance]: {
-					1: Presets.FIRE_P1_PRESET.gear,
-					2: Presets.FFB_P2_PRESET.gear,
-					3: Presets.FFB_P3_PRESET_ALLIANCE.gear,
-					4: Presets.FFB_P4_PRESET_ALLIANCE.gear,
-				},
-				[Faction.Horde]: {
-					1: Presets.FIRE_P1_PRESET.gear,
-					2: Presets.FFB_P2_PRESET.gear,
-					3: Presets.FFB_P3_PRESET_HORDE.gear,
-					4: Presets.FFB_P4_PRESET_HORDE.gear,
-				},
 			},
 		},
 	],

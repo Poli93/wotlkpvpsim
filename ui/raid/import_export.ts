@@ -1,7 +1,8 @@
 import { Exporter } from '../core/components/exporters';
 import { Importer } from '../core/components/importers';
 import { Encounter } from '../core/encounter';
-import { RaidSimPreset } from '../core/individual_sim_ui';
+import { RaidPlayerPreset } from './presets';
+import { applyOtherDefaults, defaultProfessions } from '../core/individual_sim_ui';
 import { Player } from '../core/player';
 import { Party as PartyProto, Player as PlayerProto, Raid as RaidProto, RaidSimRequest } from '../core/proto/api';
 import {
@@ -375,14 +376,11 @@ export class RaidWCLImporter extends Importer {
 
 		wclPlayers.forEach(player => {
 			let professions = distinct(player.inferredProfessions.concat(player.player.getGear().getProfessionRequirements()));
-			if (professions.length == 0) {
-				professions = [Profession.Engineering, Profession.Jewelcrafting];
-			} else if (professions.length == 1) {
-				if (professions[0] != Profession.Engineering) {
-					professions.push(Profession.Engineering);
-				} else {
-					professions.push(Profession.Jewelcrafting);
-				}
+			// Fill gaps with the spec's default professions (as in its individual sim).
+			const fallbacks = [...defaultProfessions(player.preset.otherDefaults), Profession.Engineering, Profession.Jewelcrafting];
+			for (const fallback of fallbacks) {
+				if (professions.length >= 2) break;
+				if (!professions.includes(fallback)) professions.push(fallback);
 			}
 			player.player.setProfessions(eventID, professions);
 		});
@@ -551,7 +549,7 @@ class WCLSimPlayer {
 	private readonly spec: Spec | null;
 
 	readonly player: Player<any>;
-	readonly preset: RaidSimPreset<any>;
+	readonly preset: RaidPlayerPreset;
 
 	inferredProfessions: Array<Profession> = [];
 
@@ -594,7 +592,9 @@ class WCLSimPlayer {
 		this.player.setGlyphs(eventID, this.preset.talents.glyphs!);
 		this.player.setConsumes(eventID, this.preset.consumes);
 		this.player.setSpecOptions(eventID, this.preset.specOptions);
-		this.player.setProfessions(eventID, [Profession.Engineering, Profession.Jewelcrafting]);
+		// Same professions/distance/channel clip delay as the individual sim; professions are
+		// then replaced by whatever the log shows (inferProfessions).
+		applyOtherDefaults(eventID, this.player, this.preset.otherDefaults);
 
 		// Apply settings from report data.
 		this.player.setName(eventID, data.name);
@@ -614,7 +614,7 @@ class WCLSimPlayer {
 		);
 	}
 
-	private static getMatchingPreset(spec: Spec, talents: wclTalents[]): RaidSimPreset<Spec> {
+	private static getMatchingPreset(spec: Spec, talents: wclTalents[]): RaidPlayerPreset {
 		const matchingPresets = playerPresets.filter(preset => preset.spec == spec);
 		let presetIdx = 0;
 

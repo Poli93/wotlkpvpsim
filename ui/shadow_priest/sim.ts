@@ -174,29 +174,10 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecShadowPriest, {
 			iconUrl: getSpecIcon(Class.ClassPriest, 2),
 
 			talents: Presets.StandardTalents.data,
-			specOptions: Presets.DefaultOptions,
-			consumes: Presets.DefaultConsumes,
 			defaultFactionRaces: {
 				[Faction.Unknown]: Race.RaceUnknown,
 				[Faction.Alliance]: Race.RaceDwarf,
 				[Faction.Horde]: Race.RaceUndead,
-			},
-			defaultGear: {
-				[Faction.Unknown]: {},
-				[Faction.Alliance]: {
-					1: Presets.P1_PRESET.gear,
-					2: Presets.P2_PRESET.gear,
-					3: Presets.P3_PRESET.gear,
-					4: Presets.P4_PRESET.gear,
-					5: Presets.P5_PRESET.gear,
-				},
-				[Faction.Horde]: {
-					1: Presets.P1_PRESET.gear,
-					2: Presets.P2_PRESET.gear,
-					3: Presets.P3_PRESET.gear,
-					4: Presets.P4_PRESET.gear,
-					5: Presets.P5_PRESET.gear,
-				},
 			},
 		},
 	],

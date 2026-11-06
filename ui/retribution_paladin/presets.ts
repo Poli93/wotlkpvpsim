@@ -23,17 +23,17 @@ import * as PresetUtils from '../core/preset_utils.js';
 // keep them in a separate file.
 
 import PreraidGear from './gear_sets/preraid.gear.json';
-export const PRERAID_PRESET = PresetUtils.makePresetGear('PreRaid', PreraidGear);
+export const PRERAID_PRESET = PresetUtils.makePresetGear('PreRaid', PreraidGear, { phase: 0 });
 import P1Gear from './gear_sets/p1.gear.json';
-export const P1_PRESET = PresetUtils.makePresetGear('P1 Preset', P1Gear);
+export const P1_PRESET = PresetUtils.makePresetGear('P1 Preset', P1Gear, { phase: 1 });
 import P2Gear from './gear_sets/p2.gear.json';
-export const P2_PRESET = PresetUtils.makePresetGear('P2 Preset', P2Gear);
+export const P2_PRESET = PresetUtils.makePresetGear('P2 Preset', P2Gear, { phase: 2 });
 import P3MaceGear from './gear_sets/p3_mace.gear.json';
-export const P3_PRESET = PresetUtils.makePresetGear('P3 Mace Preset', P3MaceGear);
+export const P3_PRESET = PresetUtils.makePresetGear('P3 Mace Preset', P3MaceGear, { phase: 3 });
 import P4Gear from './gear_sets/p4.gear.json';
-export const P4_PRESET = PresetUtils.makePresetGear('P4 Preset', P4Gear);
+export const P4_PRESET = PresetUtils.makePresetGear('P4 Preset', P4Gear, { phase: 4 });
 import P5Gear from './gear_sets/p5.gear.json';
-export const P5_PRESET = PresetUtils.makePresetGear('P5 Preset', P5Gear);
+export const P5_PRESET = PresetUtils.makePresetGear('P5 Preset', P5Gear, { phase: 5 });
 
 import DefaultApl from './apls/default.apl.json';
 export const ROTATION_PRESET_DEFAULT = PresetUtils.makePresetAPLRotation('Default', DefaultApl);

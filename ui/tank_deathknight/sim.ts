@@ -223,27 +223,10 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecTankDeathknight, {
 			iconUrl: getSpecIcon(Class.ClassDeathknight, 0),
 
 			talents: Presets.BloodTalents.data,
-			specOptions: Presets.DefaultOptions,
-			consumes: Presets.DefaultConsumes,
 			defaultFactionRaces: {
 				[Faction.Unknown]: Race.RaceUnknown,
 				[Faction.Alliance]: Race.RaceHuman,
 				[Faction.Horde]: Race.RaceTroll,
-			},
-			defaultGear: {
-				[Faction.Unknown]: {},
-				[Faction.Alliance]: {
-					1: Presets.P1_BLOOD_PRESET.gear,
-					2: Presets.P2_BLOOD_PRESET.gear,
-					3: Presets.P3_BLOOD_PRESET.gear,
-					4: Presets.P4_BLOOD_PRESET.gear,
-				},
-				[Faction.Horde]: {
-					1: Presets.P1_BLOOD_PRESET.gear,
-					2: Presets.P2_BLOOD_PRESET.gear,
-					3: Presets.P3_BLOOD_PRESET.gear,
-					4: Presets.P4_BLOOD_PRESET.gear,
-				},
 			},
 		},
 	],

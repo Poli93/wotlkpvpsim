@@ -267,28 +267,11 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecDeathknight, {
 
 			talents: Presets.FrostTalents.data,
 			specOptions: Presets.DefaultFrostOptions,
-			consumes: Presets.DefaultConsumes,
 			defaultFactionRaces: {
 				[Faction.Unknown]: Race.RaceUnknown,
 				[Faction.Alliance]: Race.RaceHuman,
 				[Faction.Horde]: Race.RaceTroll,
 			},
-			defaultGear: {
-				[Faction.Unknown]: {},
-				[Faction.Alliance]: {
-					1: Presets.P1_FROST_PRESET.gear,
-					2: Presets.P2_FROST_PRESET.gear,
-					3: Presets.P3_FROST_PRESET.gear,
-					4: Presets.P4_FROST_PRESET.gear,
-				},
-				[Faction.Horde]: {
-					1: Presets.P1_FROST_PRESET.gear,
-					2: Presets.P2_FROST_PRESET.gear,
-					3: Presets.P3_FROST_PRESET.gear,
-					4: Presets.P4_FROST_PRESET.gear,
-				},
-			},
-			otherDefaults: Presets.OtherDefaults,
 		},
 		{
 			spec: Spec.SpecDeathknight,
@@ -297,29 +280,18 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecDeathknight, {
 			iconUrl: getSpecIcon(Class.ClassDeathknight, 2),
 
 			talents: Presets.UnholyDualWieldTalents.data,
-			specOptions: Presets.DefaultUnholyOptions,
-			consumes: Presets.DefaultConsumes,
+			// Dual-wield build: never start in the 2H Unholy sets.
+			excludeGear: [
+				Presets.PRERAID_UNHOLY_2H_PRESET,
+				Presets.P1_UNHOLY_2H_PRESET,
+				Presets.P4_UNHOLY_2H_PRESET,
+				Presets.P5_UNHOLY_2H_PRESET,
+			],
 			defaultFactionRaces: {
 				[Faction.Unknown]: Race.RaceUnknown,
 				[Faction.Alliance]: Race.RaceHuman,
 				[Faction.Horde]: Race.RaceTroll,
 			},
-			defaultGear: {
-				[Faction.Unknown]: {},
-				[Faction.Alliance]: {
-					1: Presets.P1_UNHOLY_DW_PRESET.gear,
-					2: Presets.P2_UNHOLY_DW_PRESET.gear,
-					3: Presets.P3_UNHOLY_DW_PRESET.gear,
-					4: Presets.P4_UNHOLY_DW_PRESET.gear,
-				},
-				[Faction.Horde]: {
-					1: Presets.P1_UNHOLY_DW_PRESET.gear,
-					2: Presets.P2_UNHOLY_DW_PRESET.gear,
-					3: Presets.P3_UNHOLY_DW_PRESET.gear,
-					4: Presets.P4_UNHOLY_DW_PRESET.gear,
-				},
-			},
-			otherDefaults: Presets.OtherDefaults,
 		},
 	],
 });
