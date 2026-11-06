@@ -186,6 +186,12 @@ func (cat *FeralDruid) flowerCast(sim *core.Simulation) {
 // Delay a Warmane idol swap adds on top of the shift GCD it rides.
 const idolWeaveSwapDelay = 200 * time.Millisecond
 
+// autoIdolWeave reports whether the rotation idolweaves by itself. An APL with a Ranged Slot
+// Swap action swaps idols manually, which turns the automatic idolweave off.
+func (cat *FeralDruid) autoIdolWeave() bool {
+	return cat.Rotation.IdolWeave && !cat.RelicSwap.IsAPLControlled()
+}
+
 // idolWeave swaps idols alongside the shift back into Cat Form, resetting the
 // swing timer. Like a mid-GCD relic swap, it costs the swap delay on the GCD.
 //
@@ -197,6 +203,10 @@ const idolWeaveSwapDelay = 200 * time.Millisecond
 // to Idol of the Ravenous Beast for its Shred bonus. Without a weave idol it
 // models swapping between two copies of the same idol: a swing reset only.
 func (cat *FeralDruid) idolWeave(sim *core.Simulation) {
+	if !cat.autoIdolWeave() {
+		return
+	}
+
 	if cat.RelicSwap.IsEnabled() {
 		cat.RelicSwap.SwapRelicWithoutGCD(sim)
 	}
@@ -324,7 +334,7 @@ func (cat *FeralDruid) preRotationCleanup(sim *core.Simulation) bool {
 		cat.shiftBearCat(sim, false)
 		// Reset swing timer with an idol swap when going into cat, after
 		// either a bearweave or a flowerweave
-		if cat.InForm(druid.Cat) && cat.Rotation.IdolWeave {
+		if cat.InForm(druid.Cat) && cat.autoIdolWeave() {
 			cat.idolWeave(sim)
 		}
 		return false
@@ -648,7 +658,7 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) (bool, time.Duration) {
 			projectedDelay := nextSwing + 2*cat.latency - sim.CurrentTime
 			ripConflict := cat.ripRefreshPending && (ripDot.ExpiresAt() < sim.CurrentTime+projectedDelay+(1500*time.Millisecond))
 			nextCatSwing := sim.CurrentTime + cat.latency + time.Duration(float64(cat.AutoAttacks.MainhandSwingSpeed())/float64(2500*time.Millisecond))
-			canDelayShift := !ripConflict && cat.Rotation.IdolWeave && (curEnergy+10*projectedDelay.Seconds() <= furorCap) && (nextSwing < nextCatSwing)
+			canDelayShift := !ripConflict && cat.autoIdolWeave() && (curEnergy+10*projectedDelay.Seconds() <= furorCap) && (nextSwing < nextCatSwing)
 
 			if canDelayShift {
 				timeToNextAction = nextSwing - sim.CurrentTime

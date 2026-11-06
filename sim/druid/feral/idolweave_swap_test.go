@@ -26,10 +26,15 @@ func runIdolweave(t *testing.T, equipped int32, weave int32, iterations int32) *
 	return runIdolweaveWith(t, PlayerOptionsFlowerweave, StandardTalents, equipped, weave, iterations)
 }
 
-func runIdolweaveWith(t *testing.T, spec *proto.Player_FeralDruid, talents string, equipped int32, weave int32, iterations int32) *proto.RaidSimResult {
+func runIdolweaveWith(t *testing.T, spec *proto.Player_FeralDruid, talents string, equipped int32, weave int32, iterations int32, rotationMods ...func(*proto.APLRotation)) *proto.RaidSimResult {
 	t.Helper()
 	options := googleProto.Clone(spec.FeralDruid).(*proto.FeralDruid)
 	options.Options.IdolWeaveActive = true
+
+	rotation := googleProto.Clone(core.GetAplRotation("../../../ui/feral_druid/apls", "default").Rotation).(*proto.APLRotation)
+	for _, mod := range rotationMods {
+		mod(rotation)
+	}
 
 	gear := googleProto.Clone(core.GetGearSet("../../../ui/feral_druid/gear_sets", "p4").GearSet).(*proto.EquipmentSpec)
 	gear.Items[proto.ItemSlot_ItemSlotRanged] = &proto.ItemSpec{Id: equipped}
@@ -43,7 +48,7 @@ func runIdolweaveWith(t *testing.T, spec *proto.Player_FeralDruid, talents strin
 		Buffs:         core.FullIndividualBuffs,
 		Glyphs:        StandardGlyphs,
 		TalentsString: talents,
-		Rotation:      core.GetAplRotation("../../../ui/feral_druid/apls", "default").Rotation,
+		Rotation:      rotation,
 	}
 	if weave != 0 {
 		player.EnableRelicSwap = true
@@ -161,6 +166,40 @@ func TestIdolweaveBearweave(t *testing.T) {
 	if !strings.Contains(logs, "Idol weave: swapped to Idol of the Ravenous Beast") ||
 		!strings.Contains(logs, "Idol weave: swapped to Idol of Mutilation") {
 		t.Errorf("expected Lacerateweave idolweaves to toggle between Mutilation and Ravenous Beast")
+	}
+}
+
+// A Ranged Slot Swap action in the APL means the player swaps idols manually, so the automatic
+// idolweave turns off (no swap, swing reset or delay from it); a hidden action doesn't count.
+func TestIdolweaveOffWhenAplSwapsRelic(t *testing.T) {
+	addRelicSwap := func(hide bool) func(*proto.APLRotation) {
+		return func(rotation *proto.APLRotation) {
+			rotation.PriorityList = append([]*proto.APLListItem{{
+				Hide: hide,
+				Action: &proto.APLAction{
+					// Swap to the weave idol once, at 10s.
+					Condition: &proto.APLValue{Value: &proto.APLValue_Cmp{Cmp: &proto.APLValueCompare{
+						Op:  proto.APLValueCompare_OpGe,
+						Lhs: &proto.APLValue{Value: &proto.APLValue_CurrentTime{CurrentTime: &proto.APLValueCurrentTime{}}},
+						Rhs: &proto.APLValue{Value: &proto.APLValue_Const{Const: &proto.APLValueConst{Val: "10s"}}},
+					}}},
+					Action: &proto.APLAction_RelicSwap{RelicSwap: &proto.APLActionRelicSwap{SwapSet: proto.APLActionRelicSwap_Swap1}},
+				},
+			}}, rotation.PriorityList...)
+		}
+	}
+
+	manual := runIdolweaveWith(t, PlayerOptionsFlowerweave, StandardTalents, idolMutilation, idolRavenousBeast, 1, addRelicSwap(false)).Logs
+	if strings.Contains(manual, "Idol weave:") {
+		t.Errorf("expected no automatic idolweave when the APL has a Ranged Slot Swap action")
+	}
+	if strings.Count(manual, "Relic Swap to set") != 1 {
+		t.Errorf("expected exactly one APL relic swap, got %d", strings.Count(manual, "Relic Swap to set"))
+	}
+
+	hidden := runIdolweaveWith(t, PlayerOptionsFlowerweave, StandardTalents, idolMutilation, idolRavenousBeast, 1, addRelicSwap(true)).Logs
+	if !strings.Contains(hidden, "Idol weave: swapped to") {
+		t.Errorf("expected the automatic idolweave when the APL's Ranged Slot Swap action is hidden")
 	}
 }
 

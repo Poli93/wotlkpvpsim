@@ -233,6 +233,9 @@ func (rot *APLRotation) newActionRelicSwap(config *proto.APLActionRelicSwap) APL
 		return nil
 	}
 
+	// The APL now does the relic swapping (manual), so automatic swaps step aside.
+	character.RelicSwap.aplControlled = true
+
 	return &APLActionRelicSwap{
 		character: character,
 		swapSet:   config.SwapSet,

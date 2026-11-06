@@ -28,6 +28,10 @@ type RelicSwap struct {
 
 	enabled bool
 	swapped bool
+
+	// Set when the APL contains a Ranged Slot Swap action: the APL then does the swapping, and
+	// automatic swaps (e.g. a feral idolweave) step aside.
+	aplControlled bool
 }
 
 func (character *Character) enableRelicSwap(relicSwap *proto.RelicSwap) {
@@ -63,6 +67,12 @@ func (swap *RelicSwap) IsEnabled() bool {
 
 func (swap *RelicSwap) IsSwapped() bool {
 	return swap.swapped
+}
+
+// IsAPLControlled reports whether the APL swaps the relic itself (it has a Ranged Slot Swap
+// action), in which case automatic relic swaps must not run.
+func (swap *RelicSwap) IsAPLControlled() bool {
+	return swap.aplControlled
 }
 
 // GetUnequippedRelic returns the relic currently held in the swap set.
