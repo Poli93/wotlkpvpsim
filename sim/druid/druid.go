@@ -35,6 +35,10 @@ type Druid struct {
 	// Omen of Clarity proc chance. Defaults to 30 (25-man raid + pets).
 	GiftOfTheWildTargets int32
 
+	// Proc buffs of every registered idol, tagged with their idol, so a new idol proc
+	// can replace another idol's still-running proc (see registerIdolProc).
+	idolProcAuras []idolProcAura
+
 	ReplaceBearMHFunc core.ReplaceMHSwing
 
 	Barkskin             *DruidSpell

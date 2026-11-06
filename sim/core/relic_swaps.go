@@ -86,6 +86,22 @@ func (swap *RelicSwap) SwapRelic(sim *Simulation) {
 		return
 	}
 
+	swap.exchange(sim)
+	swap.applyGCD(sim)
+}
+
+// SwapRelicWithoutGCD performs the same exchange as SwapRelic (stats, effects, swing
+// reset) but leaves the GCD to the caller. Used when the swap rides another action's
+// GCD with its own delay model, e.g. a feral idolweave on the shift back into Cat Form.
+func (swap *RelicSwap) SwapRelicWithoutGCD(sim *Simulation) {
+	if !swap.IsEnabled() {
+		return
+	}
+
+	swap.exchange(sim)
+}
+
+func (swap *RelicSwap) exchange(sim *Simulation) {
 	character := swap.character
 
 	oldRelic := character.Equipment[relicSlot]
@@ -112,8 +128,6 @@ func (swap *RelicSwap) SwapRelic(sim *Simulation) {
 	if character.AutoAttacks.AutoSwingMelee && sim.CurrentTime > 0 {
 		character.AutoAttacks.StopMeleeUntil(sim, sim.CurrentTime, false)
 	}
-
-	swap.applyGCD(sim)
 }
 
 // applyGCD models the in-combat cost of a relic swap:

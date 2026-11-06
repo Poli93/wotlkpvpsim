@@ -188,13 +188,28 @@ const idolWeaveSwapDelay = 200 * time.Millisecond
 
 // idolWeave swaps idols alongside the shift back into Cat Form, resetting the
 // swing timer. Like a mid-GCD relic swap, it costs the swap delay on the GCD.
+//
+// With a weave idol configured (the Relic Swap set, set by the Idolweave Idol
+// picker or the Relic Swap widget), the idols are really exchanged: each weave
+// toggles between the gear idol and the weave idol, so the outgoing idol's effect
+// listener is removed and the incoming one applied. Proc buffs already running
+// keep running, e.g. an Idol of Mutilation Agility proc stays up after swapping
+// to Idol of the Ravenous Beast for its Shred bonus. Without a weave idol it
+// models swapping between two copies of the same idol: a swing reset only.
 func (cat *FeralDruid) idolWeave(sim *core.Simulation) {
+	if cat.RelicSwap.IsEnabled() {
+		cat.RelicSwap.SwapRelicWithoutGCD(sim)
+	}
 	cat.AutoAttacks.StopMeleeUntil(sim, sim.CurrentTime, false)
 	if !cat.GCD.IsReady(sim) {
 		cat.SetGCDTimer(sim, cat.NextGCDAt()+idolWeaveSwapDelay)
 	}
 	if sim.Log != nil {
-		cat.Log(sim, "Idol weave: swing timer reset")
+		if cat.RelicSwap.IsEnabled() {
+			cat.Log(sim, "Idol weave: swapped to %s, swing timer reset", cat.Ranged().Name)
+		} else {
+			cat.Log(sim, "Idol weave: swing timer reset")
+		}
 	}
 }
 

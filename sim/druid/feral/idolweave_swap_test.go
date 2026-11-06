@@ -1,0 +1,186 @@
+package feral
+
+import (
+	"strings"
+	"testing"
+
+	_ "github.com/wowsims/wotlk/sim/common"
+	"github.com/wowsims/wotlk/sim/core"
+	"github.com/wowsims/wotlk/sim/core/proto"
+	googleProto "google.golang.org/protobuf/proto"
+)
+
+const (
+	idolMutilation    = 47668
+	idolRavenousBeast = 40713
+	idolCryingMoon    = 50456
+
+	mutilationCatProc = "SpellID: 67355"
+	cryingMoonProc    = "SpellID: 71175"
+)
+
+// runIdolweave runs the flowerweave rotation with idolweaving, gear idol `equipped` and
+// Idolweave Idol `weave` (0 = same idol, swing reset only). A single iteration is logged.
+func runIdolweave(t *testing.T, equipped int32, weave int32, iterations int32) *proto.RaidSimResult {
+	t.Helper()
+	return runIdolweaveWith(t, PlayerOptionsFlowerweave, StandardTalents, equipped, weave, iterations)
+}
+
+func runIdolweaveWith(t *testing.T, spec *proto.Player_FeralDruid, talents string, equipped int32, weave int32, iterations int32) *proto.RaidSimResult {
+	t.Helper()
+	options := googleProto.Clone(spec.FeralDruid).(*proto.FeralDruid)
+	options.Options.IdolWeaveActive = true
+
+	gear := googleProto.Clone(core.GetGearSet("../../../ui/feral_druid/gear_sets", "p4").GearSet).(*proto.EquipmentSpec)
+	gear.Items[proto.ItemSlot_ItemSlotRanged] = &proto.ItemSpec{Id: equipped}
+
+	player := &proto.Player{
+		Race:          proto.Race_RaceTauren,
+		Class:         proto.Class_ClassDruid,
+		Equipment:     gear,
+		Consumes:      FullConsumes,
+		Spec:          &proto.Player_FeralDruid{FeralDruid: options},
+		Buffs:         core.FullIndividualBuffs,
+		Glyphs:        StandardGlyphs,
+		TalentsString: talents,
+		Rotation:      core.GetAplRotation("../../../ui/feral_druid/apls", "default").Rotation,
+	}
+	if weave != 0 {
+		player.EnableRelicSwap = true
+		player.RelicSwap = &proto.RelicSwap{RelicItem: &proto.ItemSpec{Id: weave}}
+	}
+
+	result := core.RunRaidSim(&proto.RaidSimRequest{
+		Raid: core.SinglePlayerRaidProto(player, core.FullPartyBuffs, core.FullRaidBuffs, core.FullDebuffs),
+		Encounter: &proto.Encounter{
+			Duration: 300,
+			Targets:  []*proto.Target{core.NewDefaultTarget()},
+		},
+		SimOptions: &proto.SimOptions{Iterations: iterations, RandomSeed: 101, IsTest: true, Debug: iterations == 1},
+	})
+	if result.ErrorResult != "" {
+		t.Fatalf("sim failed: %s", result.ErrorResult)
+	}
+	return result
+}
+
+// Walks the log and reports whether the two auras were ever active at the same time. "Aura
+// gained" is logged before the aura's OnGain runs, so a replaced proc fades in the lines right
+// after at the same timestamp: overlap is only checked once the timestamp moves on.
+func everOverlap(logs string, a string, b string) bool {
+	activeA, activeB := false, false
+	lastStamp := ""
+	for _, line := range strings.Split(logs, "\n") {
+		if stamp, _, ok := strings.Cut(line, "]"); ok && stamp != lastStamp {
+			if activeA && activeB {
+				return true
+			}
+			lastStamp = stamp
+		}
+		gained := strings.Contains(line, "Aura gained: ")
+		faded := strings.Contains(line, "Aura faded: ")
+		if !gained && !faded {
+			continue
+		}
+		if strings.Contains(line, a) {
+			activeA = gained
+		} else if strings.Contains(line, b) {
+			activeB = gained
+		}
+	}
+	return activeA && activeB
+}
+
+func TestIdolweaveSwapsIdols(t *testing.T) {
+	logs := runIdolweave(t, idolMutilation, idolRavenousBeast, 1).Logs
+
+	if !strings.Contains(logs, "Idol weave: swapped to Idol of the Ravenous Beast") ||
+		!strings.Contains(logs, "Idol weave: swapped to Idol of Mutilation") {
+		t.Fatalf("expected idolweave to toggle between Mutilation and Ravenous Beast")
+	}
+
+	// The Mutilation Agility proc keeps running after the swap to Ravenous Beast, so some Shreds
+	// land with Ravenous Beast equipped while the proc is up.
+	inRavenous, procUp, shredsWithBoth := false, false, 0
+	for _, line := range strings.Split(logs, "\n") {
+		switch {
+		case strings.Contains(line, "Idol weave: swapped to Idol of the Ravenous Beast"):
+			inRavenous = true
+		case strings.Contains(line, "Idol weave: swapped to Idol of Mutilation"):
+			inRavenous = false
+		case strings.Contains(line, "Aura gained: {"+mutilationCatProc):
+			procUp = true
+		case strings.Contains(line, "Aura faded: {"+mutilationCatProc):
+			procUp = false
+		case strings.Contains(line, "Completed cast {SpellID: 48572}"):
+			if inRavenous && procUp {
+				shredsWithBoth++
+			}
+		}
+	}
+	if shredsWithBoth == 0 {
+		t.Errorf("expected Shreds with Ravenous Beast equipped and the Mutilation proc still up")
+	}
+	t.Logf("Shreds with Ravenous Beast + Mutilation proc: %d", shredsWithBoth)
+}
+
+// Bearweaving (here Lacerateweave) idolweaves on every return from Dire Bear Form to Cat Form,
+// the same as flowerweaving, and never on the shift into Bear.
+func TestIdolweaveBearweave(t *testing.T) {
+	logs := runIdolweaveWith(t, PlayerOptionsLacerateweave, BearweaveTalents, idolMutilation, idolRavenousBeast, 1).Logs
+
+	catReturns, bearShifts, swaps, swapsInBear := 0, 0, 0, 0
+	inBear := false
+	for _, line := range strings.Split(logs, "\n") {
+		switch {
+		case strings.Contains(line, "Aura gained: {SpellID: 9634}"): // Dire Bear Form
+			inBear = true
+			bearShifts++
+		case strings.Contains(line, "Aura gained: {SpellID: 768}"): // Cat Form
+			if inBear {
+				catReturns++
+			}
+			inBear = false
+		case strings.Contains(line, "Idol weave: swapped to"):
+			swaps++
+			if inBear {
+				swapsInBear++
+			}
+		}
+	}
+	t.Logf("Lacerateweave: %d shifts into Bear, %d returns to Cat, %d idol swaps", bearShifts, catReturns, swaps)
+	if bearShifts == 0 {
+		t.Fatalf("expected the Lacerateweave rotation to shift into Dire Bear Form")
+	}
+	if swaps != catReturns {
+		t.Errorf("expected one idol swap per return to Cat Form, got %d swaps for %d returns", swaps, catReturns)
+	}
+	if swapsInBear != 0 {
+		t.Errorf("expected no idol swaps in Bear Form, got %d", swapsInBear)
+	}
+	if !strings.Contains(logs, "Idol weave: swapped to Idol of the Ravenous Beast") ||
+		!strings.Contains(logs, "Idol weave: swapped to Idol of Mutilation") {
+		t.Errorf("expected Lacerateweave idolweaves to toggle between Mutilation and Ravenous Beast")
+	}
+}
+
+func TestIdolweaveProcsReplaceEachOther(t *testing.T) {
+	logs := runIdolweave(t, idolMutilation, idolCryingMoon, 1).Logs
+	if !strings.Contains(logs, "Aura gained: {"+mutilationCatProc) || !strings.Contains(logs, "Aura gained: {"+cryingMoonProc) {
+		t.Fatalf("expected both the Mutilation and Crying Moon procs to occur")
+	}
+	if everOverlap(logs, mutilationCatProc, cryingMoonProc) {
+		t.Errorf("Mutilation and Crying Moon procs were active at the same time")
+	}
+}
+
+func TestIdolweaveIdolChoiceDps(t *testing.T) {
+	same := runIdolweave(t, idolMutilation, 0, 300).RaidMetrics.Dps.Avg
+	ravenous := runIdolweave(t, idolMutilation, idolRavenousBeast, 300).RaidMetrics.Dps.Avg
+	crying := runIdolweave(t, idolMutilation, idolCryingMoon, 300).RaidMetrics.Dps.Avg
+	t.Logf("Mutilation idolweave DPS: same idol %.1f, +Ravenous Beast %.1f (%+.2f%%), +Crying Moon %.1f (%+.2f%%)",
+		same, ravenous, 100*(ravenous/same-1), crying, 100*(crying/same-1))
+	if ravenous == same {
+		t.Errorf("weaving Ravenous Beast should change DPS vs same-idol weaving")
+	}
+}

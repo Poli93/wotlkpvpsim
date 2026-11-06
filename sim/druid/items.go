@@ -344,6 +344,31 @@ func (druid *Druid) registerRelicEffect(itemID int32, aura *core.Aura) *core.Aur
 	return aura
 }
 
+type idolProcAura struct {
+	itemID int32
+	aura   *core.Aura
+}
+
+// registerIdolProc marks auras as the proc buff(s) of an idol. Only one idol's proc buff
+// can be up at a time: when an idol procs, it replaces any proc buff still running from
+// a different idol (e.g. idolweaving Idol of Mutilation with Idol of the Crying Moon).
+// Passive idol effects (flat Shred/Rip/etc bonuses, Idol of the Raven Goddess crit) are
+// not proc buffs, so they coexist with any active proc - e.g. an Idol of Mutilation
+// Agility proc keeps running after swapping to Idol of the Ravenous Beast for Shred.
+// A refresh of an already-active proc doesn't count as a new proc.
+func (druid *Druid) registerIdolProc(itemID int32, auras ...*core.Aura) {
+	for _, aura := range auras {
+		druid.idolProcAuras = append(druid.idolProcAuras, idolProcAura{itemID: itemID, aura: aura})
+		aura.ApplyOnGain(func(_ *core.Aura, sim *core.Simulation) {
+			for _, other := range druid.idolProcAuras {
+				if other.itemID != itemID && other.aura.IsActive() {
+					other.aura.Deactivate(sim)
+				}
+			}
+		})
+	}
+}
+
 // Idol-dependent flat spell bonuses, read live from the relic slot so they react to a
 // mid-fight relic swap instead of being snapshotted once at spell registration. Each spell's
 // ApplyEffects / Dot snapshot calls these instead of capturing the value in a closure.
@@ -465,6 +490,7 @@ func init() {
 
 		procAura := druid.NewTemporaryStatsAura("Idol of the White Stag Proc", core.ActionID{SpellID: 41037}, stats.Stats{stats.AttackPower: 94}, time.Second*20)
 
+		druid.registerIdolProc(32257, procAura)
 		druid.registerRelicEffect(32257, druid.RegisterAura(core.Aura{
 			Label: "Idol of the White Stag",
 			OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
@@ -480,6 +506,7 @@ func init() {
 
 		procAura := druid.NewTemporaryStatsAura("Idol of the Unseen Moon Proc", core.ActionID{SpellID: 43740}, stats.Stats{stats.SpellPower: 140}, time.Second*10)
 
+		druid.registerIdolProc(33510, procAura)
 		druid.registerRelicEffect(33510, druid.RegisterAura(core.Aura{
 			Label: "Idol of the Unseen Moon",
 			OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
@@ -511,6 +538,7 @@ func init() {
 			BonusPerStack: stats.Stats{stats.SpellCrit: 44},
 		})
 
+		druid.registerIdolProc(50457, procAura)
 		druid.registerRelicEffect(50457, druid.RegisterAura(core.Aura{
 			Label: "Idol of the Lunar Eclipse",
 			OnPeriodicDamageDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
@@ -554,6 +582,7 @@ func init() {
 		// Proc chances based on testing by druid discord
 		procChanceBear := 0.50
 		procChanceCat := 1.0
+		druid.registerIdolProc(45509, procAura)
 		druid.registerRelicEffect(45509, druid.RegisterAura(core.Aura{
 			Label: "Idol of the Corruptor",
 			OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
@@ -592,6 +621,7 @@ func init() {
 		catAura.Icd = &icd
 		procChance := 0.7
 
+		druid.registerIdolProc(47668, bearAura, catAura)
 		druid.registerRelicEffect(47668, druid.RegisterAura(core.Aura{
 			Label: "Idol of Mutilation",
 			OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
@@ -630,6 +660,7 @@ func init() {
 			BonusPerStack: stats.Stats{stats.Agility: 44},
 		})
 
+		druid.registerIdolProc(50456, procAura)
 		druid.registerRelicEffect(50456, druid.RegisterAura(core.Aura{
 			Label: "Idol of the Crying Moon",
 			OnPeriodicDamageDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
@@ -646,6 +677,7 @@ func init() {
 		druid := agent.(DruidAgent).GetDruid()
 		procAura := druid.NewTemporaryStatsAura("Vengeful Gladiator's Idol of Resolve Proc", core.ActionID{ItemID: 33947}, stats.Stats{stats.Resilience: 34}, time.Second*6)
 
+		druid.registerIdolProc(33947, procAura)
 		druid.registerRelicEffect(33947, druid.RegisterAura(core.Aura{
 			Label: "Vengeful Gladiator's Idol of Resolve",
 			OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
@@ -661,6 +693,7 @@ func init() {
 		druid := agent.(DruidAgent).GetDruid()
 		procAura := druid.NewTemporaryStatsAura("Brutal Gladiator's Idol of Resolve Proc", core.ActionID{ItemID: 35019}, stats.Stats{stats.Resilience: 39}, time.Second*6)
 
+		druid.registerIdolProc(35019, procAura)
 		druid.registerRelicEffect(35019, druid.RegisterAura(core.Aura{
 			Label: "Brutal Gladiator's Idol of Resolve",
 			OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
@@ -681,6 +714,7 @@ func init() {
 		}
 		procAura.Icd = &icd
 
+		druid.registerIdolProc(47670, procAura)
 		druid.registerRelicEffect(47670, druid.RegisterAura(core.Aura{
 			Label: "Idol of Lunar Fury",
 			OnPeriodicDamageDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
@@ -712,6 +746,7 @@ func init() {
 			druid := agent.(DruidAgent).GetDruid()
 			procAura := druid.NewTemporaryStatsAura(label+" Proc", core.ActionID{SpellID: spellId}, stats.Stats{stats.AttackPower: atkPwr}, time.Second*time.Duration(numSeconds))
 
+			druid.registerIdolProc(itemId, procAura)
 			druid.registerRelicEffect(itemId, druid.RegisterAura(core.Aura{
 				Label: label,
 				OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {

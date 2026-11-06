@@ -148,6 +148,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecFeralDruid, {
 			DruidInputs.AssumeBleedActive,
 			DruidInputs.BearWeaveType,
 			DruidInputs.IdolWeaveActive,
+			DruidInputs.IdolWeaveIdol,
 			DruidInputs.FlowerWeaveActive,
 			DruidInputs.FlowerWeaveStopAttack,
 			DruidInputs.GiftOfTheWildTargets,

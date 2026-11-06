@@ -1,5 +1,5 @@
 import { UnitReference, UnitReference_Type as UnitType } from '../core/proto/common.js';
-import { Spec } from '../core/proto/common.js';
+import { ItemSlot, ItemSpec, Spec } from '../core/proto/common.js';
 import { APLRotation_Type } from '../core/proto/apl.js';
 import { ActionId } from '../core/proto_utils/action_id.js';
 import { Player } from '../core/player.js';
@@ -63,6 +63,54 @@ export const IdolWeaveActive = InputHelpers.makeSpecOptionsBooleanInput<Spec.Spe
 	label: 'Enables Idolweaving',
 	labelTooltip:
 		'Swaps idols when shifting back into Cat Form (after a bearweave or flowerweave) to reset the swing timer. Each swap adds a 200ms delay to the shift GCD.',
+	extraCssClasses: ['within-raid-sim-hide'],
+})
+
+// Idols offered by the Idolweave Idol picker.
+const IDOLWEAVE_SAME_IDOL = 0;
+const IDOLWEAVE_CUSTOM = -1;
+const IDOLWEAVE_IDOLS = [
+	{ name: 'Same idol (swing reset only)', value: IDOLWEAVE_SAME_IDOL },
+	{ name: 'Idol of the Ravenous Beast', value: 40713 },
+	{ name: 'Idol of Mutilation', value: 47668 },
+	{ name: 'Idol of the Crying Moon', value: 50456 },
+	{ name: 'Idol of the Corruptor', value: 45509 },
+	{ name: 'Idol of Worship', value: 39757 },
+	{ name: 'Wrathful Gladiator\'s Idol of Resolve', value: 51429 },
+	{ name: 'Relentless Gladiator\'s Idol of Resolve', value: 42591 },
+];
+
+// Simple front-end for the Ranged Slot Swap set: picking an idol here enables relic swapping
+// with that idol, and each idolweave then swaps between it and the equipped idol. It's the
+// same state the Ranged Slot Swap widget / APL action use, so the two always agree.
+export const IdolWeaveIdol = InputHelpers.makeSpecOptionsEnumInput<Spec.SpecFeralDruid, number>({
+	fieldName: 'idolWeaveActive',
+	label: 'Idolweave Idol',
+	labelTooltip: 'Idol to swap with your equipped idol on each idolweave.',
+	values: IDOLWEAVE_IDOLS.concat([{ name: 'Custom (Ranged Slot Swap)', value: IDOLWEAVE_CUSTOM }]),
+	getValue: (player: Player<Spec.SpecFeralDruid>) => {
+		if (!player.getEnableRelicSwap()) {
+			return IDOLWEAVE_SAME_IDOL;
+		}
+		const id = player.getRelicSwapItem(ItemSlot.ItemSlotRanged)?.item.id ?? IDOLWEAVE_SAME_IDOL;
+		return IDOLWEAVE_IDOLS.some(idol => idol.value == id) ? id : IDOLWEAVE_CUSTOM;
+	},
+	setValue: (eventID: EventID, player: Player<Spec.SpecFeralDruid>, newValue: number) => {
+		if (newValue == IDOLWEAVE_CUSTOM) {
+			return;
+		}
+		TypedEvent.freezeAllAndDo(() => {
+			if (newValue == IDOLWEAVE_SAME_IDOL) {
+				player.setEnableRelicSwap(eventID, false);
+				player.equipRelicSwapItem(eventID, ItemSlot.ItemSlotRanged, null);
+				return;
+			}
+			const idol = player.sim.db.lookupItemSpec(ItemSpec.create({ id: newValue }));
+			player.equipRelicSwapItem(eventID, ItemSlot.ItemSlotRanged, idol);
+			player.setEnableRelicSwap(eventID, idol != null);
+		});
+	},
+	changeEmitter: (player: Player<Spec.SpecFeralDruid>) => player.relicSwapChangeEmitter,
 	extraCssClasses: ['within-raid-sim-hide'],
 })
 
