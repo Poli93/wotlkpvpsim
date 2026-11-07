@@ -28,7 +28,7 @@ import * as PresetUtils from '../core/preset_utils.js';
 export const BIS_TOOLTIP = 'This gear preset is inspired from Zephan\'s Affliction guide: https://www.warcrafttavern.com/wotlk/guides/pve-affliction-warlock/';
 
 import SwpGear from './gear_sets/swp.gear.json';
-export const SWP_BIS = PresetUtils.makePresetGear('Straight Outa SWP', SwpGear);
+export const SWP_BIS = PresetUtils.makePresetGear('Straight Outa SWP', SwpGear, { phase: 0 });
 import PreraidAfflictionGear from './gear_sets/preraid_affliction.gear.json';
 export const PRERAID_AFFLICTION_PRESET = PresetUtils.makePresetGear('Preraid Affliction', PreraidAfflictionGear, { tooltip: BIS_TOOLTIP, talentTree: 0, phase: 0 });
 import P1AfflictionGear from './gear_sets/p1_affliction.gear.json';
