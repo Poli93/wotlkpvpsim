@@ -17,7 +17,8 @@ func (cat *FeralDruid) doAoeRotation(sim *core.Simulation) (bool, time.Duration)
 	latencySecs := cat.latency.Seconds()
 	shiftCost := cat.CatForm.DefaultCast.Cost
 
-	waitForTf := cat.Talents.Berserk && (cat.TigersFury.ReadyAt() <= cat.BerserkAura.Duration) && (cat.TigersFury.ReadyAt()+time.Second < simTimeRemain-cat.BerserkAura.Duration)
+	tfIn := cat.TigersFury.TimeToReady(sim)
+	waitForTf := cat.Talents.Berserk && (tfIn <= cat.BerserkAura.Duration) && (tfIn+time.Second < simTimeRemain-cat.BerserkAura.Duration)
 	berserkNow := cat.Berserk.IsReady(sim) && !waitForTf && !isClearcast
 
 	useBuilder := curCp == 0 && (!cat.SavageRoarAura.IsActive() || cat.SavageRoarAura.RemainingDuration(sim) <= time.Second)
