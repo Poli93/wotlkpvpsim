@@ -12,8 +12,7 @@ func (warrior *Warrior) registerWhirlwindSpell() {
 	numHits := min(4, warrior.Env.GetNumTargets())
 	results := make([]*core.SpellResult, numHits)
 
-	if warrior.AutoAttacks.IsDualWielding && warrior.GetOHWeapon().WeaponType != proto.WeaponType_WeaponTypeStaff &&
-		warrior.GetOHWeapon().WeaponType != proto.WeaponType_WeaponTypePolearm {
+	if warrior.canWhirlwindOH() || warrior.swapCanDualWield() {
 		warrior.WhirlwindOH = warrior.RegisterSpell(core.SpellConfig{
 			ActionID:    actionID.WithTag(1),
 			SpellSchool: core.SpellSchoolPhysical,
@@ -73,7 +72,7 @@ func (warrior *Warrior) registerWhirlwindSpell() {
 				curTarget = sim.Environment.NextTargetUnit(curTarget)
 			}
 
-			if warrior.WhirlwindOH != nil {
+			if warrior.WhirlwindOH != nil && warrior.canWhirlwindOH() {
 				curTarget = target
 				for hitIndex := int32(0); hitIndex < numHits; hitIndex++ {
 					baseDamage := 0 +

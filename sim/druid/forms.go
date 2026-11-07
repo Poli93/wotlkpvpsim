@@ -67,38 +67,58 @@ func (druid *Druid) GetBearWeapon() core.Weapon {
 	}
 }
 
-// Bonus stats for both cat and bear.
+// Bonus stats for both cat and bear that don't depend on the equipped weapon.
 func (druid *Druid) GetFormShiftStats() stats.Stats {
-	s := stats.Stats{
+	return stats.Stats{
 		stats.AttackPower: float64(druid.Talents.PredatoryStrikes) * 0.5 * float64(druid.Level),
 		stats.MeleeCrit:   float64(druid.Talents.SharpenedClaws) * 2 * core.CritRatingPerCritChance,
 	}
+}
 
-	if weapon := druid.GetMHWeapon(); weapon != nil {
-		dps := (weapon.WeaponDamageMax+weapon.WeaponDamageMin)/2.0/weapon.SwingSpeed + druid.PseudoStats.BonusMHDps
-		weapAp := weapon.Stats[stats.AttackPower] + weapon.Enchant.Stats[stats.AttackPower]
-		fap := math.Floor((dps - 54.8) * 14)
-
-		s[stats.AttackPower] += fap
-		s[stats.AttackPower] += (fap + weapAp) * ((0.2 / 3) * float64(druid.Talents.PredatoryStrikes))
+// GetFormWeaponStats is the cat/bear bonus that comes from the currently equipped main hand:
+// feral attack power from the weapon's DPS, plus Predatory Strikes on the weapon's (and its
+// enchant's) attack power. It is recomputed whenever a form is gained and whenever the weapon
+// is swapped while in form, so an item swap changes it like it does in-game.
+func (druid *Druid) GetFormWeaponStats() stats.Stats {
+	s := stats.Stats{}
+	weapon := druid.GetMHWeapon()
+	if weapon == nil {
+		return s
 	}
 
+	predStrikes := (0.2 / 3) * float64(druid.Talents.PredatoryStrikes)
+
+	dps := (weapon.WeaponDamageMax+weapon.WeaponDamageMin)/2.0/weapon.SwingSpeed + druid.PseudoStats.BonusMHDps
+	weapAp := weapon.Stats[stats.AttackPower] + weapon.Enchant.Stats[stats.AttackPower]
+	fap := math.Floor((dps - 54.8) * 14)
+
+	s[stats.AttackPower] += fap
+	s[stats.AttackPower] += (fap + weapAp) * predStrikes
+
+	// 'Dynamic' enchants whose AP depends on the target (just Scourgebane currently).
+	if weapon.Enchant.EffectID == 3247 && druid.CurrentTarget.MobType == proto.MobType_MobTypeUndead {
+		s[stats.AttackPower] += 140 * predStrikes
+	}
 	return s
 }
 
-func (druid *Druid) GetDynamicPredStrikeStats() stats.Stats {
-	// Accounts for ap bonus for 'dynamic' enchants
-	// just scourgebane currently, this is a bit hacky but is needed as the bonus varies based on current target
-	// so has to be 'cached' differently
-	s := stats.Stats{}
-	if weapon := druid.GetMHWeapon(); weapon != nil {
-		bonusAp := 0.0
-		if weapon.Enchant.EffectID == 3247 && druid.CurrentTarget.MobType == proto.MobType_MobTypeUndead {
-			bonusAp += 140
+// registerFormItemSwap keeps a form's paw weapon and weapon-derived stats in place across an
+// item swap. Swapping a weapon in cat/bear form changes the stats the weapon grants, but the
+// druid keeps attacking with paws: the core item swap equips the real weapon on the auto
+// attack, so put the paws back and refresh the weapon-derived form bonus.
+func (druid *Druid) registerFormItemSwap(formAura *core.Aura, pawWeapon core.Weapon, weaponBonus *stats.Stats) {
+	druid.RegisterOnItemSwap(func(sim *core.Simulation) {
+		// Forms are inactive at the start-of-iteration swap back (auras were reset); the form
+		// recomputes its weapon bonus when it is gained again.
+		if !formAura.IsActive() || druid.ItemSwap.IsRestoring() {
+			return
 		}
-		s[stats.AttackPower] += bonusAp * ((0.2 / 3) * float64(druid.Talents.PredatoryStrikes))
-	}
-	return s
+		druid.AutoAttacks.SetMH(pawWeapon)
+
+		newBonus := druid.GetFormWeaponStats()
+		druid.AddStatsDynamic(sim, newBonus.Subtract(*weaponBonus))
+		*weaponBonus = newBonus
+	})
 }
 
 func (druid *Druid) registerCatFormSpell() {
@@ -140,7 +160,7 @@ func (druid *Druid) registerCatFormSpell() {
 			druid.PseudoStats.SpiritRegenMultiplier *= AnimalSpiritRegenSuppression
 			druid.PseudoStats.BaseDodge += 0.02 * float64(druid.Talents.FeralSwiftness)
 
-			predBonus = druid.GetDynamicPredStrikeStats()
+			predBonus = druid.GetFormWeaponStats()
 			druid.AddStatsDynamic(sim, predBonus)
 			druid.AddStatsDynamic(sim, statBonus)
 			druid.EnableDynamicStatDep(sim, agiApDep)
@@ -207,6 +227,8 @@ func (druid *Druid) registerCatFormSpell() {
 			}
 		},
 	})
+
+	druid.registerFormItemSwap(druid.CatFormAura, clawWeapon, &predBonus)
 
 	energyMetrics := druid.NewEnergyMetrics(actionID)
 
@@ -283,7 +305,7 @@ func (druid *Druid) registerBearFormSpell() {
 			druid.PseudoStats.SpiritRegenMultiplier *= AnimalSpiritRegenSuppression
 			druid.PseudoStats.BaseDodge += 0.02 * float64(druid.Talents.FeralSwiftness+druid.Talents.NaturalReaction)
 
-			predBonus = druid.GetDynamicPredStrikeStats()
+			predBonus = druid.GetFormWeaponStats()
 			druid.AddStatsDynamic(sim, predBonus)
 			druid.AddStatsDynamic(sim, statBonus)
 			druid.ApplyDynamicEquipScaling(sim, stats.Armor, druid.BearArmorMultiplier())
@@ -350,6 +372,8 @@ func (druid *Druid) registerBearFormSpell() {
 			}
 		},
 	})
+
+	druid.registerFormItemSwap(druid.BearFormAura, clawWeapon, &predBonus)
 
 	rageMetrics := druid.NewRageMetrics(actionID)
 

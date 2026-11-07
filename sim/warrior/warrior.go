@@ -99,6 +99,15 @@ type Warrior struct {
 	Bladestorm           *core.Spell
 	BladestormOH         *core.Spell
 
+	// Item swap support (item_swap.go): weapon-dependent talent state, so a swap can update it.
+	weaponSpecMultiplier float64          // physical damage multiplier applied from TG / 1H / 2H spec
+	poleaxeMH, poleaxeOH bool             // weapon types Poleaxe Specialization is currently applied for
+	swordSpecMask        core.ProcMask    // hands Sword Specialization can currently proc from
+	swordSpecSpell       *core.Spell      // the extra swing Sword Specialization procs (a MH auto copy)
+	handCritSpells       [3][]*core.Spell // spells whose crit multiplier came from critMultiplier(hand)
+	pendingCritHand      hand             // last critMultiplier(hand) call, matched in OnSpellRegistered
+	pendingCritValue     float64
+
 	HeroicStrike       *core.Spell
 	Cleave             *core.Spell
 	curQueueAura       *core.Aura
@@ -214,6 +223,8 @@ func NewWarrior(character *core.Character, talents string, inputs WarriorInputs)
 	warrior.AddStatDependency(stats.Agility, stats.Dodge, agiToRating)
 
 	warrior.AddStatDependency(stats.Strength, stats.AttackPower, 2)
+
+	warrior.trackHandCritSpells()
 	warrior.AddStatDependency(stats.Strength, stats.BlockValue, .5) // 50% block from str
 	baseStr := 20.0
 	switch warrior.Race {
@@ -267,6 +278,14 @@ func isPoleaxe(weapon *core.Item) bool {
 }
 
 func (warrior *Warrior) critMultiplier(hand hand) float64 {
+	value := warrior.handCritMultiplier(hand)
+	// Remember which hand this spell's crit multiplier depends on (see trackHandCritSpells).
+	warrior.pendingCritHand = hand
+	warrior.pendingCritValue = value
+	return value
+}
+
+func (warrior *Warrior) handCritMultiplier(hand hand) float64 {
 	return warrior.MeleeCritMultiplier(primary(warrior, hand), 0.1*float64(warrior.Talents.Impale))
 }
 

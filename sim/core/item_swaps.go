@@ -25,10 +25,6 @@ type ItemSwap struct {
 	character       *Character
 	onSwapCallbacks []OnSwapItem
 
-	mhCritMultiplier     float64
-	ohCritMultiplier     float64
-	rangedCritMultiplier float64
-
 	// Which slots to actually swap.
 	slots []proto.ItemSlot
 
@@ -40,9 +36,21 @@ type ItemSwap struct {
 	swapSets [][3]Item
 	// currentSet is which set is equipped right now: 0 == main, 1..len(swapSets) == a swap set.
 	currentSet int
+
+	// twoHandedOffHandAllowed is set for characters that can hold a 2H weapon in each hand
+	// (Titan's Grip): a 2H main hand then doesn't force the off hand empty.
+	twoHandedOffHandAllowed bool
+
+	// restoring is true while reset() puts the main set back at the start of an iteration.
+	restoring bool
 }
 
-func (character *Character) enableItemSwap(itemSwap *proto.ItemSwap, mhCritMultiplier float64, ohCritMultiplier float64, rangedCritMultiplier float64) {
+// AllowTwoHandedOffHand lets a 2H main hand keep its off hand during a swap (Titan's Grip).
+func (swap *ItemSwap) AllowTwoHandedOffHand() {
+	swap.twoHandedOffHandAllowed = true
+}
+
+func (character *Character) enableItemSwap(itemSwap *proto.ItemSwap) {
 	set1 := [3]Item{toItem(itemSwap.MhItem), toItem(itemSwap.OhItem), toItem(itemSwap.RangedItem)}
 	set2 := [3]Item{toItem(itemSwap.MhItem2), toItem(itemSwap.OhItem2), toItem(itemSwap.RangedItem2)}
 
@@ -73,11 +81,8 @@ func (character *Character) enableItemSwap(itemSwap *proto.ItemSwap, mhCritMulti
 	}
 
 	character.ItemSwap = ItemSwap{
-		character:            character,
-		mhCritMultiplier:     mhCritMultiplier,
-		ohCritMultiplier:     ohCritMultiplier,
-		rangedCritMultiplier: rangedCritMultiplier,
-		slots:                slots,
+		character: character,
+		slots:     slots,
 		originalItems: [3]Item{
 			character.Equipment[proto.ItemSlot_ItemSlotMainHand],
 			character.Equipment[proto.ItemSlot_ItemSlotOffHand],
@@ -90,6 +95,22 @@ func (character *Character) enableItemSwap(itemSwap *proto.ItemSwap, mhCritMulti
 
 func (swap *ItemSwap) initialize(character *Character) {
 	swap.character = character
+}
+
+// finalize re-captures the main set from the equipped gear. enableItemSwap runs in NewCharacter,
+// before the class constructor and Initialize, which can still change the equipped weapons (e.g.
+// a shaman's Flametongue Weapon adds its spell power to the weapon item). Without this, swapping
+// back to the main set would equip the pre-imbue copy and silently drop those stats.
+func (swap *ItemSwap) finalize() {
+	if !swap.IsEnabled() {
+		return
+	}
+	character := swap.character
+	swap.originalItems = [3]Item{
+		character.Equipment[proto.ItemSlot_ItemSlotMainHand],
+		character.Equipment[proto.ItemSlot_ItemSlotOffHand],
+		character.Equipment[proto.ItemSlot_ItemSlotRanged],
+	}
 }
 
 // NumSwapSets returns how many alternate swap sets are configured (1 for the classic single
@@ -195,6 +216,14 @@ func (swap *ItemSwap) IsEnabled() bool {
 	return swap.character != nil && len(swap.slots) > 0
 }
 
+// IsRestoring reports whether the current swap is the start-of-iteration swap back to the main
+// set. Unit.reset has already restored stats, pseudo-stats and spell values (crit multiplier,
+// bonus crit rating, ...) to their initial main-set values by then, so an OnItemSwap callback
+// must not apply deltas to those again; it should only bring its own tracked state back.
+func (swap *ItemSwap) IsRestoring() bool {
+	return swap.restoring
+}
+
 func (swap *ItemSwap) IsSwapped() bool {
 	return swap.currentSet != 0
 }
@@ -233,10 +262,13 @@ func (swap *ItemSwap) swapTo(sim *Simulation, targetSet int) {
 
 	character := swap.character
 
-	// A 2H main-hand forces the off-hand empty (unequipped).
-	has2H := swap.itemForSet(targetSet, proto.ItemSlot_ItemSlotMainHand).HandType == proto.HandType_HandTypeTwoHand
+	// A 2H main-hand forces the off-hand empty (unequipped), unless the character can dual
+	// wield 2H weapons (Titan's Grip).
+	has2H := !swap.twoHandedOffHandAllowed &&
+		swap.itemForSet(targetSet, proto.ItemSlot_ItemSlotMainHand).HandType == proto.HandType_HandTypeTwoHand
 
 	meleeWeaponSwapped := false
+	rangedWeaponSwapped := false
 	newStats := stats.Stats{}
 	for _, slot := range swap.slots {
 		desired := swap.itemForSet(targetSet, slot)
@@ -254,15 +286,21 @@ func (swap *ItemSwap) swapTo(sim *Simulation, targetSet int) {
 		swap.swapWeapon(slot)
 		if slot == proto.ItemSlot_ItemSlotMainHand || slot == proto.ItemSlot_ItemSlotOffHand {
 			meleeWeaponSwapped = true
+		} else if slot == proto.ItemSlot_ItemSlotRanged {
+			rangedWeaponSwapped = true
 		}
 	}
 
 	swap.currentSet = targetSet
 
-	character.AddStatsDynamic(sim, newStats)
+	// When restoring the main set at reset, the stats already are the main set's (Unit.reset
+	// restored the initial stats), so adding the difference again would corrupt them.
+	if !swap.restoring {
+		character.AddStatsDynamic(sim, newStats)
 
-	if sim.Log != nil {
-		sim.Log("Item Swap Stats: %v", newStats)
+		if sim.Log != nil {
+			sim.Log("Item Swap Stats: %v", newStats)
+		}
 	}
 
 	for _, onSwap := range swap.onSwapCallbacks {
@@ -275,8 +313,13 @@ func (swap *ItemSwap) swapTo(sim *Simulation, targetSet int) {
 		character.AutoAttacks.StopMeleeUntil(sim, sim.CurrentTime, false)
 	}
 
+	// Swapping the ranged weapon restarts the Auto Shot timer in-game.
+	if character.AutoAttacks.AutoSwingRanged && rangedWeaponSwapped && sim.CurrentTime > 0 {
+		character.AutoAttacks.ResetRangedSwing(sim)
+	}
+
 	// If GCD is ready then use the GCD, otherwise we assume it's being used along side a spell.
-	if character.GCD.IsReady(sim) {
+	if !swap.restoring && character.GCD.IsReady(sim) {
 		newGCD := sim.CurrentTime + character.SwapGCD
 		character.SetGCDTimer(sim, newGCD)
 	}
@@ -321,25 +364,32 @@ func (swap *ItemSwap) getItemStats(item Item) stats.Stats {
 	return itemStats
 }
 
+// swapWeapon points the auto attack of a swapped slot at the newly equipped weapon. The auto
+// attack keeps the crit multiplier it already has: that value is class-specific (talents, meta
+// gem, set up in each class's Initialize), not a property of the weapon, so rebuilding it here
+// from a generic default would silently drop it. Classes whose crit multiplier does depend on
+// the weapon (e.g. warrior Poleaxe Specialization) update it from an OnItemSwap callback, which
+// runs after this.
 func (swap *ItemSwap) swapWeapon(slot proto.ItemSlot) {
 	character := swap.character
+	aa := &character.AutoAttacks
 
 	switch slot {
 	case proto.ItemSlot_ItemSlotMainHand:
-		if character.AutoAttacks.AutoSwingMelee {
-			character.AutoAttacks.SetMH(character.WeaponFromMainHand(swap.mhCritMultiplier))
+		if aa.AutoSwingMelee {
+			aa.SetMH(character.WeaponFromMainHand(aa.MHAuto().CritMultiplier))
 		}
 	case proto.ItemSlot_ItemSlotOffHand:
-		if character.AutoAttacks.AutoSwingMelee {
-			weapon := character.WeaponFromOffHand(swap.ohCritMultiplier)
-			character.AutoAttacks.SetOH(weapon)
+		if aa.AutoSwingMelee {
+			weapon := character.WeaponFromOffHand(aa.OHAuto().CritMultiplier)
+			aa.SetOH(weapon)
 
-			character.AutoAttacks.IsDualWielding = weapon.SwingSpeed != 0
+			aa.IsDualWielding = weapon.SwingSpeed != 0
 			character.PseudoStats.CanBlock = character.OffHand().WeaponType == proto.WeaponType_WeaponTypeShield
 		}
 	case proto.ItemSlot_ItemSlotRanged:
-		if character.AutoAttacks.AutoSwingRanged {
-			character.AutoAttacks.SetRanged(character.WeaponFromRanged(swap.rangedCritMultiplier))
+		if aa.AutoSwingRanged {
+			aa.SetRanged(character.WeaponFromRanged(aa.RangedAuto().CritMultiplier))
 		}
 	}
 }
@@ -349,7 +399,9 @@ func (swap *ItemSwap) reset(sim *Simulation) {
 		return
 	}
 
+	swap.restoring = true
 	swap.swapTo(sim, 0)
+	swap.restoring = false
 }
 
 func toItem(itemSpec *proto.ItemSpec) Item {

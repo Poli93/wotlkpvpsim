@@ -1,5 +1,6 @@
 import {
 	Class,
+	ItemSlot,
 	Debuffs,
 	Faction,
 	IndividualBuffs,
@@ -145,6 +146,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecElementalShaman, {
 	customSections: [
 		TotemsSection,
 	],
+	itemSwapSlots: [ItemSlot.ItemSlotMainHand, ItemSlot.ItemSlotOffHand],
 	encounterPicker: {
 		// Whether to include 'Execute Duration (%)' in the 'Encounter' section of the settings tab.
 		showExecuteProportion: false,

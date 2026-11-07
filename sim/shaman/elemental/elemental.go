@@ -49,6 +49,18 @@ func NewElementalShaman(character *core.Character, options *proto.Player) *Eleme
 		ele.ApplyFlametongueImbueToItem(oh, false)
 	}
 
+	// Imbue the item-swap weapons too: the imbue goes on whatever weapon the shaman swaps in.
+	if ele.ItemSwap.IsEnabled() {
+		sets := ele.ItemSwap.SwapSets()
+		for i := range sets {
+			for _, slot := range []int{0, 1} { // main hand, off hand
+				if item := &sets[i][slot]; item.ID != 0 && item.WeaponType != proto.WeaponType_WeaponTypeShield && item.WeaponType != proto.WeaponType_WeaponTypeOffHand {
+					ele.ApplyFlametongueImbueToItem(item, false)
+				}
+			}
+		}
+	}
+
 	if ele.Talents.FeralSpirit {
 		// Enable Auto Attacks but don't enable auto swinging
 		ele.EnableAutoAttacks(ele, core.AutoAttackOptions{

@@ -755,6 +755,17 @@ func (aa *AutoAttacks) DelayRangedUntil(sim *Simulation, readyAt time.Duration) 
 	sim.rescheduleWeaponAttack(aa.ranged.swingAt)
 }
 
+// ResetRangedSwing restarts the ranged auto attack timer: the next shot comes a full (hasted)
+// ranged swing from now. Used when the ranged weapon is swapped.
+func (aa *AutoAttacks) ResetRangedSwing(sim *Simulation) {
+	if !aa.AutoSwingRanged {
+		return
+	}
+
+	aa.ranged.swingAt = sim.CurrentTime + aa.ranged.curSwingDuration
+	sim.rescheduleWeaponAttack(aa.ranged.swingAt)
+}
+
 // Returns the time at which the next attack will occur.
 func (aa *AutoAttacks) NextAttackAt() time.Duration {
 	return min(aa.mh.swingAt, aa.oh.swingAt)

@@ -45,10 +45,12 @@ func (warrior *Warrior) ApplyTalents() {
 
 	warrior.applyAngerManagement()
 	warrior.applyDeepWounds()
+	warrior.weaponSpecMultiplier = 1
 	warrior.applyTitansGrip()
 	warrior.applyOneHandedWeaponSpecialization()
 	warrior.applyTwoHandedWeaponSpecialization()
 	warrior.applyWeaponSpecializations()
+	warrior.registerItemSwapHandler()
 	warrior.applyTrauma()
 	warrior.applyBloodFrenzy()
 	warrior.applyUnbridledWrath()
@@ -383,48 +385,71 @@ func (warrior *Warrior) applyBloodFrenzy() {
 }
 
 func (warrior *Warrior) applyTitansGrip() {
+	warrior.applyWeaponSpecMultiplier(warrior.titansGripMultiplier())
+}
+
+func (warrior *Warrior) titansGripMultiplier() float64 {
 	if !warrior.Talents.TitansGrip {
-		return
+		return 1
 	}
 	if !warrior.AutoAttacks.IsDualWielding {
-		return
+		return 1
 	}
 	if warrior.MainHand().HandType != proto.HandType_HandTypeTwoHand && warrior.OffHand().HandType != proto.HandType_HandTypeTwoHand {
-		return
+		return 1
 	}
-
-	warrior.PseudoStats.SchoolDamageDealtMultiplier[stats.SchoolIndexPhysical] *= 1 - 0.1
+	return 1 - 0.1
 }
 
 func (warrior *Warrior) applyTwoHandedWeaponSpecialization() {
+	warrior.applyWeaponSpecMultiplier(warrior.twoHandedWeaponSpecializationMultiplier())
+}
+
+func (warrior *Warrior) twoHandedWeaponSpecializationMultiplier() float64 {
 	if warrior.Talents.TwoHandedWeaponSpecialization == 0 {
-		return
+		return 1
 	}
 	if warrior.MainHand().HandType != proto.HandType_HandTypeTwoHand {
-		return
+		return 1
 	}
-
-	warrior.PseudoStats.SchoolDamageDealtMultiplier[stats.SchoolIndexPhysical] *= 1 + 0.02*float64(warrior.Talents.TwoHandedWeaponSpecialization)
+	return 1 + 0.02*float64(warrior.Talents.TwoHandedWeaponSpecialization)
 }
 
 func (warrior *Warrior) applyOneHandedWeaponSpecialization() {
+	warrior.applyWeaponSpecMultiplier(warrior.oneHandedWeaponSpecializationMultiplier())
+}
+
+func (warrior *Warrior) oneHandedWeaponSpecializationMultiplier() float64 {
 	if warrior.Talents.OneHandedWeaponSpecialization == 0 {
-		return
+		return 1
 	}
 	if warrior.MainHand().HandType == proto.HandType_HandTypeTwoHand {
+		return 1
+	}
+	return 1 + 0.02*float64(warrior.Talents.OneHandedWeaponSpecialization)
+}
+
+// applyWeaponSpecMultiplier applies one weapon-dependent physical damage multiplier and keeps
+// track of the product, so an item swap can replace it.
+func (warrior *Warrior) applyWeaponSpecMultiplier(multiplier float64) {
+	if multiplier == 1 {
 		return
 	}
-
-	warrior.PseudoStats.SchoolDamageDealtMultiplier[stats.SchoolIndexPhysical] *= 1 + 0.02*float64(warrior.Talents.OneHandedWeaponSpecialization)
+	warrior.PseudoStats.SchoolDamageDealtMultiplier[stats.SchoolIndexPhysical] *= multiplier
+	warrior.weaponSpecMultiplier *= multiplier
 }
 
 func (warrior *Warrior) applyWeaponSpecializations() {
 	if ss := warrior.Talents.SwordSpecialization; ss > 0 {
-		if mask := warrior.GetProcMaskForTypes(proto.WeaponType_WeaponTypeSword); mask != core.ProcMaskUnknown {
-			warrior.registerSwordSpecialization(mask)
+		warrior.swordSpecMask = warrior.GetProcMaskForTypes(proto.WeaponType_WeaponTypeSword)
+		// With item swap enabled, register it even without a sword equipped: a swap set may have one.
+		if warrior.swordSpecMask != core.ProcMaskUnknown || warrior.ItemSwap.IsEnabled() {
+			warrior.registerSwordSpecialization()
 		}
 	}
 
+	warrior.poleaxeMH = isPoleaxe(warrior.MainHand())
+	warrior.poleaxeOH = isPoleaxe(warrior.OffHand())
 	if pas := warrior.Talents.PoleaxeSpecialization; pas > 0 {
 		// the default character pane displays critical strike chance for main hand only
 		switch warrior.GetProcMaskForTypes(proto.WeaponType_WeaponTypeAxe, proto.WeaponType_WeaponTypePolearm) {
@@ -453,7 +478,7 @@ func (warrior *Warrior) applyWeaponSpecializations() {
 	}
 }
 
-func (warrior *Warrior) registerSwordSpecialization(procMask core.ProcMask) {
+func (warrior *Warrior) registerSwordSpecialization() {
 	var swordSpecializationSpell *core.Spell
 	icd := core.Cooldown{
 		Timer:    warrior.NewTimer(),
@@ -468,6 +493,7 @@ func (warrior *Warrior) registerSwordSpecialization(procMask core.ProcMask) {
 			config := *warrior.AutoAttacks.MHConfig()
 			config.ActionID = core.ActionID{SpellID: 12281}
 			swordSpecializationSpell = warrior.GetOrRegisterSpell(config)
+			warrior.swordSpecSpell = swordSpecializationSpell
 		},
 		OnReset: func(aura *core.Aura, sim *core.Simulation) {
 			aura.Activate(sim)
@@ -476,7 +502,7 @@ func (warrior *Warrior) registerSwordSpecialization(procMask core.ProcMask) {
 			if !result.Landed() {
 				return
 			}
-			if !spell.ProcMask.Matches(procMask) {
+			if !spell.ProcMask.Matches(warrior.swordSpecMask) {
 				return
 			}
 			if spell == warrior.WhirlwindOH {
@@ -886,7 +912,7 @@ func (warrior *Warrior) RegisterBladestormCD() {
 	numHits := min(4, warrior.Env.GetNumTargets())
 	results := make([]*core.SpellResult, numHits)
 
-	if warrior.AutoAttacks.IsDualWielding {
+	if warrior.AutoAttacks.IsDualWielding || warrior.swapCanDualWield() {
 		warrior.BladestormOH = warrior.RegisterSpell(core.SpellConfig{
 			ActionID:    actionID,
 			SpellSchool: core.SpellSchoolPhysical,
@@ -950,7 +976,7 @@ func (warrior *Warrior) RegisterBladestormCD() {
 					curTarget = sim.Environment.NextTargetUnit(curTarget)
 				}
 
-				if warrior.BladestormOH != nil {
+				if warrior.BladestormOH != nil && warrior.AutoAttacks.IsDualWielding {
 					curTarget = target
 					for hitIndex := int32(0); hitIndex < numHits; hitIndex++ {
 						baseDamage := 0 +

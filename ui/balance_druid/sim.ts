@@ -1,5 +1,6 @@
 import {
 	Class,
+	ItemSlot,
 	Faction,
 	Race,
 	Spec,
@@ -100,6 +101,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecBalanceDruid, {
 			OtherInputs.nibelungAverageCasts,
 		],
 	},
+	itemSwapSlots: [ItemSlot.ItemSlotMainHand, ItemSlot.ItemSlotOffHand],
 	encounterPicker: {
 		// Whether to include 'Execute Duration (%)' in the 'Encounter' section of the settings tab.
 		showExecuteProportion: false,

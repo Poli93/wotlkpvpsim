@@ -199,7 +199,7 @@ func NewCharacter(party *Party, partyIndex int, player *proto.Player) Character 
 	character.enableMetaGemWeave(player.MetaGemWeave)
 
 	if player.EnableItemSwap && player.ItemSwap != nil {
-		character.enableItemSwap(player.ItemSwap, character.DefaultMeleeCritMultiplier(), character.DefaultMeleeCritMultiplier(), 0)
+		character.enableItemSwap(player.ItemSwap)
 	}
 
 	character.SwapGCD = GCDDefault
@@ -564,6 +564,7 @@ func (character *Character) Finalize() {
 	}
 
 	character.majorCooldownManager.finalize()
+	character.ItemSwap.finalize()
 }
 
 func (character *Character) FillPlayerStats(playerStats *proto.PlayerStats) {

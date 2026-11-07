@@ -232,26 +232,12 @@ func NewHunter(character *core.Character, options *proto.Player) *Hunter {
 	// Passive bonus (used to be from quiver).
 	hunter.PseudoStats.RangedSpeedMultiplier *= 1.15
 
-	if hunter.HasRangedWeapon() && hunter.GetRangedWeapon().ID != ThoridalTheStarsFuryItemID {
-		switch hunter.Options.Ammo {
-		case proto.Hunter_Options_IcebladeArrow:
-			hunter.AmmoDPS = 91.5
-		case proto.Hunter_Options_SaroniteRazorheads:
-			hunter.AmmoDPS = 67.5
-		case proto.Hunter_Options_TerrorshaftArrow:
-			hunter.AmmoDPS = 46.5
-		case proto.Hunter_Options_TimelessArrow:
-			hunter.AmmoDPS = 53
-		case proto.Hunter_Options_MysteriousArrow:
-			hunter.AmmoDPS = 46.5
-		case proto.Hunter_Options_AdamantiteStinger:
-			hunter.AmmoDPS = 43
-		case proto.Hunter_Options_BlackflightArrow:
-			hunter.AmmoDPS = 32
-		}
-		hunter.AmmoDamageBonus = hunter.AmmoDPS * rangedWeapon.SwingSpeed
-		hunter.NormalizedAmmoDamageBonus = hunter.AmmoDPS * 2.8
-	}
+	hunter.updateAmmoDamage()
+	// The ammo bonus scales with the ranged weapon's speed (and Thori'dal uses no ammo), so it
+	// has to follow the bow/gun when an item swap changes the ranged weapon.
+	hunter.RegisterOnItemSwap(func(_ *core.Simulation) {
+		hunter.updateAmmoDamage()
+	})
 
 	hunter.EnableAutoAttacks(hunter, core.AutoAttackOptions{
 		// We don't know crit multiplier until later when we see the target so just
@@ -469,4 +455,35 @@ func (hunter *Hunter) SwitchToRanged(sim *core.Simulation) {
 // Agent is a generic way to access underlying hunter on any of the agents.
 type HunterAgent interface {
 	GetHunter() *Hunter
+}
+
+// updateAmmoDamage sets the ammo damage bonuses from the selected ammo and the currently
+// equipped ranged weapon.
+func (hunter *Hunter) updateAmmoDamage() {
+	hunter.AmmoDPS = 0
+	hunter.AmmoDamageBonus = 0
+	hunter.NormalizedAmmoDamageBonus = 0
+
+	if !hunter.HasRangedWeapon() || hunter.GetRangedWeapon().ID == ThoridalTheStarsFuryItemID {
+		return
+	}
+
+	switch hunter.Options.Ammo {
+	case proto.Hunter_Options_IcebladeArrow:
+		hunter.AmmoDPS = 91.5
+	case proto.Hunter_Options_SaroniteRazorheads:
+		hunter.AmmoDPS = 67.5
+	case proto.Hunter_Options_TerrorshaftArrow:
+		hunter.AmmoDPS = 46.5
+	case proto.Hunter_Options_TimelessArrow:
+		hunter.AmmoDPS = 53
+	case proto.Hunter_Options_MysteriousArrow:
+		hunter.AmmoDPS = 46.5
+	case proto.Hunter_Options_AdamantiteStinger:
+		hunter.AmmoDPS = 43
+	case proto.Hunter_Options_BlackflightArrow:
+		hunter.AmmoDPS = 32
+	}
+	hunter.AmmoDamageBonus = hunter.AmmoDPS * hunter.GetRangedWeapon().SwingSpeed
+	hunter.NormalizedAmmoDamageBonus = hunter.AmmoDPS * 2.8
 }
