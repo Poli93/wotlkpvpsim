@@ -113,12 +113,6 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecFeralTankDruid, {
 		}, {
 			[PseudoStat.PseudoStatMainHandDps]: 0.0,
 		}),
-		// Default consumes settings.
-		consumes: Presets.DefaultConsumes,
-		// Default talents.
-		talents: Presets.StandardTalents.data,
-		// Default spec-specific settings.
-		specOptions: Presets.DefaultOptions,
 		// Default raid/party buffs settings.
 		raidBuffs: RaidBuffs.create({
 			powerWordFortitude: TristateEffect.TristateEffectImproved,
@@ -245,14 +239,17 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecFeralTankDruid, {
 		});
 	},
 
-	raidSimPresets: [
+	builds: [
 		{
 			spec: Spec.SpecFeralTankDruid,
+			isDefault: true,
 			tooltip: specNames[Spec.SpecFeralTankDruid],
 			defaultName: 'Bear',
 			iconUrl: getSpecIcon(Class.ClassDruid, 1),
 
 			talents: Presets.StandardTalents.data,
+			specOptions: Presets.DefaultOptions,
+			consumes: Presets.DefaultConsumes,
 			defaultFactionRaces: {
 				[Faction.Unknown]: Race.RaceUnknown,
 				[Faction.Alliance]: Race.RaceNightElf,

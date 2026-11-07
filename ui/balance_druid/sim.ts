@@ -65,12 +65,6 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecBalanceDruid, {
 			[Stat.StatSpellHaste]: 0.80,
 			[Stat.StatMP5]: 0.00,
 		}),
-		// Default consumes settings.
-		consumes: Presets.DefaultConsumes,
-		// Default talents.
-		talents: Presets.Phase3Talents.data,
-		// Default spec-specific settings.
-		specOptions: Presets.DefaultOptions,
 		// Default raid/party buffs settings.
 		raidBuffs: Presets.DefaultRaidBuffs,
 		partyBuffs: Presets.DefaultPartyBuffs,
@@ -142,14 +136,22 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecBalanceDruid, {
 		return Presets.ROTATION_PRESET_P3_APL.rotation.rotation!;
 	},
 
-	raidSimPresets: [
+	builds: [
 		{
 			spec: Spec.SpecBalanceDruid,
+			isDefault: true,
 			tooltip: specNames[Spec.SpecBalanceDruid],
 			defaultName: 'Balance',
 			iconUrl: getSpecIcon(Class.ClassDruid, 0),
 
-			talents: Presets.Phase2Talents.data,
+			// The individual sim's per-phase talent presets.
+			talents: {
+				1: Presets.Phase1Talents.data,
+				2: Presets.Phase2Talents.data,
+				3: Presets.Phase3Talents.data,
+			},
+			specOptions: Presets.DefaultOptions,
+			consumes: Presets.DefaultConsumes,
 			defaultFactionRaces: {
 				[Faction.Unknown]: Race.RaceUnknown,
 				[Faction.Alliance]: Race.RaceNightElf,

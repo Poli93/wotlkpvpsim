@@ -78,12 +78,6 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecShadowPriest, {
 			[Stat.StatSpellHaste]: 1.65,
 			[Stat.StatMP5]: 0.00,
 		}),
-		// Default consumes settings.
-		consumes: Presets.DefaultConsumes,
-		// Default talents.
-		talents: Presets.StandardTalents.data,
-		// Default spec-specific settings.
-		specOptions: Presets.DefaultOptions,
 		// Default raid/party buffs settings.
 		raidBuffs: Presets.DefaultRaidBuffs,
 
@@ -166,14 +160,17 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecShadowPriest, {
 		}
 	},
 
-	raidSimPresets: [
+	builds: [
 		{
 			spec: Spec.SpecShadowPriest,
+			isDefault: true,
 			tooltip: specNames[Spec.SpecShadowPriest],
 			defaultName: 'Shadow',
 			iconUrl: getSpecIcon(Class.ClassPriest, 2),
 
 			talents: Presets.StandardTalents.data,
+			specOptions: Presets.DefaultOptions,
+			consumes: Presets.DefaultConsumes,
 			defaultFactionRaces: {
 				[Faction.Unknown]: Race.RaceUnknown,
 				[Faction.Alliance]: Race.RaceDwarf,

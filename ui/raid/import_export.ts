@@ -2,7 +2,7 @@ import { Exporter } from '../core/components/exporters';
 import { Importer } from '../core/components/importers';
 import { Encounter } from '../core/encounter';
 import { RaidPlayerPreset } from './presets';
-import { applyOtherDefaults, defaultProfessions } from '../core/individual_sim_ui';
+import { applyBuild, applyOtherDefaults, buildTalentsForPhase, defaultProfessions } from '../core/individual_sim_ui';
 import { Player } from '../core/player';
 import { Party as PartyProto, Player as PlayerProto, Raid as RaidProto, RaidSimRequest } from '../core/proto/api';
 import {
@@ -574,7 +574,7 @@ class WCLSimPlayer {
 		this.spec = foundSpec;
 		this.player = new Player(this.spec, simUI.sim);
 
-		this.preset = WCLSimPlayer.getMatchingPreset(foundSpec, data.talents);
+		this.preset = WCLSimPlayer.getMatchingPreset(foundSpec, data.talents, simUI.sim.getPhase());
 		if (this.preset === undefined) {
 			throw new Error(
 				'Could not find matching preset: ' +
@@ -588,10 +588,7 @@ class WCLSimPlayer {
 
 		// Apply preset defaults.
 		this.player.applySharedDefaults(eventID);
-		this.player.setTalentsString(eventID, this.preset.talents.talentsString);
-		this.player.setGlyphs(eventID, this.preset.talents.glyphs!);
-		this.player.setConsumes(eventID, this.preset.consumes);
-		this.player.setSpecOptions(eventID, this.preset.specOptions);
+		applyBuild(eventID, this.player, this.preset, simUI.sim.getPhase());
 		// Same professions/distance/channel clip delay as the individual sim; professions are
 		// then replaced by whatever the log shows (inferProfessions).
 		applyOtherDefaults(eventID, this.player, this.preset.otherDefaults);
@@ -614,7 +611,7 @@ class WCLSimPlayer {
 		);
 	}
 
-	private static getMatchingPreset(spec: Spec, talents: wclTalents[]): RaidPlayerPreset {
+	private static getMatchingPreset(spec: Spec, talents: wclTalents[], phase: number): RaidPlayerPreset {
 		const matchingPresets = playerPresets.filter(preset => preset.spec == spec);
 		let presetIdx = 0;
 
@@ -622,7 +619,7 @@ class WCLSimPlayer {
 			let distance = 999;
 			// Search talents and find the preset that the players talents most closely match.
 			matchingPresets.forEach((preset, i) => {
-				const presetTalents = getTalentTreePoints(preset.talents.talentsString);
+				const presetTalents = getTalentTreePoints(buildTalentsForPhase(preset, phase).talentsString);
 				// Diff the distance to the preset.
 				const newDistance = presetTalents.reduce((acc, v, i) => (acc += Math.abs(talents[i]?.guid - presetTalents[i])), 0);
 

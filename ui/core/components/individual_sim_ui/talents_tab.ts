@@ -1,4 +1,4 @@
-import { IndividualSimUI } from "../../individual_sim_ui";
+import { applyBuild, IndividualSimUI, isInBuild, PresetBuild } from "../../individual_sim_ui";
 import { Player } from "../../player";
 import { EventID, TypedEvent } from "../../typed_event";
 
@@ -29,7 +29,7 @@ export class TalentsTab extends SimTab {
 		this.leftPanel = document.createElement('div');
 		this.leftPanel.classList.add('talents-tab-left', 'tab-panel-left');
 		this.rightPanel = document.createElement('div');
-		this.rightPanel.classList.add('talents-tab-right', 'tab-panel-right', 'within-raid-sim-hide');
+		this.rightPanel.classList.add('talents-tab-right', 'tab-panel-right');
 
 		this.contentContainer.appendChild(this.leftPanel);
 		this.contentContainer.appendChild(this.rightPanel);
@@ -45,8 +45,40 @@ export class TalentsTab extends SimTab {
       this.buildGlyphsPicker(this.leftPanel);
     }
 
+    this.buildBuildsPicker();
     this.buildSavedTalentsPicker();
 	}
+
+  // One chip per spec build (shared with the raid sim's "add player" picker): sets talents,
+  // glyphs, spec options and consumables in one click.
+  private buildBuildsPicker() {
+    const player = this.simUI.player;
+    const sim = this.simUI.sim;
+    const buildsManager = new SavedDataManager<Player<any>, PresetBuild<any> | null>(this.rightPanel, player, {
+      label: 'Build',
+      header: { title: 'Builds', tooltip: 'Sets talents, glyphs, spec options and consumables for the build. Talents follow the selected phase.' },
+      presetsOnly: true,
+      storageKey: '__unused_builds__',
+      getData: () => null,
+      setData: (eventID: EventID, player: Player<any>, build: PresetBuild<any> | null) => {
+        if (build) {
+          applyBuild(eventID, player, build, sim.getPhase());
+        }
+      },
+      changeEmitters: [player.talentsChangeEmitter, player.glyphsChangeEmitter, player.specOptionsChangeEmitter, player.consumesChangeEmitter, sim.phaseChangeEmitter],
+      equals: (build: PresetBuild<any> | null) => build != null && isInBuild(player, build, sim.getPhase()),
+      toJson: () => null,
+      fromJson: () => null,
+    });
+    this.simUI.individualConfig.builds.forEach(build => {
+      buildsManager.addSavedData({
+        name: build.defaultName,
+        tooltip: build.tooltip,
+        isPreset: true,
+        data: build,
+      });
+    });
+  }
 
   private buildTalentsPicker(parentElem: HTMLElement) {
     new TalentsPicker(parentElem, this.simUI.player, {

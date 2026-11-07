@@ -171,12 +171,6 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecHunter, {
 		}, {
 			[PseudoStat.PseudoStatRangedDps]: 6.32,
 		}),
-		// Default consumes settings.
-		consumes: Presets.DefaultConsumes,
-		// Default talents.
-		talents: Presets.SurvivalTalents.data,
-		// Default spec-specific settings.
-		specOptions: Presets.DefaultOptions,
 		// Default: Other Settings
 		other: Presets.OtherDefaults,
 		// Default raid/party buffs settings.
@@ -378,7 +372,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecHunter, {
 		});
 	},
 
-	raidSimPresets: [
+	builds: [
 		{
 			spec: Spec.SpecHunter,
 			tooltip: 'Beast Mastery Hunter',
@@ -386,6 +380,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecHunter, {
 			iconUrl: getSpecIcon(Class.ClassHunter, 0),
 
 			talents: Presets.BeastMasteryTalents.data,
+			consumes: Presets.DefaultConsumes,
 			specOptions: Presets.BMDefaultOptions,
 			defaultFactionRaces: {
 				[Faction.Unknown]: Race.RaceUnknown,
@@ -400,6 +395,8 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecHunter, {
 			iconUrl: getSpecIcon(Class.ClassHunter, 1),
 
 			talents: Presets.MarksmanTalents.data,
+			specOptions: Presets.DefaultOptions,
+			consumes: Presets.DefaultConsumes,
 			defaultFactionRaces: {
 				[Faction.Unknown]: Race.RaceUnknown,
 				[Faction.Alliance]: Race.RaceNightElf,
@@ -408,11 +405,14 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecHunter, {
 		},
 		{
 			spec: Spec.SpecHunter,
+			isDefault: true,
 			tooltip: 'Survival Hunter',
 			defaultName: 'Survival',
 			iconUrl: getSpecIcon(Class.ClassHunter, 2),
 
 			talents: Presets.SurvivalTalents.data,
+			specOptions: Presets.DefaultOptions,
+			consumes: Presets.DefaultConsumes,
 			defaultFactionRaces: {
 				[Faction.Unknown]: Race.RaceUnknown,
 				[Faction.Alliance]: Race.RaceNightElf,

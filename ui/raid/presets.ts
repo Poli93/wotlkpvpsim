@@ -1,4 +1,4 @@
-import { IndividualSimUI, IndividualSimUIConfig, OtherDefaults, RaidSimPreset } from '../core/individual_sim_ui.js';
+import { IndividualSimUI, IndividualSimUIConfig, OtherDefaults, PresetBuild } from '../core/individual_sim_ui.js';
 
 import {
 	Consumes,
@@ -58,11 +58,9 @@ export const specSimFactories: Record<Spec, (parentElem: HTMLElement, player: Pl
 	[Spec.SpecWarlock]: (parentElem: HTMLElement, player: Player<any>) => new WarlockSimUI(parentElem, player),
 };
 
-// A raid build with the blanks filled in from its spec's individual sim config, so the raid
-// sim and the individual sims share one set of gear presets and defaults.
-export interface RaidPlayerPreset extends RaidSimPreset<any> {
-	specOptions: SpecOptions<any>;
-	consumes: Consumes;
+// A spec build (shared with the individual sims) plus what the raid sim needs to add it: the
+// spec's other defaults and the gear presets the build may start in.
+export interface RaidPlayerPreset extends PresetBuild<any> {
 	// The individual sim's `defaults.other`, with this build's `otherDefaults` on top.
 	otherDefaults: OtherDefaults;
 	// The individual sim's gear presets this build may start in.
@@ -71,10 +69,8 @@ export interface RaidPlayerPreset extends RaidSimPreset<any> {
 
 export const playerPresets: Array<RaidPlayerPreset> = naturalSpecOrder
 	.map(spec => getSpecConfig(spec) as IndividualSimUIConfig<any>)
-	.flatMap(config => config.raidSimPresets.map(preset => ({
+	.flatMap(config => config.builds.map(preset => ({
 		...preset,
-		specOptions: preset.specOptions ?? config.defaults.specOptions,
-		consumes: preset.consumes ?? config.defaults.consumes,
 		otherDefaults: { ...config.defaults.other, ...preset.otherDefaults },
 		gearPresets: config.presets.gear.filter(gear => !(preset.excludeGear || []).includes(gear)),
 	})));

@@ -134,12 +134,6 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecProtectionPaladin, {
 		}, {
 			[PseudoStat.PseudoStatMainHandDps]: 3.33,
 		}),
-		// Default consumes settings.
-		consumes: Presets.DefaultConsumes,
-		// Default talents.
-		talents: Presets.GenericAoeTalents.data,
-		// Default spec-specific settings.
-		specOptions: Presets.DefaultOptions,
 		// Default raid/party buffs settings.
 		raidBuffs: RaidBuffs.create({
 			giftOfTheWild: TristateEffect.TristateEffectImproved,
@@ -277,14 +271,17 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecProtectionPaladin, {
 		});
 	},
 
-	raidSimPresets: [
+	builds: [
 		{
 			spec: Spec.SpecProtectionPaladin,
+			isDefault: true,
 			tooltip: 'Protection Paladin',
 			defaultName: 'Protection',
 			iconUrl: getSpecIcon(Class.ClassPaladin, 1),
 
 			talents: Presets.GenericAoeTalents.data,
+			specOptions: Presets.DefaultOptions,
+			consumes: Presets.DefaultConsumes,
 			defaultFactionRaces: {
 				[Faction.Unknown]: Race.RaceUnknown,
 				[Faction.Alliance]: Race.RaceHuman,

@@ -114,12 +114,6 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecRetributionPaladin, {
 		}, {
 			[PseudoStat.PseudoStatMainHandDps]: 7.33,
 		}),
-		// Default consumes settings.
-		consumes: Presets.DefaultConsumes,
-		// Default talents.
-		talents: Presets.AuraMasteryTalents.data,
-		// Default spec-specific settings.
-		specOptions: Presets.DefaultOptions,
 		// Default raid/party buffs settings.
 		raidBuffs: RaidBuffs.create({
 			arcaneBrilliance: true,
@@ -210,14 +204,17 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecRetributionPaladin, {
 		return Presets.ROTATION_PRESET_DEFAULT.rotation.rotation!;
 	},
 
-	raidSimPresets: [
+	builds: [
 		{
 			spec: Spec.SpecRetributionPaladin,
+			isDefault: true,
 			tooltip: 'Retribution Paladin',
 			defaultName: 'Retribution',
 			iconUrl: getSpecIcon(Class.ClassPaladin, 2),
 
 			talents: Presets.AuraMasteryTalents.data,
+			specOptions: Presets.DefaultOptions,
+			consumes: Presets.DefaultConsumes,
 			defaultFactionRaces: {
 				[Faction.Unknown]: Race.RaceUnknown,
 				[Faction.Alliance]: Race.RaceHuman,

@@ -96,12 +96,6 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecElementalShaman, {
 			[Stat.StatSpellHaste]: 1.29,
 			[Stat.StatMP5]: 0.08,
 		}),
-		// Default consumes settings.
-		consumes: Presets.DefaultConsumes,
-		// Default talents.
-		talents: Presets.StandardTalents.data,
-		// Default spec-specific settings.
-		specOptions: Presets.DefaultOptions,
 		other: Presets.OtherDefaults,
 		// Default raid/party buffs settings.
 		raidBuffs: RaidBuffs.create({
@@ -181,14 +175,17 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecElementalShaman, {
 		return Presets.ROTATION_PRESET_DEFAULT.rotation.rotation!;
 	},
 
-	raidSimPresets: [
+	builds: [
 		{
 			spec: Spec.SpecElementalShaman,
+			isDefault: true,
 			tooltip: specNames[Spec.SpecElementalShaman],
 			defaultName: 'Elemental',
 			iconUrl: getSpecIcon(Class.ClassShaman, 0),
 
 			talents: Presets.StandardTalents.data,
+			specOptions: Presets.DefaultOptions,
+			consumes: Presets.DefaultConsumes,
 			defaultFactionRaces: {
 				[Faction.Unknown]: Race.RaceUnknown,
 				[Faction.Alliance]: Race.RaceDraenei,

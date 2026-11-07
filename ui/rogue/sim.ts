@@ -208,12 +208,6 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecRogue, {
 			[PseudoStat.PseudoStatMainHandDps]: 2.94,
 			[PseudoStat.PseudoStatOffHandDps]: 2.45,
 		}),
-		// Default consumes settings.
-		consumes: Presets.DefaultConsumes,
-		// Default talents.
-		talents: Presets.AssassinationTalents137.data,
-		// Default spec-specific settings.
-		specOptions: Presets.DefaultOptions,
 		// Default raid/party buffs settings.
 		raidBuffs: RaidBuffs.create({
 			giftOfTheWild: TristateEffect.TristateEffectImproved,
@@ -345,14 +339,17 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecRogue, {
 		}
 	},
 
-	raidSimPresets: [
+	builds: [
 		{
 			spec: Spec.SpecRogue,
+			isDefault: true,
 			tooltip: 'Assassination Rogue',
 			defaultName: 'Assassination',
 			iconUrl: getSpecIcon(Class.ClassRogue, 0),
 
 			talents: Presets.AssassinationTalents137.data,
+			specOptions: Presets.DefaultOptions,
+			consumes: Presets.DefaultConsumes,
 			defaultFactionRaces: {
 				[Faction.Unknown]: Race.RaceUnknown,
 				[Faction.Alliance]: Race.RaceHuman,
@@ -365,7 +362,13 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecRogue, {
 			defaultName: 'Combat',
 			iconUrl: getSpecIcon(Class.ClassRogue, 1),
 
-			talents: Presets.CombatCQCTalents.data,
+			// Fists (CQC) while the gear presets use a fist main hand, Hack and Slash from the P3 axes on.
+			talents: {
+				1: Presets.CombatCQCTalents.data,
+				3: Presets.CombatHackTalents.data,
+			},
+			specOptions: Presets.DefaultOptions,
+			consumes: Presets.DefaultConsumes,
 			defaultFactionRaces: {
 				[Faction.Unknown]: Race.RaceUnknown,
 				[Faction.Alliance]: Race.RaceHuman,

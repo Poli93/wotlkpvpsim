@@ -112,12 +112,6 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecTankDeathknight, {
 			[PseudoStat.PseudoStatMainHandDps]: 3.10,
 			[PseudoStat.PseudoStatOffHandDps]: 0.0,
 		}),
-		// Default consumes settings.
-		consumes: Presets.DefaultConsumes,
-		// Default talents.
-		talents: Presets.BloodTalents.data,
-		// Default spec-specific settings.
-		specOptions: Presets.DefaultOptions,
 		// Default raid/party buffs settings.
 		raidBuffs: RaidBuffs.create({
 			retributionAura: true,
@@ -215,14 +209,17 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecTankDeathknight, {
 		return Presets.BLOOD_IT_SPAM_ROTATION_PRESET_DEFAULT.rotation.rotation!;
 	},
 
-	raidSimPresets: [
+	builds: [
 		{
 			spec: Spec.SpecTankDeathknight,
+			isDefault: true,
 			tooltip: 'Blood Tank Death Knight',
 			defaultName: 'Blood Tank',
 			iconUrl: getSpecIcon(Class.ClassDeathknight, 0),
 
 			talents: Presets.BloodTalents.data,
+			specOptions: Presets.DefaultOptions,
+			consumes: Presets.DefaultConsumes,
 			defaultFactionRaces: {
 				[Faction.Unknown]: Race.RaceUnknown,
 				[Faction.Alliance]: Race.RaceHuman,

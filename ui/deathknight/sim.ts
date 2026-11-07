@@ -93,12 +93,6 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecDeathknight, {
 			[PseudoStat.PseudoStatMainHandDps]: 3.10,
 			[PseudoStat.PseudoStatOffHandDps]: 1.79,
 		}),
-		// Default consumes settings.
-		consumes: Presets.DefaultConsumes,
-		// Default talents.
-		talents: Presets.UnholyDualWieldTalents.data,
-		// Default spec-specific settings.
-		specOptions: Presets.DefaultUnholyOptions,
 		// Default raid/party buffs settings.
 		raidBuffs: RaidBuffs.create({
 			giftOfTheWild: TristateEffect.TristateEffectImproved,
@@ -258,7 +252,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecDeathknight, {
 		],
 	},
 
-	raidSimPresets: [
+	builds: [
 		{
 			spec: Spec.SpecDeathknight,
 			tooltip: 'Frost Death Knight',
@@ -266,6 +260,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecDeathknight, {
 			iconUrl: getSpecIcon(Class.ClassDeathknight, 1),
 
 			talents: Presets.FrostTalents.data,
+			consumes: Presets.DefaultConsumes,
 			specOptions: Presets.DefaultFrostOptions,
 			defaultFactionRaces: {
 				[Faction.Unknown]: Race.RaceUnknown,
@@ -275,11 +270,14 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecDeathknight, {
 		},
 		{
 			spec: Spec.SpecDeathknight,
+			isDefault: true,
 			tooltip: 'Dual-Wield Unholy DK',
 			defaultName: 'Unholy',
 			iconUrl: getSpecIcon(Class.ClassDeathknight, 2),
 
 			talents: Presets.UnholyDualWieldTalents.data,
+			specOptions: Presets.DefaultUnholyOptions,
+			consumes: Presets.DefaultConsumes,
 			// Dual-wield build: never start in the 2H Unholy sets.
 			excludeGear: [
 				Presets.PRERAID_UNHOLY_2H_PRESET,

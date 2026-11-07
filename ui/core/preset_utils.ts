@@ -41,7 +41,8 @@ export interface PresetGearOptions {
     talentTrees?: Array<number>,
     faction?: Faction,
     customCondition?: (player: Player<any>) => boolean,
-    phase?: number,
+    // Required so the raid sim can pick this set for its phase picker (0 = pre-raid).
+    phase: number,
 
     tooltip?: string,
 }
@@ -50,9 +51,9 @@ export interface PresetRotationOptions {
     talentTree?: number,
 }
 
-export function makePresetGear(name: string, gearJson: any, options?: PresetGearOptions): PresetGear {
+export function makePresetGear(name: string, gearJson: any, options: PresetGearOptions): PresetGear {
     const gear = EquipmentSpec.fromJson(gearJson);
-    return makePresetGearHelper(name, gear, options || {});
+    return makePresetGearHelper(name, gear, options);
 }
 
 function makePresetGearHelper(name: string, gear: EquipmentSpec, options: PresetGearOptions): PresetGear {

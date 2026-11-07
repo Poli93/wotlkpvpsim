@@ -100,12 +100,6 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecWarrior, {
 			[PseudoStat.PseudoStatMainHandDps]: 6.29,
 			[PseudoStat.PseudoStatOffHandDps]: 3.58,
 		}),
-		// Default consumes settings.
-		consumes: Presets.DefaultConsumes,
-		// Default talents.
-		talents: Presets.FuryTalents.data,
-		// Default spec-specific settings.
-		specOptions: Presets.DefaultOptions,
 		// Default raid/party buffs settings.
 		raidBuffs: RaidBuffs.create({
 			giftOfTheWild: TristateEffect.TristateEffectImproved,
@@ -215,7 +209,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecWarrior, {
 		}
 	},
 
-	raidSimPresets: [
+	builds: [
 		{
 			spec: Spec.SpecWarrior,
 			tooltip: 'Arms Warrior',
@@ -223,6 +217,8 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecWarrior, {
 			iconUrl: getSpecIcon(Class.ClassWarrior, 0),
 
 			talents: Presets.ArmsTalents.data,
+			specOptions: Presets.DefaultOptions,
+			consumes: Presets.DefaultConsumes,
 			// Start in the 4p T9 set rather than the 2p one.
 			excludeGear: [Presets.P3_ARMS_2P_PRESET_ALLIANCE, Presets.P3_ARMS_2P_PRESET_HORDE],
 			defaultFactionRaces: {
@@ -233,11 +229,14 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecWarrior, {
 		},
 		{
 			spec: Spec.SpecWarrior,
+			isDefault: true,
 			tooltip: 'Fury Warrior',
 			defaultName: 'Fury',
 			iconUrl: getSpecIcon(Class.ClassWarrior, 1),
 
 			talents: Presets.FuryTalents.data,
+			specOptions: Presets.DefaultOptions,
+			consumes: Presets.DefaultConsumes,
 			defaultFactionRaces: {
 				[Faction.Unknown]: Race.RaceUnknown,
 				[Faction.Alliance]: Race.RaceHuman,

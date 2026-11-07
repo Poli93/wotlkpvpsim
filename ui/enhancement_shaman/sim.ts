@@ -99,12 +99,6 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecEnhancementShaman, {
 			[PseudoStat.PseudoStatMainHandDps]: 5.21,
 			[PseudoStat.PseudoStatOffHandDps]: 2.21,
 		}),
-		// Default consumes settings.
-		consumes: Presets.DefaultConsumes,
-		// Default talents.
-		talents: Presets.StandardTalents.data,
-		// Default spec-specific settings.
-		specOptions: Presets.DefaultOptions,
 		// Default raid/party buffs settings.
 		raidBuffs: Presets.DefaultRaidBuffs,
 		partyBuffs: PartyBuffs.create({
@@ -195,14 +189,17 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecEnhancementShaman, {
 		}
 	},
 
-	raidSimPresets: [
+	builds: [
 		{
 			spec: Spec.SpecEnhancementShaman,
+			isDefault: true,
 			tooltip: specNames[Spec.SpecEnhancementShaman],
 			defaultName: 'Enhancement',
 			iconUrl: getSpecIcon(Class.ClassShaman, 1),
 
 			talents: Presets.StandardTalents.data,
+			specOptions: Presets.DefaultOptions,
+			consumes: Presets.DefaultConsumes,
 			defaultFactionRaces: {
 				[Faction.Unknown]: Race.RaceUnknown,
 				[Faction.Alliance]: Race.RaceDraenei,

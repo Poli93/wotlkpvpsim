@@ -64,12 +64,6 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecHealingPriest, {
 			[Stat.StatSpellHaste]: 0.28,
 			[Stat.StatMP5]: 2.05,
 		}),
-		// Default consumes settings.
-		consumes: Presets.DefaultConsumes,
-		// Default talents.
-		talents: Presets.DiscTalents.data,
-		// Default spec-specific settings.
-		specOptions: Presets.DefaultOptions,
 		// Default raid/party buffs settings.
 		raidBuffs: Presets.DefaultRaidBuffs,
 		partyBuffs: PartyBuffs.create({}),
@@ -135,14 +129,17 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecHealingPriest, {
 		}
 	},
 
-	raidSimPresets: [
+	builds: [
 		{
 			spec: Spec.SpecHealingPriest,
+			isDefault: true,
 			tooltip: 'Discipline Priest',
 			defaultName: 'Discipline',
 			iconUrl: getSpecIcon(Class.ClassPriest, 0),
 
 			talents: Presets.DiscTalents.data,
+			specOptions: Presets.DefaultOptions,
+			consumes: Presets.DefaultConsumes,
 			defaultFactionRaces: {
 				[Faction.Unknown]: Race.RaceUnknown,
 				[Faction.Alliance]: Race.RaceDwarf,
@@ -156,6 +153,8 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecHealingPriest, {
 			iconUrl: getSpecIcon(Class.ClassPriest, 1),
 
 			talents: Presets.HolyTalents.data,
+			specOptions: Presets.DefaultOptions,
+			consumes: Presets.DefaultConsumes,
 			defaultFactionRaces: {
 				[Faction.Unknown]: Race.RaceUnknown,
 				[Faction.Alliance]: Race.RaceDwarf,

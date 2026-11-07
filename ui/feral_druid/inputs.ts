@@ -55,7 +55,6 @@ export const BearWeaveType = InputHelpers.makeSpecOptionsEnumInput<Spec.SpecFera
 		{ name: 'Mangleweaving', value: BearweaveType.Mangle },
 		{ name: 'Lacerateweaving', value: BearweaveType.Lacerate },
 	],
-	extraCssClasses: ['within-raid-sim-hide'],
 })
 
 export const IdolWeaveActive = InputHelpers.makeSpecOptionsBooleanInput<Spec.SpecFeralDruid>({
@@ -63,7 +62,6 @@ export const IdolWeaveActive = InputHelpers.makeSpecOptionsBooleanInput<Spec.Spe
 	label: 'Enables Idolweaving',
 	labelTooltip:
 		'Swaps idols when shifting back into Cat Form (after a bearweave or flowerweave) to reset the swing timer. Each swap adds a 200ms delay to the shift GCD. Turned off when the APL has a Ranged Slot Swap action.',
-	extraCssClasses: ['within-raid-sim-hide'],
 })
 
 // Idols offered by the Idolweave Idol picker.
@@ -111,14 +109,12 @@ export const IdolWeaveIdol = InputHelpers.makeSpecOptionsEnumInput<Spec.SpecFera
 		});
 	},
 	changeEmitter: (player: Player<Spec.SpecFeralDruid>) => player.relicSwapChangeEmitter,
-	extraCssClasses: ['within-raid-sim-hide'],
 })
 
 export const FlowerWeaveActive = InputHelpers.makeSpecOptionsBooleanInput<Spec.SpecFeralDruid>({
 	fieldName: 'flowerWeaveActive',
 	label: 'Enables Flowerweaving',
 	labelTooltip: 'Enables Gift of the Wild weaving into the monocat rotation.',
-	extraCssClasses: ['within-raid-sim-hide'],
 })
 
 function IsFlowerweaving(player: Player<Spec.SpecFeralDruid>): boolean {
@@ -138,14 +134,12 @@ export const FlowerWeaveStopAttack = InputHelpers.makeSpecOptionsBooleanInput<Sp
 	},
 	showWhen: IsFlowerweaving,
 	changeEmitter: (player: Player<Spec.SpecFeralDruid>) => TypedEvent.onAny([player.specOptionsChangeEmitter, player.rotationChangeEmitter]),
-	extraCssClasses: ['within-raid-sim-hide'],
 })
 
 export const GiftOfTheWildTargets = InputHelpers.makeSpecOptionsNumberInput<Spec.SpecFeralDruid>({
 	fieldName: 'giftOfTheWildTargets',
 	label: 'GotW Targets',
 	labelTooltip: 'Number of targets to assume hit by Gift of the Wild when computing its Omen of Clarity proc chance (relevant for Flowerweaving). Defaults to 30 (25-man raid + pets). Leave at 0 or 30 to use the default.',
-	extraCssClasses: ['within-raid-sim-hide'],
 })
 
 function ShouldShowAdvParamST(player: Player<Spec.SpecFeralDruid>): boolean {

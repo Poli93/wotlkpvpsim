@@ -78,12 +78,6 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecRestorationShaman, {
 			[Stat.StatSpellHaste]: 1.29,
 			[Stat.StatMP5]: 0.08,
 		}),
-		// Default consumes settings.
-		consumes: Presets.DefaultConsumes,
-		// Default talents.
-		talents: Presets.RaidHealingTalents.data,
-		// Default spec-specific settings.
-		specOptions: Presets.DefaultOptions,
 		// Default raid/party buffs settings.
 		raidBuffs: RaidBuffs.create({
 			arcaneBrilliance: true,
@@ -156,14 +150,17 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecRestorationShaman, {
 		return Presets.ROTATION_DEFAULT.rotation.rotation!;
 	},
 
-	raidSimPresets: [
+	builds: [
 		{
 			spec: Spec.SpecRestorationShaman,
+			isDefault: true,
 			tooltip: specNames[Spec.SpecRestorationShaman],
 			defaultName: 'Restoration',
 			iconUrl: getSpecIcon(Class.ClassShaman, 2),
 
 			talents: Presets.RaidHealingTalents.data,
+			specOptions: Presets.DefaultOptions,
+			consumes: Presets.DefaultConsumes,
 			defaultFactionRaces: {
 				[Faction.Unknown]: Race.RaceUnknown,
 				[Faction.Alliance]: Race.RaceDraenei,

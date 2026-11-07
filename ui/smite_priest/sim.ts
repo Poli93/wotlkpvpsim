@@ -76,12 +76,6 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecSmitePriest, {
 			[Stat.StatSpellHaste]: 0.78,
 			[Stat.StatMP5]: 0.35,
 		}),
-		// Default consumes settings.
-		consumes: Presets.DefaultConsumes,
-		// Default talents.
-		talents: Presets.StandardTalents.data,
-		// Default spec-specific settings.
-		specOptions: Presets.DefaultOptions,
 		// Default raid/party buffs settings.
 		raidBuffs: Presets.DefaultRaidBuffs,
 		partyBuffs: PartyBuffs.create({}),
@@ -132,14 +126,17 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecSmitePriest, {
 		return Presets.ROTATION_PRESET_APL.rotation.rotation!;
 	},
 
-	raidSimPresets: [
+	builds: [
 		{
 			spec: Spec.SpecSmitePriest,
+			isDefault: true,
 			tooltip: specNames[Spec.SpecSmitePriest],
 			defaultName: 'Smite',
 			iconUrl: getSpecIcon(Class.ClassPriest, 3),
 
 			talents: Presets.StandardTalents.data,
+			specOptions: Presets.DefaultOptions,
+			consumes: Presets.DefaultConsumes,
 			defaultFactionRaces: {
 				[Faction.Unknown]: Race.RaceUnknown,
 				[Faction.Alliance]: Race.RaceDwarf,

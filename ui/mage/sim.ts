@@ -75,12 +75,6 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecMage, {
 			[Stat.StatSpellHaste]: 0.94,
 			[Stat.StatMP5]: 0.09,
 		}),
-		// Default consumes settings.
-		consumes: Presets.DefaultFireConsumes,
-		// Default talents.
-		talents: Presets.Phase3FireTalents.data,
-		// Default spec-specific settings.
-		specOptions: Presets.DefaultFireOptions,
 		other: Presets.OtherDefaults,
 		// Default raid/party buffs settings.
 		raidBuffs: RaidBuffs.create({
@@ -304,7 +298,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecMage, {
 		});
 	},
 
-	raidSimPresets: [
+	builds: [
 		{
 			spec: Spec.SpecMage,
 			tooltip: 'Arcane Mage',
@@ -323,10 +317,16 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecMage, {
 		{
 			spec: Spec.SpecMage,
 			tooltip: 'TTW Fire Mage',
+			isDefault: true,
 			defaultName: 'TTW Fire',
 			iconUrl: getSpecIcon(Class.ClassMage, 1),
 
-			talents: Presets.FireTalents.data,
+			talents: {
+				1: Presets.FireTalents.data,
+				3: Presets.Phase3FireTalents.data,
+			},
+			specOptions: Presets.DefaultFireOptions,
+			consumes: Presets.DefaultFireConsumes,
 			defaultFactionRaces: {
 				[Faction.Unknown]: Race.RaceUnknown,
 				[Faction.Alliance]: Race.RaceGnome,
@@ -340,6 +340,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecMage, {
 			iconUrl: "https://wow.zamimg.com/images/wow/icons/medium/ability_mage_frostfirebolt.jpg",
 
 			talents: Presets.FrostfireTalents.data,
+			consumes: Presets.DefaultFireConsumes,
 			specOptions: Presets.DefaultFFBOptions,
 			defaultFactionRaces: {
 				[Faction.Unknown]: Race.RaceUnknown,

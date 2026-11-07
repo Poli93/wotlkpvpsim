@@ -61,12 +61,6 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecRestorationDruid, {
 			[Stat.StatSpellHaste]: 0.77,
 			[Stat.StatMP5]: 0.00,
 		}),
-		// Default consumes settings.
-		consumes: Presets.DefaultConsumes,
-		// Default talents.
-		talents: Presets.CelestialFocusTalents.data,
-		// Default spec-specific settings.
-		specOptions: Presets.DefaultOptions,
 		// Default raid/party buffs settings.
 		raidBuffs: Presets.DefaultRaidBuffs,
 
@@ -122,14 +116,17 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecRestorationDruid, {
 		return APLRotation.create();
 	},
 
-	raidSimPresets: [
+	builds: [
 		{
 			spec: Spec.SpecRestorationDruid,
+			isDefault: true,
 			tooltip: specNames[Spec.SpecRestorationDruid],
 			defaultName: 'Restoration',
 			iconUrl: getSpecIcon(Class.ClassDruid, 2),
 
 			talents: Presets.CelestialFocusTalents.data,
+			specOptions: Presets.DefaultOptions,
+			consumes: Presets.DefaultConsumes,
 			defaultFactionRaces: {
 				[Faction.Unknown]: Race.RaceUnknown,
 				[Faction.Alliance]: Race.RaceNightElf,

@@ -90,13 +90,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecWarlock, {
 			[Stat.StatSpellHaste]: 0.81,
 			[Stat.StatStamina]: 0.01,
 		}),
-		// Default consumes settings.
-		consumes: Presets.DefaultConsumes,
 
-		// Default talents.
-		talents: Presets.AfflictionTalents.data,
-		// Default spec-specific settings.
-		specOptions: Presets.AfflictionOptions,
 
 		// Default buffs and debuffs settings.
 		raidBuffs: Presets.DefaultRaidBuffs,
@@ -203,14 +197,17 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecWarlock, {
 		}
 	},
 
-	raidSimPresets: [
+	builds: [
 		{
 			spec: Spec.SpecWarlock,
+			isDefault: true,
 			tooltip: 'Affliction Warlock',
 			defaultName: 'Affliction',
 			iconUrl: getSpecIcon(Class.ClassWarlock, 0),
 
 			talents: Presets.AfflictionTalents.data,
+			specOptions: Presets.AfflictionOptions,
+			consumes: Presets.DefaultConsumes,
 			defaultFactionRaces: {
 				[Faction.Unknown]: Race.RaceUnknown,
 				[Faction.Alliance]: Race.RaceHuman,
@@ -224,6 +221,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecWarlock, {
 			iconUrl: getSpecIcon(Class.ClassWarlock, 1),
 
 			talents: Presets.DemonologyTalents.data,
+			consumes: Presets.DefaultConsumes,
 			specOptions: Presets.DemonologyOptions,
 			defaultFactionRaces: {
 				[Faction.Unknown]: Race.RaceUnknown,
@@ -238,6 +236,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecWarlock, {
 			iconUrl: getSpecIcon(Class.ClassWarlock, 2),
 
 			talents: Presets.DestructionTalents.data,
+			consumes: Presets.DefaultConsumes,
 			specOptions: Presets.DestructionOptions,
 			defaultFactionRaces: {
 				[Faction.Unknown]: Race.RaceUnknown,

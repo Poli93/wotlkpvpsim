@@ -20,7 +20,7 @@ import { getEnumValues } from '../core/utils.js';
 import { RaidSimUI } from './raid_sim_ui.js';
 import { LATEST_PRESET_PHASE, playerPresets, specSimFactories } from './presets.js';
 import { findPresetGearForPhase } from '../core/preset_utils.js';
-import { applyOtherDefaults } from '../core/individual_sim_ui.js';
+import { applyBuild, applyOtherDefaults } from '../core/individual_sim_ui.js';
 
 import { BalanceDruid_Options as BalanceDruidOptions } from '../core/proto/druid.js';
 import { Mage_Options as MageOptions } from '../core/proto/mage.js';
@@ -668,10 +668,7 @@ class NewPlayerPicker extends Component {
 						const newPlayer = new Player(matchingPreset.spec, this.raidPicker.raid.sim);
 						newPlayer.applySharedDefaults(eventID);
 						newPlayer.setRace(eventID, matchingPreset.defaultFactionRaces[this.raidPicker.getCurrentFaction()]);
-						newPlayer.setTalentsString(eventID, matchingPreset.talents.talentsString);
-						newPlayer.setGlyphs(eventID, matchingPreset.talents.glyphs || Glyphs.create());
-						newPlayer.setSpecOptions(eventID, matchingPreset.specOptions);
-						newPlayer.setConsumes(eventID, matchingPreset.consumes);
+						applyBuild(eventID, newPlayer, matchingPreset, this.raidPicker.getCurrentPhase());
 						newPlayer.setName(eventID, matchingPreset.defaultName);
 						applyOtherDefaults(eventID, newPlayer, matchingPreset.otherDefaults);
 

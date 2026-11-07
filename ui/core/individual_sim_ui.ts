@@ -51,7 +51,9 @@ import {
 	SpecOptions,
 	specToEligibleRaces,
 	specToLocalStorageKey,
+	specTypeFunctions,
 } from './proto_utils/utils';
+import { CURRENT_PHASE } from './constants/other';
 import { SimSettingCategories } from './sim';
 import { SimUI, SimWarning } from './sim_ui';
 import { EventID, TypedEvent } from './typed_event';
@@ -95,15 +97,19 @@ export function defaultProfessions(other?: OtherDefaults): [Profession, Professi
 	return [other?.profession1 || Profession.Engineering, other?.profession2 || Profession.Jewelcrafting];
 }
 
-// One player build offered by the raid sim's "add player" picker. Gear is not listed here:
-// the raid sim picks it from this spec's `presets.gear` (see findPresetGearForPhase), so new
-// gear presets only need to be added once.
-export interface RaidSimPreset<SpecType extends Spec> {
+// A spec build (e.g. Combat Rogue): its talents, glyphs, spec options and consumables. The
+// single source for both sims: the individual sim starts in its default build and offers all
+// builds as presets, and the raid sim's "add player" picker has one button per build. Gear is not
+// listed here: it comes from `presets.gear` for the build's talent tree and the sim's phase.
+export interface PresetBuild<SpecType extends Spec> {
 	spec: Spec;
-	talents: SavedTalents;
-	// Defaults to the individual sim's `defaults.specOptions` / `defaults.consumes`.
-	specOptions?: SpecOptions<SpecType>;
-	consumes?: Consumes;
+	// Talents + glyphs. Either one set, or sets keyed by the first phase they apply from (the
+	// latest at or before the sim's phase is used), for builds that change talents with gear.
+	talents: SavedTalents | Record<number, SavedTalents>;
+	specOptions: SpecOptions<SpecType>;
+	consumes: Consumes;
+	// The build the individual sim starts in. Defaults to the first build.
+	isDefault?: boolean;
 
 	defaultName: string;
 	// Raid sim players get their race from the raid's faction, not the spec's best race.
@@ -111,10 +117,45 @@ export interface RaidSimPreset<SpecType extends Spec> {
 	// Gear presets from `presets.gear` this build should never start in (e.g. 2H sets for a
 	// dual-wield build, or the alternative of two same-phase sets).
 	excludeGear?: Array<PresetGear>;
+	// Overrides on top of the spec's `defaults.other`.
 	otherDefaults?: OtherDefaults;
 
 	tooltip: string;
 	iconUrl: string;
+}
+
+export function buildTalentsForPhase(build: PresetBuild<any>, phase: number): SavedTalents {
+	if (SavedTalents.is(build.talents)) {
+		return build.talents;
+	}
+	const byPhase = build.talents as Record<number, SavedTalents>;
+	const phases = Object.keys(byPhase).map(Number).sort((a, b) => a - b);
+	const applicable = phases.filter(p => p <= phase);
+	return byPhase[applicable.length ? applicable[applicable.length - 1] : phases[0]];
+}
+
+export function getDefaultBuild<SpecType extends Spec>(config: IndividualSimUIConfig<SpecType>): PresetBuild<SpecType> {
+	return config.builds.find(build => build.isDefault) || config.builds[0];
+}
+
+// Puts a player in a build: talents + glyphs for `phase`, spec options and consumables.
+export function applyBuild(eventID: EventID, player: Player<any>, build: PresetBuild<any>, phase: number) {
+	const talents = buildTalentsForPhase(build, phase);
+	TypedEvent.freezeAllAndDo(() => {
+		player.setTalentsString(eventID, talents.talentsString);
+		player.setGlyphs(eventID, talents.glyphs || Glyphs.create());
+		player.setSpecOptions(eventID, build.specOptions);
+		player.setConsumes(eventID, build.consumes);
+	});
+}
+
+// Whether a player is currently exactly in `build` (for `phase`).
+export function isInBuild(player: Player<any>, build: PresetBuild<any>, phase: number): boolean {
+	const talents = buildTalentsForPhase(build, phase);
+	return player.getTalentsString() == talents.talentsString
+		&& Glyphs.equals(player.getGlyphs(), talents.glyphs || Glyphs.create())
+		&& specTypeFunctions[player.spec].optionsEquals(player.getSpecOptions(), build.specOptions)
+		&& Consumes.equals(player.getConsumes(), build.consumes);
 }
 
 export interface IndividualSimUIConfig<SpecType extends Spec> extends PlayerConfig<SpecType> {
@@ -132,12 +173,10 @@ export interface IndividualSimUIConfig<SpecType extends Spec> extends PlayerConf
 	displayStats: Array<Stat>;
 	modifyDisplayStats?: (player: Player<SpecType>) => StatMods;
 
+	// Talents, spec options and consumables come from the default build (see `builds`).
 	defaults: {
 		gear: EquipmentSpec;
 		epWeights: Stats;
-		consumes: Consumes;
-		talents: SavedTalents;
-		specOptions: SpecOptions<SpecType>;
 
 		raidBuffs: RaidBuffs;
 		partyBuffs: PartyBuffs;
@@ -180,7 +219,7 @@ export interface IndividualSimUIConfig<SpecType extends Spec> extends PlayerConf
 		rotations: Array<PresetRotation>;
 	};
 
-	raidSimPresets: Array<RaidSimPreset<SpecType>>;
+	builds: Array<PresetBuild<SpecType>>;
 }
 
 export function registerSpecConfig<SpecType extends Spec>(
@@ -565,16 +604,8 @@ export abstract class IndividualSimUI<SpecType extends Spec> extends SimUI {
 				eventID,
 				this.sim.db.lookupEquipmentSpec(this.individualConfig.defaults.gear),
 			);
-			this.player.setConsumes(eventID, this.individualConfig.defaults.consumes);
-			this.player.setTalentsString(
-				eventID,
-				this.individualConfig.defaults.talents.talentsString,
-			);
-			this.player.setGlyphs(
-				eventID,
-				this.individualConfig.defaults.talents.glyphs || Glyphs.create(),
-			);
-			this.player.setSpecOptions(eventID, this.individualConfig.defaults.specOptions);
+			applyBuild(eventID, this.player, getDefaultBuild(this.individualConfig),
+				this.isWithinRaidSim ? this.sim.getPhase() : CURRENT_PHASE);
 			this.player.setBuffs(eventID, this.individualConfig.defaults.individualBuffs);
 			this.player.getParty()!.setBuffs(eventID, this.individualConfig.defaults.partyBuffs);
 			this.player.getRaid()!.setBuffs(eventID, this.individualConfig.defaults.raidBuffs);
