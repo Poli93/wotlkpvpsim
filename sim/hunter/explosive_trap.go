@@ -57,10 +57,11 @@ func (hunter *Hunter) registerExplosiveTrapSpell(timer *core.Timer) {
 
 					hunter.ExplosiveTrap.DamageMultiplierAdditive += bonusPeriodicDamageMultiplier
 					for _, aoeTarget := range sim.Encounter.TargetUnits {
+						// 49065 has "Cannot miss" + "No Avoidance": ticks never miss.
 						if hasGlyph {
-							hunter.ExplosiveTrap.CalcAndDealPeriodicDamage(sim, aoeTarget, baseDamage, hunter.ExplosiveTrap.OutcomeRangedHitAndCritNoBlock)
+							hunter.ExplosiveTrap.CalcAndDealPeriodicDamage(sim, aoeTarget, baseDamage, hunter.ExplosiveTrap.OutcomeMeleeSpecialCritOnly)
 						} else {
-							hunter.ExplosiveTrap.CalcAndDealPeriodicDamage(sim, aoeTarget, baseDamage, hunter.ExplosiveTrap.OutcomeRangedHit)
+							hunter.ExplosiveTrap.CalcAndDealPeriodicDamage(sim, aoeTarget, baseDamage, hunter.ExplosiveTrap.OutcomeAlwaysHit)
 						}
 					}
 					hunter.ExplosiveTrap.DamageMultiplierAdditive -= bonusPeriodicDamageMultiplier
@@ -116,10 +117,11 @@ func (hunter *Hunter) registerExplosiveTrapSpell(timer *core.Timer) {
 				baseDamage := 90 + 0.1*dot.Spell.RangedAttackPower(target)
 				dot.Spell.DamageMultiplierAdditive += bonusPeriodicDamageMultiplier
 				for _, aoeTarget := range sim.Encounter.TargetUnits {
+					// 49065 has "Cannot miss" + "No Avoidance": ticks never miss.
 					if hasGlyph {
-						dot.Spell.CalcAndDealPeriodicDamage(sim, aoeTarget, baseDamage, dot.Spell.OutcomeRangedHitAndCritNoBlock)
+						dot.Spell.CalcAndDealPeriodicDamage(sim, aoeTarget, baseDamage, dot.Spell.OutcomeMeleeSpecialCritOnly)
 					} else {
-						dot.Spell.CalcAndDealPeriodicDamage(sim, aoeTarget, baseDamage, dot.Spell.OutcomeRangedHit)
+						dot.Spell.CalcAndDealPeriodicDamage(sim, aoeTarget, baseDamage, dot.Spell.OutcomeAlwaysHit)
 					}
 				}
 				dot.Spell.DamageMultiplierAdditive -= bonusPeriodicDamageMultiplier
@@ -131,7 +133,8 @@ func (hunter *Hunter) registerExplosiveTrapSpell(timer *core.Timer) {
 				for _, aoeTarget := range sim.Encounter.TargetUnits {
 					baseDamage := sim.Roll(523, 671) + 0.1*spell.RangedAttackPower(aoeTarget)
 					baseDamage *= sim.Encounter.AOECapMultiplier()
-					spell.CalcAndDealDamage(sim, aoeTarget, baseDamage, spell.OutcomeRangedHitAndCritNoBlock)
+					// Initial hit is also 49065 ("Cannot miss"): crit roll only, no miss/block.
+					spell.CalcAndDealDamage(sim, aoeTarget, baseDamage, spell.OutcomeMeleeSpecialCritOnly)
 				}
 
 				mainAoe := spell.AOEDot()
