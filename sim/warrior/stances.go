@@ -23,8 +23,18 @@ func (warrior *Warrior) StanceMatches(other Stance) bool {
 	return (warrior.Stance & other) != 0
 }
 
+// Max rage kept through a stance change (base 10, +5 per Tactical Mastery point).
+func (warrior *Warrior) maxRetainedRage() float64 {
+	return 10.0 + 5*float64(warrior.Talents.TacticalMastery)
+}
+
+// Rage the warrior would have right after changing stance.
+func (warrior *Warrior) rageAfterStanceSwap() float64 {
+	return min(warrior.CurrentRage(), warrior.maxRetainedRage())
+}
+
 func (warrior *Warrior) makeStanceSpell(stance Stance, aura *core.Aura, stanceCD *core.Timer) *core.Spell {
-	maxRetainedRage := 10.0 + 5*float64(warrior.Talents.TacticalMastery)
+	maxRetainedRage := warrior.maxRetainedRage()
 	actionID := aura.ActionID
 	rageMetrics := warrior.NewRageMetrics(actionID)
 

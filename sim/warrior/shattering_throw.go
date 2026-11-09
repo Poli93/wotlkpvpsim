@@ -12,7 +12,8 @@ func (warrior *Warrior) RegisterShatteringThrowCD() {
 	//hasGlyph := warrior.HasMinorGlyph(proto.WarriorMinorGlyph_GlyphOfShatteringThrow)
 	shattDebuffs := warrior.NewEnemyAuraArray(core.ShatteringThrowAura)
 
-	ShatteringThrowSpell := warrior.RegisterSpell(core.SpellConfig{
+	var ShatteringThrowSpell *core.Spell
+	ShatteringThrowSpell = warrior.RegisterSpell(core.SpellConfig{
 		ActionID:    core.ActionID{SpellID: 64382},
 		SpellSchool: core.SpellSchoolPhysical,
 		ProcMask:    core.ProcMaskMeleeMHSpecial,
@@ -32,11 +33,9 @@ func (warrior *Warrior) RegisterShatteringThrowCD() {
 				Duration: time.Minute * 5,
 			},
 			ModifyCast: func(sim *core.Simulation, spell *core.Spell, cast *core.Cast) {
-				if warrior.AutoAttacks.MH().SwingSpeed == warrior.AutoAttacks.OH().SwingSpeed {
-					warrior.AutoAttacks.StopMeleeUntil(sim, sim.CurrentTime+cast.CastTime, true)
-				} else {
-					warrior.AutoAttacks.StopMeleeUntil(sim, sim.CurrentTime+cast.CastTime, false)
-				}
+				// Both hands restart at cast end, so same-speed weapons come out synced. Desyncing them
+				// again is the APL's Desync Weapons action (the /startattack macro).
+				warrior.AutoAttacks.StopMeleeUntil(sim, sim.CurrentTime+cast.CastTime, false)
 				// if !hasGlyph && !warrior.StanceMatches(BattleStance) && warrior.BattleStance.IsReady(sim) {
 				if !warrior.StanceMatches(BattleStance) && warrior.BattleStance.IsReady(sim) {
 
@@ -47,7 +46,14 @@ func (warrior *Warrior) RegisterShatteringThrowCD() {
 		},
 		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
 			//return warrior.StanceMatches(BattleStance) || warrior.BattleStance.IsReady(sim) || hasGlyph
-			return warrior.StanceMatches(BattleStance) || warrior.BattleStance.IsReady(sim)
+			if warrior.StanceMatches(BattleStance) {
+				return true
+			}
+			// ModifyCast swaps to Battle Stance before the rage cost is checked, and the swap caps rage at
+			// what Tactical Mastery retains. If the throw is unaffordable after the swap, don't start it:
+			// otherwise the cast fails in Battle Stance and the APL stance-dances, dumping rage every retry.
+			return warrior.BattleStance.IsReady(sim) &&
+				warrior.rageAfterStanceSwap() >= ShatteringThrowSpell.ApplyCostModifiers(ShatteringThrowSpell.DefaultCast.Cost)
 		},
 
 		DamageMultiplier: 1,
