@@ -337,7 +337,10 @@ func (druid *Druid) registerBearFormSpell() {
 			druid.form = Humanoid
 			druid.AutoAttacks.SetMH(druid.WeaponFromMainHand(druid.MeleeCritMultiplier(Humanoid)))
 
-			druid.PseudoStats.ThreatMultiplier /= 2.1021
+			//druid.PseudoStats.ThreatMultiplier /= 2.1021
+			// changed to 2.0735 to fit 3.3.5a
+			// https://web.archive.org/web/20130902020437/http://www.tankspot.com/showthread.php?47813-WOTLK-Bear-Threat-Values
+			druid.PseudoStats.ThreatMultiplier /= 2.0735
 			druid.PseudoStats.SchoolDamageDealtMultiplier[stats.SchoolIndexPhysical] /= 1.0 + 0.02*float64(druid.Talents.MasterShapeshifter)
 			druid.PseudoStats.DamageTakenMultiplier /= potpdtm
 			druid.PseudoStats.SpiritRegenMultiplier /= AnimalSpiritRegenSuppression
