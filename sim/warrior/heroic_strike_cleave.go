@@ -109,8 +109,8 @@ func (warrior *Warrior) makeQueueSpellsAndAura(srcSpell *core.Spell) *core.Spell
 			}
 			// Heroic Strike / Cleave queue lets off-hand white swings use the
 			// special-attack miss chance (8%) instead of the dual-wield white
-			// miss (27%). The DisableHSOffhandMissBug input turns this off.
-			warrior.PseudoStats.DisableDWMissPenalty = !warrior.DisableHSOffhandMissBug
+			// miss (27%), as on Warmane.
+			warrior.PseudoStats.DisableDWMissPenalty = true
 			warrior.curQueueAura = aura
 			warrior.curQueuedAutoSpell = srcSpell
 		},

@@ -152,7 +152,6 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecWarrior, {
 			WarriorInputs.EnrageUptime,
 			WarriorInputs.StanceSnapshot,
 			WarriorInputs.DisableExpertiseGemming,
-			WarriorInputs.DisableHSOffhandSpecialMiss,
 			WarriorInputs.EnableDeepWoundsMunchVomit,
 			...makeDeepWoundsMechanismInputs<Spec.SpecWarrior>(),
 			OtherInputs.TankAssignment,

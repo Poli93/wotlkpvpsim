@@ -12,9 +12,6 @@ var TalentTreeSizes = [3]int{31, 27, 27}
 
 type WarriorInputs struct {
 	StanceSnapshot bool
-	// When true, disables the Heroic Strike / Cleave off-hand "special miss"
-	// mechanic. See heroic_strike_cleave.go for details.
-	DisableHSOffhandMissBug bool
 	// Average uptime (0-1) of the Enrage talent buff, supplied manually since
 	// the warrior taking damage isn't modeled.
 	EnrageUptime float64

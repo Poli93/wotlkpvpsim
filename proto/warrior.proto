@@ -176,10 +176,8 @@ message Warrior {
 		// Enrage procs from being struck by a crit, which isn't modeled, so the
 		// uptime is supplied manually (mirrors Balance Druid's Owlkin Frenzy).
 		float enrage_uptime = 8;
-		// When true, disables the Heroic Strike / Cleave off-hand "special miss"
-		// mechanic (queuing HS/Cleave normally lets off-hand white swings use the
-		// 8% special miss instead of the 27% dual-wield white miss). Defaults to
-		// false, i.e. the mechanic is active to match live behavior.
+		// Removed: the Heroic Strike / Cleave off-hand miss bug is always on (Warmane behavior). Kept only so
+		// saved settings that still carry it keep loading; ignored.
 		bool disable_hs_offhand_special_miss = 5;
 		// Superseded by disable_deep_wounds_munch_vomit (the model is now on by default). Kept only so saved
 		// settings that still carry it keep loading; ignored.

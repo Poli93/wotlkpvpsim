@@ -42,13 +42,6 @@ export const DisableExpertiseGemming = InputHelpers.makeSpecOptionsBooleanInput<
 	labelTooltip: 'Disables auto gemming for expertise',
 });
 
-export const DisableHSOffhandSpecialMiss = InputHelpers.makeSpecOptionsBooleanInput<Spec.SpecWarrior>({
-	fieldName: 'disableHsOffhandSpecialMiss',
-	label: 'Disable OH Desyncing',
-	labelTooltip:
-		'Disables Desyncing for the Heroic Strike / Cleave bug where queuing the ability lets off-hand white swings use the 8% special miss chance instead of the 27% dual-wield white miss chance. Leave unchecked to match live/Warmane behavior.',
-});
-
 export const EnableDeepWoundsMunchVomit = InputHelpers.makeSpecOptionsBooleanInput<Spec.SpecWarrior>({
 	fieldName: 'disableDeepWoundsMunchVomit',
 	label: 'Enable DW Munch/Vomit',
