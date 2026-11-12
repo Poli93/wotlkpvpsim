@@ -301,19 +301,20 @@ func (wa *WeaponAttack) trySwing(sim *Simulation) time.Duration {
 func (wa *WeaponAttack) swing(sim *Simulation) time.Duration {
 	attackSpell := wa.spell
 
-	if wa.replaceSwing != nil {
-		// Need to check APL here to allow last-moment HS queue casts.
-		wa.unit.Rotation.DoNextAction(sim)
-	}
-
 	aa := &wa.unit.AutoAttacks
 	if aa.beforeMeleeSwing != nil && wa != &aa.ranged {
-		// Restart Attack presses timed against this swing. They run after the HS queue check above,
-		// so a press right before a main-hand swing drops its Heroic Strike like it does in game.
+		// Desync Macro presses timed against this swing. They run before the HS queue check below: a press
+		// cancels a queued Heroic Strike / Cleave (OnMeleeAttackStop), and that check lets the rotation's
+		// Heroic Strike / Cleave lines queue it again for this swing if their conditions allow.
 		aa.beforeMeleeSwing(sim)
 		if wa == &aa.oh && sim.CurrentTime < wa.swingAt {
 			return wa.swingAt // the press pushed this off-hand swing back
 		}
+	}
+
+	if wa.replaceSwing != nil {
+		// Need to check APL here to allow last-moment HS queue casts.
+		wa.unit.Rotation.DoNextAction(sim)
 	}
 
 	// Need to check this again in case the DoNextAction call swapped items.
@@ -388,20 +389,21 @@ type AutoAttacks struct {
 	// on-next-swing ability can be dropped the way the server drops it.
 	onMeleeAttackStop func(sim *Simulation)
 
-	// Runs right before every melee swing: the rotation's Restart Attack lines, so a press can be
+	// Runs right before every melee swing: the rotation's Desync Macro lines, so a press can be
 	// timed against the swing that is about to land. Nil when the rotation has none.
 	beforeMeleeSwing func(sim *Simulation)
 }
 
 // Options for initializing auto attacks.
 type AutoAttackOptions struct {
-	MainHand          Weapon
-	OffHand           Weapon
-	Ranged            Weapon
-	AutoSwingMelee    bool // If true, core engine will handle calling SwingMelee() for you.
-	AutoSwingRanged   bool // If true, core engine will handle calling SwingRanged() for you.
-	ReplaceMHSwing    ReplaceMHSwing
-	OnMeleeAttackStop func(sim *Simulation) // e.g. cancels a queued Heroic Strike.
+	MainHand        Weapon
+	OffHand         Weapon
+	Ranged          Weapon
+	AutoSwingMelee  bool // If true, core engine will handle calling SwingMelee() for you.
+	AutoSwingRanged bool // If true, core engine will handle calling SwingRanged() for you.
+	ReplaceMHSwing  ReplaceMHSwing
+	// Called on every Desync Macro press (RestartMeleeAttack), e.g. to cancel a queued Heroic Strike.
+	OnMeleeAttackStop func(sim *Simulation)
 }
 
 func (unit *Unit) EnableAutoAttacks(agent Agent, options AutoAttackOptions) {
@@ -770,7 +772,8 @@ func (aa *AutoAttacks) StopMainhandUntil(sim *Simulation, readyAt time.Duration)
 // RestartMeleeAttack stops and restarts the melee attack, like the /tar player, /targetlasttarget,
 // /startattack macro. Measured on Warmane with packet captures: the main hand is untouched, the off
 // hand's next swing moves to half an off-hand swing from now unless it is already due later, and a
-// queued on-next-swing ability (Heroic Strike, Cleave) is cancelled.
+// queued Heroic Strike / Cleave is cancelled (OnMeleeAttackStop). The rotation decides whether to queue it
+// again: presses made right before a swing are followed by the usual pre-swing Heroic Strike check.
 func (aa *AutoAttacks) RestartMeleeAttack(sim *Simulation) {
 	if !aa.AutoSwingMelee {
 		return

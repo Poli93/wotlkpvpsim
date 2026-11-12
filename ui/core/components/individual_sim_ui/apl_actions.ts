@@ -650,7 +650,7 @@ const actionKindFactories: {[f in NonNullable<APLActionKind>]: ActionKindConfig<
 	['restartAttack']: inputBuilder({
 		label: 'Desync Macro',
 		submenu: ['Misc'],
-		shortDescription: 'One press of the desync macro (<b>/tar player, /targetlasttarget, /startattack</b>): the off hand\'s next swing moves to half a swing from now (unless it is already due later), the main hand is untouched, and a queued Heroic Strike or Cleave is cancelled.',
+		shortDescription: 'One press of the desync macro (<b>/tar player, /targetlasttarget, /startattack</b>): the off hand\'s next swing moves to half a swing from now (unless it is already due later), the main hand is untouched, and a queued Heroic Strike or Cleave is cancelled. Your Heroic Strike / Cleave lines are checked right after the press, so they can queue it again for that swing if their conditions allow.',
 		fullDescription: `
 		<p>Measured on Warmane. A press only delays the off hand, never brings it forward, so it does nothing in the first half of the off hand's swing.</p>
 		<p>To desync same-speed weapons, press when both hands are about to land together: the main hand swings on time and the off hand half a swing later. Keeping the condition true over several moments holds the off hand back, like spamming the macro.</p>
