@@ -105,6 +105,7 @@
         {"action":{"castSpell":{"spellId":{"otherId":"OtherActionPotion"}}},"doAtValue":{"const":{"val":"-0.5s"}}}
       ],
       "priorityList": [
+        {"notes":"Desync same-speed weapons: when a swing is about to land and both hands land within 0.3s of each other, press the /startattack macro so the off hand lands half a swing later.","action":{"condition":{"and":{"vals":[{"cmp":{"op":"OpEq","lhs":{"autoSwingSpeed":{"autoType":"AutoTypeMainHand"}},"rhs":{"autoSwingSpeed":{"autoType":"AutoTypeOffHand"}}}},{"cmp":{"op":"OpLe","lhs":{"autoTimeToNext":{}},"rhs":{"const":{"val":"100ms"}}}},{"cmp":{"op":"OpLe","lhs":{"autoTimeToNext":{"autoType":"AutoTypeMainHand"}},"rhs":{"const":{"val":"300ms"}}}},{"cmp":{"op":"OpLe","lhs":{"autoTimeToNext":{"autoType":"AutoTypeOffHand"}},"rhs":{"const":{"val":"300ms"}}}}]}},"restartAttack":{}}},
         {"action":{"autocastOtherCooldowns":{}}},
         {"action":{"condition":{"and":{"vals":[{"auraIsActive":{"auraId":{"spellId":2458}}},{"cmp":{"op":"OpLe","lhs":{"currentRage":{}},"rhs":{"const":{"val":"20"}}}}]}},"castSpell":{"spellId":{"spellId":2687}}}},
         {"hide":true,"action":{"condition":{"auraShouldRefresh":{"auraId":{"spellId":47467},"maxOverlap":{"const":{"val":"3s"}}}},"castSpell":{"spellId":{"spellId":47467}}}},

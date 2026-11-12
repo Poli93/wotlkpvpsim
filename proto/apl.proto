@@ -93,10 +93,11 @@ message APLAction {
         APLActionMoveDuration move_duration = 28;
 
         APLActionMetaGemSwap meta_gem_swap = 29;
+        APLActionRestartAttack restart_attack = 30;
     }
 }
 
-// NextIndex: 69
+// NextIndex: 70
 message APLValue {
     oneof value {
         // Operators
@@ -148,6 +149,7 @@ message APLValue {
 
         // Autoattack values
         APLValueAutoTimeToNext auto_time_to_next = 40;
+        APLValueAutoSwingSpeed auto_swing_speed = 69;
 
         // Spell values
         APLValueSpellCanCast spell_can_cast = 19;
@@ -274,6 +276,10 @@ message APLActionCancelAura {
 }
 
 message APLActionResetSwing {
+}
+
+// One press of the /tar player, /targetlasttarget, /startattack macro (stop and restart the melee attack).
+message APLActionRestartAttack {
 }
 
 message APLActionActivateAura {
@@ -504,8 +510,15 @@ message APLValueAutoTimeToNext {
     enum AutoType {
         AutoTypeMelee = 0; // Next main-hand / off-hand swing (default, previous behavior).
         AutoTypeRanged = 1; // Next ranged auto (Auto Shot / wand).
+        AutoTypeMainHand = 2; // Next main-hand swing only.
+        AutoTypeOffHand = 3; // Next off-hand swing only.
     }
     AutoType auto_type = 1;
+}
+
+// Current (hasted) time between two auto attacks of the chosen weapon. Melee means the main hand.
+message APLValueAutoSwingSpeed {
+    APLValueAutoTimeToNext.AutoType auto_type = 1;
 }
 
 message APLValueSpellCanCast {

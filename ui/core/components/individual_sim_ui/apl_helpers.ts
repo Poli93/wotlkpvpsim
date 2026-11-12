@@ -668,18 +668,23 @@ export function runeSlotFieldConfig(field: string): APLPickerBuilderFieldConfig<
 	};
 }
 
-export function autoTypeFieldConfig(field: string): APLPickerBuilderFieldConfig<any, any> {
+// includeMelee: whether to offer "Melee" (whichever hand swings next). Swing Speed leaves it out, since there
+// it would just be a copy of Main Hand.
+export function autoTypeFieldConfig(field: string, includeMelee = true): APLPickerBuilderFieldConfig<any, any> {
+	const defaultType = includeMelee ? APLValueAutoTimeToNext_AutoType.AutoTypeMelee : APLValueAutoTimeToNext_AutoType.AutoTypeMainHand;
 	return {
 		field: field,
 		label: 'Type',
-		newValue: () => APLValueAutoTimeToNext_AutoType.AutoTypeMelee,
+		newValue: () => defaultType,
 		factory: (parent, player, config) =>
 			new TextDropdownPicker(parent, player, {
 				...config,
-				defaultLabel: 'Melee',
+				defaultLabel: includeMelee ? 'Melee' : 'Main Hand',
 				equals: (a, b) => a == b,
 				values: [
-					{ value: APLValueAutoTimeToNext_AutoType.AutoTypeMelee, label: 'Melee' },
+					...(includeMelee ? [{ value: APLValueAutoTimeToNext_AutoType.AutoTypeMelee, label: 'Melee' }] : []),
+					{ value: APLValueAutoTimeToNext_AutoType.AutoTypeMainHand, label: 'Main Hand' },
+					{ value: APLValueAutoTimeToNext_AutoType.AutoTypeOffHand, label: 'Off Hand' },
 					{ value: APLValueAutoTimeToNext_AutoType.AutoTypeRanged, label: 'Ranged' },
 				],
 			}),

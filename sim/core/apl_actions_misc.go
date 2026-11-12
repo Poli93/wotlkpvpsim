@@ -78,6 +78,37 @@ func (action *APLActionResetSwing) String() string {
 	return "Reset Swing()"
 }
 
+type APLActionRestartAttack struct {
+	defaultAPLActionImpl
+	unit           *Unit
+	lastExecutedAt time.Duration
+}
+
+func (rot *APLRotation) newActionRestartAttack(config *proto.APLActionRestartAttack) APLActionImpl {
+	return &APLActionRestartAttack{
+		unit:           rot.unit,
+		lastExecutedAt: -1,
+	}
+}
+
+func (action *APLActionRestartAttack) Reset(sim *Simulation) {
+	action.lastExecutedAt = -1
+}
+
+// At most one press per moment: a press that changes nothing would otherwise stay ready forever.
+func (action *APLActionRestartAttack) IsReady(sim *Simulation) bool {
+	return action.unit.AutoAttacks.IsEnabled() && action.lastExecutedAt != sim.CurrentTime
+}
+
+func (action *APLActionRestartAttack) Execute(sim *Simulation) {
+	action.lastExecutedAt = sim.CurrentTime
+	action.unit.PressRestartAttack(sim)
+}
+
+func (action *APLActionRestartAttack) String() string {
+	return "Desync Macro()"
+}
+
 func (rot *APLRotation) newActionCancelAura(config *proto.APLActionCancelAura) APLActionImpl {
 	aura := rot.GetAPLAura(rot.GetSourceUnit(&proto.UnitReference{Type: proto.UnitReference_Self}), config.AuraId)
 	if aura.Get() == nil {

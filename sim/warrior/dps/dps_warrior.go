@@ -56,10 +56,11 @@ func NewDpsWarrior(character *core.Character, options *proto.Player) *DpsWarrior
 
 	war.EnableRageBar(rbo)
 	war.EnableAutoAttacks(war, core.AutoAttackOptions{
-		MainHand:       war.WeaponFromMainHand(war.DefaultMeleeCritMultiplier()),
-		OffHand:        war.WeaponFromOffHand(war.DefaultMeleeCritMultiplier()),
-		AutoSwingMelee: true,
-		ReplaceMHSwing: war.TryHSOrCleave,
+		MainHand:          war.WeaponFromMainHand(war.DefaultMeleeCritMultiplier()),
+		OffHand:           war.WeaponFromOffHand(war.DefaultMeleeCritMultiplier()),
+		AutoSwingMelee:    true,
+		ReplaceMHSwing:    war.TryHSOrCleave,
+		OnMeleeAttackStop: war.CancelHSOrCleaveQueue,
 	})
 
 	return war

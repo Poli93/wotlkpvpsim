@@ -185,6 +185,8 @@ func (rot *APLRotation) newAPLActionImpl(config *proto.APLAction) APLActionImpl 
 		return rot.newActionRelicSwap(config.GetRelicSwap())
 	case *proto.APLAction_MetaGemSwap:
 		return rot.newActionMetaGemSwap(config.GetMetaGemSwap())
+	case *proto.APLAction_RestartAttack:
+		return rot.newActionRestartAttack(config.GetRestartAttack())
 
 	// Movement
 	case *proto.APLAction_Move:

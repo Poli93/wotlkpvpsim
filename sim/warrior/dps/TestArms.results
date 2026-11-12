@@ -146,15 +146,15 @@ dps_results: {
 dps_results: {
  key: "TestArms-AllItems-Bryntroll,theBoneArbiter-50415"
  value: {
-  dps: 8726.7305
-  tps: 7105.37136
+  dps: 8621.10968
+  tps: 7032.45877
  }
 }
 dps_results: {
  key: "TestArms-AllItems-Bryntroll,theBoneArbiter-50709"
  value: {
-  dps: 8923.18865
-  tps: 7273.66449
+  dps: 8748.69494
+  tps: 7136.27126
  }
 }
 dps_results: {

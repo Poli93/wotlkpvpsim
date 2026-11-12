@@ -9,8 +9,8 @@ import (
 )
 
 // DisableMeleeDesyncForTesting, when true, skips the off-hand desync that
-// StopMeleeUntil normally applies after an unglyphed Shattering Throw / Heroic
-// Throw with equal MH/OH swing speeds. Investigation/QA knob only.
+// StopMeleeUntil applies when called with desyncOH (only the shaman Fire Elemental's
+// Fire Nova now). Investigation/QA knob only.
 var DisableMeleeDesyncForTesting = false
 
 // ReplaceMHSwing is called right before a main hand auto attack fires.
@@ -304,12 +304,22 @@ func (wa *WeaponAttack) swing(sim *Simulation) time.Duration {
 	if wa.replaceSwing != nil {
 		// Need to check APL here to allow last-moment HS queue casts.
 		wa.unit.Rotation.DoNextAction(sim)
+	}
 
-		// Need to check this again in case the DoNextAction call swapped items.
-		if wa.replaceSwing != nil {
-			// Allow MH swing to be overridden for abilities like Heroic Strike.
-			attackSpell = wa.replaceSwing(sim, attackSpell)
+	aa := &wa.unit.AutoAttacks
+	if aa.beforeMeleeSwing != nil && wa != &aa.ranged {
+		// Restart Attack presses timed against this swing. They run after the HS queue check above,
+		// so a press right before a main-hand swing drops its Heroic Strike like it does in game.
+		aa.beforeMeleeSwing(sim)
+		if wa == &aa.oh && sim.CurrentTime < wa.swingAt {
+			return wa.swingAt // the press pushed this off-hand swing back
 		}
+	}
+
+	// Need to check this again in case the DoNextAction call swapped items.
+	if wa.replaceSwing != nil {
+		// Allow MH swing to be overridden for abilities like Heroic Strike.
+		attackSpell = wa.replaceSwing(sim, attackSpell)
 	}
 
 	// Update swing timer BEFORE the cast, so that APL checks for TimeToNextAuto behave correctly
@@ -373,16 +383,25 @@ type AutoAttacks struct {
 	ranged WeaponAttack
 
 	enabled bool
+
+	// Called when the melee attack is stopped and restarted (RestartMeleeAttack), so a queued
+	// on-next-swing ability can be dropped the way the server drops it.
+	onMeleeAttackStop func(sim *Simulation)
+
+	// Runs right before every melee swing: the rotation's Restart Attack lines, so a press can be
+	// timed against the swing that is about to land. Nil when the rotation has none.
+	beforeMeleeSwing func(sim *Simulation)
 }
 
 // Options for initializing auto attacks.
 type AutoAttackOptions struct {
-	MainHand        Weapon
-	OffHand         Weapon
-	Ranged          Weapon
-	AutoSwingMelee  bool // If true, core engine will handle calling SwingMelee() for you.
-	AutoSwingRanged bool // If true, core engine will handle calling SwingRanged() for you.
-	ReplaceMHSwing  ReplaceMHSwing
+	MainHand          Weapon
+	OffHand           Weapon
+	Ranged            Weapon
+	AutoSwingMelee    bool // If true, core engine will handle calling SwingMelee() for you.
+	AutoSwingRanged   bool // If true, core engine will handle calling SwingRanged() for you.
+	ReplaceMHSwing    ReplaceMHSwing
+	OnMeleeAttackStop func(sim *Simulation) // e.g. cancels a queued Heroic Strike.
 }
 
 func (unit *Unit) EnableAutoAttacks(agent Agent, options AutoAttackOptions) {
@@ -404,6 +423,8 @@ func (unit *Unit) EnableAutoAttacks(agent Agent, options AutoAttackOptions) {
 		AutoSwingRanged: options.AutoSwingRanged,
 
 		IsDualWielding: options.OffHand.SwingSpeed != 0,
+
+		onMeleeAttackStop: options.OnMeleeAttackStop,
 
 		mh: WeaponAttack{
 			agent:        agent,
@@ -641,6 +662,11 @@ func (aa *AutoAttacks) OffhandSwingSpeed() time.Duration {
 	return aa.oh.curSwingDuration
 }
 
+// The amount of time between two ranged auto attacks.
+func (aa *AutoAttacks) RangedSwingDuration() time.Duration {
+	return aa.ranged.curSwingDuration
+}
+
 // Optionally replaces the given swing spell with an Agent-specified MH Swing replacer.
 // This is for effects like Heroic Strike or Raptor Strike.
 func (aa *AutoAttacks) MaybeReplaceMHSwing(sim *Simulation, mhSwingSpell *Spell) *Spell {
@@ -724,11 +750,76 @@ func (aa *AutoAttacks) StopMeleeUntil(sim *Simulation, readyAt time.Duration, de
 	if aa.IsDualWielding {
 		aa.oh.swingAt = readyAt + aa.oh.curSwingDuration
 		if desyncOH && !DisableMeleeDesyncForTesting {
-			// Used by warrior to desync offhand after unglyphed Shattering Throw.
 			aa.oh.swingAt += aa.oh.curSwingDuration / 2
 		}
 		sim.rescheduleWeaponAttack(aa.oh.swingAt)
 	}
+}
+
+// StopMainhandUntil restarts only the main-hand swing: the next one comes a full swing after readyAt,
+// and the off hand keeps its timer. Heroic Throw does this on Warmane (combat logs, 6 of 6 casts).
+func (aa *AutoAttacks) StopMainhandUntil(sim *Simulation, readyAt time.Duration) {
+	if !aa.AutoSwingMelee {
+		return
+	}
+
+	aa.mh.swingAt = readyAt + aa.mh.curSwingDuration
+	sim.rescheduleWeaponAttack(aa.mh.swingAt)
+}
+
+// RestartMeleeAttack stops and restarts the melee attack, like the /tar player, /targetlasttarget,
+// /startattack macro. Measured on Warmane with packet captures: the main hand is untouched, the off
+// hand's next swing moves to half an off-hand swing from now unless it is already due later, and a
+// queued on-next-swing ability (Heroic Strike, Cleave) is cancelled.
+func (aa *AutoAttacks) RestartMeleeAttack(sim *Simulation) {
+	if !aa.AutoSwingMelee {
+		return
+	}
+
+	if aa.onMeleeAttackStop != nil {
+		aa.onMeleeAttackStop(sim)
+	}
+
+	if aa.IsDualWielding {
+		aa.oh.swingAt = max(aa.oh.swingAt, sim.CurrentTime+aa.oh.curSwingDuration/2)
+		sim.rescheduleWeaponAttack(aa.oh.swingAt)
+	}
+}
+
+func (unit *Unit) initRestartAttack() {
+	// A macro press is not a real cast: it must not fire "on cast" procs.
+	flags := SpellFlagMeleeMetrics | SpellFlagNoOnCastComplete
+	if unit.Type == EnemyUnit {
+		// A target with no opponents (sparse raid) has no attack tables for its spell metrics to index into.
+		flags |= SpellFlagNoMetrics
+	}
+
+	unit.restartAttackSpell = unit.GetOrRegisterSpell(SpellConfig{
+		ActionID: ActionID{OtherID: proto.OtherAction_OtherActionRestartAttack},
+		Flags:    flags,
+
+		ApplyEffects: func(sim *Simulation, _ *Unit, _ *Spell) {
+			unit.AutoAttacks.RestartMeleeAttack(sim)
+		},
+	})
+}
+
+// PressRestartAttack presses the /startattack macro once (see RestartMeleeAttack), logged as a cast so it shows
+// in the timeline. It skips the cast checks: the macro works mid-cast and off the GCD.
+func (unit *Unit) PressRestartAttack(sim *Simulation) {
+	spell := unit.restartAttackSpell
+	if sim.Log != nil {
+		// The timeline only picks up casts logged with an Effective Time (SkipCastAndApplyEffects leaves it out).
+		unit.Log(sim, "Casting %s (Cost = %0.03f, Cast Time = %s, Effective Time = %s)", spell.ActionID, 0.0, time.Duration(0), time.Duration(0))
+		unit.Log(sim, "Completed cast %s", spell.ActionID)
+	}
+	spell.applyEffects(sim, unit.CurrentTarget)
+}
+
+// SetBeforeMeleeSwing registers a check that runs right before every melee swing (the rotation's
+// Restart Attack lines).
+func (aa *AutoAttacks) SetBeforeMeleeSwing(beforeMeleeSwing func(sim *Simulation)) {
+	aa.beforeMeleeSwing = beforeMeleeSwing
 }
 
 // Delays all swing timers for the specified amount. Only used by Slam.
@@ -764,6 +855,11 @@ func (aa *AutoAttacks) ResetRangedSwing(sim *Simulation) {
 
 	aa.ranged.swingAt = sim.CurrentTime + aa.ranged.curSwingDuration
 	sim.rescheduleWeaponAttack(aa.ranged.swingAt)
+}
+
+// Returns the time at which the next main-hand attack is due.
+func (aa *AutoAttacks) MainhandSwingAt() time.Duration {
+	return aa.mh.swingAt
 }
 
 // Returns the time at which the next attack will occur.

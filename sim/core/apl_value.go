@@ -153,6 +153,8 @@ func (rot *APLRotation) newAPLValue(config *proto.APLValue) APLValue {
 	// Auto attacks
 	case *proto.APLValue_AutoTimeToNext:
 		return rot.newValueAutoTimeToNext(config.GetAutoTimeToNext())
+	case *proto.APLValue_AutoSwingSpeed:
+		return rot.newValueAutoSwingSpeed(config.GetAutoSwingSpeed())
 
 	// Spells
 	case *proto.APLValue_SpellCanCast:

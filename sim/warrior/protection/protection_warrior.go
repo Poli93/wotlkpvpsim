@@ -53,10 +53,11 @@ func NewProtectionWarrior(character *core.Character, options *proto.Player) *Pro
 
 	war.EnableRageBar(rbo)
 	war.EnableAutoAttacks(war, core.AutoAttackOptions{
-		MainHand:       war.WeaponFromMainHand(war.DefaultMeleeCritMultiplier()),
-		OffHand:        war.WeaponFromOffHand(war.DefaultMeleeCritMultiplier()),
-		AutoSwingMelee: true,
-		ReplaceMHSwing: war.TryHSOrCleave,
+		MainHand:          war.WeaponFromMainHand(war.DefaultMeleeCritMultiplier()),
+		OffHand:           war.WeaponFromOffHand(war.DefaultMeleeCritMultiplier()),
+		AutoSwingMelee:    true,
+		ReplaceMHSwing:    war.TryHSOrCleave,
+		OnMeleeAttackStop: war.CancelHSOrCleaveQueue,
 	})
 
 	healingModel := options.HealingModel

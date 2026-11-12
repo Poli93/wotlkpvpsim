@@ -113,6 +113,10 @@ export class ActionId {
 				baseName = 'Moving';
 				iconUrl = 'https://wow.zamimg.com/images/wow/icons/medium/inv_boots_cloth_03.jpg';
 				break;
+			case OtherAction.OtherActionRestartAttack:
+				baseName = 'Desync Macro';
+				iconUrl = 'https://wow.zamimg.com/images/wow/icons/medium/ability_dualwield.jpg';
+				break;
 		}
 		this.baseName = baseName;
 		this.name = name || baseName;

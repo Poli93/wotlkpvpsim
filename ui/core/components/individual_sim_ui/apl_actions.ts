@@ -24,6 +24,7 @@ import {
 	APLActionActivateAura,
 	APLActionCancelAura,
 	APLActionResetSwing,
+	APLActionRestartAttack,
 	APLActionStopAttack,
 	APLActionStopAttackUntil,
 	APLActionTriggerICD,
@@ -644,6 +645,20 @@ const actionKindFactories: {[f in NonNullable<APLActionKind>]: ActionKindConfig<
 		submenu: ['Misc'],
 		shortDescription: 'Resets the swing timer, equivalent to spells resetting the swing timer or other weaving effects that reset swing.',
 		newValue: () => APLActionResetSwing.create(),
+		fields: [],
+	}),
+	['restartAttack']: inputBuilder({
+		label: 'Desync Macro',
+		submenu: ['Misc'],
+		shortDescription: 'One press of the desync macro (<b>/tar player, /targetlasttarget, /startattack</b>): the off hand\'s next swing moves to half a swing from now (unless it is already due later), the main hand is untouched, and a queued Heroic Strike or Cleave is cancelled.',
+		fullDescription: `
+		<p>Measured on Warmane. A press only delays the off hand, never brings it forward, so it does nothing in the first half of the off hand's swing.</p>
+		<p>To desync same-speed weapons, press when both hands are about to land together: the main hand swings on time and the off hand half a swing later. Keeping the condition true over several moments holds the off hand back, like spamming the macro.</p>
+		<p>Each press shows as <b>Desync Macro</b> in the timeline.</p>
+		<p>Desync Macro lines are also checked right before every melee swing (nothing else in the rotation is), so a condition like <b>Time To Next Auto (Melee) &lt;= 100ms</b> catches the swing that is about to land. 100ms is a realistic press with a swing timer; pressing a bit early only shortens the gap between the hands by that much.</p>
+		`,
+		includeIf: (player: Player<any>, isPrepull: boolean) => !isPrepull,
+		newValue: () => APLActionRestartAttack.create(),
 		fields: [],
 	}),
 	['stopAttack']: inputBuilder({

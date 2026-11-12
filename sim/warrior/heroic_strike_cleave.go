@@ -141,6 +141,14 @@ func (warrior *Warrior) makeQueueSpellsAndAura(srcSpell *core.Spell) *core.Spell
 	return queueSpell
 }
 
+// CancelHSOrCleaveQueue drops a queued Heroic Strike / Cleave. The server does this whenever the melee
+// attack stops, including the /startattack desync macro; the rage is only spent on the swing.
+func (warrior *Warrior) CancelHSOrCleaveQueue(sim *core.Simulation) {
+	if warrior.curQueueAura != nil {
+		warrior.curQueueAura.Deactivate(sim)
+	}
+}
+
 // Returns true if the regular melee swing should be used, false otherwise.
 func (warrior *Warrior) TryHSOrCleave(sim *core.Simulation, mhSwingSpell *core.Spell) *core.Spell {
 	if !warrior.curQueueAura.IsActive() {

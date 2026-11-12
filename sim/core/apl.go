@@ -145,6 +145,24 @@ func (unit *Unit) newAPLRotation(config *proto.APLRotation) *APLRotation {
 		}
 	}
 
+	// Restart Attack lines are also checked right before every melee swing, so their conditions can
+	// time a press against the swing about to land. Only those lines run there.
+	var restartAttacks []*APLAction
+	for _, action := range rotation.priorityList {
+		if _, ok := action.impl.(*APLActionRestartAttack); ok {
+			restartAttacks = append(restartAttacks, action)
+		}
+	}
+	if len(restartAttacks) > 0 {
+		unit.AutoAttacks.SetBeforeMeleeSwing(func(sim *Simulation) {
+			for _, action := range restartAttacks {
+				if action.IsReady(sim) {
+					action.Execute(sim)
+				}
+			}
+		})
+	}
+
 	// Remove MCDs that are referenced by APL actions, so that the Autocast Other Cooldowns
 	// action does not include them.
 	agent := unit.Env.GetAgentFromUnit(unit)

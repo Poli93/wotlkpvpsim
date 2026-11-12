@@ -76,6 +76,9 @@ type Unit struct {
 	moveSpell         *Spell
 	movementAction    *MovementAction
 
+	// One press of the /startattack macro (Restart Attack APL action); a spell so presses show in the timeline.
+	restartAttackSpell *Spell
+
 	// How many casts on average a Valkyr will get off during its lifetime.
 	NibelungAverageCasts float64
 
@@ -435,6 +438,7 @@ func (unit *Unit) finalize() {
 	unit.applyParryHaste()
 	unit.updateCastSpeed()
 	unit.initMovement()
+	unit.initRestartAttack()
 
 	// Captured here (not in the constructor) so any distance set up by class code
 	// during construction is what each iteration starts from.

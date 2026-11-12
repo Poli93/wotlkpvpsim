@@ -43,6 +43,7 @@ import {
 	APLValueGCDIsReady,
 	APLValueGCDTimeToReady,
 	APLValueAutoTimeToNext,
+	APLValueAutoSwingSpeed,
 	APLValueSpellCanCast,
 	APLValueSpellIsReady,
 	APLValueSpellTimeToReady,
@@ -80,6 +81,7 @@ import {
 	APLValueCatNewSavageRoarDuration,
 	APLValueBossSpellTimeToReady,
 	APLValueBossSpellIsCasting,
+	APLValueAutoTimeToNext_AutoType,
 } from '../../proto/apl.js';
 
 import { EventID } from '../../typed_event.js';
@@ -772,9 +774,16 @@ const valueKindFactories: {[f in NonNullable<APLValueKind>]: ValueKindConfig<APL
 	'autoTimeToNext': inputBuilder({
 		label: 'Time To Next Auto',
 		submenu: ['Auto'],
-		shortDescription: 'Amount of time remaining before the next Main-hand or Off-hand melee attack (<b>Melee</b>) or ranged auto attack such as Auto Shot (<b>Ranged</b>), or <b>0</b> if it is already due. The timers keep running while the attack can\'t be made (out of range, or moving for Ranged).',
+		shortDescription: 'Amount of time remaining before the next Main-hand or Off-hand melee attack (<b>Melee</b>), the next swing of one hand only (<b>Main Hand</b> / <b>Off Hand</b>), or the next ranged auto attack such as Auto Shot (<b>Ranged</b>), or <b>0</b> if it is already due.',
 		newValue: APLValueAutoTimeToNext.create,
 		fields: [AplHelpers.autoTypeFieldConfig('autoType')],
+	}),
+	'autoSwingSpeed': inputBuilder({
+		label: 'Swing Speed',
+		submenu: ['Auto'],
+		shortDescription: 'Current attack speed of the chosen weapon',
+		newValue: () => APLValueAutoSwingSpeed.create({ autoType: APLValueAutoTimeToNext_AutoType.AutoTypeMainHand }),
+		fields: [AplHelpers.autoTypeFieldConfig('autoType', false)],
 	}),
 
 	// Spells

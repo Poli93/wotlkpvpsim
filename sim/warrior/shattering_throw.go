@@ -33,11 +33,9 @@ func (warrior *Warrior) RegisterShatteringThrowCD() {
 				Duration: time.Minute * 5,
 			},
 			ModifyCast: func(sim *core.Simulation, spell *core.Spell, cast *core.Cast) {
-				if warrior.AutoAttacks.MH().SwingSpeed == warrior.AutoAttacks.OH().SwingSpeed {
-					warrior.AutoAttacks.StopMeleeUntil(sim, sim.CurrentTime+cast.CastTime, true)
-				} else {
-					warrior.AutoAttacks.StopMeleeUntil(sim, sim.CurrentTime+cast.CastTime, false)
-				}
+				// Both hands restart at cast end, so same-speed weapons come out synced. Desyncing them
+				// again is the APL's Desync Weapons action (the /startattack macro).
+				warrior.AutoAttacks.StopMeleeUntil(sim, sim.CurrentTime+cast.CastTime, false)
 				// if !hasGlyph && !warrior.StanceMatches(BattleStance) && warrior.BattleStance.IsReady(sim) {
 				if !warrior.StanceMatches(BattleStance) && warrior.BattleStance.IsReady(sim) {
 

@@ -828,6 +828,7 @@ enum OtherAction {
 	OtherActionDeathRuneGain  = 16; // Indicates healing received from healing model.
 	OtherActionPotion = 17; // Used by APL to generically refer to either the prepull or combat potion.
 	OtherActionMove = 18; // Used by movement to be able to show it in the timeline.
+	OtherActionRestartAttack = 19; // A press of the /startattack macro (the "Desync Macro" APL action, proto restart_attack), shown in the timeline.
 }
 
 message ActionID {
