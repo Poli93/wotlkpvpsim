@@ -41,9 +41,8 @@ func (shaman *Shaman) registerFeralSpirit() {
 			// Add a dummy aura to show in metrics
 			spiritWolvesActiveAura.Activate(sim)
 
-			// https://github.com/JamminL/wotlk-classic-bugs/issues/280
-			// instant casts (e.g. shocks) usually don't reset a shaman's swing timer
-			shaman.AutoAttacks.StopMeleeUntil(sim, sim.CurrentTime, false)
+			// No swing timer reset: on Warmane both hands keep their cadence straight through the cast
+			// (combat log, 2 of 2 casts). The WotLK Classic reset (JamminL/wotlk-classic-bugs#280) doesn't apply.
 		},
 	})
 
