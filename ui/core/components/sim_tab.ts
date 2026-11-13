@@ -4,6 +4,8 @@ import { Component } from "./component";
 export interface SimTabConfig {
 	identifier: string,
 	title: string,
+	// Shows a green "(New)" label next to the tab title.
+	isNew?: boolean,
 }
 
 export abstract class SimTab extends Component {
@@ -48,7 +50,7 @@ export abstract class SimTab extends Component {
 					type="button"
 					role="tab"
 					aria-controls="${this.config.identifier}"
-				>${this.config.title}</a>
+				>${this.config.title}${this.config.isNew ? ' (<span class="sim-tab-new">New</span>)' : ''}</a>
 			</li>
 		`;
 

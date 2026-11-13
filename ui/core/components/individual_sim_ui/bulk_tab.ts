@@ -243,7 +243,7 @@ export class BulkTab extends SimTab {
 	private gemIconElements: HTMLImageElement[];
 
 	constructor(parentElem: HTMLElement, simUI: IndividualSimUI<Spec>) {
-		super(parentElem, simUI, { identifier: 'bulk-tab', title: 'Batch' });
+		super(parentElem, simUI, { identifier: 'bulk-tab', title: 'Batch', isNew: true });
 		this.simUI = simUI;
 
 		this.leftPanel = document.createElement('div');

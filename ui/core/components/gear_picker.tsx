@@ -1010,10 +1010,6 @@ export class ItemList<T> {
 
 		const simAllButton = this.tabContent.getElementsByClassName('selector-modal-simall-button')[0] as HTMLButtonElement;
 		if (label == 'Items') {
-			simAllButton.hidden = !player.sim.getShowExperimental();
-			player.sim.showExperimentalChangeEmitter.on(() => {
-				simAllButton.hidden = !player.sim.getShowExperimental();
-			});
 			simAllButton.addEventListener('click', _event => {
 				if (simUI instanceof IndividualSimUI) {
 					const itemSpecs = Array<ItemSpec>();
