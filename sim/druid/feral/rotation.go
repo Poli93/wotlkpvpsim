@@ -84,11 +84,20 @@ func (cat *FeralDruid) checkReplaceMaul(sim *core.Simulation, mhSwingSpell *core
 		return cat.TryMaul(sim, mhSwingSpell)
 	}
 
+	isLacerateWeaving := cat.Rotation.BearweaveType == proto.FeralDruid_Rotation_Lacerate
+
+	// When Lacerateweaving, don't spend a Clearcasting proc on Maul: save it for
+	// a Shred (or a Lacerate) instead. Later versions of NerdEgghead's sim block
+	// Maul during Omen procs too. Sims ~+0.05% for Lacerateweave, but it's a
+	// loss for Mangleweave, so it's limited to Lacerateweave.
+	if isLacerateWeaving && cat.ClearcastingAura.IsActive() {
+		return cat.TryMaul(sim, mhSwingSpell)
+	}
+
 	maulRageThresh := 10.0
 	gcdTimeToRdy := cat.GCD.TimeToReady(sim)
 
-	furorCap := min(20.0*float64(cat.Talents.Furor), 85.0)
-	energyLeeway := furorCap - 15.0 - float64((gcdTimeToRdy+cat.latency)/core.EnergyTickDuration)
+	energyLeeway := cat.bearShiftCap() - 15.0 - float64((gcdTimeToRdy+cat.latency)/core.EnergyTickDuration)
 	shiftNext := cat.CurrentEnergy() > energyLeeway
 
 	ripDot := cat.Rip.CurDot()
@@ -100,8 +109,6 @@ func (cat *FeralDruid) checkReplaceMaul(sim *core.Simulation, mhSwingSpell *core
 	lacerateDot := cat.Lacerate.CurDot()
 	lacerateNext := false
 	mangleNext := false
-
-	isLacerateWeaving := cat.Rotation.BearweaveType == proto.FeralDruid_Rotation_Lacerate
 
 	if isLacerateWeaving {
 		lacerateLeeway := cat.Rotation.LacerateTime + gcdTimeToRdy
@@ -135,6 +142,20 @@ func (cat *FeralDruid) checkReplaceMaul(sim *core.Simulation, mhSwingSpell *core
 	}
 
 	return cat.TryMaul(sim, mhSwingSpell)
+}
+
+// bearShiftCap is the highest Energy we let a bearweave run to before shifting
+// back into Cat Form, so the Cat Form GCD doesn't overflow the Energy cap.
+func (cat *FeralDruid) bearShiftCap() float64 {
+	furorCap := min(20.0*float64(cat.Talents.Furor), 85.0)
+	// When Lacerateweaving with idolweave, leave Bear 5 Energy earlier: the idol
+	// swap adds to the Cat Form GCD and the shift is often delayed for one more
+	// bear swing, both of which push Energy toward the cap. Sims +0.12% for
+	// Lacerateweave; it's a loss for Mangleweave and without idolweave.
+	if cat.Rotation.BearweaveType == proto.FeralDruid_Rotation_Lacerate && cat.autoIdolWeave() {
+		furorCap -= 5
+	}
+	return furorCap
 }
 
 func (cat *FeralDruid) shiftBearCat(sim *core.Simulation, powershift bool) bool {
@@ -292,6 +313,13 @@ func (cat *FeralDruid) tfExpectedBefore(sim *core.Simulation, futureTime time.Du
 func (cat *FeralDruid) doTigersFury(sim *core.Simulation) {
 	// Handle tigers fury
 	if !cat.TigersFury.IsReady(sim) {
+		return
+	}
+
+	// Don't Tiger's Fury once the rotation has decided to leave Cat Form: the
+	// Energy would be carried into the weave and the buff dropped on the shift.
+	// Ported from NerdEgghead's sim (fbeb5f8), which the original port missed.
+	if cat.readyToShift || cat.readyToGift || !cat.InForm(druid.Cat) {
 		return
 	}
 
@@ -618,8 +646,8 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) (bool, time.Duration) {
 		// Clearcasting, or (b) our first bear auto didn't generate enough
 		// Rage to Mangle or Maul, or (c) we don't have enough time or
 		// Energy leeway to spend an additional GCD in Dire Bear Form.
-		shiftNow := (curEnergy+15.0+(10.0*latencySecs) > furorCap) || (cat.ripRefreshPending && (ripDot.RemainingDuration(sim) < (3.0 * time.Second))) || cat.BerserkAura.IsActive()
-		shiftNext := (curEnergy+30.0+(10.0*latencySecs) > furorCap) || (cat.ripRefreshPending && (ripDot.RemainingDuration(sim) < time.Duration(4500*time.Millisecond))) || cat.BerserkAura.IsActive()
+		shiftCap := cat.bearShiftCap()
+		shiftNow := (curEnergy+15.0+(10.0*latencySecs) > shiftCap) || (cat.ripRefreshPending && (ripDot.RemainingDuration(sim) < (3.0 * time.Second))) || cat.BerserkAura.IsActive()
 
 		var powerbearNow bool
 		if rotation.Powerbear {
@@ -629,8 +657,12 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) (bool, time.Duration) {
 			shiftNow = shiftNow || curRage < 10
 		}
 
+		// Refresh a full Lacerate stack whenever it has LacerateTime or less
+		// left, as in the Wowhead Lacerateweave priority. The port only did
+		// so below 38 Rage (or when shifting next), which left refreshes to the
+		// Lacerate filler below; sims +0.6% together with dropping the filler.
 		buildLacerate := !lacerateDot.IsActive() || lacerateDot.GetStacks() < 5
-		maintainLacerate := !buildLacerate && (lacRemain <= rotation.LacerateTime) && (curRage < 38 || shiftNext) && (lacRemain < simTimeRemain)
+		maintainLacerate := !buildLacerate && (lacRemain <= rotation.LacerateTime) && (lacRemain < simTimeRemain)
 
 		lacerateNow := rotation.BearweaveType == proto.FeralDruid_Rotation_Lacerate && (buildLacerate || maintainLacerate)
 		emergencyLacerate := rotation.BearweaveType == proto.FeralDruid_Rotation_Lacerate && lacerateDot.IsActive() && (lacRemain < 3*time.Second+2*cat.latency) && lacRemain < simTimeRemain
@@ -659,7 +691,10 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) (bool, time.Duration) {
 			// goes out in order to maximize the gains from the reset.
 			projectedDelay := nextSwing + 2*cat.latency - sim.CurrentTime
 			ripConflict := cat.ripRefreshPending && (ripDot.ExpiresAt() < sim.CurrentTime+projectedDelay+(1500*time.Millisecond))
-			nextCatSwing := sim.CurrentTime + cat.latency + time.Duration(float64(cat.AutoAttacks.MainhandSwingSpeed())/float64(2500*time.Millisecond))
+			// A cat swing takes the bear swing time / 2.5. (This used to divide a
+			// Duration by a Duration, which truncated to 0 and all but disabled
+			// the delayed shift; fixing it sims +0.5%.)
+			nextCatSwing := sim.CurrentTime + cat.latency + time.Duration(float64(cat.AutoAttacks.MainhandSwingSpeed())/2.5)
 			canDelayShift := !ripConflict && cat.autoIdolWeave() && (curEnergy+10*projectedDelay.Seconds() <= furorCap) && (nextSwing < nextCatSwing)
 
 			if canDelayShift {
@@ -675,7 +710,10 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) (bool, time.Duration) {
 		} else if cat.MangleBear.CanCast(sim, cat.CurrentTarget) {
 			cat.MangleBear.Cast(sim, cat.CurrentTarget)
 			return false, 0
-		} else if cat.Lacerate.CanCast(sim, cat.CurrentTarget) {
+		} else if rotation.BearweaveType != proto.FeralDruid_Rotation_Lacerate && cat.Lacerate.CanCast(sim, cat.CurrentTarget) {
+			// Filler Lacerate for Mangleweave only. Lacerateweave refreshes
+			// Lacerate through maintainLacerate above and otherwise saves the
+			// Rage for Maul, like the Wowhead Lacerateweave priority.
 			cat.Lacerate.Cast(sim, cat.CurrentTarget)
 			return false, 0
 		} else {
