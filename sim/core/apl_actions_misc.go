@@ -106,7 +106,7 @@ func (action *APLActionRestartAttack) Execute(sim *Simulation) {
 }
 
 func (action *APLActionRestartAttack) String() string {
-	return "Desync Macro()"
+	return "Sync/Desync Macro()"
 }
 
 func (rot *APLRotation) newActionCancelAura(config *proto.APLActionCancelAura) APLActionImpl {

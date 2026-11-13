@@ -314,6 +314,9 @@ func (wa *WeaponAttack) loseSwingToCast(sim *Simulation) time.Duration {
 		wa.unit.Log(sim, "%s swing lost to the %s cast", hand, wa.unit.Hardcast.ActionID)
 	}
 	wa.swingAt += wa.curSwingDuration
+	if wa == &aa.mh && aa.beforeMeleeSwing != nil {
+		aa.scheduleMidSwingCheck(sim)
+	}
 	return wa.swingAt
 }
 
@@ -322,7 +325,7 @@ func (wa *WeaponAttack) swing(sim *Simulation) time.Duration {
 
 	aa := &wa.unit.AutoAttacks
 	if aa.beforeMeleeSwing != nil && wa != &aa.ranged {
-		// Desync Macro presses timed against this swing. They run before the HS queue check below: a press
+		// Sync/Desync Macro presses timed against this swing. They run before the HS queue check below: a press
 		// cancels a queued Heroic Strike / Cleave (OnMeleeAttackStop), and that check lets the rotation's
 		// Heroic Strike / Cleave lines queue it again for this swing if their conditions allow.
 		aa.beforeMeleeSwing(sim)
@@ -345,6 +348,9 @@ func (wa *WeaponAttack) swing(sim *Simulation) time.Duration {
 	// Update swing timer BEFORE the cast, so that APL checks for TimeToNextAuto behave correctly
 	// if the attack causes APL evaluations (e.g. from rage gain).
 	wa.swingAt = sim.CurrentTime + wa.curSwingDuration
+	if wa == &aa.mh && aa.beforeMeleeSwing != nil {
+		aa.scheduleMidSwingCheck(sim)
+	}
 	target := wa.unit.CurrentTarget
 	if wa.target != nil {
 		target = wa.target
@@ -412,9 +418,13 @@ type AutoAttacks struct {
 	castsBlockSwings    bool
 	keepSwingsAfterCast func(spell *Spell) bool
 
-	// Runs right before every melee swing: the rotation's Desync Macro lines, so a press can be
-	// timed against the swing that is about to land. Nil when the rotation has none.
+	// Runs right before every melee swing and at the halfway point of every main-hand swing: the
+	// rotation's Sync/Desync Macro lines, so a press can be timed against the swings (right before a swing
+	// to desync, at the main hand's halfway point to sync). Nil when the rotation has none.
 	beforeMeleeSwing func(sim *Simulation)
+
+	// The pending halfway-point check of the current main-hand swing (see scheduleMidSwingCheck).
+	midSwingCheck *PendingAction
 }
 
 // Options for initializing auto attacks.
@@ -425,7 +435,7 @@ type AutoAttackOptions struct {
 	AutoSwingMelee  bool // If true, core engine will handle calling SwingMelee() for you.
 	AutoSwingRanged bool // If true, core engine will handle calling SwingRanged() for you.
 	ReplaceMHSwing  ReplaceMHSwing
-	// Called on every Desync Macro press (RestartMeleeAttack), e.g. to cancel a queued Heroic Strike.
+	// Called on every Sync/Desync Macro press (RestartMeleeAttack), e.g. to cancel a queued Heroic Strike.
 	OnMeleeAttackStop func(sim *Simulation)
 	// Hard casts block melee the way they do for shamans on Warmane (packet captures): a swing that comes due while
 	// casting is lost and the swing timer keeps running, and a completed hard cast restarts both swing timers unless
@@ -571,6 +581,7 @@ func (aa *AutoAttacks) reset(sim *Simulation) {
 
 	aa.mh.swingAt = NeverExpires
 	aa.oh.swingAt = NeverExpires
+	aa.midSwingCheck = nil // the pending action queue is cleared on reset
 
 	if aa.AutoSwingMelee {
 		aa.mh.updateSwingDuration(aa.mh.unit.SwingSpeed())
@@ -617,6 +628,9 @@ func (aa *AutoAttacks) startPull(sim *Simulation) {
 		aa.mh.addWeaponAttack(sim, aa.mh.unit.SwingSpeed())
 		if aa.IsDualWielding {
 			aa.oh.addWeaponAttack(sim, aa.mh.curSwingSpeed)
+		}
+		if aa.beforeMeleeSwing != nil {
+			aa.scheduleMidSwingCheck(sim) // the first main-hand swing gets its halfway check too
 		}
 	}
 
@@ -731,6 +745,9 @@ func (aa *AutoAttacks) UpdateSwingTimers(sim *Simulation) {
 		}
 
 		sim.rescheduleWeaponAttack(aa.mh.swingAt)
+		if aa.midSwingCheck != nil {
+			aa.scheduleMidSwingCheck(sim) // the halfway point moved with the new speed
+		}
 
 		if aa.IsDualWielding {
 			aa.oh.updateSwingDuration(aa.mh.curSwingSpeed)
@@ -850,10 +867,39 @@ func (unit *Unit) PressRestartAttack(sim *Simulation) {
 	spell.applyEffects(sim, unit.CurrentTarget)
 }
 
-// SetBeforeMeleeSwing registers a check that runs right before every melee swing (the rotation's
-// Restart Attack lines).
+// SetBeforeMeleeSwing registers a check that runs right before every melee swing and at the halfway
+// point of every main-hand swing (the rotation's Sync/Desync Macro lines).
 func (aa *AutoAttacks) SetBeforeMeleeSwing(beforeMeleeSwing func(sim *Simulation)) {
 	aa.beforeMeleeSwing = beforeMeleeSwing
+}
+
+// scheduleMidSwingCheck runs the Sync/Desync Macro lines again at the halfway point of the current main-hand
+// swing. A press there puts an off hand that is due before the main hand onto the main-hand swing (it
+// lands half a swing after the press), which is how same-speed weapons are synced in game. The check
+// follows the main hand: it moves with haste changes and with anything that reschedules the swing.
+func (aa *AutoAttacks) scheduleMidSwingCheck(sim *Simulation) {
+	if aa.midSwingCheck != nil {
+		aa.midSwingCheck.Cancel(sim)
+		aa.midSwingCheck = nil
+	}
+	if !aa.mh.enabled || aa.mh.swingAt == NeverExpires {
+		return
+	}
+
+	aa.midSwingCheck = StartDelayedAction(sim, DelayedActionOptions{
+		DoAt: max(sim.CurrentTime, aa.mh.swingAt-aa.mh.curSwingDuration/2),
+		OnAction: func(sim *Simulation) {
+			aa.midSwingCheck = nil
+			if !aa.mh.enabled {
+				return
+			}
+			if halfway := aa.mh.swingAt - aa.mh.curSwingDuration/2; halfway > sim.CurrentTime {
+				aa.scheduleMidSwingCheck(sim) // the main hand was pushed back since this was scheduled
+				return
+			}
+			aa.beforeMeleeSwing(sim)
+		},
+	})
 }
 
 // onHardcastComplete restarts both melee swing timers when a hard cast finishes (AutoAttackOptions.CastsBlockSwings).

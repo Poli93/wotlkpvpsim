@@ -13,8 +13,9 @@ import {
 import {
 	APLRotation,
 } from '../core/proto/apl.js';
-import { ShamanImbue } from '../core/proto/shaman.js';
+import { ShamanImbue, ShamanSyncType } from '../core/proto/shaman.js';
 import { Player } from '../core/player.js';
+import { TypedEvent } from '../core/typed_event.js';
 import { Stats } from '../core/proto_utils/stats.js';
 import { getSpecIcon, specNames } from '../core/proto_utils/utils.js';
 import { IndividualSimUI, registerSpecConfig } from '../core/individual_sim_ui.js';
@@ -132,7 +133,6 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecEnhancementShaman, {
 	otherInputs: {
 		inputs: [
 			OtherInputs.ReplenishmentUptime,
-			ShamanInputs.SyncTypeInput,
 			OtherInputs.TankAssignment,
 			OtherInputs.InFrontOfTarget,
 		],
@@ -213,5 +213,18 @@ export class EnhancementShamanSimUI extends IndividualSimUI<Spec.SpecEnhancement
 	constructor(parentElem: HTMLElement, player: Player<Spec.SpecEnhancementShaman>) {
 		super(parentElem, player, SPEC_CONFIG);
 		const _gemOptimizer = new PhysicalDPSGemOptimizer(this, true, true, true, false);
+
+		// The Sync/Stagger setting is the original developers' weapon-sync model, kept in the sim only as a reference
+		// for research. It is no longer shown (the rotation's Sync/Desync Macro lines do the syncing), so settings saved
+		// with it on are switched back to None as they load.
+		const clearLegacySync = () => {
+			const options = player.getSpecOptions();
+			if (options.syncType != ShamanSyncType.NoSync) {
+				options.syncType = ShamanSyncType.NoSync;
+				player.setSpecOptions(TypedEvent.nextEventID(), options);
+			}
+		};
+		player.specOptionsChangeEmitter.on(clearLegacySync);
+		clearLegacySync();
 	}
 }

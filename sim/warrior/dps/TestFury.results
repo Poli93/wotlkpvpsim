@@ -104,15 +104,15 @@ dps_results: {
 dps_results: {
  key: "TestFury-AllItems-BlackBruise-50035"
  value: {
-  dps: 5863.20966
-  tps: 4379.2276
+  dps: 5879.48248
+  tps: 4391.71176
  }
 }
 dps_results: {
  key: "TestFury-AllItems-BlackBruise-50692"
  value: {
-  dps: 5969.50219
-  tps: 4456.32686
+  dps: 5969.39267
+  tps: 4454.54495
  }
 }
 dps_results: {
@@ -217,8 +217,8 @@ dps_results: {
 dps_results: {
  key: "TestFury-AllItems-DeathKnight'sAnguish-38212"
  value: {
-  dps: 6924.28301
-  tps: 5137.97455
+  dps: 6923.44718
+  tps: 5137.2216
  }
 }
 dps_results: {
@@ -350,8 +350,8 @@ dps_results: {
 dps_results: {
  key: "TestFury-AllItems-Figurine-SapphireOwl-42413"
  value: {
-  dps: 6701.3862
-  tps: 4973.84549
+  dps: 6701.28516
+  tps: 4973.79497
  }
 }
 dps_results: {
@@ -385,8 +385,8 @@ dps_results: {
 dps_results: {
  key: "TestFury-AllItems-FuryoftheFiveFlights-40431"
  value: {
-  dps: 7016.57221
-  tps: 5206.7925
+  dps: 7017.37354
+  tps: 5207.35343
  }
 }
 dps_results: {
@@ -462,8 +462,8 @@ dps_results: {
 dps_results: {
  key: "TestFury-AllItems-IncisorFragment-37723"
  value: {
-  dps: 6925.239
-  tps: 5145.09828
+  dps: 6913.60061
+  tps: 5137.22782
  }
 }
 dps_results: {
@@ -476,8 +476,8 @@ dps_results: {
 dps_results: {
  key: "TestFury-AllItems-InvigoratingEarthsiegeDiamond"
  value: {
-  dps: 7050.10144
-  tps: 5238.10727
+  dps: 7048.76515
+  tps: 5236.9376
   hps: 13.7626
  }
 }
@@ -512,8 +512,8 @@ dps_results: {
 dps_results: {
  key: "TestFury-AllItems-MeteoriteWhetstone-37390"
  value: {
-  dps: 6986.40208
-  tps: 5186.42547
+  dps: 6978.89917
+  tps: 5180.40035
  }
 }
 dps_results: {
@@ -547,15 +547,15 @@ dps_results: {
 dps_results: {
  key: "TestFury-AllItems-PersistentEarthshatterDiamond"
  value: {
-  dps: 7032.07225
-  tps: 5226.58873
+  dps: 7032.45215
+  tps: 5226.77374
  }
 }
 dps_results: {
  key: "TestFury-AllItems-PersistentEarthsiegeDiamond"
  value: {
-  dps: 7041.59649
-  tps: 5233.58427
+  dps: 7040.26021
+  tps: 5232.4146
  }
 }
 dps_results: {
@@ -666,8 +666,8 @@ dps_results: {
 dps_results: {
  key: "TestFury-AllItems-SiegebreakerBattlegear"
  value: {
-  dps: 6414.41659
-  tps: 4771.49429
+  dps: 6415.12207
+  tps: 4772.03177
  }
 }
 dps_results: {
@@ -736,15 +736,15 @@ dps_results: {
 dps_results: {
  key: "TestFury-AllItems-SwiftSkyflareDiamond"
  value: {
-  dps: 7041.59649
-  tps: 5233.58427
+  dps: 7040.26021
+  tps: 5232.4146
  }
 }
 dps_results: {
  key: "TestFury-AllItems-SwiftStarflareDiamond"
  value: {
-  dps: 7032.07225
-  tps: 5226.58873
+  dps: 7032.45215
+  tps: 5226.77374
  }
 }
 dps_results: {
@@ -771,8 +771,8 @@ dps_results: {
 dps_results: {
  key: "TestFury-AllItems-TheFistsofFury"
  value: {
-  dps: 4979.93611
-  tps: 3711.01072
+  dps: 4994.02156
+  tps: 3719.09415
  }
 }
 dps_results: {
@@ -855,8 +855,8 @@ dps_results: {
 dps_results: {
  key: "TestFury-AllItems-Val'anyr,HammerofAncientKings-46017"
  value: {
-  dps: 5145.91427
-  tps: 3885.05584
+  dps: 5162.92698
+  tps: 3896.68835
  }
 }
 dps_results: {
@@ -904,8 +904,8 @@ dps_results: {
 dps_results: {
  key: "TestFury-Average-Default"
  value: {
-  dps: 7185.78843
-  tps: 5337.19934
+  dps: 7185.83259
+  tps: 5337.22457
  }
 }
 dps_results: {
@@ -946,8 +946,8 @@ dps_results: {
 dps_results: {
  key: "TestFury-Settings-Human-p1_fury-Basic-fury-NoBuffs-LongSingleTarget"
  value: {
-  dps: 2749.62148
-  tps: 2074.1884
+  dps: 2750.83705
+  tps: 2074.8572
  }
 }
 dps_results: {
@@ -988,8 +988,8 @@ dps_results: {
 dps_results: {
  key: "TestFury-Settings-Orc-p1_fury-Basic-fury-NoBuffs-LongSingleTarget"
  value: {
-  dps: 2797.84284
-  tps: 2113.20547
+  dps: 2797.68833
+  tps: 2112.979
  }
 }
 dps_results: {
@@ -1002,7 +1002,7 @@ dps_results: {
 dps_results: {
  key: "TestFury-SwitchInFrontOfTarget-Default"
  value: {
-  dps: 6621.66245
-  tps: 4926.24877
+  dps: 6620.46153
+  tps: 4925.31795
  }
 }

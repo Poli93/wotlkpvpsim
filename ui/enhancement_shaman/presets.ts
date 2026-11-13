@@ -86,7 +86,7 @@ export const DefaultOptions = EnhancementShamanOptions.create({
 	shield: ShamanShield.LightningShield,
 	imbueMh: ShamanImbue.WindfuryWeapon,
 	imbueOh: ShamanImbue.FlametongueWeapon,
-	syncType: ShamanSyncType.Auto,
+	syncType: ShamanSyncType.NoSync, // syncing is done by the rotation's Sync/Desync Macro lines
 	totems: ShamanTotems.create({
 		earth: 	EarthTotem.StrengthOfEarthTotem,
 		fire: 	FireTotem.MagmaTotem,

@@ -648,14 +648,15 @@ const actionKindFactories: {[f in NonNullable<APLActionKind>]: ActionKindConfig<
 		fields: [],
 	}),
 	['restartAttack']: inputBuilder({
-		label: 'Desync Macro',
+		label: 'Sync/Desync Macro',
 		submenu: ['Misc'],
-		shortDescription: 'One press of the desync macro (<b>/tar player, /targetlasttarget, /startattack</b>): the off hand\'s next swing moves to half a swing from now (unless it is already due later), the main hand is untouched, and a queued Heroic Strike or Cleave is cancelled. Your Heroic Strike / Cleave lines are checked right after the press, so they can queue it again for that swing if their conditions allow.',
+		shortDescription: 'One press of the sync/desync macro (<b>/tar player, /targetlasttarget, /startattack</b>): the off hand\'s next swing moves to half a swing from now (unless it is already due later), the main hand is untouched, and a queued Heroic Strike or Cleave is cancelled. Your Heroic Strike / Cleave lines are checked right after the press, so they can queue it again for that swing if their conditions allow.',
 		fullDescription: `
 		<p>Measured on Warmane. A press only delays the off hand, never brings it forward, so it does nothing in the first half of the off hand's swing.</p>
 		<p>To desync same-speed weapons, press when both hands are about to land together: the main hand swings on time and the off hand half a swing later. Keeping the condition true over several moments holds the off hand back, like spamming the macro.</p>
-		<p>Each press shows as <b>Desync Macro</b> in the timeline.</p>
-		<p>Desync Macro lines are also checked right before every melee swing (nothing else in the rotation is), so a condition like <b>Time To Next Auto (Melee) &lt;= 100ms</b> catches the swing that is about to land. 100ms is a realistic press with a swing timer; pressing a bit early only shortens the gap between the hands by that much.</p>
+		<p>To sync them, press at the main hand's halfway point while the off hand is still due before the main hand: the off hand then lands together with the main hand. If the off hand lands early in the main hand's swing, press once right before that off-hand swing first, then again at the halfway point.</p>
+		<p>Each press shows as <b>Sync/Desync Macro</b> in the timeline.</p>
+		<p>Sync/Desync Macro lines are also checked right before every melee swing and at the halfway point of every main-hand swing (nothing else in the rotation is), so a condition like <b>Time To Next Auto (Melee) &lt;= 100ms</b> catches the swing that is about to land. 100ms is a realistic press with a swing timer; pressing a bit early only shortens the gap between the hands by that much.</p>
 		`,
 		includeIf: (player: Player<any>, isPrepull: boolean) => !isPrepull,
 		newValue: () => APLActionRestartAttack.create(),

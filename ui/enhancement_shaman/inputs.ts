@@ -42,11 +42,13 @@ export const ShamanImbueOH = InputHelpers.makeSpecOptionsEnumIconInput<Spec.Spec
 	],
 });
 
+// Not shown in the UI any more: kept only as a reference for the legacy Sync/Stagger model (see enhancement.go
+// ApplySyncType). Syncing is done by the rotation's Sync/Desync Macro lines.
 export const SyncTypeInput = InputHelpers.makeSpecOptionsEnumInput<Spec.SpecEnhancementShaman, ShamanSyncType>({
 	fieldName: 'syncType',
 	label: 'Sync/Stagger Setting',
 	labelTooltip:
-		`Choose your sync or stagger option Perfect
+		`<p>Legacy weapon-sync model, kept only as a reference for research. It moves your off hand for free on every swing, which isn't possible on Warmane. Leave it on <b>None</b>: the rotation syncs your weapons with <b>Sync/Desync Macro</b> lines, the way players do it in game.</p>
 		<ul>
 			<li><div>Auto: Will auto pick sync options based on your weapons attack speeds</div></li>
 			<li><div>None: No Sync or Staggering, used for mismatched weapon speeds</div></li>

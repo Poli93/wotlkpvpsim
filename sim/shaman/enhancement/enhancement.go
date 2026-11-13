@@ -53,7 +53,8 @@ func NewEnhancementShaman(character *core.Character, options *proto.Player) *Enh
 		KeepSwingsAfterCast: enh.KeepsSwingsAfterCast,
 	})
 
-	enh.ApplySyncType(enhOptions.Options.SyncType)
+	enh.syncType = enhOptions.Options.SyncType
+	enh.ApplySyncType(enh.syncType)
 	enh.ApplyFlametongueImbue(enh.getImbueProcMask(proto.ShamanImbue_FlametongueWeapon), false)
 	enh.ApplyFlametongueImbue(enh.getImbueProcMask(proto.ShamanImbue_FlametongueWeaponDownrank), true)
 
@@ -86,6 +87,9 @@ func (enh *EnhancementShaman) getImbueProcMask(imbue proto.ShamanImbue) core.Pro
 
 type EnhancementShaman struct {
 	*shaman.Shaman
+
+	// The Sync/Stagger setting picked in the options (see ApplySyncType).
+	syncType proto.ShamanSyncType
 }
 
 func (enh *EnhancementShaman) GetShaman() *shaman.Shaman {
@@ -106,7 +110,8 @@ func (enh *EnhancementShaman) Initialize() {
 		oh := enh.ItemSwap.GetItem(proto.ItemSlot_ItemSlotOffHand)
 		enh.ApplyFlametongueImbueToItem(oh, false)
 		enh.RegisterOnItemSwap(func(_ *core.Simulation) {
-			enh.ApplySyncType(proto.ShamanSyncType_Auto)
+			// Re-apply the chosen setting for the swapped-in weapons (Automatic re-checks their speeds).
+			enh.ApplySyncType(enh.syncType)
 		})
 	}
 }
@@ -115,6 +120,10 @@ func (enh *EnhancementShaman) Reset(sim *core.Simulation) {
 	enh.Shaman.Reset(sim)
 }
 
+// The Sync/Stagger setting (AutoSyncWeapons, ApplySyncType) is the original sim developers' weapon-sync model. It is
+// left in the code only as a reference for research and theorycrafting: it moves the off hand onto the main-hand
+// swing for free on every swing, which no player can do on Warmane. Syncing is done by the rotation's Sync/Desync
+// Macro lines instead (the /startattack macro, measured on Warmane), and every preset defaults this setting to None.
 func (enh *EnhancementShaman) AutoSyncWeapons() proto.ShamanSyncType {
 	if mh, oh := enh.MainHand(), enh.OffHand(); mh.SwingSpeed != oh.SwingSpeed {
 		return proto.ShamanSyncType_NoSync
