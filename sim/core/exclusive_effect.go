@@ -14,6 +14,11 @@ type ExclusiveEffect struct {
 	Aura     *Aura
 	Priority float64
 
+	// Priority as configured, restored on every aura reset so a SetPriority() during one
+	// iteration (e.g. a Demonic Pact proc) doesn't carry into the next.
+	initialPriority    float64
+	initialPrioritySet bool
+
 	OnGain   func(*ExclusiveEffect, *Simulation)
 	OnExpire func(*ExclusiveEffect, *Simulation)
 
@@ -23,6 +28,17 @@ type ExclusiveEffect struct {
 
 func (ee *ExclusiveEffect) IsActive() bool {
 	return ee.Category.activeEffect == ee
+}
+
+// Called from the owning aura's reset: the first call records the configured priority,
+// later calls restore it.
+func (ee *ExclusiveEffect) resetPriority() {
+	if !ee.initialPrioritySet {
+		ee.initialPriority = ee.Priority
+		ee.initialPrioritySet = true
+		return
+	}
+	ee.Priority = ee.initialPriority
 }
 
 type ExclusiveCategory struct {

@@ -626,6 +626,7 @@ func (warlock *Warlock) setupDemonicPact() {
 		Duration: core.NeverExpires,
 		OnReset: func(aura *core.Aura, sim *core.Simulation) {
 			warlock.PreviousTime = 0
+			warlock.DPSPAggregate = 0 // per-iteration average in the debug log
 			aura.Activate(sim)
 		},
 		OnExpire: func(aura *core.Aura, sim *core.Simulation) {

@@ -35,9 +35,10 @@ type RuneMeta struct {
 type runicPowerBar struct {
 	unit *Unit
 
-	maxRunicPower     float64
-	currentRunicPower float64
-	runeCD            time.Duration
+	maxRunicPower      float64
+	startingRunicPower float64
+	currentRunicPower  float64
+	runeCD             time.Duration
 
 	// These flags are used to simplify pending action checks
 	// |DS|DS|DS|DS|DS|DS|
@@ -98,7 +99,11 @@ func (rp *runicPowerBar) reset(sim *Simulation) {
 
 	if rp.pa != nil {
 		rp.pa.Cancel(sim)
+		rp.pa = nil // a stale PA would make launchPA skip the first regen of the next iteration
 	}
+
+	// Without this every iteration started with the runic power the previous one ended on.
+	rp.currentRunicPower = rp.startingRunicPower
 
 	for i := range rp.runeMeta {
 		rp.runeMeta[i].lastRegenTime = -1
@@ -108,6 +113,7 @@ func (rp *runicPowerBar) reset(sim *Simulation) {
 	}
 
 	rp.runeStates = baseRuneState
+	rp.btSlot = -1
 }
 
 func (unit *Unit) EnableRunicPowerBar(currentRunicPower float64, maxRunicPower float64, runeCD time.Duration,
@@ -116,9 +122,10 @@ func (unit *Unit) EnableRunicPowerBar(currentRunicPower float64, maxRunicPower f
 	unit.runicPowerBar = runicPowerBar{
 		unit: unit,
 
-		maxRunicPower:     maxRunicPower,
-		currentRunicPower: currentRunicPower,
-		runeCD:            runeCD,
+		maxRunicPower:      maxRunicPower,
+		startingRunicPower: currentRunicPower,
+		currentRunicPower:  currentRunicPower,
+		runeCD:             runeCD,
 
 		runeStates: baseRuneState,
 		btSlot:     -1,

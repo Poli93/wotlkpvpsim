@@ -841,59 +841,59 @@ dps_results: {
 dps_results: {
  key: "TestBloodTank-Average-Default"
  value: {
-  dps: 2463.32487
-  tps: 8261.15638
-  dtps: 261.33251
+  dps: 2456.92169
+  tps: 8241.38176
+  dtps: 261.27308
  }
 }
 dps_results: {
  key: "TestBloodTank-Burst-Default"
  value: {
-  dps: 4211.05867
-  tps: 9831.57454
-  dtps: 388.39043
+  dps: 4158.34501
+  tps: 9656.98583
+  dtps: 388.47354
  }
 }
 dps_results: {
  key: "TestBloodTank-Settings-Human-p1_blood-Basic-blood_aggro-FullBuffs-LongMultiTarget"
  value: {
-  dps: 2047.16905
-  tps: 4418.84097
+  dps: 2045.35706
+  tps: 4414.09905
  }
 }
 dps_results: {
  key: "TestBloodTank-Settings-Human-p1_blood-Basic-blood_aggro-FullBuffs-LongSingleTarget"
  value: {
-  dps: 2047.16905
-  tps: 4418.84097
+  dps: 2045.35706
+  tps: 4414.09905
  }
 }
 dps_results: {
  key: "TestBloodTank-Settings-Human-p1_blood-Basic-blood_aggro-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 3047.00112
-  tps: 4811.26929
+  dps: 3020.20324
+  tps: 4750.63114
  }
 }
 dps_results: {
  key: "TestBloodTank-Settings-Human-p1_blood-Basic-blood_aggro-NoBuffs-LongMultiTarget"
  value: {
-  dps: 1151.37562
-  tps: 2460.32363
+  dps: 1150.28611
+  tps: 2459.51789
  }
 }
 dps_results: {
  key: "TestBloodTank-Settings-Human-p1_blood-Basic-blood_aggro-NoBuffs-LongSingleTarget"
  value: {
-  dps: 1151.37562
-  tps: 2460.32363
+  dps: 1150.28611
+  tps: 2459.51789
  }
 }
 dps_results: {
  key: "TestBloodTank-Settings-Human-p1_blood-Basic-blood_aggro-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 1722.13703
-  tps: 2500.31367
+  dps: 1711.9211
+  tps: 2469.64016
  }
 }
 dps_results: {
@@ -941,43 +941,43 @@ dps_results: {
 dps_results: {
  key: "TestBloodTank-Settings-Orc-p1_blood-Basic-blood_aggro-FullBuffs-LongMultiTarget"
  value: {
-  dps: 2072.61201
-  tps: 4456.43343
+  dps: 2070.67296
+  tps: 4451.27562
  }
 }
 dps_results: {
  key: "TestBloodTank-Settings-Orc-p1_blood-Basic-blood_aggro-FullBuffs-LongSingleTarget"
  value: {
-  dps: 2072.61201
-  tps: 4456.43343
+  dps: 2070.67296
+  tps: 4451.27562
  }
 }
 dps_results: {
  key: "TestBloodTank-Settings-Orc-p1_blood-Basic-blood_aggro-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 3103.98131
-  tps: 4879.10853
+  dps: 3076.30295
+  tps: 4816.58274
  }
 }
 dps_results: {
  key: "TestBloodTank-Settings-Orc-p1_blood-Basic-blood_aggro-NoBuffs-LongMultiTarget"
  value: {
-  dps: 1167.47823
-  tps: 2484.78689
+  dps: 1166.30969
+  tps: 2483.75582
  }
 }
 dps_results: {
  key: "TestBloodTank-Settings-Orc-p1_blood-Basic-blood_aggro-NoBuffs-LongSingleTarget"
  value: {
-  dps: 1167.47823
-  tps: 2484.78689
+  dps: 1166.30969
+  tps: 2483.75582
  }
 }
 dps_results: {
  key: "TestBloodTank-Settings-Orc-p1_blood-Basic-blood_aggro-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 1756.97744
-  tps: 2545.883
+  dps: 1746.15692
+  tps: 2513.76154
  }
 }
 dps_results: {
@@ -1025,8 +1025,8 @@ dps_results: {
 dps_results: {
  key: "TestBloodTank-SwitchInFrontOfTarget-Default"
  value: {
-  dps: 2483.02036
-  tps: 8168.43491
-  dtps: 243.01075
+  dps: 2485.35297
+  tps: 8120.85339
+  dtps: 243.28223
  }
 }

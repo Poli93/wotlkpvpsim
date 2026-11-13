@@ -101,6 +101,14 @@ func (pet *Pet) reset(sim *Simulation, agent PetAgent) {
 	}
 	pet.isReset = true
 
+	// Forget the summon state of a pet that was still out when the last iteration ended.
+	// Unit.reset restores base stats, so a Disable() during agent.Reset (Spirit Wolves,
+	// Shadowfiend) must not subtract stale inherited stats again or cancel a stale timeout.
+	pet.timeoutAction = nil
+	pet.inheritedStats = stats.Stats{}
+	pet.dynamicStatInheritance = nil
+	pet.dynamicMeleeSpeedInheritance = nil
+
 	pet.Character.reset(sim, agent)
 
 	pet.CancelGCDTimer(sim)

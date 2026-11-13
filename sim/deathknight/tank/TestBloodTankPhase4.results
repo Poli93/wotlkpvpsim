@@ -925,17 +925,17 @@ dps_results: {
 dps_results: {
  key: "TestBloodTankPhase4-Average-Default"
  value: {
-  dps: 3676.21399
-  tps: 13238.43478
-  dtps: 138.32761
+  dps: 3668.07902
+  tps: 13205.31641
+  dtps: 138.36873
  }
 }
 dps_results: {
  key: "TestBloodTankPhase4-Burst-Default"
  value: {
-  dps: 5911.34051
-  tps: 15646.7557
-  dtps: 205.19117
+  dps: 5850.61371
+  tps: 15419.55027
+  dtps: 205.43631
  }
 }
 dps_results: {
@@ -962,22 +962,22 @@ dps_results: {
 dps_results: {
  key: "TestBloodTankPhase4-Settings-Human-p4_blood-Basic-blood_aggro-NoBuffs-LongMultiTarget"
  value: {
-  dps: 1822.2307
-  tps: 4129.55826
+  dps: 1822.20474
+  tps: 4129.49481
  }
 }
 dps_results: {
  key: "TestBloodTankPhase4-Settings-Human-p4_blood-Basic-blood_aggro-NoBuffs-LongSingleTarget"
  value: {
-  dps: 1822.2307
-  tps: 4129.55826
+  dps: 1822.20474
+  tps: 4129.49481
  }
 }
 dps_results: {
  key: "TestBloodTankPhase4-Settings-Human-p4_blood-Basic-blood_aggro-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 2484.77867
-  tps: 4230.90705
+  dps: 2484.64642
+  tps: 4230.58465
  }
 }
 dps_results: {
@@ -1046,22 +1046,22 @@ dps_results: {
 dps_results: {
  key: "TestBloodTankPhase4-Settings-Orc-p4_blood-Basic-blood_aggro-NoBuffs-LongMultiTarget"
  value: {
-  dps: 1841.75074
-  tps: 4158.7556
+  dps: 1841.72503
+  tps: 4158.69216
  }
 }
 dps_results: {
  key: "TestBloodTankPhase4-Settings-Orc-p4_blood-Basic-blood_aggro-NoBuffs-LongSingleTarget"
  value: {
-  dps: 1841.75074
-  tps: 4158.7556
+  dps: 1841.72503
+  tps: 4158.69216
  }
 }
 dps_results: {
  key: "TestBloodTankPhase4-Settings-Orc-p4_blood-Basic-blood_aggro-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 2524.49922
-  tps: 4279.61235
+  dps: 2524.36813
+  tps: 4279.28995
  }
 }
 dps_results: {
@@ -1109,8 +1109,8 @@ dps_results: {
 dps_results: {
  key: "TestBloodTankPhase4-SwitchInFrontOfTarget-Default"
  value: {
-  dps: 3706.32058
-  tps: 12978.62988
-  dtps: 125.34812
+  dps: 3708.54898
+  tps: 12941.22433
+  dtps: 125.45424
  }
 }

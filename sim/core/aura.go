@@ -129,6 +129,10 @@ func (aura *Aura) reset(sim *Simulation) {
 	}
 	aura.metrics.reset()
 
+	for _, ee := range aura.ExclusiveEffects {
+		ee.resetPriority()
+	}
+
 	if aura.OnReset != nil {
 		aura.OnReset(aura, sim)
 	}

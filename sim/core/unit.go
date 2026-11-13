@@ -464,6 +464,11 @@ func (unit *Unit) finalize() {
 }
 
 func (unit *Unit) reset(sim *Simulation, _ Agent) {
+	// Pets still summoned at the end of the last iteration are in these lists. Drop them
+	// before the auras below re-activate, or those stat changes leak into the old pets.
+	unit.DynamicStatsPets = unit.DynamicStatsPets[:0]
+	unit.DynamicMeleeSpeedPets = unit.DynamicMeleeSpeedPets[:0]
+
 	unit.enabled = true
 	unit.resetCDs(sim)
 	unit.Hardcast.Expires = startingCDTime
@@ -499,9 +504,6 @@ func (unit *Unit) reset(sim *Simulation, _ Agent) {
 	if unit.Rotation != nil {
 		unit.Rotation.reset(sim)
 	}
-
-	unit.DynamicStatsPets = unit.DynamicStatsPets[:0]
-	unit.DynamicMeleeSpeedPets = unit.DynamicMeleeSpeedPets[:0]
 
 	if unit.Type != PetUnit {
 		sim.addTracker(&unit.auraTracker)
