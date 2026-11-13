@@ -51,6 +51,7 @@ func (shaman *Shaman) newElectricSpellConfig(actionID core.ActionID, baseCost fl
 			},
 			ModifyCast: func(sim *core.Simulation, spell *core.Spell, cast *core.Cast) {
 				spell.SetMetricsSplit(shaman.MaelstromWeaponAura.GetStacks())
+				shaman.maelstromCast = shaman.MaelstromWeaponAura.GetStacks() > 0
 			},
 		},
 
@@ -75,6 +76,13 @@ func (shaman *Shaman) newElectricSpellConfig(actionID core.ActionID, baseCost fl
 	}
 
 	return spell
+}
+
+// KeepsSwingsAfterCast reports whether a finished hard cast leaves the swing timers alone. A Lightning Bolt / Chain
+// Lightning cast with Maelstrom Weapon stacks does (53817 carries SPELL_AURA_IGNORE_MELEE_RESET); every other
+// completed hard cast restarts them (Warmane packet captures: 0-stack bolts reset, buffed bolts never do).
+func (shaman *Shaman) KeepsSwingsAfterCast(spell *core.Spell) bool {
+	return spell.Flags.Matches(SpellFlagElectric) && shaman.maelstromCast
 }
 
 func (shaman *Shaman) electricSpellBonusDamage(spellCoeff float64) float64 {

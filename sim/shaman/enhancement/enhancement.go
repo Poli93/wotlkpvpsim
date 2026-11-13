@@ -48,6 +48,9 @@ func NewEnhancementShaman(character *core.Character, options *proto.Player) *Enh
 		MainHand:       enh.WeaponFromMainHand(enh.DefaultMeleeCritMultiplier()),
 		OffHand:        enh.WeaponFromOffHand(enh.DefaultMeleeCritMultiplier()),
 		AutoSwingMelee: true,
+
+		CastsBlockSwings:    true,
+		KeepSwingsAfterCast: enh.KeepsSwingsAfterCast,
 	})
 
 	enh.ApplySyncType(enhOptions.Options.SyncType)

@@ -127,6 +127,8 @@ type Shaman struct {
 	FlametongueTotem     *core.Spell
 
 	MaelstromWeaponAura *core.Aura
+	// Whether the Lightning Bolt / Chain Lightning being cast had Maelstrom Weapon stacks (see KeepsSwingsAfterCast).
+	maelstromCast bool
 
 	// Healing Spells
 	tidalWaveProc          *core.Aura

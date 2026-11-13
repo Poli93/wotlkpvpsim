@@ -214,6 +214,8 @@ func (spell *Spell) makeCastFunc(config CastConfig) CastSuccessFunc {
 					if !spell.Flags.Matches(SpellFlagNoOnCastComplete) {
 						spell.Unit.OnCastComplete(sim, spell)
 					}
+
+					spell.Unit.AutoAttacks.onHardcastComplete(sim, spell)
 				},
 				Target:  target,
 				CanMove: spell.Flags.Matches(SpellFlagCanCastWhileMoving),
