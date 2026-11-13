@@ -1,17 +1,10 @@
 import { REPO_NAME } from './constants/other.js'
-import { GemColor } from './proto/common.js';
-import { ItemQuality } from './proto/common.js';
-import { ItemSlot } from './proto/common.js';
-import { ItemSpec } from './proto/common.js';
-import { ItemType } from './proto/common.js';
-import { Stat } from './proto/common.js';
 
 import { ComputeStatsRequest, ComputeStatsResult } from './proto/api.js';
 import { RaidSimRequest, RaidSimResult, ProgressMetrics } from './proto/api.js';
-import { StatWeightsRequest, StatWeightsResult } from './proto/api.js';
+import { RaidSimRequestSplitRequest, RaidSimRequestSplitResult, RaidSimResultCombinationRequest } from './proto/api.js';
+import { StatWeightsRequest, StatWeightsResult, StatWeightRequestsData, StatWeightsCalcRequest } from './proto/api.js';
 import { BulkSimRequest, BulkSimResult } from './proto/api.js';
-
-import { wait } from './utils.js';
 
 const SIM_WORKER_URL = `/${REPO_NAME}/sim_worker.js`;
 
@@ -20,14 +13,32 @@ export class WorkerPool {
 
 	constructor(numWorkers: number) {
 		this.workers = [];
-		for (let i = 0; i < numWorkers; i++) {
+		this.setNumWorkers(numWorkers);
+	}
+
+	// Grows or shrinks the pool. Removed workers finish their running tasks before they are terminated.
+	setNumWorkers(numWorkers: number) {
+		numWorkers = Math.max(1, Math.floor(numWorkers));
+		while (this.workers.length < numWorkers) {
 			this.workers.push(new SimWorker());
 		}
+		while (this.workers.length > numWorkers) {
+			this.workers.pop()!.retire();
+		}
+	}
+
+	getNumWorkers(): number {
+		return this.workers.length;
+	}
+
+	// True when the workers run the sim as wasm in the browser, false for the local app's net worker.
+	isWasm(): Promise<boolean> {
+		return this.workers[0].isWasm();
 	}
 
 	private getLeastBusyWorker(): SimWorker {
 		return this.workers.reduce(
-			(curMinWorker, nextWorker) => curMinWorker.numTasksRunning < nextWorker.numTasksRunning ?
+			(curMinWorker, nextWorker) => curMinWorker.numTasksRunning <= nextWorker.numTasksRunning ?
 				curMinWorker : nextWorker);
 	}
 
@@ -87,6 +98,28 @@ export class WorkerPool {
 		return result.finalRaidResult!;
 	}
 
+	// Multi-core: split one sim into one sim per worker, and merge their results afterwards.
+	async raidSimRequestSplit(request: RaidSimRequestSplitRequest): Promise<RaidSimRequestSplitResult> {
+		const result = await this.makeApiCall('raidSimRequestSplit', RaidSimRequestSplitRequest.toBinary(request));
+		return RaidSimRequestSplitResult.fromBinary(result);
+	}
+
+	async raidSimResultCombination(request: RaidSimResultCombinationRequest): Promise<RaidSimResult> {
+		const result = await this.makeApiCall('raidSimResultCombination', RaidSimResultCombinationRequest.toBinary(request));
+		return RaidSimResult.fromBinary(result);
+	}
+
+	// Multi-core stat weights: get the individual sims to run, then compute the weights from their results.
+	async statWeightRequests(request: StatWeightsRequest): Promise<StatWeightRequestsData> {
+		const result = await this.makeApiCall('statWeightRequests', StatWeightsRequest.toBinary(request));
+		return StatWeightRequestsData.fromBinary(result);
+	}
+
+	async statWeightCompute(request: StatWeightsCalcRequest): Promise<StatWeightsResult> {
+		const result = await this.makeApiCall('statWeightCompute', StatWeightsCalcRequest.toBinary(request));
+		return StatWeightsResult.fromBinary(result);
+	}
+
 	newProgressHandler(id: string, worker: SimWorker, onProgress: Function): (progressData: any) => void {
 		return (progressData: any) => {
 			var progress = ProgressMetrics.fromBinary(progressData);
@@ -106,6 +139,8 @@ class SimWorker {
 	private taskIdsToPromiseFuncs: Record<string, [(result: any) => void, (error: any) => void]>;
 	private worker: Worker;
 	private onReady: Promise<void>;
+	private wasm: boolean = false;
+	private retired: boolean = false;
 
 	constructor() {
 		this.numTasksRunning = 0;
@@ -119,12 +154,13 @@ class SimWorker {
 
 		this.worker.onmessage = event => {
 			if (event.data.msg == 'ready') {
+				this.wasm = !!event.data.isWasm;
 				this.worker.postMessage({ msg: 'setID', id: '1' });
 				resolveReady!();
 			} else if (event.data.msg == 'idconfirm') {
 				// Do nothing
 			} else {
-				const id = event.data.id;
+				const id: string = event.data.id;
 				if (!this.taskIdsToPromiseFuncs[id]) {
 					console.warn('Unrecognized result id: ' + id);
 					return;
@@ -132,11 +168,31 @@ class SimWorker {
 
 				const promiseFuncs = this.taskIdsToPromiseFuncs[id];
 				delete this.taskIdsToPromiseFuncs[id];
-				this.numTasksRunning--;
+				// Progress updates belong to a task that is still running.
+				if (!id.endsWith('progress')) {
+					this.numTasksRunning--;
+				}
 
 				promiseFuncs[0](event.data.outputData);
+
+				if (this.retired && this.numTasksRunning <= 0) {
+					this.worker.terminate();
+				}
 			}
 		};
+	}
+
+	async isWasm(): Promise<boolean> {
+		await this.onReady;
+		return this.wasm;
+	}
+
+	// Called when the pool shrinks: terminate now if idle, otherwise once the running tasks finish.
+	retire() {
+		this.retired = true;
+		if (this.numTasksRunning <= 0) {
+			this.worker.terminate();
+		}
 	}
 
 	addPromiseFunc(id: string, callback: (result: any) => void, onError: (error: any) => void) {

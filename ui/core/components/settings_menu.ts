@@ -29,6 +29,7 @@ export class SettingsMenu extends BaseModal {
 			<div class="show-threat-metrics-picker w-50 pe-2"></div>
 			<div class="show-experimental-picker w-50 pe-2"></div>
 			<div class="disable-auto-attacks-picker w-50 pe-2"></div>
+			<div class="cpu-cores-picker w-50 pe-2"></div>
 		`;
 		this.footer!.innerHTML = `
 			<button
@@ -107,7 +108,34 @@ export class SettingsMenu extends BaseModal {
 				sim.setShowExperimental(eventID, newValue);
 			},
 		});
-				const players = this.simUI.sim.raid.getPlayers();
+
+		const cpuCores = this.rootElem.getElementsByClassName('cpu-cores-picker')[0] as HTMLElement;
+		const maxCores = navigator.hardwareConcurrency || 1;
+		const coreValues = [{ name: 'Off', value: 0 }];
+		for (let i = 2; i <= maxCores; i++) {
+			coreValues.push({ name: String(i), value: i });
+		}
+		new EnumPicker(cpuCores, this.simUI.sim, {
+			label: 'Use Multiple CPU Cores',
+			labelTooltip: 'Splits each sim over several CPU cores (web workers) so it finishes faster. Results are the same as on one core. Each core uses about 100 MB of extra memory while open.',
+			values: coreValues,
+			changedEvent: (sim: Sim) => sim.wasmConcurrencyChangeEmitter,
+			getValue: (sim: Sim) => sim.getWasmConcurrency(),
+			setValue: (eventID: EventID, sim: Sim, newValue: number) => {
+				sim.setWasmConcurrency(eventID, newValue);
+			},
+		});
+		// The local app runs sims natively and already uses every core.
+		if (maxCores < 2) {
+			cpuCores.style.display = 'none';
+		}
+		this.simUI.sim.isWasm().then(isWasm => {
+			if (!isWasm) {
+				cpuCores.style.display = 'none';
+			}
+		});
+
+		const players = this.simUI.sim.raid.getPlayers();
 		if (players.length > 0 && players[0] != null) {
 			const player = players[0];
 			const disableAutoAttacks = this.rootElem.getElementsByClassName('disable-auto-attacks-picker')[0] as HTMLElement;

@@ -5,6 +5,7 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"log"
 	"runtime/debug"
 	"syscall/js"
@@ -31,6 +32,10 @@ func main() {
 	js.Global().Set("statWeights", js.FuncOf(statWeights))
 	js.Global().Set("statWeightsAsync", js.FuncOf(statWeightsAsync))
 	js.Global().Set("bulkSimAsync", js.FuncOf(bulkSimAsync))
+	js.Global().Set("raidSimRequestSplit", js.FuncOf(raidSimRequestSplit))
+	js.Global().Set("raidSimResultCombination", js.FuncOf(raidSimResultCombination))
+	js.Global().Set("statWeightRequests", js.FuncOf(statWeightRequests))
+	js.Global().Set("statWeightCompute", js.FuncOf(statWeightCompute))
 	js.Global().Call("wasmready")
 	<-c
 }
@@ -215,6 +220,85 @@ func bulkSimAsync(this js.Value, args []js.Value) interface{} {
 
 	result := processAsyncProgress(args[1], reporter)
 	return result
+}
+
+// Multi-core helpers: the UI splits a sim over several web workers (one lib.wasm each) and has
+// one of them merge the results.
+
+func raidSimRequestSplit(this js.Value, args []js.Value) (response interface{}) {
+	defer func() {
+		if err := recover(); err != nil {
+			response = toJSBinary(&proto.RaidSimRequestSplitResult{ErrorResult: panicMessage(err)})
+		}
+	}()
+	req := &proto.RaidSimRequestSplitRequest{}
+	if err := googleProto.Unmarshal(getArgsBinary(args[0]), req); err != nil {
+		return toJSBinary(&proto.RaidSimRequestSplitResult{ErrorResult: "Failed to parse request: " + err.Error()})
+	}
+	return toJSBinary(core.SplitRaidSimRequest(req))
+}
+
+func raidSimResultCombination(this js.Value, args []js.Value) (response interface{}) {
+	defer func() {
+		if err := recover(); err != nil {
+			response = toJSBinary(&proto.RaidSimResult{ErrorResult: panicMessage(err)})
+		}
+	}()
+	req := &proto.RaidSimResultCombinationRequest{}
+	if err := googleProto.Unmarshal(getArgsBinary(args[0]), req); err != nil {
+		return toJSBinary(&proto.RaidSimResult{ErrorResult: "Failed to parse request: " + err.Error()})
+	}
+	return toJSBinary(core.CombineRaidSimResults(req))
+}
+
+func statWeightRequests(this js.Value, args []js.Value) (response interface{}) {
+	defer func() {
+		if err := recover(); err != nil {
+			response = toJSBinary(&proto.StatWeightRequestsData{ErrorResult: panicMessage(err)})
+		}
+	}()
+	req := &proto.StatWeightsRequest{}
+	if err := googleProto.Unmarshal(getArgsBinary(args[0]), req); err != nil {
+		return toJSBinary(&proto.StatWeightRequestsData{ErrorResult: "Failed to parse request: " + err.Error()})
+	}
+	return toJSBinary(core.StatWeightRequests(req))
+}
+
+func statWeightCompute(this js.Value, args []js.Value) (response interface{}) {
+	defer func() {
+		if err := recover(); err != nil {
+			response = toJSBinary(&proto.StatWeightsResult{ErrorResult: panicMessage(err)})
+		}
+	}()
+	req := &proto.StatWeightsCalcRequest{}
+	if err := googleProto.Unmarshal(getArgsBinary(args[0]), req); err != nil {
+		return toJSBinary(&proto.StatWeightsResult{ErrorResult: "Failed to parse request: " + err.Error()})
+	}
+	return toJSBinary(core.StatWeightCompute(req))
+}
+
+func panicMessage(err interface{}) string {
+	errStr := ""
+	switch errt := err.(type) {
+	case string:
+		errStr = errt
+	case error:
+		errStr = errt.Error()
+	default:
+		errStr = fmt.Sprintf("%v", errt)
+	}
+	return errStr + "\nStack Trace:\n" + string(debug.Stack())
+}
+
+func toJSBinary(msg googleProto.Message) js.Value {
+	outbytes, err := googleProto.Marshal(msg)
+	if err != nil {
+		log.Printf("[ERROR] Failed to marshal result: %s", err.Error())
+		return js.Undefined()
+	}
+	outArray := js.Global().Get("Uint8Array").New(len(outbytes))
+	js.CopyBytesToJS(outArray, outbytes)
+	return outArray
 }
 
 // Assumes args[0] is a Uint8Array

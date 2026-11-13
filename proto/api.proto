@@ -208,6 +208,15 @@ message AuraMetrics {
 	double uptime_seconds_stdev = 3;
 
 	double procs_avg = 4;
+
+	// Raw aggregate, so results from split (multi-core) sims can be merged exactly.
+	AggregatorData aggregator_data = 5;
+}
+
+// Sample count and sum of squares behind an avg/stdev pair.
+message AggregatorData {
+	int32 n = 1;
+	double sum_sq = 2;
 }
 
 enum ResourceType {
@@ -249,6 +258,9 @@ message DistributionMetrics {
 	int64 min_seed = 7;
 	map<int32, int32> hist = 4;
 	repeated double all_values = 8;
+
+	// Raw aggregate, so results from split (multi-core) sims can be merged exactly.
+	AggregatorData aggregator_data = 9;
 }
 
 // All the results for a single Unit (player, target, or pet).
@@ -321,6 +333,25 @@ message RaidSimResult {
 	double avg_iteration_duration = 6;
 
 	string error_result = 5;
+
+	int32 iterations_done = 7;
+}
+
+// RPC RaidSimRequestSplit: splits one sim into several smaller ones (one per CPU core / web worker).
+message RaidSimRequestSplitRequest {
+	int32 split_count = 1;
+	RaidSimRequest request = 2;
+}
+message RaidSimRequestSplitResult {
+	// The number of splits actually made (never more than the iteration count).
+	int32 splits_done = 1;
+	repeated RaidSimRequest requests = 2;
+	string error_result = 3;
+}
+
+// RPC RaidSimResultCombination: merges the results of split sims back into one result.
+message RaidSimResultCombinationRequest {
+	repeated RaidSimResult results = 1;
 }
 
 // RPC ComputeStats
@@ -417,7 +448,40 @@ message StatWeightsResult {
 	StatWeightValues dtps = 3;
 	StatWeightValues tmi = 5;
 	StatWeightValues p_death = 6;
+
+	string error_result = 7;
 }
+
+// Stat weights split into separate raid sims, so each can be run across multiple CPU cores.
+message StatWeightsStatData {
+	int32 unit_stat = 1;
+	double mod_low = 2;
+	double mod_high = 3;
+}
+message StatWeightsStatRequestData {
+	StatWeightsStatData stat_data = 1;
+	RaidSimRequest request_low = 2;
+	RaidSimRequest request_high = 3;
+}
+// RPC StatWeightRequests
+message StatWeightRequestsData {
+	RaidSimRequest base_request = 1;
+	Stat ep_reference_stat = 2;
+	repeated StatWeightsStatRequestData stat_sim_requests = 3;
+	string error_result = 4;
+}
+message StatWeightsStatResultData {
+	StatWeightsStatData stat_data = 1;
+	RaidSimResult result_low = 2;
+	RaidSimResult result_high = 3;
+}
+// RPC StatWeightCompute
+message StatWeightsCalcRequest {
+	RaidSimResult base_result = 1;
+	Stat ep_reference_stat = 2;
+	repeated StatWeightsStatResultData stat_sim_results = 3;
+}
+
 message StatWeightValues {
 	UnitStats weights = 1;
 	UnitStats weights_stdev = 2;

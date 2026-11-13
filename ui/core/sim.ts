@@ -29,8 +29,12 @@ import { Raid } from './raid.js';
 import { EventID, TypedEvent } from './typed_event.js';
 import { getEnumValues } from './utils.js';
 import { WorkerPool } from './worker_pool.js';
+import { runConcurrentSim, runConcurrentStatWeights } from './sim_concurrent.js';
 
 import * as OtherConstants from './constants/other.js';
+
+// Per-browser setting (like the language), not part of saved/exported sim settings.
+const CPU_CORES_STORAGE_KEY = `${OtherConstants.REPO_NAME}_wasmconcurrency`;
 
 export type RaidSimData = {
 	request: RaidSimRequest,
@@ -68,6 +72,8 @@ export class Sim {
 	private showExperimental: boolean = false;
 	private showEPValues: boolean = false;
 	private language: string = '';
+	// Number of web workers a sim is split over; 0 = off (single worker).
+	private wasmConcurrency: number = 0;
 
 	readonly raid: Raid;
 	readonly encounter: Encounter;
@@ -86,6 +92,7 @@ export class Sim {
 	readonly showExperimentalChangeEmitter = new TypedEvent<void>();
 	readonly showEPValuesChangeEmitter = new TypedEvent<void>();
 	readonly languageChangeEmitter = new TypedEvent<void>();
+	readonly wasmConcurrencyChangeEmitter = new TypedEvent<void>();
 	readonly crashEmitter = new TypedEvent<SimError>();
 
 	// Emits when any of the settings change (but not the raid / encounter).
@@ -113,6 +120,7 @@ export class Sim {
 
 	constructor() {
 		this.workerPool = new WorkerPool(1);
+		this.setWasmConcurrency(TypedEvent.nextEventID(), Sim.loadWasmConcurrency());
 		this._initPromise = Database.get().then(db => {
 			this.db_ = db;
 		});
@@ -144,6 +152,49 @@ export class Sim {
 
 	waitForInit(): Promise<void> {
 		return this._initPromise;
+	}
+
+	// True when sims run as wasm in the browser (false when served by the local app, which already uses every core).
+	isWasm(): Promise<boolean> {
+		return this.workerPool.isWasm();
+	}
+
+	private async shouldUseWasmConcurrency(): Promise<boolean> {
+		return this.wasmConcurrency >= 2 && this.workerPool.getNumWorkers() >= 2 && await this.workerPool.isWasm();
+	}
+
+	getWasmConcurrency(): number {
+		return this.wasmConcurrency;
+	}
+	setWasmConcurrency(eventID: EventID, newWasmConcurrency: number) {
+		if (newWasmConcurrency == this.wasmConcurrency) {
+			return;
+		}
+		this.wasmConcurrency = newWasmConcurrency;
+		try {
+			window.localStorage.setItem(CPU_CORES_STORAGE_KEY, String(newWasmConcurrency));
+		} catch (e) { }
+		this.workerPool.isWasm().then(isWasm => {
+			// The local app's net worker forwards to native code that already uses every core.
+			if (isWasm) {
+				const maxWorkers = navigator.hardwareConcurrency || 1;
+				this.workerPool.setNumWorkers(Math.max(1, Math.min(this.wasmConcurrency, maxWorkers)));
+			}
+		});
+		this.wasmConcurrencyChangeEmitter.emit(eventID);
+	}
+
+	// The saved setting, or by default half the cores (at most 4), like the Cata/MoP sims.
+	private static loadWasmConcurrency(): number {
+		let saved = NaN;
+		try {
+			saved = parseInt(window.localStorage.getItem(CPU_CORES_STORAGE_KEY) ?? 'NaN');
+		} catch (e) { }
+		if (!isNaN(saved)) {
+			return saved;
+		}
+		const cores = navigator.hardwareConcurrency || 1;
+		return cores > 1 ? Math.min(4, Math.floor(cores / 2)) : 0;
 	}
 
 	get db(): Database {
@@ -257,7 +308,9 @@ export class Sim {
 
 		const request = this.makeRaidSimRequest(false);
 
-		var result = await this.workerPool.raidSimAsync(request, onProgress);
+		var result = await this.shouldUseWasmConcurrency()
+			? await runConcurrentSim(request, this.workerPool, onProgress)
+			: await this.workerPool.raidSimAsync(request, onProgress);
 		if (result.errorResult != "") {
 			throw new SimError(result.errorResult);
 		}
@@ -275,7 +328,9 @@ export class Sim {
 		request.simOptions!.randomSeed = BigInt(rngSeed);
 		request.simOptions!.debugFirstIteration = false;
 
-		const result = await this.workerPool.raidSimAsync(request, () => { });
+		const result = await this.shouldUseWasmConcurrency()
+			? await runConcurrentSim(request, this.workerPool, () => { })
+			: await this.workerPool.raidSimAsync(request, () => { });
 		if (result.errorResult != "") {
 			throw new SimError(result.errorResult);
 		}
@@ -405,7 +460,12 @@ export class Sim {
 				pseudoStatsToWeigh: epPseudoStats,
 				epReferenceStat: epReferenceStat,
 			});
-			var result = await this.workerPool.statWeightsAsync(request, onProgress);
+			var result = await this.shouldUseWasmConcurrency()
+				? await runConcurrentStatWeights(request, this.workerPool, onProgress)
+				: await this.workerPool.statWeightsAsync(request, onProgress);
+			if (result.errorResult) {
+				throw new SimError(result.errorResult);
+			}
 			return result;
 		}
 	}

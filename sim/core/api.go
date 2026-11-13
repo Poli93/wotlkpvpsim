@@ -53,6 +53,37 @@ func RunRaidSimAsync(request *proto.RaidSimRequest, progress chan *proto.Progres
 	go RunSim(request, progress)
 }
 
+// Like RunRaidSimAsync, but spread over splitCount goroutines (native multi-core).
+func RunRaidSimConcurrentAsync(request *proto.RaidSimRequest, splitCount int32, progress chan *proto.ProgressMetrics) {
+	go RunConcurrentRaidSim(request, splitCount, progress)
+}
+
+/**
+ * Multi-core helpers for the web worker pool: split one sim into several, and merge their results.
+ */
+func SplitRaidSimRequest(request *proto.RaidSimRequestSplitRequest) *proto.RaidSimRequestSplitResult {
+	return SplitSimRequestForConcurrency(request.Request, request.SplitCount)
+}
+
+func CombineRaidSimResults(request *proto.RaidSimResultCombinationRequest) *proto.RaidSimResult {
+	return CombineConcurrentSimResults(request.Results, false)
+}
+
+/**
+ * Stat weights in steps, so each sim can be split over multiple web workers:
+ * build the sim requests, run them, then compute the weights from their results.
+ */
+func StatWeightRequests(request *proto.StatWeightsRequest) *proto.StatWeightRequestsData {
+	return BuildStatWeightRequests(request)
+}
+
+func StatWeightCompute(request *proto.StatWeightsCalcRequest) *proto.StatWeightsResult {
+	if errStr := statWeightsCalcError(request); errStr != "" {
+		return &proto.StatWeightsResult{ErrorResult: errStr}
+	}
+	return ComputeStatWeights(request).ToProto()
+}
+
 func RunBulkSim(request *proto.BulkSimRequest) *proto.BulkSimResult {
 	return BulkSim(context.Background(), request, nil)
 }
