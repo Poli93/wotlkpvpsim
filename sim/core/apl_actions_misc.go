@@ -257,6 +257,9 @@ func (rot *APLRotation) newActionRelicSwap(config *proto.APLActionRelicSwap) APL
 	}
 
 	character := rot.unit.Env.Raid.GetPlayerFromUnit(rot.unit).GetCharacter()
+	if !character.RelicSwap.IsEnabled() && character.RelicSwap.SwapToCopyWhenUnset {
+		character.RelicSwap.enableCopySwap(character)
+	}
 	if !character.RelicSwap.IsEnabled() {
 		if config.SwapSet != proto.APLActionRelicSwap_Main {
 			rot.ValidationWarning("No relic swap set configured in Settings.")

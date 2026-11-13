@@ -203,6 +203,36 @@ func TestIdolweaveOffWhenAplSwapsRelic(t *testing.T) {
 	}
 }
 
+// The Lacerateweaving APL idolweaves with Ranged Slot Swap actions on every return to Cat Form, like
+// the automatic idolweave. With no Idolweave Idol picked it swaps to a copy of the equipped idol
+// (swing reset only), so it works without any setup.
+func TestLacerateweaveAplIdolSwap(t *testing.T) {
+	useLacerateApl := func(rotation *proto.APLRotation) {
+		lacerate := core.GetAplRotation("../../../ui/feral_druid/apls", "lacerateweaving").Rotation
+		rotation.PrepullActions = googleProto.Clone(lacerate).(*proto.APLRotation).PrepullActions
+		rotation.PriorityList = googleProto.Clone(lacerate).(*proto.APLRotation).PriorityList
+	}
+
+	for _, weave := range []int32{0, idolRavenousBeast} {
+		logs := runIdolweaveWith(t, PlayerOptionsLacerateweave, BearweaveTalents, idolMutilation, weave, 1, useLacerateApl).Logs
+		swaps := strings.Count(logs, "Relic Swap to set")
+		catReturns := strings.Count(logs, "Completed cast {SpellID: 768}")
+		t.Logf("weave idol %d: %d APL idol swaps for %d returns to Cat", weave, swaps, catReturns)
+		if catReturns == 0 || swaps != catReturns {
+			t.Errorf("weave idol %d: expected one idol swap per return to Cat, got %d swaps for %d returns", weave, swaps, catReturns)
+		}
+		if strings.Count(logs, "Relic Swap to set Swap1")-strings.Count(logs, "Relic Swap to set Main") > 1 {
+			t.Errorf("weave idol %d: expected the swaps to alternate between the two idols", weave)
+		}
+		if strings.Contains(logs, "Idol weave:") {
+			t.Errorf("weave idol %d: expected the automatic idolweave to step aside for the APL", weave)
+		}
+		if weave == 0 && strings.Contains(logs, "Relic Swap Stats: {\"") {
+			t.Errorf("expected a swap to a copy of the equipped idol to change no stats")
+		}
+	}
+}
+
 func TestIdolweaveProcsReplaceEachOther(t *testing.T) {
 	logs := runIdolweave(t, idolMutilation, idolCryingMoon, 1).Logs
 	if !strings.Contains(logs, "Aura gained: {"+mutilationCatProc) || !strings.Contains(logs, "Aura gained: {"+cryingMoonProc) {

@@ -1,6 +1,8 @@
 package core
 
 import (
+	"time"
+
 	"github.com/wowsims/wotlk/sim/core/proto"
 	"github.com/wowsims/wotlk/sim/core/stats"
 )
@@ -32,6 +34,33 @@ type RelicSwap struct {
 	// Set when the APL contains a Ranged Slot Swap action: the APL then does the swapping, and
 	// automatic swaps (e.g. a feral idolweave) step aside.
 	aplControlled bool
+
+	// Set by specs (feral idolweave) to make an APL Ranged Slot Swap action work without a swap
+	// relic: it then swaps to a copy of the equipped relic (swing reset and GCD, no new effect).
+	SwapToCopyWhenUnset bool
+
+	// Set by specs to give a swap made mid-GCD a minimum delay on the GCD (feral idolweave:
+	// 200ms), used when the player's Swap Reaction Time is lower.
+	MinMidGCDDelay time.Duration
+}
+
+// RelicSwapMidGCDDelay is what a relic swap made mid-GCD adds to the GCD: the player's Swap
+// Reaction Time, but at least the spec's minimum.
+func (character *Character) RelicSwapMidGCDDelay() time.Duration {
+	return max(character.RelicSwap.MinMidGCDDelay, character.RelicSwapReactionTime)
+}
+
+// enableCopySwap holds a copy of the equipped relic in the swap set.
+func (swap *RelicSwap) enableCopySwap(character *Character) bool {
+	equipped := character.Equipment[relicSlot]
+	if equipped.ID == 0 {
+		return false
+	}
+	swap.character = character
+	swap.unEquippedRelic = equipped
+	swap.enabled = true
+	swap.swapped = false
+	return true
 }
 
 func (character *Character) enableRelicSwap(relicSwap *proto.RelicSwap) {
@@ -145,7 +174,8 @@ func (swap *RelicSwap) exchange(sim *Simulation) {
 //     Character.SwapGCD (1.5s, haste-independent, for everyone including cat form and
 //     Unholy Presence; 1.0s only for rogues).
 //   - When swapped while already mid-GCD, the swap rides the in-progress GCD and only adds
-//     the player's reaction time (Character.RelicSwapReactionTime, 0-300ms) on top.
+//     the player's reaction time (Character.RelicSwapReactionTime, 0-300ms) on top, or the
+//     spec's minimum (RelicSwap.MinMidGCDDelay) if that is higher.
 //
 // The pre-pull reset (sim.CurrentTime == 0) restores gear without imposing any GCD.
 func (swap *RelicSwap) applyGCD(sim *Simulation) {
@@ -162,7 +192,7 @@ func (swap *RelicSwap) applyGCD(sim *Simulation) {
 	if character.GCD.IsReady(sim) {
 		character.SetGCDTimer(sim, sim.CurrentTime+swapGCD)
 	} else {
-		character.SetGCDTimer(sim, character.NextGCDAt()+character.RelicSwapReactionTime)
+		character.SetGCDTimer(sim, character.NextGCDAt()+character.RelicSwapMidGCDDelay())
 	}
 }
 

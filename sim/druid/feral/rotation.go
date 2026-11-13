@@ -212,7 +212,8 @@ func (cat *FeralDruid) idolWeave(sim *core.Simulation) {
 	}
 	cat.AutoAttacks.StopMeleeUntil(sim, sim.CurrentTime, false)
 	if !cat.GCD.IsReady(sim) {
-		cat.SetGCDTimer(sim, cat.NextGCDAt()+idolWeaveSwapDelay)
+		// Same delay as an APL idol swap: 200ms, or the Swap Reaction Time if higher.
+		cat.SetGCDTimer(sim, cat.NextGCDAt()+cat.RelicSwapMidGCDDelay())
 	}
 	if sim.Log != nil {
 		if cat.RelicSwap.IsEnabled() {
