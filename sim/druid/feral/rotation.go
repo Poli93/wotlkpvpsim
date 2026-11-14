@@ -593,11 +593,22 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) (bool, time.Duration) {
 	// flowershifts take only 3 seconds to execute.
 	flowershiftEnergy := min(furorCap, 75) - 10*cat.SpellGCD().Seconds() - 20*latencySecs
 
+	// flowerEnd: GotW GCD + Cat Form GCD + 1s for the Clearcast Shred (+ input delays).
 	flowerEnd := time.Duration(float64(sim.CurrentTime) + float64(cat.SpellGCD()) + (2.5+2*latencySecs)*float64(time.Second))
+	// flowerCatReturn: back in Cat Form, before the Clearcast Shred. Rip only has to
+	// last until then, as in NerdEgghead's pre-Faerie-Fire (3.3.5a-era) sim; also
+	// requiring the Shred second skipped flowershifts for little gain (+0.06%).
+	flowerCatReturn := flowerEnd - time.Second
 	// removed to fit 3.3.5a, no glyph of omen of clarity
 	//flowerFfDelay := flowerEnd - cat.FaerieFire.ReadyAt()
 	//flowershiftNow := rotation.FlowerWeave && (curEnergy <= flowershiftEnergy) && !isClearcast && (!cat.ripRefreshPending || ripDot.ExpiresAt() >= flowerEnd) && !cat.BerserkAura.IsActive() && !cat.tfExpectedBefore(sim, flowerEnd) && flowerFfDelay < rotation.MaxFfDelay
-	flowershiftNow := rotation.FlowerWeave && (curEnergy <= flowershiftEnergy) && !isClearcast && (!cat.ripRefreshPending || ripDot.ExpiresAt() >= flowerEnd) && !cat.BerserkAura.IsActive() && !cat.tfExpectedBefore(sim, flowerEnd)
+	//
+	// Tiger's Fury only blocks a flowershift when it's castable right now, so it goes
+	// first. The old check also skipped the flowershift whenever TF would come off
+	// cooldown before the Clearcast Shred; but after a flowershift TF waits for Energy
+	// to drop below 40 anyway, so delaying it a little costs far less than skipping a
+	// near-guaranteed Clearcast (sims +0.3-0.4%).
+	flowershiftNow := rotation.FlowerWeave && (curEnergy <= flowershiftEnergy) && !isClearcast && (!cat.ripRefreshPending || ripDot.ExpiresAt() >= flowerCatReturn) && !cat.BerserkAura.IsActive() && !cat.TigersFury.IsReady(sim)
 
 	if bearweaveNow || emergencyBearweave {
 		// oom check, if we arent able to shift into bear and back
