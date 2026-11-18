@@ -1071,22 +1071,22 @@ dps_results: {
 dps_results: {
  key: "TestElemental-Settings-Orc-p1-Adaptive-advanced-NoBuffs-LongMultiTarget"
  value: {
-  dps: 3587.70893
-  tps: 2398.38427
+  dps: 3199.24862
+  tps: 2169.83709
  }
 }
 dps_results: {
  key: "TestElemental-Settings-Orc-p1-Adaptive-advanced-NoBuffs-LongSingleTarget"
  value: {
-  dps: 3599.63089
-  tps: 2101.38568
+  dps: 3243.40549
+  tps: 1898.074
  }
 }
 dps_results: {
  key: "TestElemental-Settings-Orc-p1-Adaptive-advanced-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 5767.74528
-  tps: 3421.25511
+  dps: 5265.32948
+  tps: 3129.88944
  }
 }
 dps_results: {
@@ -1113,22 +1113,22 @@ dps_results: {
 dps_results: {
  key: "TestElemental-Settings-Orc-p1-Adaptive-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 2756.41866
-  tps: 1613.16257
+  dps: 2450.35613
+  tps: 1431.74685
  }
 }
 dps_results: {
  key: "TestElemental-Settings-Orc-p1-Adaptive-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 3068.62736
-  tps: 1764.94815
+  dps: 2761.09331
+  tps: 1592.04795
  }
 }
 dps_results: {
  key: "TestElemental-Settings-Orc-p1-Adaptive-default-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 5933.85219
-  tps: 3493.39861
+  dps: 5397.26164
+  tps: 3191.81837
  }
 }
 dps_results: {
@@ -1155,22 +1155,22 @@ dps_results: {
 dps_results: {
  key: "TestElemental-Settings-Orc-p1-EleFireElemental-advanced-NoBuffs-LongMultiTarget"
  value: {
-  dps: 5248.14101
-  tps: 2378.5106
+  dps: 4810.07034
+  tps: 2170.39636
  }
 }
 dps_results: {
  key: "TestElemental-Settings-Orc-p1-EleFireElemental-advanced-NoBuffs-LongSingleTarget"
  value: {
-  dps: 3931.29581
-  tps: 2082.40035
+  dps: 3580.26636
+  tps: 1898.35027
  }
 }
 dps_results: {
  key: "TestElemental-Settings-Orc-p1-EleFireElemental-advanced-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 6742.05922
-  tps: 3435.24087
+  dps: 6207.34504
+  tps: 3154.24665
  }
 }
 dps_results: {
@@ -1197,22 +1197,22 @@ dps_results: {
 dps_results: {
  key: "TestElemental-Settings-Orc-p1-EleFireElemental-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 4465.71006
-  tps: 1635.41588
+  dps: 4085.57113
+  tps: 1456.88045
  }
 }
 dps_results: {
  key: "TestElemental-Settings-Orc-p1-EleFireElemental-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 3353.88065
-  tps: 1719.24033
+  dps: 3050.4102
+  tps: 1560.20281
  }
 }
 dps_results: {
  key: "TestElemental-Settings-Orc-p1-EleFireElemental-default-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 6732.61633
-  tps: 3416.85029
+  dps: 6158.59479
+  tps: 3113.63982
  }
 }
 dps_results: {
@@ -1239,22 +1239,22 @@ dps_results: {
 dps_results: {
  key: "TestElemental-Settings-Troll-p1-Adaptive-advanced-NoBuffs-LongMultiTarget"
  value: {
-  dps: 3570.92093
-  tps: 2395.54725
+  dps: 3212.01973
+  tps: 2182.55472
  }
 }
 dps_results: {
  key: "TestElemental-Settings-Troll-p1-Adaptive-advanced-NoBuffs-LongSingleTarget"
  value: {
-  dps: 3556.00692
-  tps: 2074.85428
+  dps: 3207.93556
+  tps: 1882.32796
  }
 }
 dps_results: {
  key: "TestElemental-Settings-Troll-p1-Adaptive-advanced-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 5767.51897
-  tps: 3428.84562
+  dps: 5258.23142
+  tps: 3133.32089
  }
 }
 dps_results: {
@@ -1281,22 +1281,22 @@ dps_results: {
 dps_results: {
  key: "TestElemental-Settings-Troll-p1-Adaptive-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 2762.6762
-  tps: 1620.07648
+  dps: 2460.19345
+  tps: 1444.84359
  }
 }
 dps_results: {
  key: "TestElemental-Settings-Troll-p1-Adaptive-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 3022.20224
-  tps: 1732.19433
+  dps: 2717.74254
+  tps: 1561.84914
  }
 }
 dps_results: {
  key: "TestElemental-Settings-Troll-p1-Adaptive-default-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 5752.11802
-  tps: 3378.23222
+  dps: 5232.9992
+  tps: 3084.12667
  }
 }
 dps_results: {
@@ -1323,22 +1323,22 @@ dps_results: {
 dps_results: {
  key: "TestElemental-Settings-Troll-p1-EleFireElemental-advanced-NoBuffs-LongMultiTarget"
  value: {
-  dps: 5115.75647
-  tps: 2373.56197
+  dps: 4682.461
+  tps: 2167.37816
  }
 }
 dps_results: {
  key: "TestElemental-Settings-Troll-p1-EleFireElemental-advanced-NoBuffs-LongSingleTarget"
  value: {
-  dps: 3849.67799
-  tps: 2056.42012
+  dps: 3504.5991
+  tps: 1874.194
  }
 }
 dps_results: {
  key: "TestElemental-Settings-Troll-p1-EleFireElemental-advanced-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 6602.77716
-  tps: 3414.38098
+  dps: 6090.30782
+  tps: 3143.49596
  }
 }
 dps_results: {
@@ -1365,22 +1365,22 @@ dps_results: {
 dps_results: {
  key: "TestElemental-Settings-Troll-p1-EleFireElemental-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 4256.3668
-  tps: 1581.57295
+  dps: 3972.08734
+  tps: 1465.81785
  }
 }
 dps_results: {
  key: "TestElemental-Settings-Troll-p1-EleFireElemental-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 3301.45626
-  tps: 1704.84722
+  dps: 2981.27267
+  tps: 1542.89043
  }
 }
 dps_results: {
  key: "TestElemental-Settings-Troll-p1-EleFireElemental-default-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 6502.29539
-  tps: 3319.60329
+  dps: 5937.09924
+  tps: 3023.23068
  }
 }
 dps_results: {

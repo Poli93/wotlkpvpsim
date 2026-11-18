@@ -87,6 +87,9 @@ type Shaman struct {
 	// The expiration time of each totem (earth, air, fire, water).
 	TotemExpirations [4]time.Duration
 
+	// Whether this shaman's Totem of Wrath is the fire totem currently down.
+	totemOfWrathActive bool
+
 	LightningBolt   *core.Spell
 	LightningBoltLO *core.Spell
 
@@ -283,9 +286,8 @@ func (shaman *Shaman) RegisterHealingSpells() {
 }
 
 func (shaman *Shaman) Reset(sim *core.Simulation) {
-	if shaman.Totems.Fire == proto.FireTotem_TotemOfWrath {
-		shaman.applyToWDebuff(sim)
-	}
+	// Totem of Wrath is assumed to be down at pull (pre-placed) until another fire totem replaces it.
+	shaman.setTotemOfWrathActive(sim, true)
 }
 
 func (shaman *Shaman) ElementalCritMultiplier(secondary float64) float64 {

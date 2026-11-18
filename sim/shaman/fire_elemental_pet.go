@@ -81,6 +81,10 @@ func (fireElemental *FireElemental) enable(sim *core.Simulation) {
 
 func (fireElemental *FireElemental) disable(sim *core.Simulation) {
 	fireElemental.FireShieldAura.Deactivate(sim)
+	// The elemental can be replaced early by another fire totem; drop the owner's marker aura with it.
+	if totemAura := fireElemental.shamanOwner.GetAuraByID(core.ActionID{SpellID: 2894}); totemAura != nil {
+		totemAura.Deactivate(sim)
+	}
 }
 
 func (fireElemental *FireElemental) GetPet() *core.Pet {

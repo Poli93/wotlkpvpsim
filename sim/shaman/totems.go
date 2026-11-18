@@ -83,16 +83,59 @@ func (shaman *Shaman) registerHealingStreamTotemSpell() {
 func (shaman *Shaman) registerTotemOfWrathSpell() {
 	config := shaman.newTotemSpellConfig(0.05, 57722)
 	config.ApplyEffects = func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
+		// Totem of Wrath takes the fire slot: it replaces any other fire totem, Fire Elemental included.
+		shaman.MagmaTotem.AOEDot().Cancel(sim)
+		if searingTotemDot := shaman.SearingTotem.Dot(sim.GetTargetUnit(0)); searingTotemDot != nil {
+			searingTotemDot.Cancel(sim)
+		}
+		shaman.FireElemental.Disable(sim)
+
 		shaman.TotemExpirations[FireTotem] = sim.CurrentTime + time.Second*300
-		shaman.applyToWDebuff(sim)
+		shaman.setTotemOfWrathActive(sim, true)
 	}
 	shaman.TotemOfWrath = shaman.RegisterSpell(config)
 }
 
-func (shaman *Shaman) applyToWDebuff(sim *core.Simulation) {
+// setTotemOfWrathActive turns this shaman's Totem of Wrath effects (the raid spell power buff and
+// the 3% crit debuff) on or off. Any other fire totem (Fire Elemental, Searing, Magma, Flametongue)
+// replaces Totem of Wrath, so its effects must go away until Totem of Wrath is dropped again.
+func (shaman *Shaman) setTotemOfWrathActive(sim *core.Simulation, active bool) {
+	if shaman.Totems.Fire != proto.FireTotem_TotemOfWrath {
+		return
+	}
+	shaman.totemOfWrathActive = active
+
+	if active {
+		for _, target := range sim.Encounter.TargetUnits {
+			core.TotemOfWrathDebuff(target).Activate(sim)
+		}
+		for _, unit := range sim.Raid.AllUnits {
+			if aura := unit.GetAura("Totem of Wrath"); aura != nil {
+				aura.Activate(sim)
+			}
+		}
+		return
+	}
+
 	for _, target := range sim.Encounter.TargetUnits {
-		auraDef := core.TotemOfWrathDebuff(target)
-		auraDef.Activate(sim)
+		// A permanent debuff comes from the Debuffs settings (another shaman's totem), so leave it.
+		if aura := target.GetAura("Totem of Wrath Debuff"); aura != nil && aura.Duration != core.NeverExpires {
+			aura.Deactivate(sim)
+		}
+	}
+
+	// The spell power buff is one shared raid buff, so keep it while another shaman's Totem of Wrath is still down.
+	for _, party := range sim.Raid.Parties {
+		for _, agent := range party.Players {
+			if other, ok := agent.(ShamanAgent); ok && other.GetShaman() != shaman && other.GetShaman().totemOfWrathActive {
+				return
+			}
+		}
+	}
+	for _, unit := range sim.Raid.AllUnits {
+		if aura := unit.GetAura("Totem of Wrath"); aura != nil {
+			aura.Deactivate(sim)
+		}
 	}
 }
 
@@ -100,6 +143,7 @@ func (shaman *Shaman) registerFlametongueTotemSpell() {
 	config := shaman.newTotemSpellConfig(0.11, 58656)
 	config.ApplyEffects = func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
 		shaman.TotemExpirations[FireTotem] = sim.CurrentTime + time.Second*300
+		shaman.setTotemOfWrathActive(sim, false)
 	}
 	shaman.FlametongueTotem = shaman.RegisterSpell(config)
 }
