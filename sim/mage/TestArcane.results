@@ -812,43 +812,43 @@ dps_results: {
 dps_results: {
  key: "TestArcane-Settings-Troll-p3_arcane_horde-Arcane-arcane_aoe-FullBuffs-LongMultiTarget"
  value: {
-  dps: 29274.587
-  tps: 17888.21717
+  dps: 30032.84526
+  tps: 18343.50742
  }
 }
 dps_results: {
  key: "TestArcane-Settings-Troll-p3_arcane_horde-Arcane-arcane_aoe-FullBuffs-LongSingleTarget"
  value: {
-  dps: 2463.03728
-  tps: 1632.99793
+  dps: 2484.67669
+  tps: 1637.356
  }
 }
 dps_results: {
  key: "TestArcane-Settings-Troll-p3_arcane_horde-Arcane-arcane_aoe-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 3475.55887
-  tps: 2162.00564
+  dps: 3530.48649
+  tps: 2187.40134
  }
 }
 dps_results: {
  key: "TestArcane-Settings-Troll-p3_arcane_horde-Arcane-arcane_aoe-NoBuffs-LongMultiTarget"
  value: {
-  dps: 20137.61594
-  tps: 12311.90112
+  dps: 20621.83337
+  tps: 12600.70899
  }
 }
 dps_results: {
  key: "TestArcane-Settings-Troll-p3_arcane_horde-Arcane-arcane_aoe-NoBuffs-LongSingleTarget"
  value: {
-  dps: 1136.7362
-  tps: 754.06552
+  dps: 1144.46662
+  tps: 753.79195
  }
 }
 dps_results: {
  key: "TestArcane-Settings-Troll-p3_arcane_horde-Arcane-arcane_aoe-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 2085.55769
-  tps: 1271.95742
+  dps: 2114.02362
+  tps: 1280.93668
  }
 }
 dps_results: {
