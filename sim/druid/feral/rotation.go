@@ -692,15 +692,27 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) (bool, time.Duration) {
 
 		nextSwing := cat.AutoAttacks.NextAttackAt()
 
+		// Did we already decide to shift right after the bear swing that just went out?
+		waitedForSwing := cat.shiftAfterSwingAt > 0 && sim.CurrentTime >= cat.shiftAfterSwingAt
+		cat.shiftAfterSwingAt = 0
+
 		if emergencyLacerate && cat.Lacerate.CanCast(sim, cat.CurrentTarget) {
 			cat.Lacerate.Cast(sim, cat.CurrentTarget)
+			return false, 0
+		} else if shiftNow && waitedForSwing {
+			// The shift was planned before the swing, so the reaction delay was spent
+			// waiting for it: shift now instead of adding a second input delay. Shifting
+			// one latency after a Maul swing also lets a Maul crit land in Cat Form
+			// (Warmane lands it 0-180 ms after the swing, with the cat crit multiplier).
+			cat.readyToShift = true
+			cat.preRotationCleanup(sim)
 			return false, 0
 		} else if shiftNow {
 			// If we are resetting our swing timer with an idol swap, then
 			// do an additional check here to
 			// see whether we can delay the shift until the next bear swing
 			// goes out in order to maximize the gains from the reset.
-			projectedDelay := nextSwing + 2*cat.latency - sim.CurrentTime
+			projectedDelay := nextSwing + cat.latency - sim.CurrentTime
 			ripConflict := cat.ripRefreshPending && (ripDot.ExpiresAt() < sim.CurrentTime+projectedDelay+(1500*time.Millisecond))
 			// A cat swing takes the bear swing time / 2.5. (This used to divide a
 			// Duration by a Duration, which truncated to 0 and all but disabled
@@ -709,6 +721,7 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) (bool, time.Duration) {
 			canDelayShift := !ripConflict && cat.autoIdolWeave() && (curEnergy+10*projectedDelay.Seconds() <= furorCap) && (nextSwing < nextCatSwing)
 
 			if canDelayShift {
+				cat.shiftAfterSwingAt = nextSwing
 				timeToNextAction = nextSwing - sim.CurrentTime
 			} else {
 				cat.readyToShift = true

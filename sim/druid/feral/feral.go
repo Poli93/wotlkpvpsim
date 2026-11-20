@@ -85,6 +85,7 @@ type FeralDruid struct {
 	prepopOoc         bool
 	missChance        float64
 	readyToShift      bool
+	shiftAfterSwingAt time.Duration // bear swing the rotation is waiting for before shifting to Cat (0 = none)
 	readyToGift       bool
 	waitingForTick    bool
 	latency           time.Duration
@@ -131,6 +132,7 @@ func (cat *FeralDruid) Reset(sim *core.Simulation) {
 	cat.Druid.ClearForm(sim)
 	cat.CatFormAura.Activate(sim)
 	cat.readyToShift = false
+	cat.shiftAfterSwingAt = 0
 	cat.waitingForTick = false
 	cat.berserkUsed = false
 	cat.rotationAction = nil

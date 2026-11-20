@@ -740,11 +740,14 @@ func (druid *Druid) applyPredatoryInstincts() {
 			druid.Lacerate.CritMultiplier = onGainMod
 			druid.Rip.CritMultiplier = onGainMod
 			druid.Rake.CritMultiplier = onGainMod
+			// Maul can't be cast in Cat Form, but a crit still in flight lands with this (see maul.go).
+			druid.Maul.CritMultiplier = onGainMod
 		},
 		OnExpire: func(aura *core.Aura, sim *core.Simulation) {
 			druid.Lacerate.CritMultiplier = onExpireMod
 			druid.Rip.CritMultiplier = onExpireMod
 			druid.Rake.CritMultiplier = onExpireMod
+			druid.Maul.CritMultiplier = onExpireMod
 		},
 	})
 }
