@@ -27,7 +27,9 @@ func (druid *Druid) registerFakeGotw() {
 			//druid.AutoAttacks.StopMeleeUntil(sim, sim.CurrentTime, false) // GoTW doesn't reset swing on warmane
 			spell.CalcAndDealOutcome(sim, target, spell.OutcomeAlwaysHit)
 			//spell.CalcOutcome(sim, target, spell.OutcomeAlwaysHit)
-
+			// Warmane: spell level 80 over the units hit, only copies on units in combat count,
+			// so a raid that is all on the boss adds back up to 80.
+			spell.ApplySplitThreat(sim, 80)
 		},
 	})
 }

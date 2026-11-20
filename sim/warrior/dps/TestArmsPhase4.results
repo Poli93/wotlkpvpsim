@@ -905,7 +905,7 @@ dps_results: {
  key: "TestArmsPhase4-Settings-Human-p4_arms_horde-Basic-arms-FullBuffs-LongMultiTarget"
  value: {
   dps: 26898.03807
-  tps: 24346.0812
+  tps: 24244.3745
  }
 }
 dps_results: {
@@ -926,7 +926,7 @@ dps_results: {
  key: "TestArmsPhase4-Settings-Human-p4_arms_horde-Basic-arms-NoBuffs-LongMultiTarget"
  value: {
   dps: 15643.23697
-  tps: 14259.60733
+  tps: 14160.19599
  }
 }
 dps_results: {
@@ -947,7 +947,7 @@ dps_results: {
  key: "TestArmsPhase4-Settings-Orc-p4_arms_horde-Basic-arms-FullBuffs-LongMultiTarget"
  value: {
   dps: 26792.66041
-  tps: 24210.31223
+  tps: 24109.25133
  }
 }
 dps_results: {
@@ -968,7 +968,7 @@ dps_results: {
  key: "TestArmsPhase4-Settings-Orc-p4_arms_horde-Basic-arms-NoBuffs-LongMultiTarget"
  value: {
   dps: 15717.04616
-  tps: 14354.1812
+  tps: 14255.73563
  }
 }
 dps_results: {

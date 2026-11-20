@@ -45,6 +45,21 @@ func (druid *Druid) ClearForm(sim *core.Simulation) {
 	druid.SetCurrentPowerBar(core.ManaBar)
 }
 
+// LeaveFormWithThreat drops cat/bear form the way a player does and adds the threat Warmane
+// gives for it (ThreatLog, 2026-11-17), split over the mobs in combat like all shapeshift
+// threat: leaving Bear Form is 10 at the bear multiplier (still active when it lands, 20.73),
+// leaving Cat Form is 10 at x1 (the cat multiplier is already gone). ClearForm stays silent
+// for the pre-pull form set in Reset.
+func (druid *Druid) LeaveFormWithThreat(sim *core.Simulation) {
+	if druid.InForm(Bear) {
+		druid.BearForm.ApplySplitThreat(sim, 10)
+		druid.ClearForm(sim)
+	} else if druid.InForm(Cat) {
+		druid.ClearForm(sim)
+		druid.CatForm.ApplySplitThreat(sim, 10)
+	}
+}
+
 func (druid *Druid) GetCatWeapon() core.Weapon {
 	return core.Weapon{
 		BaseDamageMin:        43,
@@ -255,6 +270,9 @@ func (druid *Druid) registerCatFormSpell() {
 			if energyDelta < 0 {
 				druid.SpendEnergy(sim, -energyDelta, energyMetrics)
 			}
+			// Warmane: entering Cat Form is 60 threat at x1 (before the cat multiplier applies).
+			druid.LeaveFormWithThreat(sim)
+			spell.ApplySplitThreat(sim, 60)
 			druid.CatFormAura.Activate(sim)
 		},
 	})
@@ -380,6 +398,8 @@ func (druid *Druid) registerBearFormSpell() {
 	druid.registerFormItemSwap(druid.BearFormAura, clawWeapon, &predBonus)
 
 	rageMetrics := druid.NewRageMetrics(actionID)
+	// Furor's shapeshift rage gives no threat on Warmane.
+	rageMetrics.NoThreat = true
 
 	furorProcChance := []float64{0, 0.2, 0.4, 0.6, 0.8, 1}[druid.Talents.Furor]
 
@@ -408,6 +428,9 @@ func (druid *Druid) registerBearFormSpell() {
 			} else if rageDelta < 0 {
 				druid.SpendRage(sim, -rageDelta, rageMetrics)
 			}
+			// Warmane: entering Bear Form is 121 threat at x1 (before the bear multiplier applies).
+			druid.LeaveFormWithThreat(sim)
+			spell.ApplySplitThreat(sim, 121)
 			druid.BearFormAura.Activate(sim)
 		},
 	})

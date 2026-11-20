@@ -182,7 +182,7 @@ func (rb *rageBar) doneIteration() {
 		if resourceMetrics.ActionID.SameActionIgnoreTag(ActionID{OtherID: proto.OtherAction_OtherActionRefund}) {
 			continue
 		}
-		if resourceMetrics.ActualGain <= 0 {
+		if resourceMetrics.ActualGain <= 0 || resourceMetrics.NoThreat {
 			continue
 		}
 
@@ -194,7 +194,9 @@ func (rb *rageBar) doneIteration() {
 		}
 
 		rageGainSpell.SpellMetrics[0].Casts += resourceMetrics.EventsForCurrentIteration()
-		rageGainSpell.ApplyAOEThreatIgnoreMultipliers(resourceMetrics.ActualGainForCurrentIteration() * ThreatPerRageGained)
+		// Energize threat is split over every mob in combat (TC threatAssist), measured on Warmane.
+		rageGainSpell.ApplyAOEThreatIgnoreMultipliers(resourceMetrics.ActualGainForCurrentIteration() * ThreatPerRageGained /
+			float64(rb.unit.Env.GetNumTargets()))
 	}
 }
 

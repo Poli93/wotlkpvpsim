@@ -35,7 +35,7 @@ func (druid *Druid) registerLacerateSpell() {
 		DamageMultiplier: initialDamageMul,
 		CritMultiplier:   druid.MeleeCritMultiplier(Bear),
 		ThreatMultiplier: 0.5,
-		// FlatThreatBonus:  515.5, // Handled below
+		// FlatThreatBonus:  257.5, // Handled below
 
 		Dot: core.DotConfig{
 			IsBleed: true,
@@ -74,7 +74,8 @@ func (druid *Druid) registerLacerateSpell() {
 			}
 
 			// Hack so that FlatThreatBonus only applies to the initial portion.
-			spell.FlatThreatBonus = 515.5
+			// Warmane: 0.5 x damage + 257.5 (the TankSpot/retail value was 515.5).
+			spell.FlatThreatBonus = 257.5
 			spell.DamageMultiplier = initialDamageMul
 			result := spell.CalcDamage(sim, target, baseDamage, spell.OutcomeMeleeSpecialHitAndCrit)
 			spell.FlatThreatBonus = 0

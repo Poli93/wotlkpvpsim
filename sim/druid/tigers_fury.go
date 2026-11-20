@@ -39,7 +39,8 @@ func (druid *Druid) registerTigersFurySpell() {
 			return !druid.BerserkAura.IsActive()
 		},
 
-		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
+		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
+			spell.ApplySplitThreat(sim, 79) // Warmane
 			druid.AddEnergy(sim, instantEnergy, energyMetrics)
 
 			druid.TigersFuryAura.Activate(sim)

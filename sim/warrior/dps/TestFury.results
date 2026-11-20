@@ -919,7 +919,7 @@ dps_results: {
  key: "TestFury-Settings-Human-p1_fury-Basic-fury-FullBuffs-LongMultiTarget"
  value: {
   dps: 10476.35699
-  tps: 8150.84866
+  tps: 8029.46563
  }
 }
 dps_results: {
@@ -940,7 +940,7 @@ dps_results: {
  key: "TestFury-Settings-Human-p1_fury-Basic-fury-NoBuffs-LongMultiTarget"
  value: {
   dps: 4302.82935
-  tps: 3505.06482
+  tps: 3383.51232
  }
 }
 dps_results: {
@@ -961,7 +961,7 @@ dps_results: {
  key: "TestFury-Settings-Orc-p1_fury-Basic-fury-FullBuffs-LongMultiTarget"
  value: {
   dps: 10514.7983
-  tps: 8177.87352
+  tps: 8057.63644
  }
 }
 dps_results: {
@@ -982,7 +982,7 @@ dps_results: {
  key: "TestFury-Settings-Orc-p1_fury-Basic-fury-NoBuffs-LongMultiTarget"
  value: {
   dps: 4448.89856
-  tps: 3614.02264
+  tps: 3492.72348
  }
 }
 dps_results: {

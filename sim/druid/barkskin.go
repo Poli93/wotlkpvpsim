@@ -48,6 +48,7 @@ func (druid *Druid) registerBarkskinCD() {
 		},
 		//ApplyEffects: func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+			spell.ApplySplitThreat(sim, 44) // Warmane
 			druid.BarkskinAura.Activate(sim)
 			//druid.AutoAttacks.StopMeleeUntil(sim, sim.CurrentTime, false) // barkskin doesn't reset swing in warmane
 			spell.CalcAndDealOutcome(sim, target, spell.OutcomeAlwaysHit) // Barkskin can proc OOC in warmane

@@ -18,6 +18,8 @@ func (druid *Druid) registerSavageDefensePassive() {
 		Duration: 10 * time.Second,
 	})
 
+	savageDefenseThreat := druid.newSelfBuffThreat(core.ActionID{SpellID: 62606}, 1) // Warmane: the "+1 per crit"
+
 	druid.AddDynamicDamageTakenModifier(func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 		if druid.SavageDefenseAura.IsActive() && (result.Damage > 0) && spell.SpellSchool.Matches(core.SpellSchoolPhysical) {
 			result.Damage = max(0, result.Damage-0.25*druid.GetStat(stats.AttackPower))
@@ -33,6 +35,7 @@ func (druid *Druid) registerSavageDefensePassive() {
 		Handler: func(sim *core.Simulation, _ *core.Spell, result *core.SpellResult) {
 			if result.DidCrit() {
 				druid.SavageDefenseAura.Activate(sim)
+				savageDefenseThreat(sim)
 			}
 		},
 	})

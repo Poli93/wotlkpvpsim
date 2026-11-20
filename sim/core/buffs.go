@@ -252,6 +252,10 @@ func applyBuffEffects(agent Agent, raidBuffs *proto.RaidBuffs, partyBuffs *proto
 	} else if individualBuffs.Vigilance || individualBuffs.RenewedHope {
 		character.PseudoStats.DamageTakenMultiplier *= 0.97
 	}
+	// Vigilance also moves 10% of the target's threat to the warrior (measured x0.90 on Warmane).
+	if individualBuffs.Vigilance {
+		character.PseudoStats.ThreatMultiplier *= 0.9
+	}
 
 	// TODO: Is scroll exclusive to totem?
 	if raidBuffs.StoneskinTotem != proto.TristateEffect_TristateEffectMissing {

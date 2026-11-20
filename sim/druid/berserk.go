@@ -60,7 +60,8 @@ func (druid *Druid) registerBerserkCD() {
 			},
 			IgnoreHaste: true,
 		},
-		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
+		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
+			spell.ApplySplitThreat(sim, 60) // Warmane
 			druid.BerserkAura.Activate(sim)
 		},
 	})

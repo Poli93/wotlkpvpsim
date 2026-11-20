@@ -919,7 +919,7 @@ dps_results: {
  key: "TestArms-Settings-Human-p1_arms-Basic-arms-FullBuffs-LongMultiTarget"
  value: {
   dps: 11929.21418
-  tps: 11019.97452
+  tps: 10917.51327
  }
 }
 dps_results: {
@@ -940,7 +940,7 @@ dps_results: {
  key: "TestArms-Settings-Human-p1_arms-Basic-arms-NoBuffs-LongMultiTarget"
  value: {
   dps: 6202.24082
-  tps: 5878.33168
+  tps: 5762.0203
  }
 }
 dps_results: {
@@ -961,7 +961,7 @@ dps_results: {
  key: "TestArms-Settings-Orc-p1_arms-Basic-arms-FullBuffs-LongMultiTarget"
  value: {
   dps: 12134.4203
-  tps: 11221.96593
+  tps: 11120.14569
  }
 }
 dps_results: {
@@ -982,7 +982,7 @@ dps_results: {
  key: "TestArms-Settings-Orc-p1_arms-Basic-arms-NoBuffs-LongMultiTarget"
  value: {
   dps: 6292.77721
-  tps: 5963.00264
+  tps: 5849.59069
  }
 }
 dps_results: {

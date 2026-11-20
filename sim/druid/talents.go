@@ -456,8 +456,11 @@ func (druid *Druid) applyOmenOfClarity() {
 		return
 	}
 
+	clearcastingThreat := druid.newSelfBuffThreat(core.ActionID{SpellID: 16870}, 10) // Warmane
+
 	druid.ProcOoc = func(sim *core.Simulation) {
 		druid.ClearcastingAura.Activate(sim)
+		clearcastingThreat(sim)
 		if lasherweave2P != nil {
 			lasherweave2P.Activate(sim)
 		}

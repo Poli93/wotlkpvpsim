@@ -189,7 +189,7 @@ func (cat *FeralDruid) shiftBearCat(sim *core.Simulation, powershift bool) bool 
 
 func (cat *FeralDruid) flowerCast(sim *core.Simulation) {
 	cat.readyToGift = false
-	cat.ClearForm(sim)
+	cat.LeaveFormWithThreat(sim)
 
 	if !cat.GiftOfTheWild.Cast(sim, &cat.Unit) {
 		panic("gotw cast failed")

@@ -919,7 +919,7 @@ dps_results: {
  key: "TestFuryPhase4-Settings-Human-p4_fury_horde-Basic-fury-FullBuffs-LongMultiTarget"
  value: {
   dps: 27071.16023
-  tps: 20636.17783
+  tps: 20565.32073
  }
 }
 dps_results: {
@@ -940,7 +940,7 @@ dps_results: {
  key: "TestFuryPhase4-Settings-Human-p4_fury_horde-Basic-fury-NoBuffs-LongMultiTarget"
  value: {
   dps: 13021.2313
-  tps: 10206.25284
+  tps: 10100.70374
  }
 }
 dps_results: {
@@ -961,7 +961,7 @@ dps_results: {
  key: "TestFuryPhase4-Settings-Orc-p4_fury_horde-Basic-fury-FullBuffs-LongMultiTarget"
  value: {
   dps: 27216.64601
-  tps: 20749.2807
+  tps: 20679.13546
  }
 }
 dps_results: {
@@ -982,7 +982,7 @@ dps_results: {
  key: "TestFuryPhase4-Settings-Orc-p4_fury_horde-Basic-fury-NoBuffs-LongMultiTarget"
  value: {
   dps: 13121.87605
-  tps: 10270.1882
+  tps: 10166.90155
  }
 }
 dps_results: {

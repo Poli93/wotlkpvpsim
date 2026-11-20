@@ -921,7 +921,7 @@ dps_results: {
  key: "TestProtectionWarriorPhase4-Settings-Human-p4-Basic-default-FullBuffs-LongMultiTarget"
  value: {
   dps: 2006.31857
-  tps: 5097.60591
+  tps: 5046.93925
  }
 }
 dps_results: {
@@ -942,7 +942,7 @@ dps_results: {
  key: "TestProtectionWarriorPhase4-Settings-Human-p4-Basic-default-NoBuffs-LongMultiTarget"
  value: {
   dps: 1819.55855
-  tps: 5479.85246
+  tps: 5432.35246
  }
 }
 dps_results: {
@@ -963,7 +963,7 @@ dps_results: {
  key: "TestProtectionWarriorPhase4-Settings-Orc-p4-Basic-default-FullBuffs-LongMultiTarget"
  value: {
   dps: 2026.58026
-  tps: 5146.11492
+  tps: 5095.44826
  }
 }
 dps_results: {
@@ -984,7 +984,7 @@ dps_results: {
  key: "TestProtectionWarriorPhase4-Settings-Orc-p4-Basic-default-NoBuffs-LongMultiTarget"
  value: {
   dps: 1818.1199
-  tps: 5474.64688
+  tps: 5426.83021
  }
 }
 dps_results: {

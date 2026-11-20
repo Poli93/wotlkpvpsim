@@ -34,6 +34,7 @@ func (druid *Druid) registerShredSpell() {
 		DamageMultiplier: 2.25,
 		CritMultiplier:   druid.MeleeCritMultiplier(Cat),
 		ThreatMultiplier: 1,
+		FlatThreatBonus:  80, // Warmane
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			baseDamage := druid.shredFlatDamageBonus() +

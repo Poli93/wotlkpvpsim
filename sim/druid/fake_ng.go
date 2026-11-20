@@ -30,6 +30,7 @@ func (druid *Druid) registerFakeNG() {
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			spell.CalcAndDealOutcome(sim, target, spell.OutcomeAlwaysHit)
 			//spell.CalcOutcome(sim, target, spell.OutcomeAlwaysHit)
+			spell.ApplySplitThreat(sim, 78) // Warmane, x form multiplier
 
 		},
 	})

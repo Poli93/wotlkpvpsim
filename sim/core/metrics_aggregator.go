@@ -253,6 +253,10 @@ type ResourceMetrics struct {
 
 	EventsFromPreviousIterations     int32
 	ActualGainFromPreviousIterations float64
+
+	// NoThreat excludes this resource gain from energize threat (e.g. Furor's shapeshift rage,
+	// which gives no threat on Warmane).
+	NoThreat bool
 }
 
 func (resourceMetrics *ResourceMetrics) ToProto() *proto.ResourceMetrics {

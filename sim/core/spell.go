@@ -566,6 +566,17 @@ func (spell *Spell) ApplyAOEThreat(threatAmount float64) {
 	spell.ApplyAOEThreatIgnoreMultipliers(threatAmount * spell.Unit.PseudoStats.ThreatMultiplier)
 }
 
+// ApplySplitThreat adds threat the server divides over every mob in combat with the caster
+// (TrinityCore threatAssist: self buffs, procs, shapeshifts). Each target gets
+// threatAmount / number of targets, times the caster's threat multiplier. Like damage,
+// nothing is recorded before the pull.
+func (spell *Spell) ApplySplitThreat(sim *Simulation, threatAmount float64) {
+	if sim.CurrentTime < 0 {
+		return
+	}
+	spell.ApplyAOEThreat(threatAmount / float64(spell.Unit.Env.GetNumTargets()))
+}
+
 func (spell *Spell) finalizeExpectedDamage(result *SpellResult) {
 	if !spell.SpellSchool.Matches(SpellSchoolPhysical) {
 		result.Damage /= result.ResistanceMultiplier

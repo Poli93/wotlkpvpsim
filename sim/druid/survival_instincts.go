@@ -46,6 +46,7 @@ func (druid *Druid) registerSurvivalInstinctsCD() {
 			},
 		},
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+			spell.ApplySplitThreat(sim, 21) // Warmane
 			druid.SurvivalInstinctsAura.Activate(sim)
 			spell.CalcAndDealOutcome(sim, target, spell.OutcomeAlwaysHit) // IS can proc OOC in warmane
 		},

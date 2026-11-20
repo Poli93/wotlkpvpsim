@@ -959,7 +959,7 @@ dps_results: {
  key: "TestProtectionWarrior-Settings-Human-p1_balanced-Basic-default-FullBuffs-LongMultiTarget"
  value: {
   dps: 1475.47427
-  tps: 3887.64022
+  tps: 3836.97356
  }
 }
 dps_results: {
@@ -980,7 +980,7 @@ dps_results: {
  key: "TestProtectionWarrior-Settings-Human-p1_balanced-Basic-default-NoBuffs-LongMultiTarget"
  value: {
   dps: 1082.57937
-  tps: 3401.40261
+  tps: 3353.90261
  }
 }
 dps_results: {
@@ -1001,7 +1001,7 @@ dps_results: {
  key: "TestProtectionWarrior-Settings-Orc-p1_balanced-Basic-default-FullBuffs-LongMultiTarget"
  value: {
   dps: 1492.01495
-  tps: 3925.72439
+  tps: 3875.05773
  }
 }
 dps_results: {
@@ -1022,7 +1022,7 @@ dps_results: {
  key: "TestProtectionWarrior-Settings-Orc-p1_balanced-Basic-default-NoBuffs-LongMultiTarget"
  value: {
   dps: 1094.74945
-  tps: 3437.0954
+  tps: 3388.6454
  }
 }
 dps_results: {

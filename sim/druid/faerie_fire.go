@@ -14,7 +14,6 @@ func (druid *Druid) registerFaerieFireSpell() {
 	gcd := core.GCDDefault
 	ignoreHaste := false
 	cd := core.Cooldown{}
-	flatThreatBonus := 66. * 2.
 	flags := SpellFlagOmenTrigger
 	formMask := Humanoid | Moonkin
 
@@ -29,7 +28,6 @@ func (druid *Druid) registerFaerieFireSpell() {
 			Timer:    druid.NewTimer(),
 			Duration: time.Second * 6,
 		}
-		flatThreatBonus = 632.
 	}
 	flags |= core.SpellFlagAPL
 
@@ -53,7 +51,6 @@ func (druid *Druid) registerFaerieFireSpell() {
 		},
 
 		ThreatMultiplier: 1,
-		FlatThreatBonus:  flatThreatBonus,
 		DamageMultiplier: 1,
 		CritMultiplier:   druid.BalanceCritMultiplier(),
 
@@ -62,12 +59,20 @@ func (druid *Druid) registerFaerieFireSpell() {
 			outcome := spell.OutcomeMagicHit
 			var result *core.SpellResult
 
+			// Warmane: the debuff is 18 threat in any form. In bear the damage part (spell 60089)
+			// adds damage + 1276.
+			spell.FlatThreatBonus = 18
 			if druid.InForm(Bear) {
+				spell.FlatThreatBonus = 18 + 1276
 				baseDamage := 1 + 0.15*spell.MeleeAttackPower()
 				outcome = spell.OutcomeMagicHitAndCrit
 				result = spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMagicHitAndCrit)
 			} else if druid.InForm(Cat) {
 				result = spell.CalcOutcome(sim, target, outcome)
+				// Not dealt (so it triggers no procs), so record its threat by hand.
+				if sim.CurrentTime >= 0 {
+					spell.SpellMetrics[target.UnitIndex].TotalThreat += result.Threat
+				}
 			} else {
 				result = spell.CalcAndDealDamage(sim, target, baseDamage, outcome)
 			}

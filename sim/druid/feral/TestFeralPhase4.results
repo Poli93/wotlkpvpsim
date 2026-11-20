@@ -47,42 +47,42 @@ dps_results: {
  key: "TestFeralPhase4-AllItems-Althor'sAbacus-50359"
  value: {
   dps: 13263.86446
-  tps: 9417.34377
+  tps: 9437.00698
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-Althor'sAbacus-50366"
  value: {
   dps: 13263.86446
-  tps: 9417.34377
+  tps: 9437.00698
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-AshtongueTalismanofEquilibrium-32486"
  value: {
   dps: 13263.86446
-  tps: 9417.34377
+  tps: 9437.00698
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-AustereEarthsiegeDiamond"
  value: {
   dps: 13431.40455
-  tps: 9536.29723
+  tps: 9555.94127
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-Bandit'sInsignia-40371"
  value: {
   dps: 13474.4849
-  tps: 9566.88428
+  tps: 9586.54749
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-BaubleofTrueBlood-50354"
  value: {
   dps: 13263.86446
-  tps: 9417.34377
+  tps: 9437.00698
   hps: 91.11951
  }
 }
@@ -90,7 +90,7 @@ dps_results: {
  key: "TestFeralPhase4-AllItems-BaubleofTrueBlood-50726"
  value: {
   dps: 13263.86446
-  tps: 9417.34377
+  tps: 9437.00698
   hps: 91.11951
  }
 }
@@ -98,56 +98,56 @@ dps_results: {
  key: "TestFeralPhase4-AllItems-BeamingEarthsiegeDiamond"
  value: {
   dps: 13442.66747
-  tps: 9544.29391
+  tps: 9563.95712
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-BlessedRegaliaofUndeadCleansing"
  value: {
   dps: 9051.0231
-  tps: 6426.2264
+  tps: 6444.80639
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-BracingEarthsiegeDiamond"
  value: {
   dps: 13431.40455
-  tps: 9345.57128
+  tps: 9364.82245
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-BrutalGladiator'sIdolofResolve-35019"
  value: {
   dps: 13464.76625
-  tps: 9559.98403
+  tps: 9579.63778
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-ChaoticSkyflareDiamond"
  value: {
   dps: 13807.77808
-  tps: 9803.52244
+  tps: 9823.18565
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-CorpseTongueCoin-50349"
  value: {
   dps: 13263.86446
-  tps: 9417.34377
+  tps: 9437.00698
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-CorpseTongueCoin-50352"
  value: {
   dps: 13263.86446
-  tps: 9417.34377
+  tps: 9437.00698
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-CorrodedSkeletonKey-50356"
  value: {
   dps: 13263.86446
-  tps: 9417.34377
+  tps: 9437.00698
   hps: 64
  }
 }
@@ -155,357 +155,357 @@ dps_results: {
  key: "TestFeralPhase4-AllItems-DarkmoonCard:Berserker!-42989"
  value: {
   dps: 13389.00022
-  tps: 9506.19016
+  tps: 9525.86284
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-DarkmoonCard:Death-42990"
  value: {
   dps: 13422.10515
-  tps: 9529.69465
+  tps: 9549.36733
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-DarkmoonCard:Greatness-44255"
  value: {
   dps: 13448.30702
-  tps: 9548.29798
+  tps: 9567.98936
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-DeadlyGladiator'sIdolofResolve-42588"
  value: {
   dps: 13464.76625
-  tps: 9559.98403
+  tps: 9579.63778
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-Death'sChoice-47464"
  value: {
   dps: 13871.02667
-  tps: 9848.42893
+  tps: 9868.1383
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-DeathKnight'sAnguish-38212"
  value: {
   dps: 13354.15728
-  tps: 9481.45167
+  tps: 9501.09571
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-Deathbringer'sWill-50362"
  value: {
   dps: 13823.26885
-  tps: 9814.52088
+  tps: 9834.41745
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-Defender'sCode-40257"
  value: {
   dps: 13263.86446
-  tps: 9417.34377
+  tps: 9437.00698
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-DestructiveSkyflareDiamond"
  value: {
   dps: 13444.37491
-  tps: 9545.50619
+  tps: 9565.1694
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-DislodgedForeignObject-50348"
  value: {
   dps: 13620.18919
-  tps: 9670.33433
+  tps: 9690.32864
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-DislodgedForeignObject-50353"
  value: {
   dps: 13634.31168
-  tps: 9680.36129
+  tps: 9700.35418
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-DreamwalkerBattlegear"
  value: {
   dps: 9744.90201
-  tps: 6918.88043
+  tps: 6938.45442
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-DreamwalkerGarb"
  value: {
   dps: 8419.90753
-  tps: 5978.13434
+  tps: 5997.16684
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-EffulgentSkyflareDiamond"
  value: {
   dps: 13431.40455
-  tps: 9536.29723
+  tps: 9555.94127
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-EmberSkyflareDiamond"
  value: {
   dps: 13431.40455
-  tps: 9536.29723
+  tps: 9555.94127
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-EnigmaticSkyflareDiamond"
  value: {
   dps: 13442.66747
-  tps: 9544.29391
+  tps: 9563.95712
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-EnigmaticStarflareDiamond"
  value: {
   dps: 13441.3428
-  tps: 9543.35339
+  tps: 9563.0166
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-EphemeralSnowflake-50260"
  value: {
   dps: 13480.46601
-  tps: 9571.13086
+  tps: 9591.02033
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-EssenceofGossamer-37220"
  value: {
   dps: 13263.86446
-  tps: 9417.34377
+  tps: 9437.00698
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-EternalEarthsiegeDiamond"
  value: {
   dps: 13431.40455
-  tps: 9536.29723
+  tps: 9555.94127
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-ExtractofNecromanticPower-40373"
  value: {
   dps: 13419.97191
-  tps: 9528.18006
+  tps: 9547.85274
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-EyeoftheBroodmother-45308"
  value: {
   dps: 13367.40306
-  tps: 9490.85617
+  tps: 9510.52885
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-Figurine-SapphireOwl-42413"
  value: {
   dps: 13257.17609
-  tps: 9412.59503
+  tps: 9432.25848
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-ForethoughtTalisman-40258"
  value: {
   dps: 13263.86446
-  tps: 9417.34377
+  tps: 9437.00698
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-ForgeEmber-37660"
  value: {
   dps: 13350.99151
-  tps: 9479.20397
+  tps: 9498.86719
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-ForlornSkyflareDiamond"
  value: {
   dps: 13431.40455
-  tps: 9536.29723
+  tps: 9555.94127
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-ForlornStarflareDiamond"
  value: {
   dps: 13431.40455
-  tps: 9536.29723
+  tps: 9555.94127
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-FuriousGladiator'sIdolofResolve-42589"
  value: {
   dps: 13464.76625
-  tps: 9559.98403
+  tps: 9579.63778
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-FuryoftheFiveFlights-40431"
  value: {
   dps: 13525.31491
-  tps: 9602.97359
+  tps: 9622.6368
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-FuturesightRune-38763"
  value: {
   dps: 13263.86446
-  tps: 9417.34377
+  tps: 9437.00698
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-Gladiator'sSanctuary"
  value: {
   dps: 9882.80391
-  tps: 7016.79077
+  tps: 7035.40697
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-Gladiator'sWildhide"
  value: {
   dps: 8429.67769
-  tps: 5985.07116
+  tps: 6003.69991
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-GlowingTwilightScale-54573"
  value: {
   dps: 13263.86446
-  tps: 9417.34377
+  tps: 9437.00698
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-GlowingTwilightScale-54589"
  value: {
   dps: 13263.86446
-  tps: 9417.34377
+  tps: 9437.00698
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-GnomishLightningGenerator-41121"
  value: {
   dps: 13397.35105
-  tps: 9512.11925
+  tps: 9531.79193
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-HatefulGladiator'sIdolofResolve-42587"
  value: {
   dps: 13464.76625
-  tps: 9559.98403
+  tps: 9579.63778
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-Heartpierce-49982"
  value: {
   dps: 14139.83441
-  tps: 10039.28243
+  tps: 10059.45448
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-Heartpierce-50641"
  value: {
   dps: 14242.04747
-  tps: 10111.8537
+  tps: 10132.32821
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-IdolofLunarFury-47670"
  value: {
   dps: 13464.76625
-  tps: 9559.98403
+  tps: 9579.63778
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-IdolofMutilation-47668"
  value: {
   dps: 13793.63118
-  tps: 9793.47814
+  tps: 9817.62831
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-IdoloftheCorruptor-45509"
  value: {
   dps: 13464.76625
-  tps: 9559.98403
+  tps: 9579.63778
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-IdoloftheLunarEclipse-50457"
  value: {
   dps: 13464.76625
-  tps: 9559.98403
+  tps: 9579.63778
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-IdoloftheRavenGoddess-32387"
  value: {
   dps: 13497.72302
-  tps: 9583.38335
+  tps: 9603.02739
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-IdoloftheUnseenMoon-33510"
  value: {
   dps: 13464.76625
-  tps: 9559.98403
+  tps: 9579.63778
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-IdoloftheWhiteStag-32257"
  value: {
   dps: 13464.76625
-  tps: 9559.98403
+  tps: 9579.63778
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-IllustrationoftheDragonSoul-40432"
  value: {
   dps: 13263.86446
-  tps: 9417.34377
+  tps: 9437.00698
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-ImpassiveSkyflareDiamond"
  value: {
   dps: 13442.66747
-  tps: 9544.29391
+  tps: 9563.95712
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-ImpassiveStarflareDiamond"
  value: {
   dps: 13441.3428
-  tps: 9543.35339
+  tps: 9563.0166
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-IncisorFragment-37723"
  value: {
   dps: 13384.97773
-  tps: 9503.33419
+  tps: 9522.99953
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-InsightfulEarthsiegeDiamond"
  value: {
   dps: 13431.40455
-  tps: 9536.29723
+  tps: 9555.94127
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-InvigoratingEarthsiegeDiamond"
  value: {
   dps: 13465.76216
-  tps: 9560.69113
+  tps: 9580.33518
   hps: 19.08696
  }
 }
@@ -513,496 +513,496 @@ dps_results: {
  key: "TestFeralPhase4-AllItems-LasherweaveBattlegear"
  value: {
   dps: 12574.76377
-  tps: 8928.08227
+  tps: 8947.66336
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-LasherweaveRegalia"
  value: {
   dps: 9065.80336
-  tps: 6436.72039
+  tps: 6456.03381
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-LastWord-50179"
  value: {
   dps: 14016.72013
-  tps: 9951.87129
+  tps: 9971.53427
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-LastWord-50708"
  value: {
   dps: 14046.46413
-  tps: 9972.98953
+  tps: 9992.65251
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-Lavanthor'sTalisman-37872"
  value: {
   dps: 13263.86446
-  tps: 9417.34377
+  tps: 9437.00698
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-MajesticDragonFigurine-40430"
  value: {
   dps: 13263.86446
-  tps: 9417.34377
+  tps: 9437.00698
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-Malfurion'sBattlegear"
  value: {
   dps: 10158.37393
-  tps: 7212.44549
+  tps: 7233.04661
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-Malfurion'sRegalia"
  value: {
   dps: 8316.45329
-  tps: 5904.68184
+  tps: 5923.69871
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-MeteoriteWhetstone-37390"
  value: {
   dps: 13579.98115
-  tps: 9641.78662
+  tps: 9661.70638
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-NevermeltingIceCrystal-50259"
  value: {
   dps: 13438.88058
-  tps: 9541.60521
+  tps: 9561.31694
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-Nibelung-49992"
  value: {
   dps: 13817.46452
-  tps: 9810.39981
+  tps: 9830.06279
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-Nibelung-50648"
  value: {
   dps: 13817.46452
-  tps: 9810.39981
+  tps: 9830.06279
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-NightsongBattlegear"
  value: {
   dps: 10093.63399
-  tps: 7166.48013
+  tps: 7186.4716
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-NightsongGarb"
  value: {
   dps: 8208.88982
-  tps: 5828.31177
+  tps: 5847.19659
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-OfferingofSacrifice-37638"
  value: {
   dps: 13263.86446
-  tps: 9417.34377
+  tps: 9437.00698
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-PersistentEarthshatterDiamond"
  value: {
   dps: 13459.21785
-  tps: 9556.04468
+  tps: 9575.68872
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-PersistentEarthsiegeDiamond"
  value: {
   dps: 13465.76216
-  tps: 9560.69113
+  tps: 9580.33518
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-PetrifiedScarab-21685"
  value: {
   dps: 13263.86446
-  tps: 9417.34377
+  tps: 9437.00698
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-PetrifiedTwilightScale-54571"
  value: {
   dps: 13263.86446
-  tps: 9417.34377
+  tps: 9437.00698
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-PetrifiedTwilightScale-54591"
  value: {
   dps: 13263.86446
-  tps: 9417.34377
+  tps: 9437.00698
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-PowerfulEarthshatterDiamond"
  value: {
   dps: 13431.40455
-  tps: 9536.29723
+  tps: 9555.94127
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-PowerfulEarthsiegeDiamond"
  value: {
   dps: 13431.40455
-  tps: 9536.29723
+  tps: 9555.94127
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-PurifiedShardoftheGods"
  value: {
   dps: 13263.86446
-  tps: 9417.34377
+  tps: 9437.00698
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-ReignoftheDead-47316"
  value: {
   dps: 13263.86446
-  tps: 9417.34377
+  tps: 9437.00698
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-ReignoftheDead-47477"
  value: {
   dps: 13263.86446
-  tps: 9417.34377
+  tps: 9437.00698
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-RelentlessEarthsiegeDiamond"
  value: {
   dps: 13817.46452
-  tps: 9810.39981
+  tps: 9830.06279
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-RelentlessGladiator'sIdolofResolve-42591"
  value: {
   dps: 13464.76625
-  tps: 9559.98403
+  tps: 9579.63778
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-RevitalizingSkyflareDiamond"
  value: {
   dps: 13431.40455
-  tps: 9536.29723
+  tps: 9555.94127
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-RuneofRepulsion-40372"
  value: {
   dps: 13263.86446
-  tps: 9417.34377
+  tps: 9437.00698
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-SavageGladiator'sIdolofResolve-42574"
  value: {
   dps: 13464.76625
-  tps: 9559.98403
+  tps: 9579.63778
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-SealofthePantheon-36993"
  value: {
   dps: 13263.86446
-  tps: 9417.34377
+  tps: 9437.00698
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-ShinyShardoftheGods"
  value: {
   dps: 13263.86446
-  tps: 9417.34377
+  tps: 9437.00698
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-Sindragosa'sFlawlessFang-50361"
  value: {
   dps: 13263.86446
-  tps: 9417.34377
+  tps: 9437.00698
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-SliverofPureIce-50339"
  value: {
   dps: 13263.86446
-  tps: 9417.34377
+  tps: 9437.00698
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-SliverofPureIce-50346"
  value: {
   dps: 13263.86446
-  tps: 9417.34377
+  tps: 9437.00698
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-SoulPreserver-37111"
  value: {
   dps: 13263.86446
-  tps: 9417.34377
+  tps: 9437.00698
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-SouloftheDead-40382"
  value: {
   dps: 13376.49595
-  tps: 9497.31212
+  tps: 9516.9848
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-SparkofLife-37657"
  value: {
   dps: 13394.14376
-  tps: 9509.84207
+  tps: 9529.67687
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-SphereofRedDragon'sBlood-37166"
  value: {
   dps: 13415.33436
-  tps: 9524.88739
+  tps: 9544.62658
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-StormshroudArmor"
  value: {
   dps: 9287.51718
-  tps: 6594.1372
+  tps: 6614.16204
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-SwiftSkyflareDiamond"
  value: {
   dps: 13465.76216
-  tps: 9560.69113
+  tps: 9580.33518
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-SwiftStarflareDiamond"
  value: {
   dps: 13459.21785
-  tps: 9556.04468
+  tps: 9575.68872
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-SwiftWindfireDiamond"
  value: {
   dps: 13447.76532
-  tps: 9547.91337
+  tps: 9567.55742
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-TalismanofTrollDivinity-37734"
  value: {
   dps: 13263.86446
-  tps: 9417.34377
+  tps: 9437.00698
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-TearsoftheVanquished-47215"
  value: {
   dps: 13263.86446
-  tps: 9417.34377
+  tps: 9437.00698
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-TheGeneral'sHeart-45507"
  value: {
   dps: 13263.86446
-  tps: 9417.34377
+  tps: 9437.00698
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-ThunderheartHarness"
  value: {
   dps: 7582.65128
-  tps: 5383.68241
+  tps: 5402.44179
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-ThunderheartRegalia"
  value: {
   dps: 6734.28785
-  tps: 4781.34437
+  tps: 4800.3177
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-ThunderingSkyflareDiamond"
  value: {
   dps: 13605.86424
-  tps: 9660.16361
+  tps: 9680.03769
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-TinyAbominationinaJar-50351"
  value: {
   dps: 13536.63619
-  tps: 9611.01169
+  tps: 9630.7975
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-TinyAbominationinaJar-50706"
  value: {
   dps: 13494.63179
-  tps: 9581.18857
+  tps: 9600.83332
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-TirelessSkyflareDiamond"
  value: {
   dps: 13431.40455
-  tps: 9536.29723
+  tps: 9555.94127
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-TirelessStarflareDiamond"
  value: {
   dps: 13431.40455
-  tps: 9536.29723
+  tps: 9555.94127
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-TomeofArcanePhenomena-36972"
  value: {
   dps: 13398.19638
-  tps: 9512.71943
+  tps: 9532.5308
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-TrenchantEarthshatterDiamond"
  value: {
   dps: 13431.40455
-  tps: 9536.29723
+  tps: 9555.94127
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-TrenchantEarthsiegeDiamond"
  value: {
   dps: 13431.40455
-  tps: 9536.29723
+  tps: 9555.94127
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-UndeadSlayer'sBlessedArmor"
  value: {
   dps: 9401.72607
-  tps: 6675.22551
+  tps: 6693.88952
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-Val'anyr,HammerofAncientKings-46017"
  value: {
   dps: 9494.31769
-  tps: 6740.96556
+  tps: 6760.78237
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-VengefulGladiator'sIdolofResolve-33947"
  value: {
   dps: 13464.76625
-  tps: 9559.98403
+  tps: 9579.63778
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-WingedTalisman-37844"
  value: {
   dps: 13228.86403
-  tps: 9392.49346
+  tps: 9412.1588
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-WrathfulGladiator'sDragonhideGloves-51426"
  value: {
   dps: 13138.30253
-  tps: 9328.1948
+  tps: 9347.62158
  }
 }
 dps_results: {
  key: "TestFeralPhase4-AllItems-WrathfulGladiator'sIdolofResolve-51429"
  value: {
   dps: 13464.76625
-  tps: 9559.98403
+  tps: 9579.63778
  }
 }
 dps_results: {
  key: "TestFeralPhase4-Average-Default"
  value: {
   dps: 13872.76611
-  tps: 9849.66394
+  tps: 9869.61799
  }
 }
 dps_results: {
  key: "TestFeralPhase4-Burst-Default"
  value: {
   dps: 20312.88518
-  tps: 14422.14847
+  tps: 14458.96297
  }
 }
 dps_results: {
  key: "TestFeralPhase4-Settings-Tauren-p4-Default-default-FullBuffs-LongMultiTarget"
  value: {
   dps: 13817.46452
-  tps: 9810.39981
+  tps: 9830.06279
  }
 }
 dps_results: {
  key: "TestFeralPhase4-Settings-Tauren-p4-Default-default-FullBuffs-LongSingleTarget"
  value: {
   dps: 13817.46452
-  tps: 9810.39981
+  tps: 9830.06279
  }
 }
 dps_results: {
  key: "TestFeralPhase4-Settings-Tauren-p4-Default-default-FullBuffs-ShortSingleTarget"
  value: {
   dps: 16523.48259
-  tps: 11731.67264
+  tps: 11758.05387
  }
 }
 dps_results: {
  key: "TestFeralPhase4-Settings-Tauren-p4-Default-default-NoBuffs-LongMultiTarget"
  value: {
   dps: 8302.54783
-  tps: 5894.80896
+  tps: 5913.43013
  }
 }
 dps_results: {
  key: "TestFeralPhase4-Settings-Tauren-p4-Default-default-NoBuffs-LongSingleTarget"
  value: {
   dps: 8302.54783
-  tps: 5894.80896
+  tps: 5913.43013
  }
 }
 dps_results: {
  key: "TestFeralPhase4-Settings-Tauren-p4-Default-default-NoBuffs-ShortSingleTarget"
  value: {
   dps: 9443.13007
-  tps: 6704.62235
+  tps: 6729.11025
  }
 }
 dps_results: {
  key: "TestFeralPhase4-SwitchInFrontOfTarget-Default"
  value: {
   dps: 11241.64775
-  tps: 7981.5699
+  tps: 8001.5196
  }
 }

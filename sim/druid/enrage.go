@@ -51,7 +51,8 @@ func (druid *Druid) registerEnrageSpell() {
 			IgnoreHaste: true,
 		},
 
-		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
+		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
+			spell.ApplySplitThreat(sim, 60) // Warmane, on top of the rage energize threat
 			druid.AddRage(sim, instantRage, rageMetrics)
 
 			core.StartPeriodicAction(sim, core.PeriodicActionOptions{

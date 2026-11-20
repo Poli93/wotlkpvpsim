@@ -620,6 +620,8 @@ func init() {
 		bearAura.Icd = &icd
 		catAura.Icd = &icd
 		procChance := 0.7
+		bearThreat := druid.newSelfBuffThreat(core.ActionID{SpellID: 67354}, 80) // Warmane
+		catThreat := druid.newSelfBuffThreat(core.ActionID{SpellID: 67355}, 80)
 
 		druid.registerIdolProc(47668, bearAura, catAura)
 		druid.registerRelicEffect(47668, druid.RegisterAura(core.Aura{
@@ -639,10 +641,12 @@ func init() {
 				if druid.SwipeBear.IsEqual(spell) || druid.Lacerate.IsEqual(spell) {
 					icd.Use(sim)
 					bearAura.Activate(sim)
+					bearThreat(sim)
 				}
 				if druid.MangleCat.IsEqual(spell) || druid.Shred.IsEqual(spell) {
 					icd.Use(sim)
 					catAura.Activate(sim)
+					catThreat(sim)
 				}
 			},
 		}))

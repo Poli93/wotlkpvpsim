@@ -208,7 +208,7 @@ func (druid *Druid) RegisterSpell(formMask DruidForm, config core.SpellConfig) *
 	}
 	config.Cast.ModifyCast = func(sim *core.Simulation, s *core.Spell, c *core.Cast) {
 		if !druid.InForm(ds.FormMask) && ds.FormMask.Matches(Humanoid) {
-			druid.ClearForm(sim)
+			druid.LeaveFormWithThreat(sim)
 		}
 		if prevModify != nil {
 			prevModify(sim, s, c)
@@ -218,6 +218,20 @@ func (druid *Druid) RegisterSpell(formMask DruidForm, config core.SpellConfig) *
 	ds.Spell = druid.Unit.RegisterSpell(config)
 
 	return ds
+}
+
+// newSelfBuffThreat registers a metrics-only spell for a self buff proc that Warmane gives flat
+// threat for, and returns a func to call on every application and refresh. Like all self buffs
+// the threat is split over the mobs in combat and scaled by the current threat multiplier
+// (form, Vigilance). Measured with ThreatLog 2026-11-16/17.
+func (druid *Druid) newSelfBuffThreat(actionID core.ActionID, threat float64) func(sim *core.Simulation) {
+	spell := druid.Unit.RegisterSpell(core.SpellConfig{
+		ActionID: actionID,
+		ProcMask: core.ProcMaskEmpty,
+	})
+	return func(sim *core.Simulation) {
+		spell.ApplySplitThreat(sim, threat)
+	}
 }
 
 func (druid *Druid) Initialize() {

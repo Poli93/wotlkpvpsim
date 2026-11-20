@@ -29,7 +29,7 @@ func (druid *Druid) registerSwipeBearSpell() {
 
 		DamageMultiplier: lbdm * thdm * fidm,
 		CritMultiplier:   druid.MeleeCritMultiplier(Bear),
-		ThreatMultiplier: 1,
+		ThreatMultiplier: 1.5, // Warmane: 1.5x damage, no flat
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			baseDamage := druid.swipeBearFlatBaseDamage() + 0.063*spell.MeleeAttackPower()
@@ -68,6 +68,8 @@ func (druid *Druid) registerSwipeCatSpell() {
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			baseDamage := spell.Unit.MHNormalizedWeaponDamage(sim, spell.MeleeAttackPower())
 			baseDamage *= sim.Encounter.AOECapMultiplier()
+			// Warmane: a flat 71 per cast, split over the targets it hits.
+			spell.FlatThreatBonus = 71 / float64(len(sim.Encounter.TargetUnits))
 			for _, aoeTarget := range sim.Encounter.TargetUnits {
 				spell.CalcAndDealDamage(sim, aoeTarget, baseDamage, spell.OutcomeMeleeSpecialHitAndCrit)
 			}
