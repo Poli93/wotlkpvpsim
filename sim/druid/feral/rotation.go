@@ -703,7 +703,7 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) (bool, time.Duration) {
 			// The shift was planned before the swing, so the reaction delay was spent
 			// waiting for it: shift now instead of adding a second input delay. Shifting
 			// one latency after a Maul swing also lets a Maul crit land in Cat Form
-			// (Warmane lands it 0-180 ms after the swing, with the cat crit multiplier).
+			// (Warmane lands it 0-200 ms after the swing, with the cat crit multiplier).
 			cat.readyToShift = true
 			cat.preRotationCleanup(sim)
 			return false, 0

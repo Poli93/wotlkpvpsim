@@ -94,12 +94,12 @@ func (druid *Druid) registerMaulSpell() {
 	})
 }
 
-// Warmane lands every effect on an enemy 0-180 ms (uniform) after the swing. As in TrinityCore, the base
-// damage and the crit roll are fixed at the swing (launch), while the crit bonus is applied when the hit
-// lands (CalculateSpellDamageTaken). A Maul crit that lands after a shift to Cat Form therefore gets
-// Predatory Instincts (x2.2 instead of x2.0) on the bear-sized hit; validated in-game 8/8 crits.
-// Only crits are deferred, since nothing about a normal hit depends on the landing form.
-const maulLandingDelayMax = 180 * time.Millisecond
+// Warmane lands hostile actions on its next server batch, 0-200 ms (uniform) after the swing. As in
+// TrinityCore, the base damage and the crit roll are fixed at the swing (launch), while the crit bonus is
+// applied when the hit lands (CalculateSpellDamageTaken). A Maul crit that lands after a shift to Cat Form
+// therefore gets Predatory Instincts (x2.2 instead of x2.0) on the bear-sized hit; validated in-game 8/8
+// crits. Only crits are deferred, since nothing about a normal hit depends on the landing form.
+const maulLandingDelayMax = 200 * time.Millisecond
 
 func dealMaulCritOnLanding(sim *core.Simulation, spell *core.Spell, result *core.SpellResult, delay time.Duration) {
 	if delay <= 0 {
