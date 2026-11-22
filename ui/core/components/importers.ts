@@ -15,6 +15,7 @@ import {
 import { IndividualSimSettings } from '../proto/ui';
 import { Database } from '../proto_utils/database';
 import { classNames, nameToClass, nameToProfession,nameToRace } from '../proto_utils/names';
+import { getTalentPoints, getTalentTree } from '../proto_utils/utils';
 import { SimSettingCategories } from '../sim';
 import { SimUI } from '../sim_ui';
 import { classGlyphsConfig, talentSpellIdsToTalentString } from '../talents/factory';
@@ -667,9 +668,12 @@ export class IndividualWarmaneImporter<SpecType extends Spec> extends Importer {
 
 	// Cloudflare Worker that fetches the Warmane armory page server-side and
 	// re-serves it with CORS headers (a direct browser fetch to warmane.com is
-	// blocked by CORS). Now that Warmane dropped their CloudFlare anti-bot check,
-	// a single lightweight fetch is enough for gear.
+	// blocked by CORS). Source lives in tools/warmane_armory_worker.js.
 	private static readonly WORKER_BASE = 'https://idansim.tjyeee.workers.dev/';
+	// Gap between the profile and talents requests, and before a retry, to stay under
+	// Warmane's rate limiter.
+	private static readonly REQUEST_GAP_MS = 1000;
+	private static readonly RETRY_GAP_MS = 3000;
 
 	constructor(parent: HTMLElement, simUI: IndividualSimUI<SpecType>) {
 		// includeFile=false: we replace the textarea/upload UI with our own form.
@@ -681,7 +685,8 @@ export class IndividualWarmaneImporter<SpecType extends Spec> extends Importer {
 		this.descriptionElem.innerHTML = `
 			<p>Import gear directly from the <a href="https://armory.warmane.com/" target="_blank">Warmane Armory</a>.</p>
 			<p>Select your <b>Realm</b> and enter your <b>Character Name</b>, then click Import.</p>
-			<p>This feature imports gear (with gems and enchants), race, and professions. It does <b>NOT</b> import buffs, debuffs, consumes, rotation, and/or <b>talents</b>.</p>
+			<p>This feature imports gear (with gems and enchants), talents, glyphs, race, and professions. It does <b>NOT</b> import buffs, debuffs, consumes, or rotation.</p>
+			<p>With dual spec, the spec matching this sim is imported.</p>
 		`;
 
 		this.body.innerHTML = `
@@ -711,23 +716,29 @@ export class IndividualWarmaneImporter<SpecType extends Spec> extends Importer {
 			return;
 		}
 
-		const apiUrl = `${IndividualWarmaneImporter.WORKER_BASE}?character=${encodeURIComponent(charName)}&server=${encodeURIComponent(realm || '')}&page=profile`;
-
 		this.importButton.disabled = true;
-		this.importButton.innerText = 'Fetching...';
+		this.importButton.innerText = 'Fetching gear...';
 
 		try {
-			const response = await fetch(apiUrl);
-			if (!response.ok) {
-				throw new Error(`Could not fetch character (HTTP ${response.status}). Verify the name and realm, or wait a few seconds and retry (Warmane rate limits requests).`);
+			const profileHtml = await this.fetchPage(charName, realm || '', 'profile');
+			if (!profileHtml) {
+				throw new Error('Could not fetch character: Warmane is rate limiting requests. Wait a few seconds and retry.');
 			}
-
-			const htmlData = await response.text();
-			if (!htmlData || htmlData.length < 100) {
+			if (profileHtml.length < 100) {
 				throw new Error("Could not find character. Verify the name and realm (names are case-sensitive).");
 			}
 
-			await this.processWarmaneHtml(htmlData);
+			// Talents are a second request, so a failure here still imports the gear.
+			this.importButton.innerText = 'Fetching talents...';
+			await sleep(IndividualWarmaneImporter.REQUEST_GAP_MS);
+			let talentsHtml: string | null = null;
+			try {
+				talentsHtml = await this.fetchPage(charName, realm || '', 'talents');
+			} catch (e) {
+				console.warn('[Warmane Importer] Talents fetch failed:', e);
+			}
+
+			await this.processWarmaneHtml(profileHtml, talentsHtml);
 		} catch (e: any) {
 			alert(`Import error: ${e.message}`);
 		} finally {
@@ -736,7 +747,26 @@ export class IndividualWarmaneImporter<SpecType extends Spec> extends Importer {
 		}
 	}
 
-	private async processWarmaneHtml(html: string) {
+	// Returns the page HTML, or null if Warmane is still rate limiting after one retry.
+	private async fetchPage(charName: string, realm: string, page: 'profile' | 'talents'): Promise<string | null> {
+		const url = `${IndividualWarmaneImporter.WORKER_BASE}?character=${encodeURIComponent(charName)}&server=${encodeURIComponent(realm)}&page=${page}`;
+		for (let attempt = 0; attempt < 2; attempt++) {
+			if (attempt > 0) {
+				await sleep(IndividualWarmaneImporter.RETRY_GAP_MS);
+			}
+			const response = await fetch(url);
+			if (response.status == 429) {
+				continue;
+			}
+			if (!response.ok) {
+				throw new Error(`Could not fetch character ${page} (HTTP ${response.status}). Verify the name and realm.`);
+			}
+			return await response.text();
+		}
+		return null;
+	}
+
+	private async processWarmaneHtml(html: string, talentsHtml: string | null) {
 		const parser = new DOMParser();
 		const doc = parser.parseFromString(html, 'text/html');
 
@@ -863,11 +893,15 @@ export class IndividualWarmaneImporter<SpecType extends Spec> extends Importer {
 
 		equipmentSpec.items = equipmentSpec.items.map(item => !item.id ? ItemSpec.create() : item);
 
-		await this.finishIndividualImport(this.simUI, charClass, race, equipmentSpec, '', null, professions);
+		const { talentsStr, glyphs } = talentsHtml
+			? parseWarmaneTalentsPage(talentsHtml, this.simUI.sim.db, warmanePreferredTree(this.simUI.player.getTalentsString()))
+			: { talentsStr: '', glyphs: null };
 
-		// This importer pulls gear, race and professions in a single request (to stay under
-		// Warmane's rate limiter), so talents and glyphs are left untouched. Remind the player.
-		alert('Reminder: this imports gear, race and professions only. Please set your talents and glyphs manually — they were NOT imported.');
+		await this.finishIndividualImport(this.simUI, charClass, race, equipmentSpec, talentsStr, glyphs, professions);
+
+		if (!talentsStr) {
+			alert('Gear, race and professions were imported, but talents and glyphs could not be loaded from Warmane. Please set them manually, or retry in a few seconds.');
+		}
 	}
 }
 
@@ -1555,58 +1589,64 @@ export class IndividualWarmaneAutoImporter<SpecType extends Spec> extends Import
 	}
 
 	private parseWarmaneTalentsHtml(html: string): { talentsStr: string, glyphs: Glyphs | null } {
-		const parser = new DOMParser();
-		const doc = parser.parseFromString(html, 'text/html');
-		
-		let talentsStr = '';
-		let glyphs: Glyphs | null = null;
-
-		const activeSpecTd = doc.querySelector('td.selected[data-spec]');
-		if (!activeSpecTd) return { talentsStr, glyphs };
-		
-		const activeSpecId = activeSpecTd.getAttribute('data-spec');
-
-		const activeTalentContainer = doc.querySelector(`#spec-${activeSpecId}`);
-		if (activeTalentContainer) {
-			const trees = Array.from(activeTalentContainer.querySelectorAll('.talent-frame'));
-			
-			talentsStr = trees.map(tree => {
-				const points = Array.from(tree.querySelectorAll('.talent-points'))
-					.map(pt => pt.textContent?.trim().charAt(0) || '0');
-				
-				let treeStr = points.join('');
-				while (treeStr.endsWith('0')) {
-					treeStr = treeStr.slice(0, -1);
-				}
-				return treeStr;
-			}).join('-');
-		}
-
-		const activeGlyphsContainer = doc.querySelector(`div[data-glyphs="${activeSpecId}"]`);
-		if (activeGlyphsContainer) {
-			const getSpellId = (node: Element) => {
-				const match = (node as HTMLAnchorElement).href.match(/spell=(\d+)/);
-				return match ? parseInt(match[1], 10) : 0;
-			};
-
-			const majorNodes = Array.from(activeGlyphsContainer.querySelectorAll('.glyph.major a'));
-			const minorNodes = Array.from(activeGlyphsContainer.querySelectorAll('.glyph.minor a'));
-
-			const majorIds = majorNodes.map(getSpellId);
-			const minorIds = minorNodes.map(getSpellId);
-
-			glyphs = Glyphs.create({
-				major1: majorIds[0] ? this.simUI.sim.db.glyphSpellToItemId(majorIds[0]) : 0,
-				major2: majorIds[1] ? this.simUI.sim.db.glyphSpellToItemId(majorIds[1]) : 0,
-				major3: majorIds[2] ? this.simUI.sim.db.glyphSpellToItemId(majorIds[2]) : 0,
-				minor1: minorIds[0] ? this.simUI.sim.db.glyphSpellToItemId(minorIds[0]) : 0,
-				minor2: minorIds[1] ? this.simUI.sim.db.glyphSpellToItemId(minorIds[1]) : 0,
-				minor3: minorIds[2] ? this.simUI.sim.db.glyphSpellToItemId(minorIds[2]) : 0,
-			});
-		}
-
-		return { talentsStr, glyphs };
+		return parseWarmaneTalentsPage(html, this.simUI.sim.db, warmanePreferredTree(this.simUI.player.getTalentsString()));
 	}
+}
+
+const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
+
+// The tree the sim is set up for (from its current talents), or -1 when it has no talents yet.
+function warmanePreferredTree(currentTalents: string): number {
+	return getTalentPoints(currentTalents) > 0 ? getTalentTree(currentTalents) : -1;
+}
+
+// Parses a Warmane armory talents page. Warmane lists both dual specs; take the one whose main
+// tree matches preferredTree (so a Prot sim gets the Prot spec), else the spec active in game.
+export function parseWarmaneTalentsPage(html: string, db: Database, preferredTree: number): { talentsStr: string, glyphs: Glyphs | null } {
+	const doc = new DOMParser().parseFromString(html, 'text/html');
+
+	const readTalents = (specId: string): string => {
+		const container = doc.querySelector(`#spec-${specId}`);
+		if (!container) return '';
+		return Array.from(container.querySelectorAll('.talent-frame')).map(tree => {
+			// Each talent shows "<spent>/<max>"; a talent string wants the spent digit per talent.
+			const points = Array.from(tree.querySelectorAll('.talent-points'))
+				.map(pt => pt.textContent?.trim().charAt(0) || '0');
+			return points.join('').replace(/0+$/, '');
+		}).join('-');
+	};
+
+	const specs = Array.from(doc.querySelectorAll('td[data-spec]'))
+		.map(td => {
+			const id = td.getAttribute('data-spec') || '';
+			return { id, active: td.classList.contains('selected'), talentsStr: readTalents(id) };
+		})
+		.filter(spec => getTalentPoints(spec.talentsStr) > 0);
+
+	const matchesSim = (spec: { talentsStr: string }) => getTalentTree(spec.talentsStr) == preferredTree;
+	const chosen = specs.find(s => matchesSim(s) && s.active) || specs.find(matchesSim) || specs.find(s => s.active) || specs[0];
+	if (!chosen) return { talentsStr: '', glyphs: null };
+
+	let glyphs: Glyphs | null = null;
+	const glyphsContainer = doc.querySelector(`div[data-glyphs="${chosen.id}"]`);
+	if (glyphsContainer) {
+		const glyphItemIds = (selector: string) => Array.from(glyphsContainer.querySelectorAll(selector)).map(node => {
+			const match = (node.getAttribute('href') || '').match(/spell=(\d+)/);
+			return match ? db.glyphSpellToItemId(parseInt(match[1], 10)) : 0;
+		});
+		const majors = glyphItemIds('.glyph.major a');
+		const minors = glyphItemIds('.glyph.minor a');
+		glyphs = Glyphs.create({
+			major1: majors[0] || 0,
+			major2: majors[1] || 0,
+			major3: majors[2] || 0,
+			minor1: minors[0] || 0,
+			minor2: minors[1] || 0,
+			minor3: minors[2] || 0,
+		});
+	}
+
+	return { talentsStr: chosen.talentsStr, glyphs };
 }
 
 const throwCataError = () => {
