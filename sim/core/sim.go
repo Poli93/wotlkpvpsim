@@ -27,6 +27,9 @@ type Simulation struct {
 	rand  Rand
 	rseed int64
 
+	// Warmane hostile batch clock and the hits waiting on it (hostile_batch.go).
+	hostileBatch *hostileBatch
+
 	// Used for testing only, see RandomFloat().
 	isTest    bool
 	testRands map[string]Rand
@@ -198,6 +201,8 @@ func newSimWithEnv(env *Environment, simOptions *proto.SimOptions) *Simulation {
 		rand:  NewSplitMix(uint64(rseed)),
 		rseed: rseed,
 
+		hostileBatch: newHostileBatch(simOptions, rseed),
+
 		isTest:    simOptions.IsTest,
 		testRands: make(map[string]Rand),
 	}
@@ -230,6 +235,7 @@ func (sim *Simulation) labelRand(label string) Rand {
 func (sim *Simulation) reseedRands(i int64) {
 	rseed := sim.Options.RandomSeed + i
 	sim.rand.Seed(rseed)
+	sim.hostileBatch.reseed(rseed)
 
 	if sim.isTest {
 		for label, rng := range sim.testRands {
@@ -391,6 +397,7 @@ func (sim *Simulation) reset() {
 	}
 
 	sim.CurrentTime = 0
+	sim.hostileBatch.reset()
 
 	sim.trackers = sim.trackers[:0]
 	sim.minTrackerTime = NeverExpires

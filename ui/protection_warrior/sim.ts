@@ -179,7 +179,6 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecProtectionWarrior, {
 			OtherInputs.HpPercentForDefensives,
 			OtherInputs.InspirationUptime,
 			ProtectionWarriorInputs.StartingRage,
-			ProtectionWarriorInputs.EnableDeepWoundsMunchVomit,
 			...makeDeepWoundsMechanismInputs<Spec.SpecProtectionWarrior>(),
 			OtherInputs.InFrontOfTarget,
 		],

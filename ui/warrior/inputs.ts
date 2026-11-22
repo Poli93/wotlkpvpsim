@@ -42,19 +42,6 @@ export const DisableExpertiseGemming = InputHelpers.makeSpecOptionsBooleanInput<
 	labelTooltip: 'Disables auto gemming for expertise',
 });
 
-export const EnableDeepWoundsMunchVomit = InputHelpers.makeSpecOptionsBooleanInput<Spec.SpecWarrior>({
-	fieldName: 'disableDeepWoundsMunchVomit',
-	label: 'Enable DW Munch/Vomit',
-	labelTooltip:
-		'models Warmane Deep Wounds behavior. DW banks are read on the next server batch after a crit, and written ~150ms later; a tick in between is dealt but never subtracted (vomit), crits that read on the same batch overwrite each other (munch).',
-	getValue: player => !player.getSpecOptions().disableDeepWoundsMunchVomit,
-	setValue: (eventID, player, newVal) => {
-		const options = player.getSpecOptions();
-		options.disableDeepWoundsMunchVomit = !newVal;
-		player.setSpecOptions(eventID, options);
-	},
-});
-
 export const EnrageUptime = InputHelpers.makeSpecOptionsNumberInput<Spec.SpecWarrior>({
 	fieldName: 'enrageUptime',
 	label: 'Enrage Uptime (%)',

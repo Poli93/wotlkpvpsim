@@ -70,8 +70,9 @@ func init() {
 		ohAura := character.NewTemporaryStatsAura("Crusader Enchant OH", core.ActionID{SpellID: 20007, Tag: 2}, stats.Stats{stats.Strength: strBonus}, time.Second*15)
 
 		aura := character.GetOrRegisterAura(core.Aura{
-			Label:    "Crusader Enchant",
-			Duration: core.NeverExpires,
+			Label:         "Crusader Enchant",
+			ProcsAtLaunch: true, // weapon enchant: procs at the strike's launch on Warmane
+			Duration:      core.NeverExpires,
 			OnReset: func(aura *core.Aura, sim *core.Simulation) {
 				aura.Activate(sim)
 			},
@@ -110,8 +111,9 @@ func init() {
 		ohAura := character.NewTemporaryStatsAura("Lightning Speed OH", core.ActionID{SpellID: 28093, Tag: 2}, stats.Stats{stats.MeleeHaste: 30.0, stats.Agility: 120}, time.Second*15)
 
 		aura := character.GetOrRegisterAura(core.Aura{
-			Label:    "Mongoose Enchant",
-			Duration: core.NeverExpires,
+			Label:         "Mongoose Enchant",
+			ProcsAtLaunch: true, // weapon enchant: procs at the strike's launch on Warmane
+			Duration:      core.NeverExpires,
 			OnReset: func(aura *core.Aura, sim *core.Simulation) {
 				aura.Activate(sim)
 			},
@@ -157,8 +159,9 @@ func init() {
 		procAura := character.NewTemporaryStatsAura("Executioner Proc", core.ActionID{SpellID: 42976}, stats.Stats{stats.ArmorPenetration: 120}, time.Second*15)
 
 		aura := character.GetOrRegisterAura(core.Aura{
-			Label:    "Executioner",
-			Duration: core.NeverExpires,
+			Label:         "Executioner",
+			ProcsAtLaunch: true, // weapon enchant: procs at the strike's launch on Warmane
+			Duration:      core.NeverExpires,
 			OnReset: func(aura *core.Aura, sim *core.Simulation) {
 				aura.Activate(sim)
 			},
@@ -192,8 +195,9 @@ func init() {
 		ppmm := character.AutoAttacks.NewPPMManager(2.15, core.ProcMaskMelee)
 
 		aura := character.GetOrRegisterAura(core.Aura{
-			Label:    label,
-			Duration: core.NeverExpires,
+			Label:         label,
+			ProcsAtLaunch: true, // weapon enchant: procs at the strike's launch on Warmane
+			Duration:      core.NeverExpires,
 			OnReset: func(aura *core.Aura, sim *core.Simulation) {
 				aura.Activate(sim)
 			},

@@ -39,16 +39,3 @@ export const Retaliation = InputHelpers.makeSpecOptionsBooleanIconInput<Spec.Spe
 	fieldName: 'useRetaliation',
 	id: ActionId.fromSpellId(20230),
 });
-
-export const EnableDeepWoundsMunchVomit = InputHelpers.makeSpecOptionsBooleanInput<Spec.SpecProtectionWarrior>({
-	fieldName: 'disableDeepWoundsMunchVomit',
-	label: 'Enable DW Munch/Vomit',
-	labelTooltip:
-		'models Warmane Deep Wounds behavior. DW banks are read on the next server batch after a crit, and written ~150ms later; a tick in between is dealt but never subtracted (vomit), crits that read on the same batch overwrite each other (munch).',
-	getValue: player => !player.getSpecOptions().disableDeepWoundsMunchVomit,
-	setValue: (eventID, player, newVal) => {
-		const options = player.getSpecOptions();
-		options.disableDeepWoundsMunchVomit = !newVal;
-		player.setSpecOptions(eventID, options);
-	},
-});

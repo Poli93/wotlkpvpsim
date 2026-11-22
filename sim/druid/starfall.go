@@ -27,7 +27,9 @@ func (druid *Druid) registerStarfallSpell() {
 		ThreatMultiplier: 1,
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			baseDamage := sim.Roll(563, 653) + 0.3*spell.SpellPower()
-			spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMagicHitAndCrit)
+			result := spell.CalcDamage(sim, target, baseDamage, spell.OutcomeMagicHitAndCrit)
+			druid.tryNaturesGrace(sim, spell, result) // at the star's launch, like Starfire/Wrath/Moonfire
+			spell.DealDamage(sim, result)
 		},
 	})
 

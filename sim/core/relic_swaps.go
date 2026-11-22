@@ -42,6 +42,9 @@ type RelicSwap struct {
 	// Set by specs to give a swap made mid-GCD a minimum delay on the GCD (feral idolweave:
 	// 200ms), used when the player's Swap Reaction Time is lower.
 	MinMidGCDDelay time.Duration
+
+	// APL swaps pressed but not applied yet (waiting for the hostile batch step, see SwapRelicAfterBatch).
+	pendingSwaps int
 }
 
 // RelicSwapMidGCDDelay is what a relic swap made mid-GCD adds to the GCD: the player's Swap
@@ -96,6 +99,29 @@ func (swap *RelicSwap) IsEnabled() bool {
 
 func (swap *RelicSwap) IsSwapped() bool {
 	return swap.swapped
+}
+
+// WillBeSwapped is IsSwapped once the pending APL swaps apply.
+func (swap *RelicSwap) WillBeSwapped() bool {
+	return swap.swapped != (swap.pendingSwaps%2 == 1)
+}
+
+// SwapRelicAfterBatch is an APL (macro) relic swap: the GCD is taken at the press, the relic changes on the next
+// hostile batch step after the hits landing on it, like an /equipset on Warmane (see ItemSwap.swapToAfterBatch).
+func (swap *RelicSwap) SwapRelicAfterBatch(sim *Simulation) {
+	if !swap.IsEnabled() {
+		return
+	}
+	if !sim.HostileBatchingEnabled() || sim.CurrentTime < 0 {
+		swap.SwapRelic(sim)
+		return
+	}
+	swap.applyGCD(sim)
+	swap.pendingSwaps++
+	sim.AfterHostileBatchLanding(func(sim *Simulation) {
+		swap.pendingSwaps--
+		swap.exchange(sim)
+	})
 }
 
 // IsAPLControlled reports whether the APL swaps the relic itself (it has a Ranged Slot Swap
@@ -197,6 +223,7 @@ func (swap *RelicSwap) applyGCD(sim *Simulation) {
 }
 
 func (swap *RelicSwap) reset(sim *Simulation) {
+	swap.pendingSwaps = 0
 	if !swap.IsEnabled() || !swap.IsSwapped() {
 		return
 	}

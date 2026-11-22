@@ -138,6 +138,15 @@ message SimOptions {
 	bool is_test = 5; // Only used internally.
 	bool save_all_values = 7; // Only used internally.
 	bool interactive = 8; // Enables interactive mode.
+
+	// Warmane hostile batching: player and pet hits on enemies land on the server's next batch step instead of
+	// instantly (armor, crit bonus, threat and procs are applied when they land). On unless disabled.
+	bool disable_hostile_batching = 9;
+	// Batch-clock period (ms). 0 = default (200), negative = an explicit 0.
+	int32 batch_period_ms = 10;
+	// SD (ms) of each batch step's length around the period, so the clock's phase drifts. 0 = default (10),
+	// negative = an explicit 0 (an exact grid).
+	int32 batch_drift_ms = 11;
 }
 
 // The aggregated results from all uses of a particular action.

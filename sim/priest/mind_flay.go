@@ -34,6 +34,10 @@ func (priest *Priest) getMindFlayTickSpell(numTicks int32) *core.Spell {
 			damage *= priest.MindFlayModifier
 			result := spell.CalcAndDealDamage(sim, target, damage, spell.OutcomeMagicHitAndCrit)
 
+			// TODO(warmane batching): these talent procs (Shadow Weaving, Shadowy Insight, Improved Spirit Tap) still
+			// fire at the tick's launch; on Warmane talent procs fire at the hit's batch landing (the in-game log shows
+			// Shadow Weaving refreshing after the tick's damage). Move them to landing (Spell.DealDamageThen) for
+			// consistency. Tiny effect (Shadow Weaving sits at 5 stacks). Open question in tools/_batchimpact/open_questions.md.
 			if result.Landed() {
 				priest.AddShadowWeavingStack(sim)
 				if result.DidCrit() && hasGlyphOfShadow {

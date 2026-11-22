@@ -105,8 +105,9 @@ func (shaman *Shaman) RegisterWindfuryImbue(procMask core.ProcMask) {
 	ohSpell := shaman.newWindfuryImbueSpell(false)
 
 	aura := shaman.RegisterAura(core.Aura{
-		Label:    "Windfury Imbue",
-		Duration: core.NeverExpires,
+		Label:         "Windfury Imbue",
+		Duration:      core.NeverExpires,
+		ProcsAtLaunch: true, // weapon enchant: procs at the strike's launch on Warmane
 		OnReset: func(aura *core.Aura, sim *core.Simulation) {
 			aura.Activate(sim)
 		},
@@ -220,8 +221,9 @@ func (shaman *Shaman) RegisterFlametongueImbue(procMask core.ProcMask, isDownran
 	}
 
 	aura := shaman.RegisterAura(core.Aura{
-		Label:    label,
-		Duration: core.NeverExpires,
+		Label:         label,
+		Duration:      core.NeverExpires,
+		ProcsAtLaunch: true, // weapon enchant: procs at the strike's launch on Warmane
 		OnReset: func(aura *core.Aura, sim *core.Simulation) {
 			aura.Activate(sim)
 		},
@@ -315,8 +317,9 @@ func (shaman *Shaman) RegisterFrostbrandImbue(procMask core.ProcMask) {
 	fbDebuffAuras := shaman.NewEnemyAuraArray(shaman.FrostbrandDebuffAura)
 
 	aura := shaman.RegisterAura(core.Aura{
-		Label:    "Frostbrand Imbue",
-		Duration: core.NeverExpires,
+		Label:         "Frostbrand Imbue",
+		Duration:      core.NeverExpires,
+		ProcsAtLaunch: true, // weapon enchant: procs at the strike's launch on Warmane
 		OnReset: func(aura *core.Aura, sim *core.Simulation) {
 			aura.Activate(sim)
 		},

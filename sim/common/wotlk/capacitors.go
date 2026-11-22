@@ -18,8 +18,12 @@ func makeCapacitorAura(unit *core.Unit, config CapacitorAura) *core.Aura {
 	handler := config.Handler
 	config.Aura.OnStacksChange = func(aura *core.Aura, sim *core.Simulation, oldStacks int32, newStacks int32) {
 		if newStacks == aura.MaxStacks {
-			handler(sim)
+			// Reset before firing (TC spell_item_anger_capacitor removes the motes, then casts): a stack gained from the
+			// handler's own hit (e.g. Manifest Anger's seal proc) must count toward the next charge, not be eaten.
+			// OPEN QUESTION (untested on Warmane, tools/_batchimpact/open_questions.md): is the mote from Manifest
+			// Anger's own seal proc kept, and can proc hits (Seal of Vengeance damage) grant motes at all?
 			aura.SetStacks(sim, 0)
+			handler(sim)
 		}
 	}
 	return unit.RegisterAura(config.Aura)

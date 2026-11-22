@@ -97,6 +97,13 @@ type Aura struct {
 	OnPeriodicHealDealt   OnPeriodicDamage // Invoked when a hot tick occurs and this unit is the caster.
 	OnPeriodicHealTaken   OnPeriodicDamage // Invoked when a hot tick occurs and this unit is the target.
 
+	// Weapon-enchant procs (rogue poisons, shaman imbues, DK runes, Berserking, Mongoose, ...): for a hostile hit
+	// that waits for the Warmane batch, OnSpellHitDealt runs when the hit is launched instead of when it lands, so
+	// it sees the gear and buffs held at the cast. Talent, relic and trinket procs run at the landing. Sniffed on
+	// Warmane: poisons and Razorice proc at the launch's server ms, Blade Twisting and Sigil of Virulence at the
+	// landing. See hostile_batch.go.
+	ProcsAtLaunch bool
+
 	// If non-default, stat bonuses fron the OnGain callback of this aura will be
 	// included in Character Stats in the UI.
 	BuildPhase CharacterBuildPhase
@@ -407,6 +414,7 @@ func (unit *Unit) GetOrRegisterAura(aura Aura) *Aura {
 		}
 		curAura.OnCastComplete = aura.OnCastComplete
 		curAura.OnSpellHitDealt = aura.OnSpellHitDealt
+		curAura.ProcsAtLaunch = curAura.ProcsAtLaunch || aura.ProcsAtLaunch
 		curAura.OnSpellHitTaken = aura.OnSpellHitTaken
 		curAura.OnPeriodicDamageDealt = aura.OnPeriodicDamageDealt
 		curAura.OnPeriodicDamageTaken = aura.OnPeriodicDamageTaken
@@ -773,9 +781,23 @@ func (at *auraTracker) OnCastComplete(sim *Simulation, spell *Spell) {
 
 // Invokes the OnSpellHit event for all tracked Auras.
 func (at *auraTracker) OnSpellHitDealt(sim *Simulation, spell *Spell, result *SpellResult) {
+	skipLaunchProcs := sim.isBatchedLanding(result)
 	for _, aura := range at.onSpellHitDealtAuras {
 		// this check is to handle a case where auras are deactivated during iteration.
 		if !aura.active {
+			continue
+		}
+		if skipLaunchProcs && aura.ProcsAtLaunch {
+			continue // already ran when the hit was launched
+		}
+		aura.OnSpellHitDealt(aura, sim, spell, result)
+	}
+}
+
+// onSpellHitDealtAtLaunch runs the launch-phase procs (Aura.ProcsAtLaunch) of a hit that waits for the batch.
+func (at *auraTracker) onSpellHitDealtAtLaunch(sim *Simulation, spell *Spell, result *SpellResult) {
+	for _, aura := range at.onSpellHitDealtAuras {
+		if !aura.active || !aura.ProcsAtLaunch {
 			continue
 		}
 		aura.OnSpellHitDealt(aura, sim, spell, result)

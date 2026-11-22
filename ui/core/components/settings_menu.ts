@@ -30,6 +30,9 @@ export class SettingsMenu extends BaseModal {
 			<div class="show-experimental-picker w-50 pe-2"></div>
 			<div class="disable-auto-attacks-picker w-50 pe-2"></div>
 			<div class="cpu-cores-picker w-50 pe-2"></div>
+			<div class="hostile-batching-picker w-50 pe-2"></div>
+			<div class="batch-period-picker w-50 pe-2"></div>
+			<div class="batch-drift-picker w-50 pe-2"></div>
 		`;
 		this.footer!.innerHTML = `
 			<button
@@ -134,6 +137,43 @@ export class SettingsMenu extends BaseModal {
 				cpuCores.style.display = 'none';
 			}
 		});
+
+		const hostileBatching = this.rootElem.getElementsByClassName('hostile-batching-picker')[0] as HTMLElement;
+		new BooleanPicker(hostileBatching, this.simUI.sim, {
+			label: 'Warmane Spell Batching',
+			labelTooltip: 'Warmane lands every hit on an enemy (except white swings) on its next server batch, 0-200 ms after the cast. '
+				+ 'Armor, crit damage, threat and procs are applied when the hit lands, so e.g. a Maul that lands after shifting to Cat Form '
+				+ 'crits for the cat multiplier, and Deep Wounds munches/vomits. Turn off for servers without this batching, or to see its impact.',
+			inline: true,
+			changedEvent: (sim: Sim) => sim.hostileBatchingChangeEmitter,
+			getValue: (sim: Sim) => sim.getHostileBatching(),
+			setValue: (eventID: EventID, sim: Sim, newValue: boolean) => {
+				sim.setHostileBatching(eventID, newValue);
+			},
+		});
+
+		// Batch clock tunables; the stored 0 means "the sim's default", a typed 0 is stored as -1.
+		const batchMsPicker = (className: string, label: string, tooltip: string, defaultMs: number,
+			get: (sim: Sim) => number, set: (eventID: EventID, sim: Sim, v: number) => void) => {
+			new NumberPicker(this.rootElem.getElementsByClassName(className)[0] as HTMLElement, this.simUI.sim, {
+				label: label,
+				labelTooltip: `${tooltip} Default: ${defaultMs} ms.`,
+				changedEvent: (sim: Sim) => sim.hostileBatchingChangeEmitter,
+				showWhen: (sim: Sim) => sim.getHostileBatching(),
+				getValue: (sim: Sim) => {
+					const v = get(sim);
+					return v === 0 ? defaultMs : Math.max(v, 0);
+				},
+				setValue: (eventID: EventID, sim: Sim, newValue: number) => {
+					const v = Math.max(Math.round(newValue), 0);
+					set(eventID, sim, v === defaultMs ? 0 : v === 0 ? -1 : v);
+				},
+			});
+		};
+		batchMsPicker('batch-period-picker', 'Batch Period (ms)', 'Time between the server batch steps that hits land on.', 200,
+			sim => sim.getBatchPeriodMs(), (eventID, sim, v) => sim.setBatchPeriodMs(eventID, v));
+		batchMsPicker('batch-drift-picker', 'Map Update (ms)', 'Variation of each batch step\'s length from the server\'s map update, so the batch clock\'s phase wanders.', 10,
+			sim => sim.getBatchDriftMs(), (eventID, sim, v) => sim.setBatchDriftMs(eventID, v));
 
 		const players = this.simUI.sim.raid.getPlayers();
 		if (players.length > 0 && players[0] != null) {

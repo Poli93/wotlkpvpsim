@@ -164,6 +164,12 @@ func (mage *Mage) applyArcaneConcentration() {
 					// Means this is another hit from the same cast that procced CC.
 					return
 				}
+				if spell == mage.ArcaneMissiles {
+					// The channel itself rolls no crit, so it does not use the charge: the first missile does
+					// (TrinityCore drops a spell-mod charge only for the spell it was applied to). Used to be
+					// wasted on the channel start whenever Arcane Potency was up when Arcane Missiles began.
+					return
+				}
 				aura.Deactivate(sim)
 			},
 		})
@@ -193,6 +199,8 @@ func (mage *Mage) applyArcaneConcentration() {
 				// Means this is another hit from the same cast that procced CC.
 				return
 			}
+			// A proc that lands mid-cast (the previous spell's hit) is used by the cast in progress, which then
+			// costs no mana: Warmane decides a hardcast's cost when it completes (core recalcManaCostAtCompletion).
 			aura.Deactivate(sim)
 		},
 	})
@@ -201,6 +209,7 @@ func (mage *Mage) applyArcaneConcentration() {
 		Label:    "Arcane Concentration",
 		Duration: core.NeverExpires,
 		OnReset: func(aura *core.Aura, sim *core.Simulation) {
+			proccedAt, proccedSpell = 0, nil
 			aura.Activate(sim)
 		},
 		OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {

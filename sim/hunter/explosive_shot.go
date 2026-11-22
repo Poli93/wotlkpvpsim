@@ -32,6 +32,8 @@ func (hunter *Hunter) makeExplosiveShotSpell(timer *core.Timer, downrank bool) *
 		SpellSchool: core.SpellSchoolFire,
 		ProcMask:    core.ProcMaskRangedSpecial,
 		Flags:       core.SpellFlagMeleeMetrics | core.SpellFlagAPL,
+		// SpellMisc.dbc speed. Warmane log: cast -> DoT applied 489-510ms at ~20yd, no batch spread on top.
+		MissileSpeed: 40,
 
 		ManaCost: core.ManaCostOptions{
 			BaseCost:   0.07,
@@ -63,26 +65,37 @@ func (hunter *Hunter) makeExplosiveShotSpell(timer *core.Timer, downrank bool) *
 			},
 			NumberOfTicks: 2,
 			TickLength:    time.Second * 1,
+			// Not a real DoT: each tick is its own spell (53352, SPELL_DAMAGE in the combat log). Only the flat roll is
+			// fixed per shot; ranged attack power, damage modifiers and the crit roll are taken at each tick.
+			// Sniffed on Warmane: a tick after Expose Weakness procs hits harder (2665 -> 2973), Aspect of the Viper
+			// swapped off mid-shot doubles the next tick, crits differ between the ticks of one shot.
 			OnSnapshot: func(sim *core.Simulation, target *core.Unit, dot *core.Dot, isRollover bool) {
-				dot.SnapshotBaseDamage = sim.Roll(minFlatDamage, maxFlatDamage) + 0.14*dot.Spell.RangedAttackPower(target)
-				attackTable := dot.Spell.Unit.AttackTables[target.UnitIndex]
-				dot.SnapshotCritChance = dot.Spell.PhysicalCritChance(attackTable)
-				dot.SnapshotAttackerMultiplier = dot.Spell.AttackerDamageMultiplier(attackTable)
+				dot.SnapshotBaseDamage = sim.Roll(minFlatDamage, maxFlatDamage)
 			},
 			OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
-				dot.CalcAndDealPeriodicSnapshotDamage(sim, target, dot.OutcomeRangedHitAndCritSnapshot)
+				baseDamage := dot.SnapshotBaseDamage + 0.14*dot.Spell.RangedAttackPower(target)
+				dot.Spell.CalcAndDealPeriodicDamage(sim, target, baseDamage, dot.Spell.OutcomeRangedHitAndCrit)
 			},
 		},
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			result := spell.CalcAndDealOutcome(sim, target, spell.OutcomeRangedHit)
-
-			if result.Landed() {
+			result := spell.CalcOutcome(sim, target, spell.OutcomeRangedHit)
+			landed := result.Landed()
+			if landed {
 				spell.SpellMetrics[target.UnitIndex].Hits--
-				dot := spell.Dot(target)
-				dot.Apply(sim)
-				dot.TickOnce(sim)
 			}
+
+			// The ticks start when the shot arrives, after that hit's procs (Warmane log: Master Tactician from the
+			// shot is applied in the same instant as, and before, the Explosive Shot aura; the first tick ~40ms later).
+			spell.WaitTravelTime(sim, func(sim *core.Simulation) {
+				spell.DealDamageThen(sim, result, func(sim *core.Simulation) {
+					if landed {
+						dot := spell.Dot(target)
+						dot.Apply(sim)
+						dot.TickOnce(sim)
+					}
+				})
+			})
 		},
 	})
 }

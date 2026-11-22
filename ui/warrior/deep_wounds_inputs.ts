@@ -1,23 +1,23 @@
 import { Spec } from '../core/proto/common.js';
 import { DeepWoundsMechanism } from '../core/proto/warrior.js';
-import { EventID } from '../core/typed_event.js';
+import { EventID, TypedEvent } from '../core/typed_event.js';
 import { Player } from '../core/player.js';
 
 import * as InputHelpers from '../core/components/input_helpers.js';
 
-// Tunables for the experimental Deep Wounds munch/vomit model, shared by DPS and Protection warrior.
-// They live in SpecOptions.deepWoundsMechanism and only show while "Enable DW Munch/Vomit" is checked (the default).
+// Tunables for the Warmane Deep Wounds munch/vomit model, shared by DPS and Protection warrior.
+// They live in SpecOptions.deepWoundsMechanism and only show while Options > Warmane Spell Batching is on: the model
+// is part of the batching (with batching off Deep Wounds applies instantly, with no delay, munch or vomit).
 // Millisecond fields: 0 in the proto = built-in default (so old saved settings keep today's behavior);
 // a typed 0 is stored as -1 so it stays distinguishable from "unset".
+// The batch clock itself (period / drift) is sim-wide now: Options > Warmane Spell Batching.
 
 type DWSpec = Spec.SpecWarrior | Spec.SpecProtectionWarrior;
 
-// Display copy of the sim's defaults (dwDefault* in sim/warrior/deep_wounds.go) -- keep the two in sync.
-// The sim uses its own values whenever a field is left at 0; these only decide what the box shows.
+// Display copy of the sim's default (dwDefaultDelayMoment in sim/warrior/deep_wounds.go) -- keep the two in sync.
+// The sim uses its own value whenever the field is left at 0; this only decides what the box shows.
 const DW_DEFAULTS = {
 	delayMomentMs: 150,
-	batchPeriodMs: 200,
-	batchDriftMs: 10,
 };
 
 function getMechanism<SpecType extends DWSpec>(player: Player<SpecType>): DeepWoundsMechanism {
@@ -30,7 +30,9 @@ function setMechanism<SpecType extends DWSpec>(eventID: EventID, player: Player<
 	player.setSpecOptions(eventID, options);
 }
 
-const modelOn = <SpecType extends DWSpec>(player: Player<SpecType>) => !(player.getSpecOptions() as any).disableDeepWoundsMunchVomit;
+const modelOn = <SpecType extends DWSpec>(player: Player<SpecType>) => player.sim.getHostileBatching();
+const modelChanged = <SpecType extends DWSpec>(player: Player<SpecType>) =>
+	TypedEvent.onAny([player.specOptionsChangeEmitter, player.sim.hostileBatchingChangeEmitter]);
 
 function msInput<SpecType extends DWSpec>(field: keyof typeof DW_DEFAULTS, label: string, tooltip: string, showWhen: (player: Player<SpecType>) => boolean) {
 	return InputHelpers.makeSpecOptionsNumberInput<SpecType>({
@@ -38,6 +40,7 @@ function msInput<SpecType extends DWSpec>(field: keyof typeof DW_DEFAULTS, label
 		label: label,
 		labelTooltip: `${tooltip} Default: ${DW_DEFAULTS[field]} ms.`,
 		showWhen: showWhen,
+		changeEmitter: modelChanged,
 		getValue: (player: Player<SpecType>) => {
 			const v = getMechanism(player)[field];
 			return v === 0 ? DW_DEFAULTS[field] : Math.max(v, 0);
@@ -52,10 +55,6 @@ function msInput<SpecType extends DWSpec>(field: keyof typeof DW_DEFAULTS, label
 export function makeDeepWoundsMechanismInputs<SpecType extends DWSpec>() {
 	return [
 		msInput<SpecType>('delayMomentMs', 'DW: DelayMoment (ms)',
-			'server delay between the bank READ (after the batch) and the WRITE.', modelOn),
-		msInput<SpecType>('batchPeriodMs', 'DW: Batch Window (ms)',
-			'Window of the server batch that proc effects wait for.', modelOn),
-		msInput<SpecType>('batchDriftMs', 'DW: Map Update (ms)',
-			"Length variation of each batch", modelOn),
+			'Warmane server delay between the Deep Wounds bank READ (on the batch step after a crit) and the WRITE. A tick in between is dealt but never subtracted (vomit); crits that read on the same batch step overwrite each other (munch). Only applies with Options > Warmane Spell Batching on.', modelOn),
 	];
 }

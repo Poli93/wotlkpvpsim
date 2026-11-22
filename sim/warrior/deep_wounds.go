@@ -1,7 +1,6 @@
 package warrior
 
 import (
-	"math"
 	"time"
 
 	"github.com/wowsims/wotlk/sim/core"
@@ -12,29 +11,23 @@ import (
 // between the read and the write is dealt but never subtracted (vomit); crits that read on the same batch step
 // overwrite each other (munch). Every timing below was measured from Warmane combat logs.
 //
-// These are the DEFAULTS: they apply to every sim whose DeepWoundsMechanism field is left at 0 (UI untouched,
-// tests, older saved settings). A player's non-zero UI value overrides them per sim (resolveDWConfig). The UI
-// shows the same numbers (DW_DEFAULTS in ui/warrior/deep_wounds_inputs.ts) -- keep the two in sync.
+// The batch steps are the sim-wide Warmane hostile batch clock (core/hostile_batch.go: period 200ms, drift 10ms,
+// set in the sim options); only Deep Wounds' own DelayMoment lives here. The model is tied to that clock: with
+// hostile batching turned off (servers without Warmane's batching) Deep Wounds applies instantly on the crit with a
+// plain rollover -- no delay, munch or vomit.
+//
+// This is the DEFAULT: it applies to every sim whose DeepWoundsMechanism field is left at 0 (UI untouched, tests,
+// older saved settings). A player's non-zero UI value overrides it per sim (resolveDWConfig). The UI shows the
+// same number (DW_DEFAULTS in ui/warrior/deep_wounds_inputs.ts) -- keep the two in sync.
 const (
 	// Batch step (READ) -> Deep Wounds refresh (WRITE). Measured: Trauma, which lands on the batch step, to the
 	// Deep Wounds refresh = 160 +/- 16ms (2,210 crits); step -> refresh averaged ~155-157ms in the controlled tests.
 	dwDefaultDelayMoment = 150 * time.Millisecond
-
-	// Spacing of the batch steps that proc effects wait for. Measured: refresh-to-refresh intervals line up on
-	// multiples of 157.5-161.5ms in three logs (not a client-frame artifact; unrelated intervals show no rhythm).
-	dwDefaultBatchPeriod = 200 * time.Millisecond
-
-	// SD of each step's length around the period, so the clock's phase wanders. Measured: the ~160ms rhythm fades
-	// exponentially with distance (0.83 under 0.5s, ~0.5 at 1-1.5s, ~0.2 at 2-3s) => ~10-11ms per step; replays
-	// of real crit streams fit 11-15. 0 = an exact grid, which phase-locks the 1s ticks and makes results jump.
-	dwDefaultBatchDrift = 10 * time.Millisecond
 )
 
-// dwConfig is the resolved Deep Wounds mechanism for one warrior: the defaults above, overridden by the UI.
+// dwConfig is the resolved Deep Wounds mechanism for one warrior: the default above, overridden by the UI.
 type dwConfig struct {
 	D time.Duration // delay moment: READ -> WRITE
-	T time.Duration // batch period (<= 0 disables batching)
-	S time.Duration // batch drift per step (0 = exact grid)
 }
 
 // dwMs maps a UI millisecond field: 0 = use the default, negative = an explicit 0 (the UI stores a typed 0 as -1
@@ -50,16 +43,10 @@ func dwMs(ms int32, def time.Duration) time.Duration {
 }
 
 func (warrior *Warrior) resolveDWConfig() {
-	cfg := dwConfig{D: dwDefaultDelayMoment, T: dwDefaultBatchPeriod, S: dwDefaultBatchDrift}
-	// UI overrides only apply with the model enabled, so the vanilla path is untouched by them.
-	if m := warrior.DeepWoundsMechanism; m != nil && warrior.EnableDeepWoundsMunchVomit {
+	cfg := dwConfig{D: dwDefaultDelayMoment}
+	// The UI override only matters with the Warmane model, i.e. with hostile batching on.
+	if m := warrior.DeepWoundsMechanism; m != nil {
 		cfg.D = dwMs(m.DelayMomentMs, cfg.D)
-		if m.BatchPeriodMs < 0 {
-			cfg.T = 0 // explicit 0 = no batching (no munch)
-		} else {
-			cfg.T = dwMs(m.BatchPeriodMs, cfg.T)
-		}
-		cfg.S = dwMs(m.BatchDriftMs, cfg.S)
 	}
 	warrior.dw = cfg
 }
@@ -74,7 +61,8 @@ func (warrior *Warrior) applyDeepWounds() {
 		ActionID:    core.ActionID{SpellID: 12867},
 		SpellSchool: core.SpellSchoolPhysical,
 		ProcMask:    core.ProcMaskEmpty,
-		Flags:       core.SpellFlagNoOnCastComplete | core.SpellFlagIgnoreModifiers,
+		// NoHostileBatch: the read/write race below already places the application on the batch clock.
+		Flags: core.SpellFlagNoOnCastComplete | core.SpellFlagIgnoreModifiers | core.SpellFlagNoHostileBatch,
 
 		DamageMultiplier: 1,
 		ThreatMultiplier: 1,
@@ -104,12 +92,6 @@ func (warrior *Warrior) applyDeepWounds() {
 		Duration: core.NeverExpires,
 		OnReset: func(aura *core.Aura, sim *core.Simulation) {
 			warrior.dwCritSeq = 0
-			// Random phase for the batch clock this iteration, so the steps are not locked to t=0.
-			if warrior.dw.T > 0 {
-				warrior.dwBatchPhase = time.Duration(sim.RandomFloat("Deep Wounds Batch Phase") * float64(warrior.dw.T))
-			} else {
-				warrior.dwBatchPhase = 0
-			}
 			warrior.resetDWQueues()
 			aura.Activate(sim)
 		},
@@ -122,22 +104,6 @@ func (warrior *Warrior) applyDeepWounds() {
 			}
 		},
 	})
-}
-
-// dwBatchTick rounds x UP to the next step of an exact batch grid (period T, phase dwBatchPhase); used when the
-// batch drift is 0. A time already exactly on a step resolves on that step. T<=0 disables the grid (returns x).
-func (warrior *Warrior) dwBatchTick(x time.Duration) time.Duration {
-	T := warrior.dw.T
-	if T <= 0 {
-		return x
-	}
-	ph := warrior.dwBatchPhase
-	k := math.Ceil(float64(x-ph) / float64(T))
-	r := ph + time.Duration(k)*T
-	if r < x {
-		r += T
-	}
-	return r
 }
 
 func (warrior *Warrior) procDeepWounds(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
@@ -157,12 +123,12 @@ func (warrior *Warrior) procDeepWounds(sim *core.Simulation, target *core.Unit, 
 	}
 	newDamage := awd * 0.16 * float64(warrior.Talents.DeepWounds)
 
-	if warrior.EnableDeepWoundsMunchVomit {
+	if sim.HostileBatchingEnabled() {
 		warrior.procDeepWoundsWarmane(sim, target, newDamage)
 		return
 	}
 
-	// Vanilla ("Enable DW Munch/Vomit" unticked): apply instantly on the crit with plain rollover.
+	// Without Warmane hit batching: apply instantly on the crit with plain rollover.
 	outstanding := core.TernaryFloat64(dot.IsActive(), dot.SnapshotBaseDamage*float64(dot.NumberOfTicks-dot.TickCount), 0)
 	dot.SnapshotBaseDamage = (outstanding + newDamage) / float64(dot.NumberOfTicks)
 	dot.SnapshotAttackerMultiplier = 1

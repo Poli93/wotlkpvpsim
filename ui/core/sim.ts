@@ -72,6 +72,10 @@ export class Sim {
 	private showExperimental: boolean = false;
 	private showEPValues: boolean = false;
 	private language: string = '';
+	// Warmane hostile batching (see sim/core/hostile_batch.go). Periods: 0 = the sim's default.
+	private hostileBatching: boolean = true;
+	private batchPeriodMs: number = 0;
+	private batchDriftMs: number = 0;
 	// Number of web workers a sim is split over; 0 = off (single worker).
 	private wasmConcurrency: number = 0;
 
@@ -92,6 +96,7 @@ export class Sim {
 	readonly showExperimentalChangeEmitter = new TypedEvent<void>();
 	readonly showEPValuesChangeEmitter = new TypedEvent<void>();
 	readonly languageChangeEmitter = new TypedEvent<void>();
+	readonly hostileBatchingChangeEmitter = new TypedEvent<void>();
 	readonly wasmConcurrencyChangeEmitter = new TypedEvent<void>();
 	readonly crashEmitter = new TypedEvent<SimError>();
 
@@ -139,6 +144,7 @@ export class Sim {
 			this.showExperimentalChangeEmitter,
 			this.showEPValuesChangeEmitter,
 			this.languageChangeEmitter,
+			this.hostileBatchingChangeEmitter,
 		]);
 
 		this.changeEmitter = TypedEvent.onAny([
@@ -250,11 +256,21 @@ export class Sim {
 		return RaidSimRequest.create({
 			raid: raid,
 			encounter: encounter,
-			simOptions: SimOptions.create({
+			simOptions: this.makeSimOptions({
 				iterations: debug ? 1 : this.getIterations(),
 				randomSeed: BigInt(this.nextRngSeed()),
 				debugFirstIteration: true,
 			}),
+		});
+	}
+
+	// Sim options with the sim-wide mechanics settings (hostile batching) filled in.
+	private makeSimOptions(base: Partial<SimOptions>): SimOptions {
+		return SimOptions.create({
+			...base,
+			disableHostileBatching: !this.hostileBatching,
+			batchPeriodMs: this.batchPeriodMs,
+			batchDriftMs: this.batchDriftMs,
 		});
 	}
 
@@ -449,7 +465,7 @@ export class Sim {
 				partyBuffs: player.getParty()!.getBuffs(),
 				debuffs: this.raid.getDebuffs(),
 				encounter: this.encounter.toProto(),
-				simOptions: SimOptions.create({
+				simOptions: this.makeSimOptions({
 					iterations: this.getIterations(),
 					randomSeed: BigInt(this.nextRngSeed()),
 					debug: false,
@@ -615,6 +631,35 @@ export class Sim {
 		}
 	}
 
+	getHostileBatching(): boolean {
+		return this.hostileBatching;
+	}
+	setHostileBatching(eventID: EventID, newHostileBatching: boolean) {
+		if (newHostileBatching != this.hostileBatching) {
+			this.hostileBatching = newHostileBatching;
+			this.hostileBatchingChangeEmitter.emit(eventID);
+		}
+	}
+	// Batch period / drift in ms as stored (0 = the sim's default, negative = an explicit 0).
+	getBatchPeriodMs(): number {
+		return this.batchPeriodMs;
+	}
+	setBatchPeriodMs(eventID: EventID, newBatchPeriodMs: number) {
+		if (newBatchPeriodMs != this.batchPeriodMs) {
+			this.batchPeriodMs = newBatchPeriodMs;
+			this.hostileBatchingChangeEmitter.emit(eventID);
+		}
+	}
+	getBatchDriftMs(): number {
+		return this.batchDriftMs;
+	}
+	setBatchDriftMs(eventID: EventID, newBatchDriftMs: number) {
+		if (newBatchDriftMs != this.batchDriftMs) {
+			this.batchDriftMs = newBatchDriftMs;
+			this.hostileBatchingChangeEmitter.emit(eventID);
+		}
+	}
+
 	getIterations(): number {
 		return this.iterations;
 	}
@@ -661,6 +706,9 @@ export class Sim {
 			language: this.getLanguage(),
 			faction: this.getFaction(),
 			filters: filters,
+			disableHostileBatching: !this.getHostileBatching(),
+			batchPeriodMs: this.getBatchPeriodMs(),
+			batchDriftMs: this.getBatchDriftMs(),
 		});
 	}
 
@@ -676,6 +724,9 @@ export class Sim {
 			this.setShowEPValues(eventID, proto.showEpValues);
 			this.setLanguage(eventID, proto.language);
 			this.setFaction(eventID, proto.faction || Faction.Alliance)
+			this.setHostileBatching(eventID, !proto.disableHostileBatching);
+			this.setBatchPeriodMs(eventID, proto.batchPeriodMs);
+			this.setBatchDriftMs(eventID, proto.batchDriftMs);
 
 			const filters = proto.filters || Sim.defaultFilters();
 			if (filters.armorTypes.length == 0) {

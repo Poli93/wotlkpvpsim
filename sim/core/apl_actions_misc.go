@@ -231,14 +231,14 @@ func (rot *APLRotation) newActionItemSwap(config *proto.APLActionItemSwap) APLAc
 	}
 }
 func (action *APLActionItemSwap) IsReady(sim *Simulation) bool {
-	return action.character.ItemSwap.CurrentSet() != action.targetSet
+	return action.character.ItemSwap.TargetSet() != action.targetSet
 }
 func (action *APLActionItemSwap) Execute(sim *Simulation) {
 	if sim.Log != nil {
 		action.character.Log(sim, "Item Swap to set %s", action.swapSet)
 	}
 
-	action.character.ItemSwap.swapTo(sim, action.targetSet)
+	action.character.ItemSwap.swapToAfterBatch(sim, action.targetSet)
 }
 func (action *APLActionItemSwap) String() string {
 	return fmt.Sprintf("Item Swap(%s)", action.swapSet)
@@ -276,7 +276,7 @@ func (rot *APLRotation) newActionRelicSwap(config *proto.APLActionRelicSwap) APL
 	}
 }
 func (action *APLActionRelicSwap) IsReady(sim *Simulation) bool {
-	return (action.swapSet == proto.APLActionRelicSwap_Main) == action.character.RelicSwap.IsSwapped()
+	return (action.swapSet == proto.APLActionRelicSwap_Main) == action.character.RelicSwap.WillBeSwapped()
 }
 func (action *APLActionRelicSwap) Execute(sim *Simulation) {
 	if sim.Log != nil {
@@ -285,7 +285,7 @@ func (action *APLActionRelicSwap) Execute(sim *Simulation) {
 
 	// SwapRelic simply toggles which relic is equipped; swapping back to the main set and
 	// swapping to the alternate set are the same operation.
-	action.character.RelicSwap.SwapRelic(sim)
+	action.character.RelicSwap.SwapRelicAfterBatch(sim)
 }
 func (action *APLActionRelicSwap) String() string {
 	return fmt.Sprintf("Relic Swap(%s)", action.swapSet)

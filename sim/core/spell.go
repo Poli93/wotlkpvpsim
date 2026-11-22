@@ -18,6 +18,7 @@ type SpellConfig struct {
 	ProcMask     ProcMask
 	Flags        SpellFlag
 	MissileSpeed float64
+	DelayMoment  time.Duration
 	BaseCost     float64
 	MetricSplits int
 
@@ -78,6 +79,10 @@ type Spell struct {
 	// Speed in yards/second. Spell missile speeds can be found in the game data.
 	// Example: https://wow.tools/dbc/?dbc=spellmisc&build=3.4.0.44996
 	MissileSpeed float64
+
+	// Warmane hostile batching: extra delay after the batch step before this spell's hits land (the server's
+	// per-spell DelayMoment). 0 = land on the step.
+	DelayMoment time.Duration
 
 	ResourceMetrics *ResourceMetrics
 	healthMetrics   []*ResourceMetrics
@@ -194,6 +199,7 @@ func (unit *Unit) RegisterSpell(config SpellConfig) *Spell {
 		ProcMask:     config.ProcMask,
 		Flags:        config.Flags,
 		MissileSpeed: config.MissileSpeed,
+		DelayMoment:  config.DelayMoment,
 
 		DefaultCast:        config.Cast.DefaultCast,
 		CD:                 config.Cast.CD,

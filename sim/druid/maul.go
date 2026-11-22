@@ -1,8 +1,6 @@
 package druid
 
 import (
-	"time"
-
 	"github.com/wowsims/wotlk/sim/core"
 	"github.com/wowsims/wotlk/sim/core/proto"
 )
@@ -40,7 +38,8 @@ func (druid *Druid) registerMaulSpell() {
 				modifier *= 1.0 + (0.04 * float64(druid.Talents.RendAndTear))
 			}
 
-			landingDelay := time.Duration(-1)
+			// Warmane lands Maul on its next hostile batch step (core/hostile_batch.go): a crit that lands after a
+			// shift to Cat Form gets Predatory Instincts (Maul.CritMultiplier is swapped with the form, talents.go).
 			curTarget := target
 			for hitIndex := int32(0); hitIndex < numHits; hitIndex++ {
 				baseDamage := druid.maulFlatBaseDamage() +
@@ -48,19 +47,10 @@ func (druid *Druid) registerMaulSpell() {
 					spell.BonusWeaponDamage()
 				baseDamage *= modifier
 
-				result := spell.CalcDamage(sim, curTarget, baseDamage, spell.OutcomeMeleeSpecialHitAndCrit)
+				result := spell.CalcAndDealDamage(sim, curTarget, baseDamage, spell.OutcomeMeleeSpecialHitAndCrit)
 
 				if !result.Landed() {
 					spell.IssueRefund(sim)
-				}
-
-				if result.DidCrit() {
-					if landingDelay < 0 {
-						landingDelay = time.Duration(sim.RandomFloat("Maul Landing") * float64(maulLandingDelayMax))
-					}
-					dealMaulCritOnLanding(sim, spell, result, landingDelay)
-				} else {
-					spell.DealDamage(sim, result)
 				}
 
 				curTarget = sim.Environment.NextTargetUnit(curTarget)
@@ -90,39 +80,6 @@ func (druid *Druid) registerMaulSpell() {
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			druid.MaulQueueAura.Activate(sim)
-		},
-	})
-}
-
-// Warmane lands hostile actions on its next server batch, 0-200 ms (uniform) after the swing. As in
-// TrinityCore, the base damage and the crit roll are fixed at the swing (launch), while the crit bonus is
-// applied when the hit lands (CalculateSpellDamageTaken). A Maul crit that lands after a shift to Cat Form
-// therefore gets Predatory Instincts (x2.2 instead of x2.0) on the bear-sized hit; validated in-game 8/8
-// crits. Only crits are deferred, since nothing about a normal hit depends on the landing form.
-const maulLandingDelayMax = 200 * time.Millisecond
-
-func dealMaulCritOnLanding(sim *core.Simulation, spell *core.Spell, result *core.SpellResult, delay time.Duration) {
-	if delay <= 0 {
-		spell.DealDamage(sim, result)
-		return
-	}
-
-	// Copy out of the spell's result cache so a crit still in flight at the end of the fight
-	// doesn't keep the cache marked in use.
-	landing := *result
-	spell.DisposeResult(result)
-	swingCritMultiplier := spell.EffectiveCritMultiplier()
-
-	core.StartDelayedAction(sim, core.DelayedActionOptions{
-		DoAt: sim.CurrentTime + delay,
-		OnAction: func(sim *core.Simulation) {
-			// Predatory Instincts swaps Maul's crit multiplier while in Cat Form.
-			if landingCritMultiplier := spell.EffectiveCritMultiplier(); landingCritMultiplier != swingCritMultiplier {
-				landing.Damage *= landingCritMultiplier / swingCritMultiplier
-			}
-			// Threat is also computed on landing, with the form's threat multiplier at that moment.
-			landing.Threat = spell.ThreatFromDamage(landing.Outcome, landing.Damage)
-			spell.DealDamage(sim, &landing)
 		},
 	})
 }

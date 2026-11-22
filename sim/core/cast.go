@@ -206,6 +206,7 @@ func (spell *Spell) makeCastFunc(config CastConfig) CastSuccessFunc {
 					}
 
 					if spell.Cost != nil {
+						spell.recalcManaCostAtCompletion()
 						spell.Cost.SpendCost(sim, spell)
 					}
 
@@ -305,6 +306,20 @@ func (spell *Spell) makeCastFuncAutosOrProcs() CastSuccessFunc {
 		}
 
 		return true
+	}
+}
+
+// recalcManaCostAtCompletion re-evaluates a hardcast's mana cost when the cast completes. Warmane decides it
+// then, not at cast start like stock TrinityCore: a cost reduction gained mid-cast (Clearcasting procced by the
+// previous spell's hit landing) makes the cast in progress cheaper and is used up by it (tested in game: a
+// Fireball under way when Clearcasting procced cost 0 mana and consumed it). If the cost went up and the mana
+// is no longer there, the cost from the cast start stands.
+func (spell *Spell) recalcManaCostAtCompletion() {
+	if _, isMana := spell.Cost.(*ManaCost); !isMana {
+		return
+	}
+	if cost := spell.ApplyCostModifiers(spell.DefaultCast.Cost); cost <= spell.CurCast.Cost || cost <= spell.Unit.CurrentMana() {
+		spell.CurCast.Cost = cost
 	}
 }
 

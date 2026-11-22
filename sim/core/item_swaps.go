@@ -43,6 +43,11 @@ type ItemSwap struct {
 
 	// restoring is true while reset() puts the main set back at the start of an iteration.
 	restoring bool
+
+	// APL swaps pressed but not applied yet (they wait for the hostile batch step, see swapToAfterBatch), and the
+	// set the last one equips.
+	pendingSwaps int
+	pendingSet   int
 }
 
 // AllowTwoHandedOffHand lets a 2H main hand keep its off hand during a swap (Titan's Grip).
@@ -122,6 +127,31 @@ func (swap *ItemSwap) NumSwapSets() int {
 // CurrentSet returns which set is equipped: 0 == main, 1..NumSwapSets() == a swap set.
 func (swap *ItemSwap) CurrentSet() int {
 	return swap.currentSet
+}
+
+// TargetSet is the set that will be equipped once the pending APL swaps apply (CurrentSet if none).
+func (swap *ItemSwap) TargetSet() int {
+	if swap.pendingSwaps > 0 {
+		return swap.pendingSet
+	}
+	return swap.currentSet
+}
+
+// swapToAfterBatch is an APL (macro) swap. With Warmane hostile batching the gear changes on the next batch
+// step, after the hits landing on it, as an /equipset pressed with a strike does on Warmane; the swap's GCD is
+// still taken at the press. Without batching it is swapTo.
+func (swap *ItemSwap) swapToAfterBatch(sim *Simulation, targetSet int) {
+	character := swap.character
+	gcdReady := character.GCD.IsReady(sim)
+	swap.pendingSwaps++
+	swap.pendingSet = targetSet
+	deferred := sim.AfterHostileBatchLanding(func(sim *Simulation) {
+		swap.pendingSwaps--
+		swap.swapTo(sim, targetSet)
+	})
+	if deferred && gcdReady {
+		character.SetGCDTimer(sim, sim.CurrentTime+character.SwapGCD)
+	}
 }
 
 // itemForSet resolves the item a given set wants in a slot; an empty configured item falls back
@@ -395,6 +425,7 @@ func (swap *ItemSwap) swapWeapon(slot proto.ItemSlot) {
 }
 
 func (swap *ItemSwap) reset(sim *Simulation) {
+	swap.pendingSwaps = 0
 	if !swap.IsEnabled() || swap.currentSet == 0 {
 		return
 	}

@@ -1,9 +1,7 @@
 package warrior
 
 import (
-	"math"
 	"slices"
-	"sort"
 	"time"
 
 	"github.com/wowsims/wotlk/sim/core"
@@ -11,9 +9,10 @@ import (
 
 // Warmane Deep Wounds: a read/write race on the damage bank.
 //
-//	crit ── wait for the next batch step (0..~160ms; 0 for Bloodthirst/Whirlwind, whose damage is on a step)
+//	crit ── wait for the next batch step (0..~200ms for a white swing; 0 for Bloodthirst/Whirlwind, whose hit
+//	     │   itself lands on a step through the sim-wide hostile batch, core/hostile_batch.go)
 //	     └─ READ:  bank = what is left + this crit's chunk
-//	        └─ Delay Moment (160ms) ─ WRITE: install that value, restart the 1s tick timer
+//	        └─ Delay Moment (150ms) ─ WRITE: install that value, restart the 1s tick timer
 //
 // Nothing is special-cased; both bugs follow from READ and WRITE being apart:
 //   - VOMIT: a tick between READ and WRITE is dealt, then the WRITE restores the pre-tick bank, so the tick is
@@ -45,42 +44,21 @@ func (warrior *Warrior) resetDWQueues() {
 	for i := range warrior.dwQueues {
 		warrior.dwQueues[i] = make(dwTargetQueue)
 	}
-	warrior.dwSteps = warrior.dwSteps[:0]
-}
-
-// dwNextStep returns the first batch step at or after x. The clock starts at the per-iteration random phase and
-// each step is T + U(-a, a) after the previous one (a = drift*sqrt(3), i.e. SD = drift), generated lazily. Steps
-// are only queried at or after the current time, so older ones are pruned. Drift 0 = the exact grid.
-func (warrior *Warrior) dwNextStep(sim *core.Simulation, x time.Duration) time.Duration {
-	T := warrior.dw.T
-	if T <= 0 {
-		return x
-	}
-	if warrior.dw.S <= 0 {
-		return warrior.dwBatchTick(x)
-	}
-	a := float64(warrior.dw.S) * math.Sqrt(3)
-	if len(warrior.dwSteps) == 0 {
-		warrior.dwSteps = append(warrior.dwSteps, warrior.dwBatchPhase)
-	}
-	for warrior.dwSteps[len(warrior.dwSteps)-1] < x {
-		step := max(time.Duration(float64(T)+(2*sim.RandomFloat("Deep Wounds Batch Drift")-1)*a), T/2)
-		warrior.dwSteps = append(warrior.dwSteps, warrior.dwSteps[len(warrior.dwSteps)-1]+step)
-	}
-	i := sort.Search(len(warrior.dwSteps), func(i int) bool { return warrior.dwSteps[i] >= x })
-	if drop := sort.Search(len(warrior.dwSteps), func(i int) bool { return warrior.dwSteps[i] >= sim.CurrentTime-T }); drop > 64 {
-		warrior.dwSteps = append(warrior.dwSteps[:0], warrior.dwSteps[drop:]...)
-		i -= drop
-	}
-	return warrior.dwSteps[i]
 }
 
 func (warrior *Warrior) procDeepWoundsWarmane(sim *core.Simulation, target *core.Unit, chunk float64) {
-	warrior.dwCritSeq++
-	seq := warrior.dwCritSeq
+	// Writes of one update are applied in the order the critting hits were launched (the last one wins), not the
+	// order their procs ran: a batched Heroic Strike's proc runs when it lands, but it was launched with the
+	// main-hand swing, before an off-hand swing at the same moment.
+	seq := sim.HitSequence()
+	if seq == 0 {
+		warrior.dwCritSeq++
+		seq = warrior.dwCritSeq
+	}
 	critTime := sim.CurrentTime
 
-	readAt := warrior.dwNextStep(sim, critTime)
+	// With hostile batching off this is the crit itself: no batch, so no munch.
+	readAt := sim.NextHostileBatchStep(critTime)
 	writeAt := readAt + warrior.dw.D
 
 	doRead := func(sim *core.Simulation) {

@@ -308,6 +308,10 @@ func (spell *Spell) dealDamageInternal(sim *Simulation, isPeriodic bool, result 
 	spell.DisposeResult(result)
 }
 func (spell *Spell) DealDamage(sim *Simulation, result *SpellResult) {
+	if spell.batchesHostileLanding(sim, result) && spell.deferToHostileBatch(sim, result) {
+		return // lands on the next Warmane batch step, see hostile_batch.go
+	}
+	sim.setCurrentHitSeq(sim.nextHitSeq())
 	spell.dealDamageInternal(sim, false, result)
 }
 func (spell *Spell) DealPeriodicDamage(sim *Simulation, result *SpellResult) {

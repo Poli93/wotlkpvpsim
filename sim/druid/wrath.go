@@ -41,6 +41,7 @@ func (druid *Druid) registerWrathSpell() {
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			baseDamage := druid.wrathIdolFlatDamage() + sim.Roll(557, 627) + spellCoeff*spell.SpellPower()
 			result := spell.CalcDamage(sim, target, baseDamage, spell.OutcomeMagicHitAndCrit)
+			druid.tryNaturesGrace(sim, spell, result) // at the cast, before the bolt travels
 			spell.WaitTravelTime(sim, func(sim *core.Simulation) {
 				spell.DealDamage(sim, result)
 			})

@@ -34,10 +34,9 @@ func NewDpsWarrior(character *core.Character, options *proto.Player) *DpsWarrior
 
 	war := &DpsWarrior{
 		Warrior: warrior.NewWarrior(character, options.TalentsString, warrior.WarriorInputs{
-			StanceSnapshot:             warOptions.Options.StanceSnapshot,
-			EnrageUptime:               float64(warOptions.Options.EnrageUptime),
-			EnableDeepWoundsMunchVomit: !warOptions.Options.DisableDeepWoundsMunchVomit,
-			DeepWoundsMechanism:        warOptions.Options.DeepWoundsMechanism,
+			StanceSnapshot:      warOptions.Options.StanceSnapshot,
+			EnrageUptime:        float64(warOptions.Options.EnrageUptime),
+			DeepWoundsMechanism: warOptions.Options.DeepWoundsMechanism,
 		}),
 		Options: warOptions.Options,
 	}

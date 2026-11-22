@@ -38,7 +38,8 @@ func (druid *Druid) registerSurvivalInstinctsCD() {
 
 	druid.SurvivalInstincts = druid.RegisterSpell(Cat|Bear, core.SpellConfig{
 		ActionID: actionID,
-		Flags:    SpellFlagOmenTrigger | core.SpellFlagAPL,
+		// NoHostileBatch: a self-cast; the outcome on the target below only exists to proc Omen of Clarity.
+		Flags: SpellFlagOmenTrigger | core.SpellFlagAPL | core.SpellFlagNoHostileBatch,
 		Cast: core.CastConfig{
 			CD: core.Cooldown{
 				Timer:    cdTimer,

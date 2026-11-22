@@ -99,6 +99,7 @@ type Druid struct {
 	MaulQueueAura            *core.Aura
 	MoonkinT84PCAura         *core.Aura
 	NaturesGraceProcAura     *core.Aura
+	naturesGraceProcChance   float64
 	PredatoryInstinctsAura   *core.Aura
 	PredatoryStrikesProcAura *core.Aura
 	SavageDefenseAura        *core.Aura

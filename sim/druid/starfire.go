@@ -56,6 +56,7 @@ func (druid *Druid) registerStarfireSpell() {
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			baseDamage := sim.Roll(1038, 1222) + ((spell.SpellPower() + druid.starfireIdolSpellPower()) * spellCoeff) + (spell.SpellPower() * bonusCoeff)
 			result := spell.CalcDamage(sim, target, baseDamage, spell.OutcomeMagicHitAndCrit)
+			druid.tryNaturesGrace(sim, spell, result)
 			if result.Landed() && hasGlyph {
 				starfireGlyphSpell.Cast(sim, target)
 			}

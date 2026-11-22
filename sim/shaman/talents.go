@@ -72,10 +72,13 @@ func (shaman *Shaman) applyElementalFocus() {
 	oathBonus := 1 + (0.05 * float64(shaman.Talents.ElementalOath))
 	var affectedSpells []*core.Spell
 
-	// TODO: fix this.
-	// Right now: Set to 3 so that the spell that cast it consumes a charge down to expected 2.
-	// Correct fix would be to figure out how to make 'onCastComplete' fire before 'onspellhitdealt' without breaking all the other things.
-	maxStacks := int32(3)
+	// Two charges. The crit that procs Clearcasting does not use one (with no batching its OnCastComplete fires
+	// after the proc); a cast already under way when the proc lands does, and gets the reduced cost (Warmane
+	// decides a hardcast's cost when it completes, see core recalcManaCostAtCompletion). This replaces a
+	// 3-charge workaround for the first case.
+	maxStacks := int32(2)
+	var procAt time.Duration // last proc (or refresh)
+	var procSpell *core.Spell
 
 	clearcastingAura := shaman.RegisterAura(core.Aura{
 		Label:     "Clearcasting",
@@ -120,6 +123,9 @@ func (shaman *Shaman) applyElementalFocus() {
 			if spell.ActionID.Tag == 6 { // Filter LO casts
 				return
 			}
+			if procAt == sim.CurrentTime && procSpell == spell {
+				return
+			}
 			aura.RemoveStack(sim)
 		},
 	})
@@ -128,6 +134,7 @@ func (shaman *Shaman) applyElementalFocus() {
 		Label:    "Elemental Focus",
 		Duration: core.NeverExpires,
 		OnReset: func(aura *core.Aura, sim *core.Simulation) {
+			procAt, procSpell = 0, nil
 			aura.Activate(sim)
 		},
 		OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
@@ -137,6 +144,7 @@ func (shaman *Shaman) applyElementalFocus() {
 			if !result.Outcome.Matches(core.OutcomeCrit) {
 				return
 			}
+			procAt, procSpell = sim.CurrentTime, spell
 			clearcastingAura.Activate(sim)
 			clearcastingAura.SetStacks(sim, maxStacks)
 		},

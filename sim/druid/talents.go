@@ -113,23 +113,20 @@ func (druid *Druid) setupNaturesGrace() {
 		},
 	})
 
-	procChance := []float64{0, .33, .66, 1}[druid.Talents.NaturesGrace]
+	druid.naturesGraceProcChance = []float64{0, .33, .66, 1}[druid.Talents.NaturesGrace]
+}
 
-	druid.RegisterAura(core.Aura{
-		Label:    "Natures Grace",
-		Duration: core.NeverExpires,
-		OnReset: func(aura *core.Aura, sim *core.Simulation) {
-			aura.Activate(sim)
-		},
-		OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			if !result.Outcome.Matches(core.OutcomeCrit) {
-				return
-			}
-			if spell.Flags.Matches(SpellFlagNaturesGrace) && sim.Proc(procChance, "Natures Grace") {
-				druid.NaturesGraceProcAura.Activate(sim)
-			}
-		},
-	})
+// tryNaturesGrace procs Nature's Grace from a crit when the spell finishes casting (the crit roll), not when its
+// damage lands. Measured on Warmane: a Starfire crit applies Nature's Grace at cast completion, ~50-120ms before the
+// (batched) damage, so the very next cast is hasted (2.05s -> 1.72s). Eclipse and Moonkin Form's mana do wait for
+// the hit. Called by the Nature's Grace spells right after they roll their result.
+func (druid *Druid) tryNaturesGrace(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
+	if druid.NaturesGraceProcAura == nil || !result.DidCrit() || !spell.Flags.Matches(SpellFlagNaturesGrace) {
+		return
+	}
+	if sim.Proc(druid.naturesGraceProcChance, "Natures Grace") {
+		druid.NaturesGraceProcAura.Activate(sim)
+	}
 }
 
 func (druid *Druid) registerNaturesSwiftnessCD() {
@@ -442,6 +439,8 @@ func (druid *Druid) applyOmenOfClarity() {
 				// if it was just activated.
 				return
 			}
+			// A proc that lands mid-cast is used by the cast in progress, which then costs no mana (Warmane
+			// decides a hardcast's cost when it completes, see core recalcManaCostAtCompletion).
 
 			for _, as := range affectedSpells {
 				if as.IsEqual(spell) {
@@ -740,7 +739,8 @@ func (druid *Druid) applyPredatoryInstincts() {
 			druid.Lacerate.CritMultiplier = onGainMod
 			druid.Rip.CritMultiplier = onGainMod
 			druid.Rake.CritMultiplier = onGainMod
-			// Maul can't be cast in Cat Form, but a crit still in flight lands with this (see maul.go).
+			// Maul can't be cast in Cat Form, but a crit still waiting on the hostile batch lands with this
+			// (core/hostile_batch.go applies the crit bonus at landing).
 			druid.Maul.CritMultiplier = onGainMod
 		},
 		OnExpire: func(aura *core.Aura, sim *core.Simulation) {

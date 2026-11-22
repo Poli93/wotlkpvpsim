@@ -180,8 +180,9 @@ func (rogue *Rogue) applyDeadlyPoison() {
 	})
 
 	aura := rogue.RegisterAura(core.Aura{
-		Label:    "Deadly Poison",
-		Duration: core.NeverExpires,
+		Label:         "Deadly Poison",
+		Duration:      core.NeverExpires,
+		ProcsAtLaunch: true, // weapon enchant: procs at the strike's launch on Warmane
 		OnReset: func(aura *core.Aura, sim *core.Simulation) {
 			mask := rogue.getPoisonProcMask(proto.Rogue_Options_DeadlyPoison)
 			if mask == core.ProcMaskUnknown {
@@ -223,8 +224,9 @@ func (rogue *Rogue) applyDeadlyPoison() {
 
 func (rogue *Rogue) applyAnestheticPoison() {
 	aura := rogue.RegisterAura(core.Aura{
-		Label:    "Anesthetic Poison",
-		Duration: core.NeverExpires,
+		Label:         "Anesthetic Poison",
+		Duration:      core.NeverExpires,
+		ProcsAtLaunch: true, // weapon enchant: procs at the strike's launch on Warmane
 		OnReset: func(aura *core.Aura, sim *core.Simulation) {
 			mask := rogue.getPoisonProcMask(proto.Rogue_Options_AnestheticPoison)
 			if mask == core.ProcMaskUnknown {
@@ -266,8 +268,9 @@ func (rogue *Rogue) applyWoundPoison() {
 	rogue.woundPoisonPPMM = rogue.AutoAttacks.NewPPMManager(basePPM, mask)
 
 	aura := rogue.RegisterAura(core.Aura{
-		Label:    "Wound Poison",
-		Duration: core.NeverExpires,
+		Label:         "Wound Poison",
+		Duration:      core.NeverExpires,
+		ProcsAtLaunch: true, // weapon enchant: procs at the strike's launch on Warmane
 		OnReset: func(aura *core.Aura, sim *core.Simulation) {
 			mask := rogue.getPoisonProcMask(proto.Rogue_Options_WoundPoison)
 			rogue.woundPoisonPPMM = rogue.AutoAttacks.NewPPMManager(basePPM, mask)
@@ -460,8 +463,9 @@ func (rogue *Rogue) applyInstantPoison() {
 	rogue.UpdateInstantPoisonPPM(0)
 
 	aura := rogue.RegisterAura(core.Aura{
-		Label:    "Instant Poison",
-		Duration: core.NeverExpires,
+		Label:         "Instant Poison",
+		Duration:      core.NeverExpires,
+		ProcsAtLaunch: true, // weapon enchant: procs at the strike's launch on Warmane
 		OnReset: func(aura *core.Aura, sim *core.Simulation) {
 			rogue.UpdateInstantPoisonPPM(0)
 			mask := rogue.getPoisonProcMask(proto.Rogue_Options_InstantPoison)

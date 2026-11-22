@@ -404,9 +404,10 @@ func (dk *Deathknight) registerItems() {
 		mhRazoriceSpell := newRazoriceHitSpell(character, true)
 		ohRazoriceSpell := newRazoriceHitSpell(character, false)
 		aura := character.GetOrRegisterAura(core.Aura{
-			Label:    "Razor Frost",
-			ActionID: core.ActionID{SpellID: 50401},
-			Duration: core.NeverExpires,
+			Label:         "Razor Frost",
+			ActionID:      core.ActionID{SpellID: 50401},
+			Duration:      core.NeverExpires,
+			ProcsAtLaunch: true, // weapon enchant: procs at the strike's launch on Warmane (sniffed)
 			OnReset: func(aura *core.Aura, sim *core.Simulation) {
 				// Only arm the listener if Razorice is actually on an equipped weapon at the
 				// start. When it lives only in the swap set (e.g. Berserking/FC on the mains,
@@ -477,8 +478,9 @@ func (dk *Deathknight) registerItems() {
 		rfcAura := newRuneOfTheFallenCrusaderAura(character, "Rune Of The Fallen Crusader Proc", core.ActionID{SpellID: 53365})
 
 		aura := character.GetOrRegisterAura(core.Aura{
-			Label:    "Rune Of The Fallen Crusader",
-			Duration: core.NeverExpires,
+			Label:         "Rune Of The Fallen Crusader",
+			Duration:      core.NeverExpires,
+			ProcsAtLaunch: true, // weapon enchant: procs at the strike's launch on Warmane
 			OnReset: func(aura *core.Aura, sim *core.Simulation) {
 				aura.Activate(sim)
 			},
@@ -613,7 +615,8 @@ func (dk *Deathknight) registerItems() {
 		proc := character.GetAura("Cinderglacier")
 
 		core.MakePermanent(character.GetOrRegisterAura(core.Aura{
-			Label: "Rune of Cinderglacier",
+			Label:         "Rune of Cinderglacier",
+			ProcsAtLaunch: true, // weapon enchant: procs at the strike's launch on Warmane
 			OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 				if !result.Landed() {
 					return

@@ -84,11 +84,12 @@ func (rogue *Rogue) registerEnvenom() {
 				spell.IssueRefund(sim)
 			}
 
-			spell.DealDamage(sim, result)
-
-			// moved to mimic warmane behavior, applies after the spell is casted
-			rogue.EnvenomAura.Duration = time.Second * time.Duration(1+comboPoints)
-			rogue.EnvenomAura.Activate(sim)
+			// moved to mimic warmane behavior, applies after the spell is casted: Envenom's own hit doesn't get
+			// the poison bonus. With hostile batching the buff lands right after the hit, on the same batch step.
+			spell.DealDamageThen(sim, result, func(sim *core.Simulation) {
+				rogue.EnvenomAura.Duration = time.Second * time.Duration(1+comboPoints)
+				rogue.EnvenomAura.Activate(sim)
+			})
 		},
 	})
 }

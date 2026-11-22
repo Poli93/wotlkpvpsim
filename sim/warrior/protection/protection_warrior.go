@@ -34,8 +34,7 @@ func NewProtectionWarrior(character *core.Character, options *proto.Player) *Pro
 
 	war := &ProtectionWarrior{
 		Warrior: warrior.NewWarrior(character, options.TalentsString, warrior.WarriorInputs{
-			EnableDeepWoundsMunchVomit: !warOptions.Options.DisableDeepWoundsMunchVomit,
-			DeepWoundsMechanism:        warOptions.Options.DeepWoundsMechanism,
+			DeepWoundsMechanism: warOptions.Options.DeepWoundsMechanism,
 		}),
 		Options: warOptions.Options,
 	}

@@ -213,6 +213,10 @@ const (
 	// Allows a spell with a cast time (or a channel) to be cast while moving.
 	SpellFlagCanCastWhileMoving
 
+	// Deals its hits immediately even with Warmane hostile batching on (the spell schedules its own timing,
+	// e.g. Deep Wounds' read/write race).
+	SpellFlagNoHostileBatch
+
 	SpellFlagIgnoreModifiers = SpellFlagIgnoreAttackerModifiers | SpellFlagIgnoreTargetModifiers
 )
 

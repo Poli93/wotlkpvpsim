@@ -40,34 +40,48 @@ func (shaman *Shaman) StormstrikeDebuffAura(target *core.Unit) *core.Aura {
 	})
 }
 
-func (shaman *Shaman) newStormstrikeHitSpell(isMH bool) func(*core.Simulation, *core.Unit, *core.Spell) {
+// newStormstrikeHitSpell registers one weapon's Stormstrike hit (the game's 32175 main hand / 32176 off hand) as its
+// own spell, so each fires that weapon's on-hit procs once. Warmane: one Stormstrike = two Flametongue procs (one per
+// hand); the Stormstrike cast itself procs none. (These used to share the Stormstrike spell, whose final outcome then
+// fired every on-hit effect a third time.)
+func (shaman *Shaman) newStormstrikeHitSpell(isMH bool) *core.Spell {
 	var flatDamageBonus float64 = 0
 	if shaman.Ranged().ID == TotemOfTheDancingFlame {
 		flatDamageBonus += 155
 	}
 
-	var procMask core.ProcMask
+	procMask := core.ProcMaskMeleeOHSpecial
+	tag := int32(2)
 	if isMH {
 		procMask = core.ProcMaskMeleeMHSpecial
-	} else {
-		procMask = core.ProcMaskMeleeOHSpecial
+		tag = 1
 	}
 
-	return func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-		var baseDamage float64
-		spell.ProcMask = procMask
-		if isMH {
-			baseDamage = flatDamageBonus +
-				spell.Unit.MHWeaponDamage(sim, spell.MeleeAttackPower()) +
-				spell.BonusWeaponDamage()
-		} else {
-			baseDamage = flatDamageBonus +
-				spell.Unit.OHWeaponDamage(sim, spell.MeleeAttackPower()) +
-				spell.BonusWeaponDamage()
-		}
+	return shaman.RegisterSpell(core.SpellConfig{
+		ActionID:    StormstrikeActionID.WithTag(tag),
+		SpellSchool: core.SpellSchoolPhysical,
+		ProcMask:    procMask,
+		Flags:       core.SpellFlagMeleeMetrics | core.SpellFlagIncludeTargetBonusDamage | core.SpellFlagNoOnCastComplete,
 
-		spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMeleeSpecialCritOnly)
-	}
+		ThreatMultiplier: 1,
+		DamageMultiplier: core.TernaryFloat64(shaman.HasSetBonus(ItemSetWorldbreakerBattlegear, 2), 1.2, 1),
+		CritMultiplier:   shaman.DefaultMeleeCritMultiplier(),
+
+		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+			var baseDamage float64
+			if isMH {
+				baseDamage = flatDamageBonus +
+					spell.Unit.MHWeaponDamage(sim, spell.MeleeAttackPower()) +
+					spell.BonusWeaponDamage()
+			} else {
+				baseDamage = flatDamageBonus +
+					spell.Unit.OHWeaponDamage(sim, spell.MeleeAttackPower()) +
+					spell.BonusWeaponDamage()
+			}
+
+			spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMeleeSpecialCritOnly)
+		},
+	})
 }
 
 func (shaman *Shaman) registerStormstrikeSpell() {
@@ -134,16 +148,18 @@ func (shaman *Shaman) registerStormstrikeSpell() {
 				}
 
 				if shaman.HasMHWeapon() {
-					mhHit(sim, target, spell)
+					mhHit.Cast(sim, target)
 				}
 
 				if shaman.AutoAttacks.IsDualWielding && shaman.HasOHWeapon() {
-					ohHit(sim, target, spell)
+					ohHit.Cast(sim, target)
 				}
-
-				shaman.Stormstrike.SpellMetrics[target.UnitIndex].Hits--
 			}
+			// The cast's own outcome fires no weapon procs (only "on Stormstrike" effects like Totem of the
+			// Avalanche, which key on this spell): the hits above already fired them once per hand.
+			spell.ProcMask = core.ProcMaskEmpty
 			spell.DealOutcome(sim, result)
+			spell.ProcMask = core.ProcMaskMeleeMHSpecial
 		},
 		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
 			return shaman.HasMHWeapon() || shaman.HasOHWeapon()

@@ -97,17 +97,21 @@ func (priest *Priest) registerDevouringPlagueSpell() {
 		},
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			// calculate first, so that if imp. DP procs Shadowy Insight it doesn't influence the dot damage
+			// TC order: the DoT's amount is fixed when the aura lands, and Improved Devouring Plague is cast from it
+			// afterwards (aura apply hook), so nothing Imp. DP procs (Shadowy Insight, trinkets) reaches the DoT,
+			// and no Imp. DP without a landed DoT.
 			result := spell.CalcOutcome(sim, target, spell.OutcomeMagicHit)
-			if impDevouringPlague != nil {
-				impDevouringPlague.Cast(sim, target)
+			if result.Landed() {
+				spell.Dot(target).Apply(sim)
+				if impDevouringPlague != nil {
+					impDevouringPlague.Cast(sim, target)
+				}
 			}
 
 			spell.DealOutcome(sim, result)
 			if result.Landed() {
 				spell.SpellMetrics[target.UnitIndex].Hits--
 				priest.AddShadowWeavingStack(sim)
-				spell.Dot(target).Apply(sim)
 			}
 		},
 		ExpectedTickDamage: func(sim *core.Simulation, target *core.Unit, spell *core.Spell, useSnapshot bool) *core.SpellResult {

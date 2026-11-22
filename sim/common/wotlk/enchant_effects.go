@@ -36,8 +36,9 @@ func init() {
 		})
 
 		aura := character.GetOrRegisterAura(core.Aura{
-			Label:    "Giant Slayer",
-			Duration: core.NeverExpires,
+			Label:         "Giant Slayer",
+			ProcsAtLaunch: true, // weapon enchant: procs at the strike's launch on Warmane
+			Duration:      core.NeverExpires,
 			OnReset: func(aura *core.Aura, sim *core.Simulation) {
 				if character.GetProcMaskForEnchant(3251) != core.ProcMaskUnknown {
 					aura.Activate(sim)
@@ -82,8 +83,9 @@ func init() {
 		})
 
 		aura := character.GetOrRegisterAura(core.Aura{
-			Label:    "Icebreaker",
-			Duration: core.NeverExpires,
+			Label:         "Icebreaker",
+			ProcsAtLaunch: true, // weapon enchant: procs at the strike's launch on Warmane
+			Duration:      core.NeverExpires,
 			OnReset: func(aura *core.Aura, sim *core.Simulation) {
 				if character.GetProcMaskForEnchant(3239) != core.ProcMaskUnknown {
 					aura.Activate(sim)
@@ -182,8 +184,9 @@ func init() {
 		procAuraOH := character.NewTemporaryStatsAura("Berserking OH Proc", core.ActionID{SpellID: 59620, Tag: 2}, stats.Stats{stats.AttackPower: 400, stats.RangedAttackPower: 400, stats.Armor: -fivePercentOfArmor}, time.Second*15)
 
 		aura := character.GetOrRegisterAura(core.Aura{
-			Label:    "Berserking (Enchant)",
-			Duration: core.NeverExpires,
+			Label:         "Berserking (Enchant)",
+			ProcsAtLaunch: true, // weapon enchant: procs at the strike's launch on Warmane
+			Duration:      core.NeverExpires,
 			OnReset: func(aura *core.Aura, sim *core.Simulation) {
 				if character.GetProcMaskForEnchant(3789) != core.ProcMaskUnknown {
 					aura.Activate(sim)
@@ -217,8 +220,9 @@ func init() {
 		healthMetrics := character.NewHealthMetrics(core.ActionID{ItemID: 44494})
 
 		aura := character.GetOrRegisterAura(core.Aura{
-			Label:    "Lifeward",
-			Duration: core.NeverExpires,
+			Label:         "Lifeward",
+			ProcsAtLaunch: true, // weapon enchant: procs at the strike's launch on Warmane
+			Duration:      core.NeverExpires,
 			OnReset: func(aura *core.Aura, sim *core.Simulation) {
 				if character.GetProcMaskForEnchant(3241) != core.ProcMaskUnknown {
 					aura.Activate(sim)
