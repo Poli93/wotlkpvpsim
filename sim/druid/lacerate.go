@@ -82,15 +82,18 @@ func (druid *Druid) registerLacerateSpell() {
 
 			if result.Landed() {
 				dot := spell.Dot(target)
-				if dot.IsActive() {
-					dot.Refresh(sim)
-					dot.AddStack(sim)
-					dot.TakeSnapshot(sim, true)
-				} else {
-					dot.Apply(sim)
-					dot.SetStacks(sim, 1)
-					dot.TakeSnapshot(sim, true)
-				}
+				// The stack-up lands with the hit (hostile batching), so it snapshots then.
+				dot.AtHostileLanding(sim, func(sim *core.Simulation) {
+					if dot.IsActive() {
+						dot.Refresh(sim)
+						dot.AddStack(sim)
+						dot.TakeSnapshot(sim, true)
+					} else {
+						dot.Apply(sim)
+						dot.SetStacks(sim, 1)
+						dot.TakeSnapshot(sim, true)
+					}
+				})
 			} else {
 				spell.IssueRefund(sim)
 			}

@@ -121,18 +121,19 @@ func (rogue *Rogue) registerDeadlyPoisonSpell() {
 				return
 			}
 
+			// The application or stack-up lands with the poison's hit (hostile batching) and snapshots then.
 			dot := spell.Dot(target)
-			if !dot.IsActive() {
-				dot.Apply(sim)
-				dot.SetStacks(sim, 1)
-				dot.TakeSnapshot(sim, false)
-				return
-			}
-
-			if dot.GetStacks() < 5 {
-				dot.Refresh(sim)
-				dot.AddStack(sim)
-				dot.TakeSnapshot(sim, false)
+			if !dot.IsActive() || dot.GetStacks() < 5 {
+				dot.AtHostileLanding(sim, func(sim *core.Simulation) {
+					if !dot.IsActive() {
+						dot.Apply(sim)
+						dot.SetStacks(sim, 1)
+					} else {
+						dot.Refresh(sim)
+						dot.AddStack(sim)
+					}
+					dot.TakeSnapshot(sim, false)
+				})
 				return
 			}
 
@@ -152,8 +153,12 @@ func (rogue *Rogue) registerDeadlyPoisonSpell() {
 					rogue.WoundPoison[DeadlyProc].Cast(sim, target)
 				}
 			}
-			dot.Refresh(sim)
-			dot.TakeSnapshot(sim, false)
+			dot.AtHostileLanding(sim, func(sim *core.Simulation) {
+				if dot.IsActive() {
+					dot.Refresh(sim)
+					dot.TakeSnapshot(sim, false)
+				}
+			})
 		},
 	})
 }

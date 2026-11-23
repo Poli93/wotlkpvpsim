@@ -57,6 +57,7 @@ func (druid *Druid) registerStarfallSpell() {
 			},
 			NumberOfTicks: numberOfTicks,
 			TickLength:    tickLength,
+			StartsAtCast:  true, // the stars fall from a buff on the caster, not a debuff on the target
 			OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
 				starfallTickSpell.Cast(sim, target)
 			},
@@ -96,6 +97,7 @@ func (druid *Druid) registerStarfallSpell() {
 			},
 			NumberOfTicks: numberOfTicks,
 			TickLength:    tickLength,
+			StartsAtCast:  true,
 			OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
 				starfallSplashTickSpell.Cast(sim, target)
 			},

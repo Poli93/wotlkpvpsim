@@ -87,12 +87,15 @@ func (paladin *Paladin) registerSealOfVengeanceSpellAndAura() {
 
 			if result.Landed() {
 				dot := dotSpell.Dot(target)
-				if !dot.IsActive() {
-					dot.Apply(sim)
-				}
-				dot.AddStack(sim)
-				dot.TakeSnapshot(sim, false)
-				dot.Activate(sim)
+				// The application or stack-up lands with the hit (hostile batching) and snapshots then.
+				dot.AtHostileLanding(sim, func(sim *core.Simulation) {
+					if !dot.IsActive() {
+						dot.Apply(sim)
+					}
+					dot.AddStack(sim)
+					dot.TakeSnapshot(sim, false)
+					dot.Activate(sim)
+				})
 			}
 		},
 	})

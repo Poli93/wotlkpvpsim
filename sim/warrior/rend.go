@@ -64,8 +64,11 @@ func (warrior *Warrior) RegisterRendSpell() {
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			result := spell.CalcOutcome(sim, target, spell.OutcomeMeleeSpecialHit)
 			if result.Landed() {
-				spell.Dot(target).Apply(sim)
-				warrior.RendValidUntil = sim.CurrentTime + dotDuration
+				dot := spell.Dot(target)
+				dot.AtHostileLanding(sim, func(sim *core.Simulation) { // lands with the hit (hostile batching)
+					dot.Apply(sim)
+					warrior.RendValidUntil = sim.CurrentTime + dotDuration
+				})
 			} else {
 				spell.IssueRefund(sim)
 			}

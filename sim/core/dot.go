@@ -24,6 +24,10 @@ type DotConfig struct {
 	// If true, tick length will be shortened based on casting speed.
 	AffectedByCastSpeed bool
 
+	// Set for "DoTs" that are not a debuff landed by a hit but a timer started by the cast (a totem's attacks,
+	// Starfall's stars), so Warmane hostile batching does not move their start to the batch step.
+	StartsAtCast bool
+
 	OnSnapshot OnSnapshot
 	OnTick     OnTick
 }
@@ -55,6 +59,38 @@ type Dot struct {
 
 	lastTickTime time.Duration
 	isChanneled  bool
+	isAOE        bool // AOE or self-only dot (on the caster)
+	startsAtCast bool // DotConfig.StartsAtCast
+
+	pendingApplies int32         // applications cast but still waiting for their hostile batch step
+	pendingLandAt  time.Duration // when the latest of them lands
+}
+
+// IsPending reports whether an application of this dot was cast and is waiting for its hostile batch step.
+func (dot *Dot) IsPending() bool {
+	return dot.pendingApplies > 0
+}
+
+// IsActiveOrPending is IsActive, also counting an application on its way (hostile batching): rotation checks use
+// it so a DoT cast a moment ago is not cast again before it lands.
+func (dot *Dot) IsActiveOrPending() bool {
+	return dot.IsActive() || dot.IsPending()
+}
+
+// RemainingDurationOrPending is the remaining duration, or for a pending application the duration it will have
+// when it lands. 0 when neither active nor pending.
+func (dot *Dot) RemainingDurationOrPending(sim *Simulation) time.Duration {
+	if dot.IsPending() {
+		period := dot.TickLength
+		if dot.AffectedByCastSpeed {
+			period = dot.Spell.Unit.ApplyCastSpeedForSpell(dot.TickLength, dot.Spell)
+		}
+		return dot.pendingLandAt - sim.CurrentTime + period*time.Duration(dot.NumberOfTicks)
+	}
+	if !dot.IsActive() {
+		return 0
+	}
+	return dot.RemainingDuration(sim)
 }
 
 // TickPeriod is how fast the snapshot dot ticks.
@@ -96,6 +132,14 @@ func (dot *Dot) NumTicksRemaining(sim *Simulation) int {
 // This keeps the snapshot crit and %dmg modifiers.
 // However, sp and haste are recalculated.
 func (dot *Dot) Rollover(sim *Simulation) {
+	if dot.deferToHostileBatch(sim, func(sim *Simulation) {
+		// A refresh of a debuff that ran out before the refresh landed does nothing.
+		if dot.IsActive() {
+			dot.Rollover(sim)
+		}
+	}) {
+		return
+	}
 	dot.TakeSnapshot(sim, true)
 
 	dot.RecomputeAuraDuration() // recalculate haste
@@ -126,6 +170,13 @@ func (dot *Dot) RescheduleNextTick(sim *Simulation) {
 }
 
 func (dot *Dot) Apply(sim *Simulation) {
+	if dot.deferToHostileBatch(sim, dot.apply) {
+		return
+	}
+	dot.apply(sim)
+}
+
+func (dot *Dot) apply(sim *Simulation) {
 	dot.TakeSnapshot(sim, false)
 
 	dot.Cancel(sim)
@@ -139,7 +190,7 @@ func (dot *Dot) Apply(sim *Simulation) {
 // an extra ticks if (re-)application and tick happen at the same time.
 func (dot *Dot) ApplyOrReset(sim *Simulation) {
 	if !dot.IsActive() {
-		dot.Apply(sim)
+		dot.apply(sim) // rolling dots keep their own timing (not moved to the hostile batch)
 		return
 	}
 
@@ -163,6 +214,9 @@ func (dot *Dot) ApplyOrReset(sim *Simulation) {
 
 // Like Apply(), but does not reset the tick timer.
 func (dot *Dot) ApplyOrRefresh(sim *Simulation) {
+	if dot.deferToHostileBatch(sim, dot.ApplyOrRefresh) {
+		return
+	}
 	dot.TakeSnapshot(sim, false)
 
 	dot.TickCount = 0
@@ -311,7 +365,9 @@ func (spell *Spell) createDots(config DotConfig, isHot bool) {
 		OnSnapshot: config.OnSnapshot,
 		OnTick:     config.OnTick,
 
-		isChanneled: config.Spell.Flags.Matches(SpellFlagChanneled),
+		isChanneled:  config.Spell.Flags.Matches(SpellFlagChanneled),
+		isAOE:        config.IsAOE || config.SelfOnly,
+		startsAtCast: config.StartsAtCast,
 	}
 
 	auraConfig := config.Aura

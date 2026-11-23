@@ -98,6 +98,9 @@ func SetupFakeSim() *Simulation {
 	sim := NewSim(&proto.RaidSimRequest{
 		SimOptions: &proto.SimOptions{
 			RandomSeed: 100,
+			// These tests apply and tick DoTs by hand; with hostile batching the application would wait for a
+			// batch step that never runs here.
+			DisableHostileBatching: true,
 		},
 		Raid: &proto.Raid{
 			Parties: []*proto.Party{

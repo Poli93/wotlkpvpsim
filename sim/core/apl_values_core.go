@@ -25,7 +25,7 @@ func (value *APLValueDotIsActive) Type() proto.APLValueType {
 	return proto.APLValueType_ValueTypeBool
 }
 func (value *APLValueDotIsActive) GetBool(sim *Simulation) bool {
-	return value.dot.IsActive()
+	return value.dot.IsActiveOrPending() // a DoT on its way to the hostile batch step counts as up
 }
 func (value *APLValueDotIsActive) String() string {
 	return fmt.Sprintf("Dot Is Active(%s)", value.dot.Spell.ActionID)
@@ -49,6 +49,9 @@ func (value *APLValueDotRemainingTime) Type() proto.APLValueType {
 	return proto.APLValueType_ValueTypeDuration
 }
 func (value *APLValueDotRemainingTime) GetDuration(sim *Simulation) time.Duration {
+	if value.dot.IsPending() { // on its way to the hostile batch step: the duration it will have
+		return value.dot.RemainingDurationOrPending(sim)
+	}
 	return value.dot.RemainingDuration(sim)
 }
 func (value *APLValueDotRemainingTime) String() string {

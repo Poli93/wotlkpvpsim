@@ -67,7 +67,7 @@ func (dk *Deathknight) registerPestilenceSpell() {
 						}
 					} else {
 						// Apply diseases on every other target
-						if dk.FrostFeverSpell.Dot(target).IsActive() {
+						if dk.FrostFeverSpell.Dot(target).IsActiveOrPending() {
 							dk.FrostFeverExtended[aoeTarget.Index] = 0
 							dk.FrostFeverSpell.Dot(aoeTarget).Apply(sim)
 
@@ -75,7 +75,7 @@ func (dk *Deathknight) registerPestilenceSpell() {
 								refreshCFEP = true
 							}
 						}
-						if dk.BloodPlagueSpell.Dot(target).IsActive() {
+						if dk.BloodPlagueSpell.Dot(target).IsActiveOrPending() {
 							dk.BloodPlagueExtended[aoeTarget.Index] = 0
 							dk.BloodPlagueSpell.Dot(aoeTarget).Apply(sim)
 
@@ -120,30 +120,31 @@ func (dk *Deathknight) registerDrwPestilenceSpell() {
 							// Update expire instead of Apply to keep old snapshotted value
 							if dk.RuneWeapon.FrostFeverSpell.Dot(aoeTarget).IsActive() {
 								dk.RuneWeapon.FrostFeverSpell.Dot(aoeTarget).Rollover(sim)
-							} else if shouldApplyDrwDots && dk.FrostFeverSpell.Dot(aoeTarget).IsActive() {
+							} else if shouldApplyDrwDots && dk.FrostFeverSpell.Dot(aoeTarget).IsActiveOrPending() { // DK's own may be on its way (hostile batching)
 								dk.RuneWeapon.FrostFeverSpell.Dot(aoeTarget).Apply(sim)
 							}
 
 							if dk.RuneWeapon.BloodPlagueSpell.Dot(aoeTarget).IsActive() {
 								dk.RuneWeapon.BloodPlagueSpell.Dot(aoeTarget).Rollover(sim)
-							} else if shouldApplyDrwDots && dk.BloodPlagueSpell.Dot(aoeTarget).IsActive() {
+							} else if shouldApplyDrwDots && dk.BloodPlagueSpell.Dot(aoeTarget).IsActiveOrPending() {
 								dk.RuneWeapon.BloodPlagueSpell.Dot(aoeTarget).Apply(sim)
 							}
 						} else if shouldApplyDrwDots {
-							if dk.FrostFeverSpell.Dot(aoeTarget).IsActive() {
+							if dk.FrostFeverSpell.Dot(aoeTarget).IsActiveOrPending() {
 								dk.RuneWeapon.FrostFeverSpell.Dot(aoeTarget).Apply(sim)
 							}
 
-							if dk.BloodPlagueSpell.Dot(aoeTarget).IsActive() {
+							if dk.BloodPlagueSpell.Dot(aoeTarget).IsActiveOrPending() {
 								dk.RuneWeapon.BloodPlagueSpell.Dot(aoeTarget).Apply(sim)
 							}
 						}
 					} else {
-						// Apply diseases on every other target
-						if dk.RuneWeapon.FrostFeverSpell.Dot(target).IsActive() {
+						// Apply diseases on every other target. With hostile batching the diseases this cast (or the
+						// DK's Pestilence, launched first) put on the main target are still on their way, so they count.
+						if dk.RuneWeapon.FrostFeverSpell.Dot(target).IsActiveOrPending() {
 							dk.RuneWeapon.FrostFeverSpell.Dot(aoeTarget).Apply(sim)
 						}
-						if dk.RuneWeapon.BloodPlagueSpell.Dot(target).IsActive() {
+						if dk.RuneWeapon.BloodPlagueSpell.Dot(target).IsActiveOrPending() {
 							dk.RuneWeapon.BloodPlagueSpell.Dot(aoeTarget).Apply(sim)
 						}
 					}

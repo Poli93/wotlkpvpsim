@@ -55,6 +55,9 @@ type hostileBatch struct {
 	currentHitSeq int64 // launch order of the hit being dealt right now
 
 	landingResult *SpellResult // the batched hit being landed right now (its launch-phase procs already ran)
+
+	dotLanding  int    // > 0 while a deferred DoT application runs on its step (so it applies, not defers again)
+	pendingDots []*Dot // dots that had an application deferred this iteration (pending counts reset with the clock)
 }
 
 // isBatchedLanding reports whether result is a batched hit landing now, whose launch-phase procs
@@ -92,6 +95,7 @@ func (sim *Simulation) HitSequence() int64 {
 type batchedLanding struct {
 	spell        *Spell
 	result       SpellResult
+	launchedAt   time.Duration
 	seq          int64             // launch order (HitSequence)
 	critMult     float64           // spell.EffectiveCritMultiplier() at launch
 	unitThreatMu float64           // caster's PseudoStats.ThreatMultiplier at launch
@@ -160,6 +164,11 @@ func (hb *hostileBatch) reset() {
 	clear(hb.queue)
 	hb.hitSeq, hb.currentHitSeq = 0, 0
 	hb.landingResult = nil
+	hb.dotLanding = 0
+	for _, dot := range hb.pendingDots { // applications still queued at the end of the last iteration never ran
+		dot.pendingApplies = 0
+	}
+	hb.pendingDots = hb.pendingDots[:0]
 	hb.phase = 0
 	if hb.period > 0 {
 		// Random phase each iteration, so the steps are not locked to t=0.
@@ -234,6 +243,7 @@ func (spell *Spell) deferToHostileBatchThen(sim *Simulation, result *SpellResult
 	landing := &batchedLanding{
 		spell:        spell,
 		result:       *result,
+		launchedAt:   sim.CurrentTime,
 		seq:          sim.nextHitSeq(),
 		critMult:     spell.EffectiveCritMultiplier(),
 		unitThreatMu: spell.Unit.PseudoStats.ThreatMultiplier,
@@ -247,14 +257,90 @@ func (spell *Spell) deferToHostileBatchThen(sim *Simulation, result *SpellResult
 	spell.DisposeResult(result)
 
 	work := sim.hostileBatch.stepWork(sim, landAt)
-	work.landings = append(work.landings, landing)
+	work.items = append(work.items, batchItem{landing: landing})
 	return true
 }
 
-// What runs on one batch step: the hits landing on it (in launch order), then the swaps pressed before it.
+// A hostile DoT application waits for the batch like a hit: TrinityCore creates the aura in the hit phase, so on
+// Warmane the debuff (and its snapshot of the caster's damage, crit and haste) lands on the timer's next step.
+// Sniffed (Elemental Shaman, Flame Shock right after a Chain Lightning crit): the DoT gets the Clearcasting
+// (Elemental Oath) that the Chain Lightning crit procs on the same step even though Flame Shock was cast before
+// it landed, but not the Clearcasting from Flame Shock's own crit, and not a charge Flame Shock used up at its
+// cast; its direct hit keeps the launch state. Rolling DoTs (ApplyOrReset: Ignite, Deep Wounds, ...) keep their
+// own timing, and so do channels, AOE dots and dots on friendly units.
+func (dot *Dot) batchesHostileApply(sim *Simulation) bool {
+	return sim.HostileBatchingEnabled() &&
+		sim.CurrentTime >= 0 &&
+		sim.hostileBatch.dotLanding == 0 &&
+		!dot.isAOE && !dot.isChanneled && !dot.startsAtCast &&
+		dot.Unit.Type == EnemyUnit &&
+		dot.Spell.Unit.Type != EnemyUnit &&
+		dot.Spell.MissileSpeed == 0 &&
+		!dot.Spell.Flags.Matches(SpellFlagNoHostileBatch|SpellFlagHelpful)
+}
+
+// deferToHostileBatch queues apply for the DoT's batch step and returns true, or returns false when it applies now.
+// The application keeps the cast's combo points (a finisher spends them at the cast; TrinityCore's spell carries
+// them to its hit), and until it lands the DoT counts as pending for rotation checks (IsActiveOrPending).
+func (dot *Dot) deferToHostileBatch(sim *Simulation, apply func(*Simulation)) bool {
+	if !dot.batchesHostileApply(sim) {
+		return false
+	}
+	landAt := sim.NextHostileBatchStep(sim.CurrentTime) + dot.Spell.DelayMoment
+	if landAt <= sim.CurrentTime {
+		return false
+	}
+	work := sim.hostileBatch.stepWork(sim, landAt)
+	caster := &dot.Spell.Unit.energyBar
+	castComboPoints := caster.comboPoints
+	if dot.pendingApplies == 0 {
+		sim.hostileBatch.pendingDots = append(sim.hostileBatch.pendingDots, dot)
+	}
+	dot.pendingApplies++
+	dot.pendingLandAt = landAt
+	item := batchItem{apply: func(sim *Simulation) {
+		dot.pendingApplies--
+		comboPoints := caster.comboPoints
+		caster.comboPoints = castComboPoints
+		apply(sim)
+		caster.comboPoints = comboPoints
+	}}
+	// Before the hit of the same cast (a spell may deal its outcome before applying its DoT): the aura is created
+	// before that hit's procs run. Hits of other spells launched at the same moment (the Chain Lightning that just
+	// finished) stay ahead of it.
+	idx := len(work.items)
+	for idx > 0 {
+		l := work.items[idx-1].landing
+		if l == nil || l.launchedAt != sim.CurrentTime || l.spell != dot.Spell || l.result.Target != dot.Unit {
+			break
+		}
+		idx--
+	}
+	work.items = append(work.items, batchItem{})
+	copy(work.items[idx+1:], work.items[idx:])
+	work.items[idx] = item
+	return true
+}
+
+// AtHostileLanding runs f on the DoT's batch step when its application is batched (see batchesHostileApply), right
+// away otherwise. For spells that change a DoT beyond applying it (stacks, refresh, bookkeeping), so the whole
+// change lands together; Apply and friends called inside f apply at once.
+func (dot *Dot) AtHostileLanding(sim *Simulation, f func(*Simulation)) {
+	if !dot.deferToHostileBatch(sim, f) {
+		f(sim)
+	}
+}
+
+// What runs on one batch step: the hits and DoT applications landing on it (in launch order), then the swaps
+// pressed before it.
 type batchStepWork struct {
-	landings []*batchedLanding
-	after    []func(*Simulation)
+	items []batchItem
+	after []func(*Simulation)
+}
+
+type batchItem struct {
+	landing *batchedLanding   // a hit, or
+	apply   func(*Simulation) // a DoT application
 }
 
 // stepWork returns the work queued for the step at t, scheduling the step on first use.
@@ -268,8 +354,14 @@ func (hb *hostileBatch) stepWork(sim *Simulation, t time.Duration) *batchStepWor
 		DoAt: t,
 		OnAction: func(sim *Simulation) {
 			delete(hb.queue, t)
-			for _, l := range work.landings {
-				l.land(sim)
+			for _, item := range work.items {
+				if item.landing != nil {
+					item.landing.land(sim)
+				} else {
+					hb.dotLanding++
+					item.apply(sim)
+					hb.dotLanding--
+				}
 			}
 			for _, f := range work.after {
 				f(sim)
