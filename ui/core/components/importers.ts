@@ -674,6 +674,10 @@ export class IndividualWarmaneImporter<SpecType extends Spec> extends Importer {
 	// Warmane's rate limiter.
 	private static readonly REQUEST_GAP_MS = 1000;
 	private static readonly RETRY_GAP_MS = 3000;
+	// Give up on a request that hasn't answered by then, so a network that silently drops
+	// the connection shows an error instead of hanging on "Fetching gear...". Longer than
+	// the worker's own 10 s timeout on Warmane, so a slow Warmane reports as HTTP 504.
+	private static readonly FETCH_TIMEOUT_MS = 15000;
 
 	constructor(parent: HTMLElement, simUI: IndividualSimUI<SpecType>) {
 		// includeFile=false: we replace the textarea/upload UI with our own form.
@@ -686,7 +690,7 @@ export class IndividualWarmaneImporter<SpecType extends Spec> extends Importer {
 			<p>Import gear directly from the <a href="https://armory.warmane.com/" target="_blank">Warmane Armory</a>.</p>
 			<p>Select your <b>Realm</b> and enter your <b>Character Name</b>, then click Import.</p>
 			<p>This feature imports gear (with gems and enchants), talents, glyphs, race, and professions. It does <b>NOT</b> import buffs, debuffs, consumes, or rotation.</p>
-			<p>With dual spec, the spec matching this sim is imported.</p>
+			<p>With dual spec, the spec whose main talent tree matches this sim is imported. If both specs match, the one active in game is used.</p>
 		`;
 
 		this.body.innerHTML = `
@@ -754,14 +758,32 @@ export class IndividualWarmaneImporter<SpecType extends Spec> extends Importer {
 			if (attempt > 0) {
 				await sleep(IndividualWarmaneImporter.RETRY_GAP_MS);
 			}
-			const response = await fetch(url);
-			if (response.status == 429) {
-				continue;
+			const controller = new AbortController();
+			const timeout = setTimeout(() => controller.abort(), IndividualWarmaneImporter.FETCH_TIMEOUT_MS);
+			try {
+				const response = await fetch(url, { signal: controller.signal });
+				if (response.status == 429) {
+					continue;
+				}
+				if (response.status == 504) {
+					throw new Error(`Warmane didn't answer in time while fetching the ${page}. Wait a few seconds and retry.`);
+				}
+				if (!response.ok) {
+					throw new Error(`Could not fetch character ${page} (HTTP ${response.status}). Verify the name and realm.`);
+				}
+				return await response.text();
+			} catch (e: any) {
+				if (e?.name == 'AbortError') {
+					throw new Error(`No response after ${IndividualWarmaneImporter.FETCH_TIMEOUT_MS / 1000} seconds while fetching the ${page}. Check your connection, or try another network (e.g. Wi-Fi instead of mobile data).`);
+				}
+				if (e instanceof TypeError) {
+					// fetch() rejects with a TypeError when the request never reaches the server.
+					throw new Error(`Could not reach the importer server while fetching the ${page}. Check your connection, or try another network (e.g. Wi-Fi instead of mobile data).`);
+				}
+				throw e;
+			} finally {
+				clearTimeout(timeout);
 			}
-			if (!response.ok) {
-				throw new Error(`Could not fetch character ${page} (HTTP ${response.status}). Verify the name and realm.`);
-			}
-			return await response.text();
 		}
 		return null;
 	}

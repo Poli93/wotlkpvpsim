@@ -5,7 +5,8 @@
 // browser fetch straight to armory.warmane.com is blocked by CORS. Used by
 // IndividualWarmaneImporter in ui/core/components/importers.ts:
 //   ?character=Name&server=Realm&page=profile|talents
-// A rate-limited Warmane response is passed back as HTTP 429 so the importer can retry.
+// A rate-limited Warmane response is passed back as HTTP 429 so the importer can retry,
+// and a Warmane fetch that takes over 10 s as HTTP 504.
 
 const PAGES = new Set(['summary', 'profile', 'talents']);
 
@@ -41,6 +42,7 @@ export default {
 
 		try {
 			const response = await fetch(targetUrl, {
+				signal: AbortSignal.timeout(10000),
 				headers: {
 					'Accept': 'text/html,application/xhtml+xml',
 					'User-Agent': 'Mozilla/5.0 (compatible; wowsims-warmane-importer)',
@@ -60,6 +62,9 @@ export default {
 				},
 			});
 		} catch (error) {
+			if (error?.name === 'TimeoutError') {
+				return textResponse('Warmane did not answer in time', 504);
+			}
 			return textResponse('Error fetching from Warmane', 502);
 		}
 	},
