@@ -221,7 +221,10 @@ func init() {
 		Duration:  time.Second * 10,
 		MaxStacks: 5,
 		Bonus:     stats.Stats{stats.SpellPower: 25},
-		Callback:  core.CallbackOnHealDealt | core.CallbackOnSpellHitDealt | core.CallbackOnPeriodicHealDealt | core.CallbackOnPeriodicDamageDealt,
+		// Warmane (combat log, 33 Flame Shocks): a stack every cast, ~20 ms after the cast and before its hit lands,
+		// so a DoT's snapshot gets it and its direct hit doesn't; DoT ticks never proc or refresh it.
+		Callback: core.CallbackOnCastComplete,
+		ProcMask: core.ProcMaskSpellDamage | core.ProcMaskSpellHealing, // cast spells only, not triggered ones (Lightning Overload)
 	})
 
 	core.AddEffectsToTest = false
