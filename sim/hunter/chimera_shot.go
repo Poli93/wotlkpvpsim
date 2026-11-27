@@ -50,16 +50,19 @@ func (hunter *Hunter) registerChimeraShotSpell() {
 			baseDamage *= 1.25
 
 			result := spell.CalcDamage(sim, target, baseDamage, spell.OutcomeRangedHitAndCrit)
-			if result.Landed() {
-				if hunter.SerpentSting.Dot(target).IsActive() {
-					hunter.SerpentSting.Dot(target).Rollover(sim)
-					ssProcSpell.Cast(sim, target)
-				} else if hunter.ScorpidStingAuras.Get(target).IsActive() {
-					hunter.ScorpidStingAuras.Get(target).Refresh(sim)
-				}
-			}
 			spell.WaitTravelTime(sim, func(sim *core.Simulation) {
 				spell.DealDamage(sim, result)
+				// On Warmane the sting refresh happens when the shot lands (SPELL_AURA_REFRESH in the same ms as the
+				// Chimera damage), and Chimera Shot - Serpent is a second missile launched from there, so its damage
+				// arrives one more travel time later.
+				if result.Landed() {
+					if hunter.SerpentSting.Dot(target).IsActive() {
+						hunter.SerpentSting.Dot(target).Rollover(sim)
+						ssProcSpell.Cast(sim, target)
+					} else if hunter.ScorpidStingAuras.Get(target).IsActive() {
+						hunter.ScorpidStingAuras.Get(target).Refresh(sim)
+					}
+				}
 			})
 		},
 	})
