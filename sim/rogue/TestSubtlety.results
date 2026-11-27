@@ -74,8 +74,8 @@ dps_results: {
 dps_results: {
  key: "TestSubtlety-AllItems-Bandit'sInsignia-40371"
  value: {
-  dps: 6373.12124
-  tps: 4524.91608
+  dps: 6370.40588
+  tps: 4522.98817
  }
 }
 dps_results: {
@@ -175,8 +175,8 @@ dps_results: {
 dps_results: {
  key: "TestSubtlety-AllItems-DarkmoonCard:Death-42990"
  value: {
-  dps: 6328.21422
-  tps: 4493.0321
+  dps: 6328.19223
+  tps: 4493.01648
  }
 }
 dps_results: {
@@ -785,15 +785,15 @@ dps_results: {
 dps_results: {
  key: "TestSubtlety-Average-Default"
  value: {
-  dps: 6452.60488
-  tps: 4581.34946
+  dps: 6452.35786
+  tps: 4581.17408
  }
 }
 dps_results: {
  key: "TestSubtlety-Burst-Default"
  value: {
-  dps: 7772.84344
-  tps: 5518.71885
+  dps: 7772.77561
+  tps: 5518.67068
  }
 }
 dps_results: {
@@ -820,22 +820,22 @@ dps_results: {
 dps_results: {
  key: "TestSubtlety-Settings-BloodElf-p2_hemosub-Subtlety-combat_expose-NoBuffs-LongMultiTarget"
  value: {
-  dps: 2881.07017
-  tps: 2045.55982
+  dps: 2896.65722
+  tps: 2056.62662
  }
 }
 dps_results: {
  key: "TestSubtlety-Settings-BloodElf-p2_hemosub-Subtlety-combat_expose-NoBuffs-LongSingleTarget"
  value: {
-  dps: 2881.07017
-  tps: 2045.55982
+  dps: 2896.65722
+  tps: 2056.62662
  }
 }
 dps_results: {
  key: "TestSubtlety-Settings-BloodElf-p2_hemosub-Subtlety-combat_expose-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 2752.54305
-  tps: 1954.30557
+  dps: 2735.6948
+  tps: 1942.34331
  }
 }
 dps_results: {
@@ -862,22 +862,22 @@ dps_results: {
 dps_results: {
  key: "TestSubtlety-Settings-Orc-p2_hemosub-Subtlety-combat_expose-NoBuffs-LongMultiTarget"
  value: {
-  dps: 2917.58781
-  tps: 2071.48735
+  dps: 2942.12874
+  tps: 2088.91141
  }
 }
 dps_results: {
  key: "TestSubtlety-Settings-Orc-p2_hemosub-Subtlety-combat_expose-NoBuffs-LongSingleTarget"
  value: {
-  dps: 2917.58781
-  tps: 2071.48735
+  dps: 2942.12874
+  tps: 2088.91141
  }
 }
 dps_results: {
  key: "TestSubtlety-Settings-Orc-p2_hemosub-Subtlety-combat_expose-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 2770.30674
-  tps: 1966.91779
+  dps: 2775.03533
+  tps: 1970.27509
  }
 }
 dps_results: {

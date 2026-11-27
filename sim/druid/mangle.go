@@ -50,7 +50,7 @@ func (druid *Druid) registerMangleBearSpell() {
 			result := spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMeleeSpecialHitAndCrit)
 
 			if result.Landed() {
-				mangleAuras.Get(target).Activate(sim)
+				spell.AtHostileLanding(sim, target, mangleAuras.Get(target).Activate)
 			} else {
 				spell.IssueRefund(sim)
 			}
@@ -103,7 +103,7 @@ func (druid *Druid) registerMangleCatSpell() {
 
 			if result.Landed() {
 				druid.AddComboPoints(sim, 1, spell.ComboPointMetrics())
-				mangleAuras.Get(target).Activate(sim)
+				spell.AtHostileLanding(sim, target, mangleAuras.Get(target).Activate)
 			} else {
 				spell.IssueRefund(sim)
 			}

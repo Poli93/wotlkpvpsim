@@ -1063,23 +1063,23 @@ dps_results: {
  key: "TestHolyPhase4-Settings-BloodElf-p4-Basic-default-NoBuffs-LongMultiTarget"
  value: {
   dps: 41.06151
-  tps: 3338.95097
-  hps: 12314.72475
+  tps: 3338.10656
+  hps: 12309.61748
  }
 }
 dps_results: {
  key: "TestHolyPhase4-Settings-BloodElf-p4-Basic-default-NoBuffs-LongSingleTarget"
  value: {
   dps: 41.06151
-  tps: 205.95598
-  hps: 12314.72475
+  tps: 205.91376
+  hps: 12309.61748
  }
 }
 dps_results: {
  key: "TestHolyPhase4-Settings-BloodElf-p4-Basic-default-NoBuffs-ShortSingleTarget"
  value: {
   dps: 39.59409
-  tps: 194.31934
+  tps: 194.20949
   hps: 12581.94764
  }
 }
@@ -1110,24 +1110,24 @@ dps_results: {
 dps_results: {
  key: "TestHolyPhase4-Settings-Human-p4-Basic-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 41.32762
-  tps: 3339.85871
-  hps: 12319.79672
+  dps: 41.30777
+  tps: 3339.54593
+  hps: 12319.22534
  }
 }
 dps_results: {
  key: "TestHolyPhase4-Settings-Human-p4-Basic-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 41.32762
-  tps: 206.25417
-  hps: 12319.79672
+  dps: 41.30777
+  tps: 206.21968
+  hps: 12319.22534
  }
 }
 dps_results: {
  key: "TestHolyPhase4-Settings-Human-p4-Basic-default-NoBuffs-ShortSingleTarget"
  value: {
   dps: 39.89917
-  tps: 195.12273
+  tps: 195.01288
   hps: 12580.57543
  }
 }

@@ -995,15 +995,15 @@ dps_results: {
 dps_results: {
  key: "TestFeralBearweaveTalents-Settings-Tauren-p1-Bearweave-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 4057.40749
-  tps: 2899.22524
+  dps: 4057.4542
+  tps: 2899.2397
  }
 }
 dps_results: {
  key: "TestFeralBearweaveTalents-Settings-Tauren-p1-Bearweave-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 4057.40749
-  tps: 2899.22524
+  dps: 4057.4542
+  tps: 2899.2397
  }
 }
 dps_results: {

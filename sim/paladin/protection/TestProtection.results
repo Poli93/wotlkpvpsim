@@ -1074,15 +1074,15 @@ dps_results: {
 dps_results: {
  key: "TestProtection-Settings-Human-p1-Protection Paladin SOC-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 2994.57343
-  tps: 8723.53553
+  dps: 2994.78469
+  tps: 8724.05067
  }
 }
 dps_results: {
  key: "TestProtection-Settings-Human-p1-Protection Paladin SOC-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 1419.9118
-  tps: 3440.30959
+  dps: 1418.11393
+  tps: 3436.08908
  }
 }
 dps_results: {
@@ -1116,15 +1116,15 @@ dps_results: {
 dps_results: {
  key: "TestProtection-Settings-Human-p1-Protection Paladin SOR-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 2463.12154
-  tps: 7358.82086
+  dps: 2471.58217
+  tps: 7382.86977
  }
 }
 dps_results: {
  key: "TestProtection-Settings-Human-p1-Protection Paladin SOR-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 1369.72349
-  tps: 3311.78581
+  dps: 1374.90969
+  tps: 3324.92185
  }
 }
 dps_results: {
@@ -1158,15 +1158,15 @@ dps_results: {
 dps_results: {
  key: "TestProtection-Settings-Human-p1-Protection Paladin SOV-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 2946.55182
-  tps: 8604.74048
+  dps: 2945.78424
+  tps: 8603.34182
  }
 }
 dps_results: {
  key: "TestProtection-Settings-Human-p1-Protection Paladin SOV-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 1566.07556
-  tps: 3818.55004
+  dps: 1564.65845
+  tps: 3815.11782
  }
 }
 dps_results: {

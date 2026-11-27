@@ -32,7 +32,7 @@ func (warlock *Warlock) registerCurseOfElementsSpell() {
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			result := spell.CalcOutcome(sim, target, spell.OutcomeMagicHit)
 			if result.Landed() {
-				warlock.CurseOfElementsAuras.Get(target).Activate(sim)
+				spell.AtHostileLanding(sim, target, warlock.CurseOfElementsAuras.Get(target).Activate)
 			}
 		},
 
@@ -67,7 +67,7 @@ func (warlock *Warlock) registerCurseOfWeaknessSpell() {
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			result := spell.CalcOutcome(sim, target, spell.OutcomeMagicHit)
 			if result.Landed() {
-				warlock.CurseOfWeaknessAuras.Get(target).Activate(sim)
+				spell.AtHostileLanding(sim, target, warlock.CurseOfWeaknessAuras.Get(target).Activate)
 			}
 		},
 
@@ -109,7 +109,7 @@ func (warlock *Warlock) registerCurseOfTonguesSpell() {
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			result := spell.CalcOutcome(sim, target, spell.OutcomeMagicHit)
 			if result.Landed() {
-				warlock.CurseOfTonguesAuras.Get(target).Activate(sim)
+				spell.AtHostileLanding(sim, target, warlock.CurseOfTonguesAuras.Get(target).Activate)
 			}
 		},
 

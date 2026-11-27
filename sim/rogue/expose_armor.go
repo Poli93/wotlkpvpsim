@@ -53,8 +53,11 @@ func (rogue *Rogue) registerExposeArmorSpell() {
 			result := spell.CalcOutcome(sim, target, spell.OutcomeMeleeSpecialHit)
 			if result.Landed() {
 				debuffAura := rogue.ExposeArmorAuras.Get(target)
-				debuffAura.Duration = rogue.exposeArmorDurations[rogue.ComboPoints()]
-				debuffAura.Activate(sim)
+				duration := rogue.exposeArmorDurations[rogue.ComboPoints()] // combo points are spent at the cast
+				spell.AtHostileLanding(sim, target, func(sim *core.Simulation) {
+					debuffAura.Duration = duration
+					debuffAura.Activate(sim)
+				})
 				rogue.ApplyFinisher(sim, spell)
 			} else {
 				spell.IssueRefund(sim)

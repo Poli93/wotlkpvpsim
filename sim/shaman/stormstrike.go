@@ -137,8 +137,10 @@ func (shaman *Shaman) registerStormstrikeSpell() {
 					shaman.AddMana(sim, 0.2*shaman.BaseMana, manaMetrics)
 				}
 				ssDebuffAura := ssDebuffAuras.Get(target)
-				ssDebuffAura.Activate(sim)
-				ssDebuffAura.SetStacks(sim, 4)
+				spell.AtHostileLanding(sim, target, func(sim *core.Simulation) {
+					ssDebuffAura.Activate(sim)
+					ssDebuffAura.SetStacks(sim, 4)
+				})
 
 				if skyshatterAura != nil {
 					skyshatterAura.Activate(sim)

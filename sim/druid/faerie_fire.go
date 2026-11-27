@@ -78,7 +78,7 @@ func (druid *Druid) registerFaerieFireSpell() {
 			}
 
 			if result.Landed() {
-				druid.FaerieFireAuras.Get(target).Activate(sim)
+				spell.AtHostileLanding(sim, target, druid.FaerieFireAuras.Get(target).Activate)
 			}
 		},
 

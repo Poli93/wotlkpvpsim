@@ -45,11 +45,14 @@ func (paladin *Paladin) registerJudgementOfWisdomSpell(cdTimer *core.Timer) {
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			// Primary Judgements cannot crit or be dodged, parried, or blocked-- only miss. (Unless target is a hunter.)
 			jow := jowAuras.Get(target)
-			if jow.IsActive() {
-				jow.Refresh(sim)
-			} else {
-				jow.Activate(sim)
-			}
+			// Lands with the judgement's hit (ICC raid logs: same ms as the judgement damage).
+			spell.AtHostileLanding(sim, target, func(sim *core.Simulation) {
+				if jow.IsActive() {
+					jow.Refresh(sim)
+				} else {
+					jow.Activate(sim)
+				}
+			})
 			spell.CalcAndDealOutcome(sim, target, spell.OutcomeRangedHit)
 		},
 
@@ -87,11 +90,14 @@ func (paladin *Paladin) registerJudgementOfLightSpell(cdTimer *core.Timer) {
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			// Primary Judgements cannot crit or be dodged, parried, or blocked-- only miss. (Unless target is a hunter.)
 			jol := jolAuras.Get(target)
-			if jol.IsActive() {
-				jol.Refresh(sim)
-			} else {
-				jol.Activate(sim)
-			}
+			// Lands with the judgement's hit (ICC raid logs: same ms as the judgement damage).
+			spell.AtHostileLanding(sim, target, func(sim *core.Simulation) {
+				if jol.IsActive() {
+					jol.Refresh(sim)
+				} else {
+					jol.Activate(sim)
+				}
+			})
 			spell.CalcAndDealOutcome(sim, target, spell.OutcomeRangedHit)
 		},
 

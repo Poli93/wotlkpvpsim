@@ -1062,24 +1062,24 @@ dps_results: {
 dps_results: {
  key: "TestHoly-Settings-BloodElf-p1-Basic-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 46.57602
-  tps: 2718.85016
-  hps: 7439.33535
+  dps: 46.60127
+  tps: 2718.55557
+  hps: 7445.1526
  }
 }
 dps_results: {
  key: "TestHoly-Settings-BloodElf-p1-Basic-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 46.57602
-  tps: 180.18973
-  hps: 7439.33535
+  dps: 46.60127
+  tps: 180.19898
+  hps: 7445.1526
  }
 }
 dps_results: {
  key: "TestHoly-Settings-BloodElf-p1-Basic-default-NoBuffs-ShortSingleTarget"
  value: {
   dps: 27.1169
-  tps: 141.66825
+  tps: 141.59502
   hps: 9749.02359
  }
 }
@@ -1110,24 +1110,24 @@ dps_results: {
 dps_results: {
  key: "TestHoly-Settings-Human-p1-Basic-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 47.04004
-  tps: 2729.08881
-  hps: 7442.85804
+  dps: 47.05632
+  tps: 2729.63716
+  hps: 7447.93671
  }
 }
 dps_results: {
  key: "TestHoly-Settings-Human-p1-Basic-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 47.04004
-  tps: 181.14248
-  hps: 7442.85804
+  dps: 47.05632
+  tps: 181.18536
+  hps: 7447.93671
  }
 }
 dps_results: {
  key: "TestHoly-Settings-Human-p1-Basic-default-NoBuffs-ShortSingleTarget"
  value: {
   dps: 27.14641
-  tps: 141.66642
+  tps: 141.59318
   hps: 9747.77069
  }
 }

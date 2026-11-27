@@ -218,13 +218,32 @@ func (sim *Simulation) NextHostileBatchStep(x time.Duration) time.Duration {
 // white swing, not a projectile, not a friendly spell) hitting an enemy during combat. Friendly spells that
 // deal an outcome on the target only to trigger procs (Omen of Clarity fishing) are not hostile actions.
 func (spell *Spell) batchesHostileLanding(sim *Simulation, result *SpellResult) bool {
+	return spell.batchesHostileTarget(sim, result.Target)
+}
+
+func (spell *Spell) batchesHostileTarget(sim *Simulation, target *Unit) bool {
 	return sim.HostileBatchingEnabled() &&
 		sim.CurrentTime >= 0 &&
-		result.Target.Type == EnemyUnit &&
+		target.Type == EnemyUnit &&
 		spell.Unit.Type != EnemyUnit &&
 		!spell.ProcMask.Matches(ProcMaskWhiteHit) &&
 		spell.MissileSpeed == 0 &&
 		!spell.Flags.Matches(SpellFlagNoHostileBatch|SpellFlagHelpful)
+}
+
+// AtHostileLanding runs f on the spell's batch step when its hits on target are batched, right away otherwise.
+// For a debuff a spell applies besides (or instead of) a hit: Warmane applies it in the hit phase, so it lands with
+// the hit, after it (ICC raid logs: Faerie Fire, curses, Expose Armor land 0-200 ms after the cast; Mangle and
+// Stormstrike in the same ms as their damage). Not Sunder Armor or Deadly Poison, which Warmane applies at once.
+func (spell *Spell) AtHostileLanding(sim *Simulation, target *Unit, f func(*Simulation)) {
+	if spell.batchesHostileTarget(sim, target) {
+		if landAt := sim.NextHostileBatchStep(sim.CurrentTime) + spell.DelayMoment; landAt > sim.CurrentTime {
+			work := sim.hostileBatch.stepWork(sim, landAt)
+			work.items = append(work.items, batchItem{apply: f})
+			return
+		}
+	}
+	f(sim)
 }
 
 // deferToHostileBatch queues a direct hit for its batch step. Returns false if it lands right now (the cast is
