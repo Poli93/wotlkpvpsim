@@ -70,6 +70,10 @@ func (rogue *Rogue) registerDeadlyPoisonSpell() {
 		ActionID:    core.ActionID{SpellID: 57970},
 		SpellSchool: core.SpellSchoolNature,
 		ProcMask:    core.ProcMaskWeaponProc,
+		// Warmane applies Deadly Poison (application, stack-up, refresh) at the proc itself, not on the batch step:
+		// same ms as the proccing swing or Sinister Strike cast, before that strike's own damage lands (2026-11-27
+		// log and old raid logs, ~20k applications, 85-95% at 0 ms). Instant/Wound Poison damage is batched.
+		Flags: core.SpellFlagNoHostileBatch,
 
 		DamageMultiplier: []float64{1, 1.07, 1.14, 1.20}[rogue.Talents.VilePoisons],
 		ThreatMultiplier: 1,
@@ -121,19 +125,18 @@ func (rogue *Rogue) registerDeadlyPoisonSpell() {
 				return
 			}
 
-			// The application or stack-up lands with the poison's hit (hostile batching) and snapshots then.
+			// The application or stack-up happens at the proc (not batched, see Flags) and snapshots then, so a second
+			// proc right after sees the new stack count and overflows at 5.
 			dot := spell.Dot(target)
 			if !dot.IsActive() || dot.GetStacks() < 5 {
-				dot.AtHostileLanding(sim, func(sim *core.Simulation) {
-					if !dot.IsActive() {
-						dot.Apply(sim)
-						dot.SetStacks(sim, 1)
-					} else {
-						dot.Refresh(sim)
-						dot.AddStack(sim)
-					}
-					dot.TakeSnapshot(sim, false)
-				})
+				if !dot.IsActive() {
+					dot.Apply(sim)
+					dot.SetStacks(sim, 1)
+				} else {
+					dot.Refresh(sim)
+					dot.AddStack(sim)
+				}
+				dot.TakeSnapshot(sim, false)
 				return
 			}
 
@@ -153,12 +156,8 @@ func (rogue *Rogue) registerDeadlyPoisonSpell() {
 					rogue.WoundPoison[DeadlyProc].Cast(sim, target)
 				}
 			}
-			dot.AtHostileLanding(sim, func(sim *core.Simulation) {
-				if dot.IsActive() {
-					dot.Refresh(sim)
-					dot.TakeSnapshot(sim, false)
-				}
-			})
+			dot.Refresh(sim)
+			dot.TakeSnapshot(sim, false)
 		},
 	})
 }
