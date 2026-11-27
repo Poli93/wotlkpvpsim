@@ -225,6 +225,10 @@ func (dk *Deathknight) applyDesolation() {
 	})
 }
 
+// TODO(Warmane DelayMoment): on Warmane Unholy Blight lands ~320-400 ms (median ~360) after its Death Coil's damage
+// (ICC raid logs, n=778), the sim applies it at once. Add the delay together with the rest of the proc family (Seal
+// of Vengeance damage, sim/paladin/sov.go). On Warmane only Deep Wounds munches/vomits: the delay must read the
+// outstanding damage and write the new tick at the same moment (no split read/write window).
 func (dk *Deathknight) procUnholyBlight(sim *core.Simulation, target *core.Unit, deathCoilDamage float64) {
 	if !dk.Talents.UnholyBlight {
 		return

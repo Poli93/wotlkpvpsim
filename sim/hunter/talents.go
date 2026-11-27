@@ -280,6 +280,10 @@ func (hunter *Hunter) applyPiercingShots() {
 		return
 	}
 
+	// TODO(Warmane DelayMoment): check whether this proc family needs a ~150-160 ms DelayMoment like the Seal of
+	// Vengeance damage (sim/paladin/sov.go). The 2026-11-27 Chimera log showed Piercing Shots applied in the same ms as
+	// the crit, so test it before adding. On Warmane only Deep Wounds munches/vomits: any delay here must read the
+	// outstanding damage and write the new tick at the same moment (no split read/write window).
 	psSpell := hunter.RegisterSpell(core.SpellConfig{
 		ActionID:    core.ActionID{SpellID: 53238},
 		SpellSchool: core.SpellSchoolPhysical,

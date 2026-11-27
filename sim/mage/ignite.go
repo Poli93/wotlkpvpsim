@@ -66,6 +66,10 @@ func (mage *Mage) applyIgnite() {
 	})
 }
 
+// TODO(Warmane DelayMoment): check whether Ignite needs a ~150-160 ms DelayMoment like the Seal of Vengeance damage
+// (sim/paladin/sov.go). ICC raid logs (n=9507) show Ignite applied in the same ms as the crit 72-89% of the time, so
+// probably not. On Warmane only Deep Wounds munches/vomits: any delay here must read the outstanding damage and
+// write the new tick at the same moment (no split read/write window).
 func (mage *Mage) procIgnite(sim *core.Simulation, result *core.SpellResult) {
 	dot := mage.Ignite.Dot(result.Target)
 

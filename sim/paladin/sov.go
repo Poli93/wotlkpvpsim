@@ -136,6 +136,10 @@ func (paladin *Paladin) registerSealOfVengeanceSpellAndAura() {
 		},
 	})
 
+	// TODO(Warmane DelayMoment): on Warmane this damage lands ~150-160 ms after the Holy Vengeance refresh of the same
+	// swing (SealBatches log 2026-11-27: 130-200 ms, median ~160), while the sim lands both on the same batch step.
+	// Add DelayMoment ~150-160 ms here together with the rest of the proc family (Righteous Vengeance, Piercing Shots,
+	// Ignite, Unholy Blight), not on its own. A plain delayed hit: no Deep-Wounds-style munch or vomit.
 	onSpecialOrSwingProc := paladin.RegisterSpell(core.SpellConfig{
 		ActionID:    core.ActionID{SpellID: 42463}, // Seal of Vengeance damage bonus.
 		SpellSchool: core.SpellSchoolHoly,

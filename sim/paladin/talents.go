@@ -628,6 +628,10 @@ func (paladin *Paladin) applyRighteousVengeance() {
 		},
 	})
 
+	// TODO(Warmane DelayMoment): check whether this proc family needs a ~150-160 ms DelayMoment like the Seal of
+	// Vengeance damage (see sov.go). The 2026-11-27 log showed RV applied in the same ms as the Crusader Strike crit,
+	// so test it before adding. On Warmane only Deep Wounds munches/vomits: any delay here must read the outstanding
+	// damage and write the new tick at the same moment (no split read/write window), and the ticks restart (as now).
 	rvSpell := paladin.RegisterSpell(core.SpellConfig{
 		ActionID:    dotActionID.WithTag(1),
 		SpellSchool: core.SpellSchoolHoly,
