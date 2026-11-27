@@ -40,7 +40,7 @@ type Mage struct {
 	Options *proto.Mage_Options
 
 	waterElemental *WaterElemental
-	mirrorImage    *MirrorImage
+	mirrorImages   []*MirrorImage
 
 	// Cached values for a few mechanics.
 	bonusCritDamage float64
@@ -171,7 +171,7 @@ func NewMage(character *core.Character, options *proto.Player) *Mage {
 		mage.Character.AddStatDependency(stats.Spirit, stats.SpellCrit, multi)
 	}
 
-	mage.mirrorImage = mage.NewMirrorImage()
+	mage.mirrorImages = mage.NewMirrorImages()
 
 	if mage.Talents.SummonWaterElemental {
 		mage.waterElemental = mage.NewWaterElemental(mage.Options.WaterElementalDisobeyChance)
