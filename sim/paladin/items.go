@@ -359,7 +359,8 @@ func init() {
 
 	core.NewItemEffect(42853, func(agent core.Agent) {
 		paladin := agent.(PaladinAgent).GetPaladin()
-		procAura := paladin.NewTemporaryStatsAura("Furious Gladiator's Libram of Fortitude Proc", core.ActionID{SpellID: 60634}, stats.Stats{stats.AttackPower: 144}, time.Second*10)
+		// Warmane: aura 60551 and ~288 AP measured (2x the 144 tooltip) in the 2026-11-27 Ret logs.
+		procAura := paladin.NewTemporaryStatsAura("Furious Gladiator's Libram of Fortitude Proc", core.ActionID{SpellID: 60551}, stats.Stats{stats.AttackPower: 288}, time.Second*10)
 
 		paladin.RegisterAura(core.Aura{
 			Label:    "Furious Gladiator's Libram of Fortitude",
