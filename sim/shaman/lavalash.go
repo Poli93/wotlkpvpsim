@@ -78,7 +78,8 @@ func (shaman *Shaman) registerLavaLashSpell() {
 		DamageMultiplier: imbueMultiplier *
 			[]float64{1, 1.04, 1.07, 1.1}[shaman.Talents.WeaponMastery] *
 			core.TernaryFloat64(shaman.HasSetBonus(ItemSetWorldbreakerBattlegear, 2), 1.2, 1),
-		CritMultiplier:   shaman.ElementalCritMultiplier(0),
+		// A melee strike despite its fire school: crits for 200% (Warmane raid logs: crit/hit 2.02-2.16 for 6 shamans).
+		CritMultiplier:   shaman.DefaultMeleeCritMultiplier(),
 		ThreatMultiplier: shaman.spellThreatMultiplier(),
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
