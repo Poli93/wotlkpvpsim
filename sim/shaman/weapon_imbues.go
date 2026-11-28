@@ -112,6 +112,10 @@ func (shaman *Shaman) RegisterWindfuryImbue(procMask core.ProcMask) {
 			aura.Activate(sim)
 		},
 		OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
+			// TODO: test on Warmane whether the Stormstrike cast (17364) also rolls the main-hand Windfury, like it
+			// procs the main-hand Flametongue (see RegisterFlametongueImbue). Raid logs hint yes: with the 3 s ICD
+			// ready, 41/106 Stormstrikes procced Windfury (two 20% rolls = 36%, one = 20%). Test: Windfury on the main
+			// hand, Stormstrike only (no white swings, or 3 s+ between procs), ~50 casts; ~36% = it rolls, ~20% = not.
 			if !result.Landed() || !spell.ProcMask.Matches(procMask) {
 				return
 			}
@@ -228,7 +232,22 @@ func (shaman *Shaman) RegisterFlametongueImbue(procMask core.ProcMask, isDownran
 			aura.Activate(sim)
 		},
 		OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			if !result.Landed() || !spell.ProcMask.Matches(procMask) {
+			if !result.Landed() {
+				return
+			}
+
+			// Warmane: the Stormstrike cast (17364) procs the main-hand Flametongue once more, on top of its two hits'
+			// procs (one per hand): 3 Flametongue procs per Stormstrike with both hands imbued, 2 main hand only, 1 off
+			// hand only (also 2 with no off-hand weapon). The cast procs nothing else (trinkets, Maelstrom Weapon: one
+			// proc per hand), so its outcome keeps an empty proc mask and is matched here by spell instead.
+			if spell == shaman.Stormstrike {
+				if procMask.Matches(core.ProcMaskMeleeMH) {
+					mhSpell.Cast(sim, result.Target)
+				}
+				return
+			}
+
+			if !spell.ProcMask.Matches(procMask) {
 				return
 			}
 

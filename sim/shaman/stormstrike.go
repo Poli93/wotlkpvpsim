@@ -41,9 +41,10 @@ func (shaman *Shaman) StormstrikeDebuffAura(target *core.Unit) *core.Aura {
 }
 
 // newStormstrikeHitSpell registers one weapon's Stormstrike hit (the game's 32175 main hand / 32176 off hand) as its
-// own spell, so each fires that weapon's on-hit procs once. Warmane: one Stormstrike = two Flametongue procs (one per
-// hand); the Stormstrike cast itself procs none. (These used to share the Stormstrike spell, whose final outcome then
-// fired every on-hit effect a third time.)
+// own spell, so each fires that weapon's on-hit procs once. Warmane: the Stormstrike cast itself fires no on-hit procs
+// (Victor's Call, Maelstrom Weapon: one per hand) except the main-hand Flametongue, which it procs once more (handled
+// in RegisterFlametongueImbue). (These used to share the Stormstrike spell, whose final outcome then fired every on-hit
+// effect a third time.)
 func (shaman *Shaman) newStormstrikeHitSpell(isMH bool) *core.Spell {
 	var flatDamageBonus float64 = 0
 	if shaman.Ranged().ID == TotemOfTheDancingFlame {
@@ -157,8 +158,9 @@ func (shaman *Shaman) registerStormstrikeSpell() {
 					ohHit.Cast(sim, target)
 				}
 			}
-			// The cast's own outcome fires no weapon procs (only "on Stormstrike" effects like Totem of the
-			// Avalanche, which key on this spell): the hits above already fired them once per hand.
+			// The cast's own outcome fires no on-hit procs (only effects that key on this spell: "on Stormstrike"
+			// ones like Totem of the Avalanche, and the main-hand Flametongue's extra proc): the hits above already
+			// fired them once per hand.
 			spell.ProcMask = core.ProcMaskEmpty
 			spell.DealOutcome(sim, result)
 			spell.ProcMask = core.ProcMaskMeleeMHSpecial
