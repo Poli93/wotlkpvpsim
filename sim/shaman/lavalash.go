@@ -32,14 +32,17 @@ func (shaman *Shaman) registerLavaLashSpell() {
 		}
 	}
 
+	// Warmane: the Savage..Relentless buffs (60544/60547/60549/60551/60553) have two MOD_ATTACK_POWER effects in
+	// Spell.dbc and both apply, so they grant 2x the tooltip AP (measured in game). Wrathful's second effect is
+	// ranged AP, so it stays at 204.
 	var indomitabilityAura *core.Aura
 	switch shaman.Ranged().ID {
 	case DeadlyGladiatorsTotemOfIndomitability:
-		indomitabilityAura = shaman.NewTemporaryStatsAura("Deadly Aggression", core.ActionID{SpellID: 60549}, stats.Stats{stats.AttackPower: 120}, time.Second*10)
+		indomitabilityAura = shaman.NewTemporaryStatsAura("Deadly Aggression", core.ActionID{SpellID: 60549}, stats.Stats{stats.AttackPower: 240}, time.Second*10)
 	case FuriousGladiatorsTotemOfIndomitability:
-		indomitabilityAura = shaman.NewTemporaryStatsAura("Furious Gladiator's Libram of Fortitute", core.ActionID{SpellID: 60551}, stats.Stats{stats.AttackPower: 144}, time.Second*10) //wowhead is wierd about this one, might be the same in-game idk
+		indomitabilityAura = shaman.NewTemporaryStatsAura("Furious Gladiator's Libram of Fortitute", core.ActionID{SpellID: 60551}, stats.Stats{stats.AttackPower: 288}, time.Second*10)
 	case RelentlessGladiatorsTotemOfIndomitability:
-		indomitabilityAura = shaman.NewTemporaryStatsAura("Relentless Aggression", core.ActionID{SpellID: 60553}, stats.Stats{stats.AttackPower: 172}, time.Second*10)
+		indomitabilityAura = shaman.NewTemporaryStatsAura("Relentless Aggression", core.ActionID{SpellID: 60553}, stats.Stats{stats.AttackPower: 344}, time.Second*10)
 	case WrathfulGladiatorsTotemOfIndomitability:
 		indomitabilityAura = shaman.NewTemporaryStatsAura("Fury of the Gladiator", core.ActionID{SpellID: 60555}, stats.Stats{stats.AttackPower: 204}, time.Second*10)
 	}

@@ -280,6 +280,10 @@ func (dk *Deathknight) sigilOfTheDarkRiderBonus() float64 {
 	return core.TernaryFloat64(dk.Ranged().ID == 39208, 90, 0)
 }
 
+// Sigil of Awareness adds 420 to the strike's BASE damage, before the spell's multipliers (so it
+// is strong on high-multiplier strikes like Obliterate). The per-ability numbers in the tooltip
+// (Obliterate ~336, Scourge ~189, Death Strike ~315) are the post-multiplier display of this same
+// 420, not the value to add - confirmed by the wowsims dev and an in-game weapon test.
 func (dk *Deathknight) sigilOfAwarenessBonus() float64 {
 	return core.TernaryFloat64(dk.Ranged().ID == 40207, 420, 0)
 }
@@ -792,11 +796,14 @@ func (dk *Deathknight) registerItems() {
 		}))
 	})
 
-	CreateGladiatorsSigil(42618, "Savage", 94, 6)
-	CreateGladiatorsSigil(42619, "Hateful", 106, 6)
-	CreateGladiatorsSigil(42620, "Deadly", 120, 10)
-	CreateGladiatorsSigil(42621, "Furious", 144, 10)
-	CreateGladiatorsSigil(42622, "Relentless", 172, 10)
+	// Warmane: the Savage..Relentless buffs (60544/60547/60549/60551/60553) have two MOD_ATTACK_POWER effects in
+	// Spell.dbc and both apply, so they grant 2x the tooltip AP (measured in game). Wrathful's second effect is
+	// ranged AP, so it stays at 204.
+	CreateGladiatorsSigil(42618, "Savage", 188, 6)
+	CreateGladiatorsSigil(42619, "Hateful", 212, 6)
+	CreateGladiatorsSigil(42620, "Deadly", 240, 10)
+	CreateGladiatorsSigil(42621, "Furious", 288, 10)
+	CreateGladiatorsSigil(42622, "Relentless", 344, 10)
 	CreateGladiatorsSigil(51417, "Wrathful", 204, 10)
 }
 

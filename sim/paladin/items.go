@@ -303,9 +303,12 @@ func init() {
 		})
 	})
 
+	// Warmane: the Savage..Relentless buffs (60544/60547/60549/60551/60553) have two MOD_ATTACK_POWER effects in
+	// Spell.dbc and both apply, so they grant 2x the tooltip AP (measured in game). Wrathful's second effect is
+	// ranged AP, so it stays at 204.
 	core.NewItemEffect(42611, func(agent core.Agent) {
 		paladin := agent.(PaladinAgent).GetPaladin()
-		procAura := paladin.NewTemporaryStatsAura("Savage Gladiator's Libram of Fortitude Proc", core.ActionID{SpellID: 60577}, stats.Stats{stats.AttackPower: 94}, time.Second*6)
+		procAura := paladin.NewTemporaryStatsAura("Savage Gladiator's Libram of Fortitude Proc", core.ActionID{SpellID: 60577}, stats.Stats{stats.AttackPower: 188}, time.Second*6)
 
 		paladin.RegisterAura(core.Aura{
 			Label:    "Savage Gladiator's Libram of Fortitude",
@@ -323,7 +326,7 @@ func init() {
 
 	core.NewItemEffect(42851, func(agent core.Agent) {
 		paladin := agent.(PaladinAgent).GetPaladin()
-		procAura := paladin.NewTemporaryStatsAura("Hateful Gladiator's Libram of Fortitude Proc", core.ActionID{SpellID: 60632}, stats.Stats{stats.AttackPower: 106}, time.Second*6)
+		procAura := paladin.NewTemporaryStatsAura("Hateful Gladiator's Libram of Fortitude Proc", core.ActionID{SpellID: 60632}, stats.Stats{stats.AttackPower: 212}, time.Second*6)
 
 		paladin.RegisterAura(core.Aura{
 			Label:    "Savage Gladiator's Libram of Fortitude",
@@ -341,7 +344,7 @@ func init() {
 
 	core.NewItemEffect(42852, func(agent core.Agent) {
 		paladin := agent.(PaladinAgent).GetPaladin()
-		procAura := paladin.NewTemporaryStatsAura("Deadly Gladiator's Libram of Fortitude Proc", core.ActionID{SpellID: 60633}, stats.Stats{stats.AttackPower: 120}, time.Second*10)
+		procAura := paladin.NewTemporaryStatsAura("Deadly Gladiator's Libram of Fortitude Proc", core.ActionID{SpellID: 60633}, stats.Stats{stats.AttackPower: 240}, time.Second*10)
 
 		paladin.RegisterAura(core.Aura{
 			Label:    "Deadly Gladiator's Libram of Fortitude",
@@ -359,7 +362,6 @@ func init() {
 
 	core.NewItemEffect(42853, func(agent core.Agent) {
 		paladin := agent.(PaladinAgent).GetPaladin()
-		// Warmane: aura 60551 and ~288 AP measured (2x the 144 tooltip) in the 2026-11-27 Ret logs.
 		procAura := paladin.NewTemporaryStatsAura("Furious Gladiator's Libram of Fortitude Proc", core.ActionID{SpellID: 60551}, stats.Stats{stats.AttackPower: 288}, time.Second*10)
 
 		paladin.RegisterAura(core.Aura{
@@ -378,7 +380,7 @@ func init() {
 
 	core.NewItemEffect(42854, func(agent core.Agent) {
 		paladin := agent.(PaladinAgent).GetPaladin()
-		procAura := paladin.NewTemporaryStatsAura("Relentless Gladiator's Libram of Fortitude Proc", core.ActionID{SpellID: 60635}, stats.Stats{stats.AttackPower: 172}, time.Second*10)
+		procAura := paladin.NewTemporaryStatsAura("Relentless Gladiator's Libram of Fortitude Proc", core.ActionID{SpellID: 60635}, stats.Stats{stats.AttackPower: 344}, time.Second*10)
 
 		paladin.RegisterAura(core.Aura{
 			Label:    "Relentless Gladiator's Libram of Fortitude",
