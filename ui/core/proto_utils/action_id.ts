@@ -417,6 +417,7 @@ export class ActionId {
 			case 'Lightning Speed':
 			case 'Windfury Weapon':
 			case 'Berserk':
+			case 'Stormstrike':
 				if (this.tag == 1) {
 					name += ' (Main Hand)';
 				} else if (this.tag == 2) {
