@@ -73,7 +73,10 @@ func (shaman *Shaman) registerLavaLashSpell() {
 			},
 		},
 
+		// Weapon Mastery raises every weapon attack, not just physical ones (ApplyTalents only covers the physical
+		// school), so it applies to this fire strike too: 1.25 * 1.10 with an off-hand Flametongue at 3/3.
 		DamageMultiplier: imbueMultiplier *
+			[]float64{1, 1.04, 1.07, 1.1}[shaman.Talents.WeaponMastery] *
 			core.TernaryFloat64(shaman.HasSetBonus(ItemSetWorldbreakerBattlegear, 2), 1.2, 1),
 		CritMultiplier:   shaman.ElementalCritMultiplier(0),
 		ThreatMultiplier: shaman.spellThreatMultiplier(),
