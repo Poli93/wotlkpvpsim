@@ -77,6 +77,14 @@ func (totem *SearingTotemPet) summon(sim *core.Simulation) {
 	totem.EnableWithTimeout(sim, totem, searingTotemDuration)
 	// The totem stands where the shaman dropped it.
 	totem.DistanceFromTarget = totem.shamanOwner.DistanceFromTarget
+
+	// The damage meter counts totem drops as the Attack's casts, with the drop's GCD as their cast time (the shaman's
+	// GCD was just set by the drop), so casts, damage per cast and DPET read as Searing Totem's own (the attacks
+	// themselves don't count, see registerAttack).
+	metrics := &totem.Attack.SpellMetrics[totem.CurrentTarget.UnitIndex]
+	metrics.Casts++
+	metrics.TotalCastTime += totem.shamanOwner.GCD.TimeToReady(sim)
+
 	totem.queueAttack(sim)
 }
 
@@ -117,12 +125,20 @@ func (totem *SearingTotemPet) registerAttack() {
 				CastTime: searingTotemCastTime,
 			},
 			IgnoreHaste: true,
+			// Attacks aren't casts in the damage meter (summon counts the drops instead), so take back the cast time
+			// the cast is about to record. Done at the cast's start, as attacks cut off by a re-drop record it too.
+			ModifyCast: func(_ *core.Simulation, spell *core.Spell, cast *core.Cast) {
+				spell.SpellMetrics[totem.CurrentTarget.UnitIndex].TotalCastTime -= cast.CastTime
+			},
 		},
 
 		DamageMultiplier: callOfFlame,
 		CritMultiplier:   shaman.ElementalCritMultiplier(0),
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+			// Attacks aren't casts in the damage meter: summon counts the drops instead.
+			spell.SpellMetrics[target.UnitIndex].Casts--
+
 			totem.queueAttack(sim)
 
 			// The shaman's hit, crit and damage modifiers at this cast, in place of the pet's own.
@@ -146,7 +162,12 @@ func (totem *SearingTotemPet) registerAttack() {
 						spell.DisposeResult(result) // its totem is gone
 						return
 					}
-					spell.DealDamage(sim, result) // logs and metrics on the totem
+					// Logs and metrics on the totem. A hit before the pull drops its outcomes, but not a cast: the
+					// casts are the drops (see summon).
+					metrics := &spell.SpellMetrics[result.Target.UnitIndex]
+					casts, castTime := metrics.Casts, metrics.TotalCastTime
+					spell.DealDamage(sim, result)
+					metrics.Casts, metrics.TotalCastTime = casts, castTime
 					// On-hit effects (the shaman's Lightweave and trinkets, the target's Judgement of Wisdom, ...)
 					// see the hit as the shaman's Searing Totem, as before the totem was a pet: dealer, then target.
 					shaman.OnSpellHitDealt(sim, shaman.SearingTotem, result)
