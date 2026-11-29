@@ -59,7 +59,7 @@ export abstract class SimUI extends Component {
 		this.cssClass = config.cssClass;
 		this.cssScheme = config.cssScheme;
 		this.isWithinRaidSim = this.rootElem.closest('.within-raid-sim') != null;
-		config.noticeText = `All spec modules are still in progress! <a href="https://discord.com/users/243787909780471818" target="_blank">message me</a> for more details or on how to contribute to the project.`;
+		config.noticeText = `All spec modules are still in progress. The <a href="https://discord.gg/fZEEfHqUHn" target="_blank">Discord</a> has help with using the sim, research, theorycraft, and development updates.`;
 		this.rootElem.innerHTML = `
 			<div class="sim-root">
 				<div class="sim-bg"></div>
