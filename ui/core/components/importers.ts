@@ -1638,10 +1638,13 @@ export function parseWarmaneTalentsPage(html: string, db: Database, preferredTre
 		}).join('-');
 	};
 
-	const specs = Array.from(doc.querySelectorAll('td[data-spec]'))
-		.map(td => {
-			const id = td.getAttribute('data-spec') || '';
-			return { id, active: td.classList.contains('selected'), talentsStr: readTalents(id) };
+	// The spec tabs (td[data-spec], "selected" = active in game) only exist with dual spec;
+	// a single-spec character has just the #spec-0 talents container.
+	const selectedId = doc.querySelector('td.selected[data-spec]')?.getAttribute('data-spec');
+	const specs = Array.from(doc.querySelectorAll('.talents-container[id^="spec-"]'))
+		.map(container => {
+			const id = container.id.slice('spec-'.length);
+			return { id, active: selectedId == null || id == selectedId, talentsStr: readTalents(id) };
 		})
 		.filter(spec => getTalentPoints(spec.talentsStr) > 0);
 
