@@ -55,6 +55,7 @@ func NewShaman(character *core.Character, talents string, totems *proto.ShamanTo
 	}
 
 	shaman.FireElemental = shaman.NewFireElemental(float64(totems.BonusSpellpower))
+	shaman.SearingTotemPet = shaman.NewSearingTotemPet()
 	return shaman
 }
 
@@ -116,6 +117,7 @@ type Shaman struct {
 
 	FireElemental      *FireElemental
 	FireElementalTotem *core.Spell
+	SearingTotemPet    *SearingTotemPet
 
 	MagmaTotem           *core.Spell
 	ManaSpringTotem      *core.Spell
