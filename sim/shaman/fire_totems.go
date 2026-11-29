@@ -7,6 +7,8 @@ import (
 )
 
 func (shaman *Shaman) registerSearingTotemSpell() {
+	var lastAttackAt time.Duration // when the current totem's last attack finishes (its dot's natural end)
+
 	shaman.SearingTotem = shaman.RegisterSpell(core.SpellConfig{
 		ActionID:    core.ActionID{SpellID: 58704},
 		SpellSchool: core.SpellSchoolFire,
@@ -25,19 +27,22 @@ func (shaman *Shaman) registerSearingTotemSpell() {
 			},
 		},
 
-		// The totem's 60 s on the target, so APLs can check it (dotIsActive / dotRemainingTime). It deals no damage:
-		// the totem pet casts the attacks (searing_totem_pet.go).
+		// The totem's attacks on the target (one tick per attack, ending with the last one), so APLs can check it
+		// (dotIsActive / dotRemainingTime). It deals no damage: the totem pet casts the attacks
+		// (searing_totem_pet.go), and stays up until its 60 s are over.
 		Dot: core.DotConfig{
 			Aura: core.Aura{
 				Label: "SearingTotem",
 				OnExpire: func(aura *core.Aura, sim *core.Simulation) {
-					// Expired or replaced (Magma Totem, Totem of Wrath, Fire Elemental): the totem is gone, and so
-					// are its missiles still in flight.
-					shaman.SearingTotemPet.dismiss(sim)
+					// Replaced (Magma Totem, Totem of Wrath, Fire Elemental) before its last attack: the totem is
+					// gone, and so are its missiles still in flight.
+					if sim.CurrentTime < lastAttackAt {
+						shaman.SearingTotemPet.dismiss(sim)
+					}
 				},
 			},
-			NumberOfTicks: 1,
-			TickLength:    searingTotemDuration,
+			NumberOfTicks: searingTotemAttacks,
+			TickLength:    searingTotemCastTime + searingTotemCastRounding,
 			StartsAtCast:  true, // the totem's timer, not a debuff
 			OnTick:        func(_ *core.Simulation, _ *core.Unit, _ *core.Dot) {},
 		},
@@ -46,7 +51,9 @@ func (shaman *Shaman) registerSearingTotemSpell() {
 			shaman.MagmaTotem.AOEDot().Cancel(sim)
 			shaman.FireElemental.Disable(sim)
 			shaman.setTotemOfWrathActive(sim, false)
-			spell.Dot(sim.GetTargetUnit(0)).Apply(sim)
+			dot := spell.Dot(sim.GetTargetUnit(0))
+			dot.Apply(sim)
+			lastAttackAt = sim.CurrentTime + dot.TickLength*time.Duration(dot.NumberOfTicks)
 			shaman.SearingTotemPet.summon(sim) // after the Apply: a re-drop expires the previous totem first
 			// +1 needed because of rounding issues with totem tick time.
 			shaman.TotemExpirations[FireTotem] = sim.CurrentTime + searingTotemDuration + 1

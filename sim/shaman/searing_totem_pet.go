@@ -19,6 +19,7 @@ import (
 // shaman's own spell did before. The pet's own stats (pets get their own copy of raid buffs) are ignored.
 const (
 	searingTotemDuration       = time.Second * 60
+	searingTotemAttacks        = 27 // attack casts that finish within the 60 s
 	searingTotemCastTime       = time.Millisecond * 2200
 	searingTotemCastRounding   = time.Millisecond * 10 // next map update after a cast finishes
 	searingTotemMinMissileTime = time.Second * 5 / 19
@@ -63,8 +64,12 @@ func (totem *SearingTotemPet) ExecuteCustomRotation(sim *core.Simulation) {
 	totem.WaitUntil(sim, sim.CurrentTime+searingTotemDuration)
 }
 
-// summon drops a fresh totem, replacing the current one (and its missiles in flight).
+// summon drops a fresh totem, replacing the current one (and its missiles in flight). No-op without the pet (see
+// NewShaman).
 func (totem *SearingTotemPet) summon(sim *core.Simulation) {
+	if totem == nil {
+		return
+	}
 	if totem.IsEnabled() {
 		totem.Disable(sim)
 	}
@@ -76,7 +81,7 @@ func (totem *SearingTotemPet) summon(sim *core.Simulation) {
 }
 
 func (totem *SearingTotemPet) dismiss(sim *core.Simulation) {
-	if totem.IsEnabled() {
+	if totem != nil && totem.IsEnabled() {
 		totem.Disable(sim)
 	}
 }
@@ -100,10 +105,11 @@ func (totem *SearingTotemPet) registerAttack() {
 	callOfFlame := 1 + float64(shaman.Talents.CallOfFlame)*0.05
 
 	totem.Attack = totem.RegisterSpell(core.SpellConfig{
-		ActionID:     core.ActionID{SpellID: 58702},
-		SpellSchool:  core.SpellSchoolFire,
-		ProcMask:     core.ProcMaskEmpty,
-		Flags:        core.SpellFlagIgnoreAttackerModifiers, // the shaman's are applied below
+		ActionID:    core.ActionID{SpellID: 58702},
+		SpellSchool: core.SpellSchoolFire,
+		ProcMask:    core.ProcMaskEmpty,
+		// The shaman's damage modifiers are applied below, and on-hit effects see the hit as the shaman's (below).
+		Flags:        core.SpellFlagIgnoreAttackerModifiers | core.SpellFlagNoOnDamageDealt,
 		MissileSpeed: 19,
 
 		Cast: core.CastConfig{
@@ -140,7 +146,11 @@ func (totem *SearingTotemPet) registerAttack() {
 						spell.DisposeResult(result) // its totem is gone
 						return
 					}
-					spell.DealDamage(sim, result)
+					spell.DealDamage(sim, result) // logs and metrics on the totem
+					// On-hit effects (the shaman's Lightweave and trinkets, the target's Judgement of Wisdom, ...)
+					// see the hit as the shaman's Searing Totem, as before the totem was a pet: dealer, then target.
+					shaman.OnSpellHitDealt(sim, shaman.SearingTotem, result)
+					result.Target.OnSpellHitTaken(sim, shaman.SearingTotem, result)
 				},
 			})
 		},

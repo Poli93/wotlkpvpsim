@@ -55,7 +55,12 @@ func NewShaman(character *core.Character, talents string, totems *proto.ShamanTo
 	}
 
 	shaman.FireElemental = shaman.NewFireElemental(float64(totems.BonusSpellpower))
-	shaman.SearingTotemPet = shaman.NewSearingTotemPet()
+	// Healers pick targets from the raid's units, pets included, so the totem pet is only created where Searing Totem
+	// is used: a Restoration shaman gets it only with Searing as its fire totem (its Searing Totem deals no damage
+	// without it).
+	if character.Spec != proto.Spec_SpecRestorationShaman || totems.Fire == proto.FireTotem_SearingTotem {
+		shaman.SearingTotemPet = shaman.NewSearingTotemPet()
+	}
 	return shaman
 }
 
