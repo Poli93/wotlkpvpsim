@@ -66,7 +66,9 @@ func (shaman *Shaman) registerMagmaTotemSpell() {
 		ActionID:    core.ActionID{SpellID: 58734},
 		SpellSchool: core.SpellSchoolFire,
 		ProcMask:    core.ProcMaskEmpty,
-		Flags:       SpellFlagTotem | core.SpellFlagAPL,
+		// Warmane (SearingTotemNew sniff): each pulse's damage arrives in the same ms as the pulse, on a fixed 2 s
+		// grid, so the pulses aren't batched.
+		Flags: SpellFlagTotem | core.SpellFlagAPL | core.SpellFlagNoHostileBatch,
 
 		ManaCost: core.ManaCostOptions{
 			BaseCost: 0.27,
