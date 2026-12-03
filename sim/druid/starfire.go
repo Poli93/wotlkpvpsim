@@ -48,8 +48,10 @@ func (druid *Druid) registerStarfireSpell() {
 			2*float64(druid.Talents.NaturesMajesty)*core.CritRatingPerCritChance +
 			core.TernaryFloat64(druid.HasSetBonus(ItemSetThunderheartRegalia, 4), 5*core.CritRatingPerCritChance, 0) +
 			core.TernaryFloat64(druid.HasSetBonus(ItemSetDreamwalkerGarb, 4), 5*core.CritRatingPerCritChance, 0),
-		DamageMultiplier: (1 + []float64{0.0, 0.03, 0.06, 0.1}[druid.Talents.Moonfury]) *
-			core.TernaryFloat64(druid.HasSetBonus(ItemSetMalfurionsRegalia, 4), 1.04, 1),
+		// Moonfury and the T9 4pc are both percent damage spell mods, which add up (x1.14, not x1.1*1.04)
+		DamageMultiplierAdditive: 1 +
+			[]float64{0.0, 0.03, 0.06, 0.1}[druid.Talents.Moonfury] +
+			core.TernaryFloat64(druid.HasSetBonus(ItemSetMalfurionsRegalia, 4), 0.04, 0),
 		CritMultiplier:   druid.BalanceCritMultiplier(),
 		ThreatMultiplier: 1,
 

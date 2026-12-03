@@ -33,11 +33,12 @@ func (druid *Druid) registerWrathSpell() {
 		BonusCritRating: 0 +
 			2*float64(druid.Talents.NaturesMajesty)*core.CritRatingPerCritChance +
 			core.TernaryFloat64(druid.HasSetBonus(ItemSetDreamwalkerGarb, 4), 5*core.CritRatingPerCritChance, 0),
-		// Moonfury and Solar Eclipse are both percent damage spell mods, which add up on Warmane (x1.5, not x1.1*1.4)
-		DamageMultiplierAdditive: 1 + []float64{0.0, 0.03, 0.06, 0.1}[druid.Talents.Moonfury],
-		DamageMultiplier:         core.TernaryFloat64(druid.HasSetBonus(ItemSetMalfurionsRegalia, 4), 1.04, 1),
-		CritMultiplier:           druid.BalanceCritMultiplier(),
-		ThreatMultiplier:         1,
+		// Moonfury, the T9 4pc and Solar Eclipse are all percent damage spell mods, which add up (x1.54, not x1.1*1.04*1.4)
+		DamageMultiplierAdditive: 1 +
+			[]float64{0.0, 0.03, 0.06, 0.1}[druid.Talents.Moonfury] +
+			core.TernaryFloat64(druid.HasSetBonus(ItemSetMalfurionsRegalia, 4), 0.04, 0),
+		CritMultiplier:   druid.BalanceCritMultiplier(),
+		ThreatMultiplier: 1,
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			baseDamage := druid.wrathIdolFlatDamage() + sim.Roll(557, 627) + spellCoeff*spell.SpellPower()
