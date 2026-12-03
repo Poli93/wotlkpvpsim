@@ -58,6 +58,16 @@ func (eb *energyBar) setupEnergyThresholds() {
 	}
 	var energyThresholds []int
 
+	// Values that change with time as well as energy (e.g. a rogue's Excess Energy) need
+	// the APL re-run on every energy tick, so leave the thresholds off entirely.
+	for _, action := range eb.unit.Rotation.allAPLActions() {
+		for _, value := range action.GetAllAPLValues() {
+			if v, ok := value.(interface{ NeedsEveryEnergyTick() bool }); ok && v.NeedsEveryEnergyTick() {
+				return
+			}
+		}
+	}
+
 	// Energy thresholds from spell costs.
 	for _, action := range eb.unit.Rotation.allAPLActions() {
 		for _, spell := range action.GetAllSpells() {

@@ -76,6 +76,7 @@ import {
 	APLValueNumberTargets,
 	APLValueTotemRemainingTime,
 	APLValueCatExcessEnergy,
+	APLValueRogueExcessEnergy,
 	APLValueWarlockShouldRecastDrainSoul,
 	APLValueWarlockShouldRefreshCorruption,
 	APLValueCatNewSavageRoarDuration,
@@ -1071,6 +1072,15 @@ const valueKindFactories: {[f in NonNullable<APLValueKind>]: ValueKindConfig<APL
 		shortDescription: 'Returns duration of savage roar based on current combo points',
 		newValue: APLValueCatNewSavageRoarDuration.create,
 		includeIf: (player: Player<any>, isPrepull: boolean) => player.spec == Spec.SpecFeralDruid,
+		fields: [
+		],
+	}),
+	'rogueExcessEnergy': inputBuilder({
+		label: 'Excess Energy',
+		submenu: ['Rogue'],
+		shortDescription: 'Returns current energy minus the energy that the upcoming Slice and Dice / Expose Armor (at 3+ combo points) and 5 combo point Rupture refreshes will need, after regen until each one expires.',
+		newValue: APLValueRogueExcessEnergy.create,
+		includeIf: (player: Player<any>, isPrepull: boolean) => player.spec == Spec.SpecRogue,
 		fields: [
 		],
 	}),
