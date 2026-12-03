@@ -11,7 +11,7 @@ import {
 	RaidSimResultCombinationRequest,
 	UnitMetrics,
 } from './proto/api.js';
-import { EquipmentSpec } from './proto/common.js';
+import { EquipmentSpec, ItemSlot } from './proto/common.js';
 import { runConcurrentSim } from './sim_concurrent.js';
 import { SimCancelledError, WorkerPool } from './worker_pool.js';
 
@@ -41,8 +41,9 @@ interface SimmedCandidate {
 	result: RaidSimResult;
 }
 
-// Prepares a combination's gear for its sim (see Sim.prepareBatchGear).
-export type BulkSimGearPreparer = (equipment: EquipmentSpec, player: Player) => EquipmentSpec;
+// Prepares a combination's gear for its sim (see Sim.prepareBatchGear); changedSlots are the slots
+// the combination swaps items into.
+export type BulkSimGearPreparer = (equipment: EquipmentSpec, player: Player, changedSlots: Array<ItemSlot>) => EquipmentSpec;
 
 // signal cancels the batch: workerPool is terminated (stopping its sims mid-run, the only way to
 // interrupt wasm), so it must be a pool only this batch uses. A cancelled batch returns an empty
@@ -93,7 +94,11 @@ async function runBatch(
 	if (prepareGear) {
 		const player = plan.baseRequest!.raid!.parties[0].players[0];
 		for (const candidate of plan.candidates) {
-			candidate.equipment = prepareGear(candidate.equipment!, player);
+			candidate.equipment = prepareGear(
+				candidate.equipment!,
+				player,
+				candidate.itemsAdded.map(added => added.slot),
+			);
 			// The results show, and Equip puts on, exactly what was simmed.
 			for (const added of candidate.itemsAdded) {
 				added.item = candidate.equipment.items[added.slot];

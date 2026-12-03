@@ -2,6 +2,7 @@ import {
 	ArmorType,
 	EquipmentSpec,
 	Faction,
+	ItemSlot,
 	Profession,
 	SimDatabase,
 	Stat, PseudoStat,
@@ -319,8 +320,8 @@ export class Sim {
 			const abort = new AbortController();
 			this.bulkSimAbort = abort;
 			try {
-				result = await runConcurrentBulkSim(request, batchPool, progress => onProgress(progress), abort.signal, (equipment, player) =>
-					this.prepareBatchGear(equipment, [player.profession1, player.profession2].includes(Profession.Blacksmithing)),
+				result = await runConcurrentBulkSim(request, batchPool, progress => onProgress(progress), abort.signal, (equipment, player, changedSlots) =>
+					this.prepareBatchGear(equipment, [player.profession1, player.profession2].includes(Profession.Blacksmithing), changedSlots),
 				);
 			} finally {
 				batchPool.terminate();
@@ -346,11 +347,12 @@ export class Sim {
 
 	// Prepares a batch combination's gear like the equipped gear is prepared for a sim
 	// (getModifiedRaidProto), plus one batch-only check: auto-enchant copies the replaced item's
-	// enchant, so an enchant the new item can't take (2H-only, shield, staff, ranged) is dropped. The
+	// enchant, so on the swapped-in items (changedSlots) an enchant the new item can't take (2H-only,
+	// shield, staff, ranged) is dropped. Only those: the rest is the equipped gear, simmed as is. The
 	// Go side has no enchant types or meta gem requirements, so this runs here.
-	private prepareBatchGear(equipment: EquipmentSpec, isBlacksmith: boolean): EquipmentSpec {
+	private prepareBatchGear(equipment: EquipmentSpec, isBlacksmith: boolean, changedSlots: Array<ItemSlot>): EquipmentSpec {
 		let gear = this.db.lookupEquipmentSpec(equipment);
-		for (const slot of gear.getItemSlots()) {
+		for (const slot of changedSlots) {
 			const item = gear.getEquippedItem(slot);
 			if (item?.enchant && !enchantAppliesToItem(item.enchant, item.item)) {
 				// true: the batch already only sims weapon pairs that can be wielded together.
