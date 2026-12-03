@@ -569,18 +569,19 @@ func (druid *Druid) applyEclipse() {
 
 	// Solar
 	solarProcChance := (1.0 / 3.0) * float64(druid.Talents.Eclipse)
-	solarProcMultiplier := 1.4 + core.TernaryFloat64(druid.HasSetBonus(ItemSetNightsongGarb, 2), 0.07, 0)
+	solarProcBonus := 0.4 + core.TernaryFloat64(druid.HasSetBonus(ItemSetNightsongGarb, 2), 0.07, 0)
 	druid.SolarICD.Duration = time.Millisecond * 30000
 	druid.SolarEclipseProcAura = druid.RegisterAura(core.Aura{
 		Icd:      &druid.SolarICD,
 		Label:    "Solar Eclipse proc",
 		Duration: eclipseDuration,
 		ActionID: core.ActionID{SpellID: 48517},
+		// Additive with Moonfury (same spell mod type), so it goes on the additive multiplier
 		OnGain: func(aura *core.Aura, sim *core.Simulation) {
-			druid.Wrath.DamageMultiplier *= solarProcMultiplier
+			druid.Wrath.DamageMultiplierAdditive += solarProcBonus
 		},
 		OnExpire: func(aura *core.Aura, sim *core.Simulation) {
-			druid.Wrath.DamageMultiplier /= solarProcMultiplier
+			druid.Wrath.DamageMultiplierAdditive -= solarProcBonus
 		},
 	})
 
