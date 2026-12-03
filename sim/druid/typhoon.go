@@ -35,7 +35,7 @@ func (druid *Druid) registerTyphoonSpell() {
 		DamageMultiplier: 1 +
 			0.15*float64(druid.Talents.GaleWinds),
 		ThreatMultiplier: 1,
-		CritMultiplier:   1.5,
+		CritMultiplier:   druid.DefaultSpellCritMultiplier(),
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			spell.WaitTravelTime(sim, func(sim *core.Simulation) {
