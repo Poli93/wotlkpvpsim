@@ -150,6 +150,12 @@ func (b *bulkSimRunner) Run(pctx context.Context, progress chan *proto.ProgressM
 
 	canDualWield2H := bulkCanDualWield2H(player.Class, player.TalentsString)
 
+	// Every combination runs on the same seed sequence so they're compared fairly. Seed 0 means
+	// each sim picks its own from the clock, so pick one for the whole batch up front.
+	if simOptions := b.Request.BaseSettings.GetSimOptions(); simOptions != nil && simOptions.RandomSeed == 0 {
+		simOptions.RandomSeed = time.Now().UnixNano()
+	}
+
 	items := b.Request.GetBulkSettings().GetItems()
 	// numItems := len(items)
 	// if b.Request.BulkSettings.Combinations && numItems > maxItemCount {
@@ -233,67 +239,35 @@ func (b *bulkSimRunner) Run(pctx context.Context, progress chan *proto.ProgressM
 		return nil, fmt.Errorf("no base result for equipped gear found in bulk sim")
 	}
 
-	var rankedResults []*itemSubstitutionSimResult
-	var baseResult *itemSubstitutionSimResult
 	newIters := int64(iterations)
-	// Fast mode culls with fewer iterations first; a batch that already fits on the results list
-	// (plus the equipped gear) has nothing to cull, so it runs at full iterations straight away.
-	if b.Request.BulkSettings.FastMode && len(validCombos) > maxResults+1 {
-		newIters = bulkFastModeStartIterations(int64(iterations))
+	// Fast mode sims everything with fewer iterations first and keeps only the best few, but only
+	// when that sims fewer iterations in total than running every combination at the full count.
+	if b.Request.BulkSettings.FastMode {
+		newIters = bulkFastModeStartIterations(len(validCombos), int64(iterations), maxResults)
 	}
 
-	maxIterations := max(newIters*int64(len(validCombos)), int64(iterations)*int64(maxResults+1))
+	maxIterations := max(newIters*int64(len(validCombos)), int64(iterations)*int64(bulkFastModeSurvivors(maxResults)+1))
 	if maxIterations > math.MaxInt32 {
 		return nil, fmt.Errorf("number of total iterations %d too large", maxIterations)
 	}
 
-	for {
-		var tempBase *itemSubstitutionSimResult
-		var err error
-		// TODO: we could theoretically make getRankedResults accept a channel of validCombos that stream in to it and launches sims as it gets them...
-		rankedResults, tempBase, err = b.getRankedResults(ctx, validCombos, newIters, progress)
-
-		if err != nil {
-			return nil, err
-		}
-		// keep replacing the base result with more refined base until we don't have base in the ranked results anymore.
-		if tempBase != nil {
-			baseResult = tempBase
-		}
-
-		// If we aren't doing fast mode, or if halving our results will be less than the maxResults, be done.
-		if !b.Request.BulkSettings.FastMode || len(rankedResults) <= maxResults*2 {
-			break
-		}
-
-		// we have reached max accuracy now
-		if newIters >= int64(iterations) {
-			break
-		}
-
-		// Increase accuracy
-		newIters = min(newIters*2, int64(iterations))
-		newNumCombos := len(rankedResults) / 2
-		validCombos = validCombos[:newNumCombos]
-		rankedResults = rankedResults[:newNumCombos]
-		for i, comb := range rankedResults {
-			validCombos[i] = singleBulkSim{
-				req: comb.Request,
-				cl:  comb.ChangeLog,
-				eq:  comb.Substitution,
-			}
-		}
-	}
-
-	if len(rankedResults) > maxResults {
-		rankedResults = rankedResults[:maxResults]
-	}
-
-	// Final pass: everything shown, and the equipped gear they're compared to, at the full
-	// iteration count. Fast mode's culling rounds can end below it.
-	rankedResults, baseResult, err := b.finalizeIterations(ctx, rankedResults, baseResult, *baseCombo, int64(iterations), progress)
+	// TODO: we could theoretically make getRankedResults accept a channel of validCombos that stream in to it and launches sims as it gets them...
+	rankedResults, baseResult, err := b.getRankedResults(ctx, validCombos, newIters, progress)
 	if err != nil {
 		return nil, err
+	}
+	if survivors := bulkFastModeSurvivors(maxResults); newIters < int64(iterations) && len(rankedResults) > survivors {
+		rankedResults = rankedResults[:survivors]
+	}
+
+	// Final pass: fast mode's survivors, and the equipped gear they're compared to, at the full
+	// iteration count. A no-op when everything already ran at the full count.
+	rankedResults, baseResult, err = b.finalizeIterations(ctx, rankedResults, baseResult, *baseCombo, int64(iterations), progress)
+	if err != nil {
+		return nil, err
+	}
+	if len(rankedResults) > maxResults {
+		rankedResults = rankedResults[:maxResults]
 	}
 
 	bum := baseResult.Result.GetRaidMetrics().GetParties()[0].GetPlayers()[0]
@@ -428,16 +402,39 @@ func (b *bulkSimRunner) getRankedResults(pctx context.Context, validCombos []sin
 	return rankedResults, baseResult, nil
 }
 
-// bulkFastModeStartIterations is Cata's fast-mode start: a tenth of the full count, kept between
-// 1000 and 2000 (the old 1/100 started at 50, too few to cull on), never above the full count.
-// ui/core/components/individual_sim_ui/bulk_tab.ts mirrors this for its round counter.
-func bulkFastModeStartIterations(iterations int64) int64 {
-	return min(min(max(iterations/10, 1000), 2000), iterations)
+// bulkFastModeSurvivors is how many combinations fast mode keeps after its quick first round: twice
+// the shown results, so the cut-off has a margin. Every combination runs on the same seed sequence,
+// so at 1000+ iterations the noise in the difference between two of them is around 0.05%, far too
+// little to push a real top result below this.
+func bulkFastModeSurvivors(maxResults int) int {
+	return maxResults * 2
 }
 
-// finalizeIterations re-sims at the full iteration count every shown result that ran with fewer
+// bulkFastModeStartIterations returns the iteration count fast mode's quick first round runs at.
+//
+// Fast mode sims every combination at the start count, keeps bulkFastModeSurvivors, and re-sims
+// those plus the equipped gear at the full count. The start is Cata's: a tenth of the full count,
+// kept between 1000 and 2000 (the old 1/100 started at 50, too few to cull on). (Cata's halving
+// rounds, which double the iterations each time, cost as much per round as the first one, so
+// they barely save anything at our 3000-iteration default.)
+//
+// When that wouldn't sim fewer iterations than every combination at the full count, it returns the
+// full count, i.e. no culling.
+//
+// ui/core/components/individual_sim_ui/bulk_tab.ts mirrors this for its round counter.
+func bulkFastModeStartIterations(numCombos int, iterations int64, maxResults int) int64 {
+	start := min(min(max(iterations/10, 1000), 2000), iterations)
+	survivors := int64(min(numCombos, bulkFastModeSurvivors(maxResults)))
+	cost := int64(numCombos)*start + (survivors+1)*iterations
+	if start >= iterations || cost >= int64(numCombos)*iterations {
+		return iterations
+	}
+	return start
+}
+
+// finalizeIterations re-sims at the full iteration count every given result that ran with fewer
 // iterations, plus the equipped gear when its latest result did, and returns the results re-sorted.
-// The equipped gear's own row is only added back when it was among the shown results.
+// The equipped gear's own row is only added back when it was among the given results.
 func (b *bulkSimRunner) finalizeIterations(ctx context.Context, ranked []*itemSubstitutionSimResult, base *itemSubstitutionSimResult, baseCombo singleBulkSim, iterations int64, progress chan *proto.ProgressMetrics) ([]*itemSubstitutionSimResult, *itemSubstitutionSimResult, error) {
 	final := make([]*itemSubstitutionSimResult, 0, len(ranked))
 	var rerun []singleBulkSim

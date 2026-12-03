@@ -874,25 +874,15 @@ export class BulkTab extends SimTab {
 		settingsBlock.bodyElement.appendChild(talentsToSimDiv);
 	}
 
-	// Expected fast-mode rounds; mirrors bulkSimRunner.Run in sim/core/bulksim.go (culling rounds that
-	// halve the combinations, then a final pass at the full iteration count). The final pass only
-	// happens when something shown ran below the full count, so this can overcount by one.
+	// Expected fast-mode rounds: 2 (a quick round over everything, then the survivors at the full
+	// iteration count) when fast mode culls, else 1. Mirrors bulkFastModeStartIterations in
+	// sim/core/bulksim.go.
 	private countSimRounds(combinations: number): number {
-		const maxResults = 30;
+		const survivors = 60; // bulkFastModeSurvivors
 		const fullIterations = this.simUI.sim.getIterations();
-		if (combinations <= maxResults + 1) {
-			return 1;
-		}
-		// bulkFastModeStartIterations
-		let iterations = Math.min(Math.min(Math.max(Math.floor(fullIterations / 10), 1000), 2000), fullIterations);
-		let remaining = combinations;
-		let rounds = 1;
-		while (remaining > maxResults * 2 && iterations < fullIterations) {
-			remaining = Math.floor(remaining / 2);
-			iterations = Math.min(iterations * 2, fullIterations);
-			rounds++;
-		}
-		return iterations < fullIterations || rounds > 1 ? rounds + 1 : rounds;
+		const start = Math.min(Math.min(Math.max(Math.floor(fullIterations / 10), 1000), 2000), fullIterations);
+		const cost = combinations * start + (Math.min(combinations, survivors) + 1) * fullIterations;
+		return start >= fullIterations || cost >= combinations * fullIterations ? 1 : 2;
 	}
 
 	private setSimProgress(progress: ProgressMetrics, iterPerSecond: number, currentRound: number, rounds: number, combinations: number) {
