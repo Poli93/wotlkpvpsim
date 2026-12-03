@@ -4,12 +4,14 @@ import {
 	BulkSimCandidatesResult,
 	BulkSimRequest,
 	BulkSimResult,
+	Player,
 	ProgressMetrics,
 	RaidSimRequest,
 	RaidSimResult,
 	RaidSimResultCombinationRequest,
 	UnitMetrics,
 } from './proto/api.js';
+import { EquipmentSpec } from './proto/common.js';
 import { runConcurrentSim } from './sim_concurrent.js';
 import { SimCancelledError, WorkerPool } from './worker_pool.js';
 
@@ -39,6 +41,9 @@ interface SimmedCandidate {
 	result: RaidSimResult;
 }
 
+// Prepares a combination's gear for its sim (see Sim.prepareBatchGear).
+export type BulkSimGearPreparer = (equipment: EquipmentSpec, player: Player) => EquipmentSpec;
+
 // signal cancels the batch: workerPool is terminated (stopping its sims mid-run, the only way to
 // interrupt wasm), so it must be a pool only this batch uses. A cancelled batch returns an empty
 // result without an error.
@@ -47,6 +52,7 @@ export async function runConcurrentBulkSim(
 	workerPool: WorkerPool,
 	onProgress: (progress: ProgressMetrics) => void,
 	signal?: AbortSignal,
+	prepareGear?: BulkSimGearPreparer,
 ): Promise<BulkSimResult> {
 	const onAbort = () => workerPool.terminate();
 	signal?.addEventListener('abort', onAbort);
@@ -56,7 +62,7 @@ export async function runConcurrentBulkSim(
 		if (signal?.aborted) {
 			throw new SimCancelledError();
 		}
-		result = await runBatch(request, workerPool, onProgress, signal);
+		result = await runBatch(request, workerPool, onProgress, signal, prepareGear);
 	} catch (e) {
 		if (signal?.aborted) {
 			result = BulkSimResult.create();
@@ -78,10 +84,21 @@ async function runBatch(
 	workerPool: WorkerPool,
 	onProgress: (progress: ProgressMetrics) => void,
 	signal?: AbortSignal,
+	prepareGear?: BulkSimGearPreparer,
 ): Promise<BulkSimResult> {
 	const plan = await workerPool.bulkSimCandidates(request);
 	if (plan.errorResult) {
 		throw new Error(plan.errorResult);
+	}
+	if (prepareGear) {
+		const player = plan.baseRequest!.raid!.parties[0].players[0];
+		for (const candidate of plan.candidates) {
+			candidate.equipment = prepareGear(candidate.equipment!, player);
+			// The results show, and Equip puts on, exactly what was simmed.
+			for (const added of candidate.itemsAdded) {
+				added.item = candidate.equipment.items[added.slot];
+			}
+		}
 	}
 	if (!plan.candidates.some(c => c.isEquippedGear)) {
 		throw new Error('no base result for equipped gear found in bulk sim');

@@ -593,7 +593,7 @@ message BulkSimCandidatesResult {
 	int32 survivors = 4;
 	// How many results are shown.
 	int32 max_results = 5;
-	// The base request every candidate is simmed with: auto-gem applied, seed pinned, first party
+	// The base request every candidate is simmed with: seed pinned, first party
 	// only. The player's database is kept so each worker knows the batch's items.
 	RaidSimRequest base_request = 6;
 	string error_result = 7;

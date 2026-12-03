@@ -1,5 +1,6 @@
 import {
 	ArmorType,
+	EquipmentSpec,
 	Faction,
 	Profession,
 	SimDatabase,
@@ -22,6 +23,7 @@ import {
 } from './proto/ui.js';
 import { Database } from './proto_utils/database.js';
 import { SimResult } from './proto_utils/sim_result.js';
+import { enchantAppliesToItem } from './proto_utils/utils.js';
 import { getBrowserLanguageCode, setLanguageCode } from './constants/lang.js';
 import { Encounter } from './encounter.js';
 import { Player, UnitMetadata } from './player.js';
@@ -317,7 +319,9 @@ export class Sim {
 			const abort = new AbortController();
 			this.bulkSimAbort = abort;
 			try {
-				result = await runConcurrentBulkSim(request, batchPool, progress => onProgress(progress), abort.signal);
+				result = await runConcurrentBulkSim(request, batchPool, progress => onProgress(progress), abort.signal, (equipment, player) =>
+					this.prepareBatchGear(equipment, [player.profession1, player.profession2].includes(Profession.Blacksmithing)),
+				);
 			} finally {
 				batchPool.terminate();
 				if (this.bulkSimAbort === abort) {
@@ -338,6 +342,28 @@ export class Sim {
 
 		this.bulkSimResultEmitter.emit(TypedEvent.nextEventID(), result);
 		return result;
+	}
+
+	// Prepares a batch combination's gear like the equipped gear is prepared for a sim
+	// (getModifiedRaidProto), plus one batch-only check: auto-enchant copies the replaced item's
+	// enchant, so an enchant the new item can't take (2H-only, shield, staff, ranged) is dropped. The
+	// Go side has no enchant types or meta gem requirements, so this runs here.
+	private prepareBatchGear(equipment: EquipmentSpec, isBlacksmith: boolean): EquipmentSpec {
+		let gear = this.db.lookupEquipmentSpec(equipment);
+		for (const slot of gear.getItemSlots()) {
+			const item = gear.getEquippedItem(slot);
+			if (item?.enchant && !enchantAppliesToItem(item.enchant, item.item)) {
+				// true: the batch already only sims weapon pairs that can be wielded together.
+				gear = gear.withEquippedItem(slot, item.withEnchant(null), true);
+			}
+		}
+		if (gear.hasInactiveMetaGem(isBlacksmith)) {
+			gear = gear.withoutMetaGem();
+		}
+		if (!isBlacksmith) {
+			gear = gear.withoutBlacksmithSockets();
+		}
+		return gear.asSpec();
 	}
 
 	// Whether a batch sim can be cancelled: in the browser it runs on its own workers, which a cancel

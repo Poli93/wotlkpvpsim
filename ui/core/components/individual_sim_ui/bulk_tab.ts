@@ -852,7 +852,8 @@ export class BulkTab extends SimTab {
 		});
 		new BooleanPicker<BulkTab>(settingsBlock.bodyElement, this, {
 			label: 'Auto Enchant',
-			labelTooltip: 'When checked bulk simulator apply the current enchant for a slot to each replacement item it can.',
+			labelTooltip:
+				"When checked, each replacement item without an enchant gets the enchant of the item it replaces, if the new item can take it (e.g. a shield enchant isn't moved onto a weapon).",
 			changedEvent: (obj: BulkTab) => this.itemsChangedEmitter,
 			getValue: obj => this.autoEnchant,
 			setValue: (id: EventID, obj: BulkTab, value: boolean) => {
@@ -866,7 +867,8 @@ export class BulkTab extends SimTab {
 		});
 		new BooleanPicker<BulkTab>(settingsBlock.bodyElement, this, {
 			label: 'Auto Gem',
-			labelTooltip: 'When checked bulk simulator will fill any un-filled gem sockets with default gems.',
+			labelTooltip:
+				"Replacement items always keep the gems you picked for them, and their empty sockets get the gems of the item they replace (matching colors first). When checked, any socket still empty gets the default gem for its color. A meta gem whose requirement isn't met is turned off, like for your equipped gear.",
 			changedEvent: (obj: BulkTab) => this.itemsChangedEmitter,
 			getValue: obj => this.autoGem,
 			setValue: (id: EventID, obj: BulkTab, value: boolean) => {

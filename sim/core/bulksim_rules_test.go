@@ -2,6 +2,7 @@ package core
 
 import (
 	"context"
+	"fmt"
 	"sync"
 	"testing"
 
@@ -103,19 +104,19 @@ func TestCreateNewRequestWithSubstitutionWeapons(t *testing.T) {
 	}
 
 	// A two-hander replacing a one-hander unequips the off hand, like the UI's Equip button.
-	got, _ := createNewRequestWithSubstitution(request(bulkTestOneHandA, bulkTestOneHandB), substitute(proto.ItemSlot_ItemSlotMainHand, bulkTestTwoHandAxe), false, false)
+	got, _ := createNewRequestWithSubstitution(request(bulkTestOneHandA, bulkTestOneHandB), substitute(proto.ItemSlot_ItemSlotMainHand, bulkTestTwoHandAxe), &proto.BulkSettings{}, false)
 	if oh := got.Raid.Parties[0].Players[0].Equipment.Items[proto.ItemSlot_ItemSlotOffHand].Id; oh != 0 {
 		t.Errorf("two-hander without Titan's Grip should unequip the off hand, off hand is %d", oh)
 	}
 
 	// With Titan's Grip the off hand stays.
-	got, _ = createNewRequestWithSubstitution(request(bulkTestOneHandA, bulkTestOneHandB), substitute(proto.ItemSlot_ItemSlotMainHand, bulkTestTwoHandAxe), false, true)
+	got, _ = createNewRequestWithSubstitution(request(bulkTestOneHandA, bulkTestOneHandB), substitute(proto.ItemSlot_ItemSlotMainHand, bulkTestTwoHandAxe), &proto.BulkSettings{}, true)
 	if oh := got.Raid.Parties[0].Players[0].Equipment.Items[proto.ItemSlot_ItemSlotOffHand].Id; oh != bulkTestOneHandB {
 		t.Errorf("Titan's Grip should keep the off hand, off hand is %d", oh)
 	}
 
 	// An off hand under an equipped two-hander is kept, so the combo is rejected.
-	got, _ = createNewRequestWithSubstitution(request(bulkTestTwoHandAxe, 0), substitute(proto.ItemSlot_ItemSlotOffHand, bulkTestOneHandA), false, false)
+	got, _ = createNewRequestWithSubstitution(request(bulkTestTwoHandAxe, 0), substitute(proto.ItemSlot_ItemSlotOffHand, bulkTestOneHandA), &proto.BulkSettings{}, false)
 	if isValidEquipment(got.Raid.Parties[0].Players[0].Equipment, false) {
 		t.Errorf("an off hand under a two-hander without Titan's Grip should be invalid")
 	}
@@ -360,5 +361,80 @@ func TestBulkSimCandidates(t *testing.T) {
 		if equipped != 1 {
 			t.Errorf("%d items: %d candidates are the equipped gear, want exactly 1", numItems, equipped)
 		}
+	}
+}
+
+func TestBulkSimFillGems(t *testing.T) {
+	const (
+		red, yellow, blue, meta, prismatic = 991001, 991002, 991003, 991004, 991005
+	)
+	socketed := func(id int32, itemType proto.ItemType, sockets ...proto.GemColor) *proto.SimItem {
+		return &proto.SimItem{Id: id, Type: itemType, GemSockets: sockets}
+	}
+	addToDatabase(&proto.SimDatabase{
+		Gems: []*proto.SimGem{
+			{Id: red, Color: proto.GemColor_GemColorRed},
+			{Id: yellow, Color: proto.GemColor_GemColorYellow},
+			{Id: blue, Color: proto.GemColor_GemColorBlue},
+			{Id: meta, Color: proto.GemColor_GemColorMeta},
+			{Id: prismatic, Color: proto.GemColor_GemColorPrismatic},
+		},
+		Items: []*proto.SimItem{
+			socketed(991100, proto.ItemType_ItemTypeHead, proto.GemColor_GemColorMeta, proto.GemColor_GemColorRed, proto.GemColor_GemColorBlue),
+			socketed(991101, proto.ItemType_ItemTypeHead, proto.GemColor_GemColorBlue, proto.GemColor_GemColorMeta),
+			socketed(991102, proto.ItemType_ItemTypeHead, proto.GemColor_GemColorRed, proto.GemColor_GemColorYellow),
+			socketed(991103, proto.ItemType_ItemTypeHead, proto.GemColor_GemColorMeta),
+			socketed(991104, proto.ItemType_ItemTypeHead, proto.GemColor_GemColorRed, proto.GemColor_GemColorYellow, proto.GemColor_GemColorBlue, proto.GemColor_GemColorMeta),
+			socketed(991105, proto.ItemType_ItemTypeHead, proto.GemColor_GemColorRed),
+			socketed(991200, proto.ItemType_ItemTypeWaist, proto.GemColor_GemColorRed),
+			socketed(991201, proto.ItemType_ItemTypeWaist, proto.GemColor_GemColorBlue),
+		},
+	})
+	autoGem := &proto.BulkSettings{AutoGem: true, DefaultRedGem: red, DefaultYellowGem: yellow, DefaultBlueGem: blue, DefaultMetaGem: meta}
+	spec := func(id int32, gems ...int32) *proto.ItemSpec { return &proto.ItemSpec{Id: id, Gems: gems} }
+
+	for _, tc := range []struct {
+		comment  string
+		oldItem  *proto.ItemSpec
+		newItem  *proto.ItemSpec
+		slot     proto.ItemSlot
+		settings *proto.BulkSettings
+		want     []int32
+	}{
+		{"gems move into matching sockets, the one without room is dropped",
+			spec(991100, meta, red, blue), spec(991101), proto.ItemSlot_ItemSlotHead, &proto.BulkSettings{}, []int32{blue, meta}},
+		{"picked gems stay, the rest go wherever they fit",
+			spec(991100, meta, red, blue), spec(991102, yellow), proto.ItemSlot_ItemSlotHead, &proto.BulkSettings{}, []int32{yellow, red}},
+		{"a prismatic gem never goes into a meta socket",
+			spec(991105, prismatic), spec(991103), proto.ItemSlot_ItemSlotHead, &proto.BulkSettings{}, []int32{0}},
+		{"auto-gem fills what the old gems don't",
+			spec(991105, red), spec(991104), proto.ItemSlot_ItemSlotHead, autoGem, []int32{red, yellow, blue, meta}},
+		{"without auto-gem, sockets nothing fits stay empty",
+			spec(991105, red), spec(991104), proto.ItemSlot_ItemSlotHead, &proto.BulkSettings{}, []int32{red, 0, 0, 0}},
+		{"the belt buckle gem carries over",
+			spec(991200, red, yellow), spec(991201), proto.ItemSlot_ItemSlotWaist, &proto.BulkSettings{}, []int32{red, yellow}},
+		{"auto-gem gives a waist without a buckle gem the default red",
+			spec(991200, red), spec(991201), proto.ItemSlot_ItemSlotWaist, autoGem, []int32{red, red}},
+	} {
+		got := bulkSimFillGems(tc.oldItem, tc.newItem, tc.slot, tc.settings)
+		if fmt.Sprint(got) != fmt.Sprint(tc.want) {
+			t.Errorf("%s: got %v, want %v", tc.comment, got, tc.want)
+		}
+	}
+
+	// The batch item is shared between combinations, so filling its gems must not change it.
+	batchItem := spec(991101)
+	base := bulkTestEquipment(0, 0)
+	base.Items[proto.ItemSlot_ItemSlotHead] = spec(991100, meta, red, blue)
+	request := &proto.RaidSimRequest{Raid: &proto.Raid{Parties: []*proto.Party{{Players: []*proto.Player{{Equipment: base}}}}}}
+	got, changeLog := createNewRequestWithSubstitution(request, &equipmentSubstitution{Items: []*itemWithSlot{{Item: batchItem, Slot: proto.ItemSlot_ItemSlotHead}}}, &proto.BulkSettings{}, false)
+	if len(batchItem.Gems) != 0 {
+		t.Errorf("the shared batch item was changed: %v", batchItem.Gems)
+	}
+	if head := got.Raid.Parties[0].Players[0].Equipment.Items[proto.ItemSlot_ItemSlotHead]; fmt.Sprint(head.Gems) != fmt.Sprint([]int32{blue, meta}) {
+		t.Errorf("simmed head gems %v, want %v", head.Gems, []int32{blue, meta})
+	}
+	if added := changeLog.AddedItems[0].Item; fmt.Sprint(added.Gems) != fmt.Sprint([]int32{blue, meta}) {
+		t.Errorf("the result's item shows gems %v, want the simmed %v", added.Gems, []int32{blue, meta})
 	}
 }

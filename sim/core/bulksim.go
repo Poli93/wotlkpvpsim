@@ -148,7 +148,7 @@ type bulkSimPlan struct {
 }
 
 // plan builds and validates every combination of the batch and decides fast mode's rounds.
-// It applies auto-gem to the request's bulk items and pins its random seed.
+// It pins the request's random seed.
 func (b *bulkSimRunner) plan(ctx context.Context) (*bulkSimPlan, error) {
 	// Bulk simming is only supported for the single-player use (i.e. not whole raid-wide simming).
 	// Verify that we have exactly 1 player.
@@ -174,52 +174,8 @@ func (b *bulkSimRunner) plan(ctx context.Context) (*bulkSimPlan, error) {
 	// clean to reduce memory
 	player.Database = nil
 
-	// Gemming for now can happen before slots are decided.
-	// We might have to add logic after slot decisions if we want to enforce keeping meta gem active.
-
-	if b.Request.BulkSettings.AutoGem {
-		for _, replaceItem := range b.Request.BulkSettings.Items {
-			itemData := ItemsByID[replaceItem.Id]
-			if len(itemData.GemSockets) == 0 && itemData.Type != proto.ItemType_ItemTypeWaist {
-				continue
-			}
-
-			sockets := make([]int32, len(itemData.GemSockets))
-			if len(sockets) < len(replaceItem.Gems) {
-				// this means the extra gem was specified, just add an extra element
-				sockets = append(sockets, 0)
-			}
-			// now copy over what we have from inputs.
-			copy(sockets, replaceItem.Gems)
-			if itemData.Type == proto.ItemType_ItemTypeWaist {
-				// Assume waist always has the eternal belt buckle and add extra red gem.
-				// TODO: is there a better way to do this?
-				// Should we have a 'prismatic' standard gem in the defaults?
-				if len(sockets) == len(itemData.GemSockets) {
-					sockets = append(sockets, b.Request.BulkSettings.DefaultRedGem)
-				} else if len(sockets) > len(itemData.GemSockets) && sockets[len(sockets)-1] == 0 {
-					sockets[len(sockets)-1] = b.Request.BulkSettings.DefaultRedGem
-				}
-			}
-
-			for i, color := range itemData.GemSockets {
-				if sockets[i] > 0 {
-					// This means gem was already specified, skip autogem
-					continue
-				}
-				if ColorIntersects(color, proto.GemColor_GemColorRed) {
-					sockets[i] = b.Request.BulkSettings.DefaultRedGem
-				} else if ColorIntersects(color, proto.GemColor_GemColorYellow) {
-					sockets[i] = b.Request.BulkSettings.DefaultYellowGem
-				} else if ColorIntersects(color, proto.GemColor_GemColorBlue) {
-					sockets[i] = b.Request.BulkSettings.DefaultBlueGem
-				} else if ColorIntersects(color, proto.GemColor_GemColorMeta) {
-					sockets[i] = b.Request.BulkSettings.DefaultMetaGem
-				}
-			}
-			replaceItem.Gems = sockets
-		}
-	}
+	// Gems (the replaced item's, then auto-gem's defaults) are filled in per combination by
+	// createNewRequestWithSubstitution, since they depend on which item gets replaced.
 
 	iterations := b.Request.GetBulkSettings().GetIterationsPerCombo()
 	if iterations <= 0 {
@@ -269,7 +225,7 @@ func (b *bulkSimRunner) plan(ctx context.Context) (*bulkSimPlan, error) {
 		if count > 1000000 {
 			panic("over 1 million combos, abandoning attempt")
 		}
-		substitutedRequest, changeLog := createNewRequestWithSubstitution(b.Request.BaseSettings, sub, b.Request.BulkSettings.AutoEnchant, canDualWield2H)
+		substitutedRequest, changeLog := createNewRequestWithSubstitution(b.Request.BaseSettings, sub, b.Request.BulkSettings, canDualWield2H)
 		if isValidEquipment(substitutedRequest.Raid.Parties[0].Players[0].Equipment, canDualWield2H) {
 			// Need to sim base dps of gear loudout
 			validCombos = append(validCombos, singleBulkSim{req: substitutedRequest, cl: changeLog, eq: sub})
@@ -867,7 +823,12 @@ type raidSimRequestChangeLog struct {
 // Like equipping in the UI, putting a main hand in that can't be wielded with the equipped off hand
 // (a two-hander without Titan's Grip) unequips the off hand. An off hand that can't go with the
 // equipped main hand is left in place, so isValidEquipment rejects that combo.
-func createNewRequestWithSubstitution(readonlyInputRequest *proto.RaidSimRequest, substitution *equipmentSubstitution, autoEnchant bool, canDualWield2H bool) (*proto.RaidSimRequest, *raidSimRequestChangeLog) {
+//
+// Each new item keeps the gems and enchant picked for it; empty sockets get the replaced item's gems
+// and then auto-gem's defaults (bulkSimFillGems), and with auto-enchant a missing enchant comes from
+// the replaced item. Whether that enchant fits the new item (2H-only, shield, staff) is checked by
+// the browser's batch runner, which has the enchant types.
+func createNewRequestWithSubstitution(readonlyInputRequest *proto.RaidSimRequest, substitution *equipmentSubstitution, settings *proto.BulkSettings, canDualWield2H bool) (*proto.RaidSimRequest, *raidSimRequestChangeLog) {
 	request := goproto.Clone(readonlyInputRequest).(*proto.RaidSimRequest)
 	changeLog := &raidSimRequestChangeLog{}
 	player := request.Raid.Parties[0].Players[0]
@@ -879,25 +840,18 @@ func createNewRequestWithSubstitution(readonlyInputRequest *proto.RaidSimRequest
 	}
 	for _, is := range substitution.Items {
 		oldItem := equipment.Items[is.Slot]
-		if autoEnchant && oldItem.Enchant > 0 && is.Item.Enchant == 0 {
-			equipment.Items[is.Slot] = goproto.Clone(is.Item).(*proto.ItemSpec)
-			equipment.Items[is.Slot].Enchant = oldItem.Enchant
-			// TODO: logic to decide if the enchant can be applied to the new item...
-			// Specifically, offhand shouldn't get shield enchant
-			// Main/One hand shouldn't get staff enchant
-			// Later: replace normal enchant if replacement is staff.
-
-			changeLog.AddedItems = append(changeLog.AddedItems, &proto.ItemSpecWithSlot{
-				Item: equipment.Items[is.Slot],
-				Slot: is.Slot,
-			})
-		} else {
-			equipment.Items[is.Slot] = is.Item
-			changeLog.AddedItems = append(changeLog.AddedItems, &proto.ItemSpecWithSlot{
-				Item: is.Item,
-				Slot: is.Slot,
-			})
+		// A copy: the same batch item replaces different items in different combinations.
+		newItem := goproto.Clone(is.Item).(*proto.ItemSpec)
+		if settings.GetAutoEnchant() && oldItem.GetEnchant() > 0 && newItem.Enchant == 0 {
+			newItem.Enchant = oldItem.Enchant
 		}
+		newItem.Gems = bulkSimFillGems(oldItem, is.Item, is.Slot, settings)
+
+		equipment.Items[is.Slot] = newItem
+		changeLog.AddedItems = append(changeLog.AddedItems, &proto.ItemSpecWithSlot{
+			Item: newItem,
+			Slot: is.Slot,
+		})
 	}
 
 	mainHand, offHand := equipment.Items[proto.ItemSlot_ItemSlotMainHand], equipment.Items[proto.ItemSlot_ItemSlotOffHand]
@@ -905,6 +859,111 @@ func createNewRequestWithSubstitution(readonlyInputRequest *proto.RaidSimRequest
 		equipment.Items[proto.ItemSlot_ItemSlotOffHand] = &proto.ItemSpec{}
 	}
 	return request, changeLog
+}
+
+// bulkSimFillGems returns the gems for newItem going into slot in place of oldItem.
+//
+// The gems picked for the batch item stay. Every socket that's still empty gets one of the replaced
+// item's gems, a color match first (so socket bonuses carry over), then any socket the gem fits
+// (meta gems only in meta sockets, others anywhere else), the way MoP's batch sim re-homes gems.
+// With auto-gem, the default gem for the socket's color fills whatever is left.
+//
+// The extra socket past the item's own (the belt buckle on a waist, Blacksmithing sockets on wrists
+// and hands) keeps a gem picked for it, else takes the replaced item's extra gem, else, on a waist
+// with auto-gem, the default red gem (auto-gem assumes a belt buckle). Whether a Blacksmithing
+// socket counts is decided later, like for equipped gear.
+func bulkSimFillGems(oldItem *proto.ItemSpec, newItem *proto.ItemSpec, slot proto.ItemSlot, settings *proto.BulkSettings) []int32 {
+	newData, ok := ItemsByID[newItem.GetId()]
+	if !ok {
+		return newItem.GetGems()
+	}
+	numSockets := len(newData.GemSockets)
+	gems := make([]int32, numSockets, numSockets+1)
+	copy(gems, newItem.GetGems())
+
+	var oldSocketCount int
+	if oldData, ok := ItemsByID[oldItem.GetId()]; ok {
+		oldSocketCount = len(oldData.GemSockets)
+	}
+	oldGems := oldItem.GetGems()
+
+	// The replaced item's socketed gems into the new item's empty sockets: every gem's color match
+	// first, then the rest wherever they fit, so one gem can't take the socket another one matches.
+	var leftover []Gem
+	for i, gemID := range oldGems {
+		if i >= oldSocketCount || gemID == 0 {
+			continue
+		}
+		gem, ok := GemsByID[gemID]
+		if !ok {
+			continue
+		}
+		socket := bulkSimFirstEmptySocket(newData.GemSockets, gems, func(socketColor proto.GemColor) bool {
+			// ColorIntersects alone would let a prismatic gem "match" a meta socket.
+			return bulkSimGemFits(gem, socketColor) && ColorIntersects(gem.Color, socketColor)
+		})
+		if socket == -1 {
+			leftover = append(leftover, gem)
+			continue
+		}
+		gems[socket] = gem.ID
+	}
+	for _, gem := range leftover {
+		socket := bulkSimFirstEmptySocket(newData.GemSockets, gems, func(socketColor proto.GemColor) bool {
+			return bulkSimGemFits(gem, socketColor)
+		})
+		if socket != -1 {
+			gems[socket] = gem.ID
+		}
+	}
+
+	if settings.GetAutoGem() {
+		for i, socketColor := range newData.GemSockets {
+			if gems[i] != 0 {
+				continue
+			}
+			switch {
+			case ColorIntersects(socketColor, proto.GemColor_GemColorRed):
+				gems[i] = settings.DefaultRedGem
+			case ColorIntersects(socketColor, proto.GemColor_GemColorYellow):
+				gems[i] = settings.DefaultYellowGem
+			case ColorIntersects(socketColor, proto.GemColor_GemColorBlue):
+				gems[i] = settings.DefaultBlueGem
+			case ColorIntersects(socketColor, proto.GemColor_GemColorMeta):
+				gems[i] = settings.DefaultMetaGem
+			}
+		}
+	}
+
+	// The extra socket.
+	var extraGem int32
+	if len(newItem.GetGems()) > numSockets {
+		extraGem = newItem.GetGems()[numSockets]
+	}
+	if extraGem == 0 && len(oldGems) > oldSocketCount {
+		extraGem = oldGems[oldSocketCount]
+	}
+	if extraGem == 0 && slot == proto.ItemSlot_ItemSlotWaist && settings.GetAutoGem() {
+		extraGem = settings.DefaultRedGem
+	}
+	if extraGem != 0 {
+		gems = append(gems, extraGem)
+	}
+	return gems
+}
+
+// Meta gems only go in meta sockets, and other gems in any other socket.
+func bulkSimGemFits(gem Gem, socketColor proto.GemColor) bool {
+	return (gem.Color == proto.GemColor_GemColorMeta) == (socketColor == proto.GemColor_GemColorMeta)
+}
+
+func bulkSimFirstEmptySocket(socketColors []proto.GemColor, gems []int32, fits func(proto.GemColor) bool) int {
+	for i, socketColor := range socketColors {
+		if gems[i] == 0 && fits(socketColor) {
+			return i
+		}
+	}
+	return -1
 }
 
 type ItemComboChecker map[int64]struct{}
