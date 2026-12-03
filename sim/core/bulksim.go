@@ -148,6 +148,8 @@ func (b *bulkSimRunner) Run(pctx context.Context, progress chan *proto.ProgressM
 		iterations = defaultIterationsPerCombo
 	}
 
+	canDualWield2H := bulkCanDualWield2H(player.Class, player.TalentsString)
+
 	items := b.Request.GetBulkSettings().GetItems()
 	// numItems := len(items)
 	// if b.Request.BulkSettings.Combinations && numItems > maxItemCount {
@@ -164,7 +166,7 @@ func (b *bulkSimRunner) Run(pctx context.Context, progress chan *proto.ProgressM
 		if !ok {
 			return nil, fmt.Errorf("unknown item with id %d in bulk settings", is.Id)
 		}
-		for _, slot := range eligibleSlotsForItem(item) {
+		for _, slot := range bulkEligibleSlotsForItem(item, canDualWield2H) {
 			distinctItemSlotCombos = append(distinctItemSlotCombos, &itemWithSlot{
 				Item:  is,
 				Slot:  slot,
@@ -174,7 +176,7 @@ func (b *bulkSimRunner) Run(pctx context.Context, progress chan *proto.ProgressM
 	}
 	baseItems := player.Equipment.Items
 
-	allCombos := generateAllEquipmentSubstitutions(ctx, baseItems, b.Request.BulkSettings.Combinations, distinctItemSlotCombos)
+	allCombos := generateAllEquipmentSubstitutions(ctx, baseItems, b.Request.BulkSettings.Combinations, distinctItemSlotCombos, canDualWield2H)
 
 	var validCombos []singleBulkSim
 	count := 0
@@ -183,8 +185,8 @@ func (b *bulkSimRunner) Run(pctx context.Context, progress chan *proto.ProgressM
 		if count > 1000000 {
 			panic("over 1 million combos, abandoning attempt")
 		}
-		substitutedRequest, changeLog := createNewRequestWithSubstitution(b.Request.BaseSettings, sub, b.Request.BulkSettings.AutoEnchant)
-		if isValidEquipment(substitutedRequest.Raid.Parties[0].Players[0].Equipment) {
+		substitutedRequest, changeLog := createNewRequestWithSubstitution(b.Request.BaseSettings, sub, b.Request.BulkSettings.AutoEnchant, canDualWield2H)
+		if isValidEquipment(substitutedRequest.Raid.Parties[0].Players[0].Equipment, canDualWield2H) {
 			// Need to sim base dps of gear loudout
 			validCombos = append(validCombos, singleBulkSim{req: substitutedRequest, cl: changeLog, eq: sub})
 			// Todo(Netzone-GehennasEU): Make this its own step?
@@ -203,6 +205,10 @@ func (b *bulkSimRunner) Run(pctx context.Context, progress chan *proto.ProgressM
 
 						sr.Raid.Parties[0].Players[0].TalentsString = talent.TalentsString
 						sr.Raid.Parties[0].Players[0].Glyphs = talent.Glyphs
+						// A loadout without Titan's Grip can't wield this combo's two-handers together.
+						if !isValidEquipment(sr.Raid.Parties[0].Players[0].Equipment, bulkCanDualWield2H(player.Class, talent.TalentsString)) {
+							continue
+						}
 						cl.TalentLoadout = talent
 						validCombos = append(validCombos, singleBulkSim{req: sr, cl: &cl, eq: sub})
 					}
@@ -214,22 +220,29 @@ func (b *bulkSimRunner) Run(pctx context.Context, progress chan *proto.ProgressM
 	// TODO(Riotdog-GehennasEU): Make this configurable?
 	maxResults := 30
 
+	// Keep the equipped gear's combo so it can be re-simmed after it's culled.
+	var baseCombo *singleBulkSim
+	for i := range validCombos {
+		if !validCombos[i].eq.HasItemReplacements() && validCombos[i].cl.TalentLoadout == nil {
+			combo := validCombos[i]
+			baseCombo = &combo
+			break
+		}
+	}
+	if baseCombo == nil {
+		return nil, fmt.Errorf("no base result for equipped gear found in bulk sim")
+	}
+
 	var rankedResults []*itemSubstitutionSimResult
 	var baseResult *itemSubstitutionSimResult
 	newIters := int64(iterations)
-	if b.Request.BulkSettings.FastMode {
-		newIters /= 100
-
-		// In fast mode try to keep starting iterations between 50 and 1000.
-		if newIters < 50 {
-			newIters = 50
-		}
-		if newIters > 1000 {
-			newIters = 1000
-		}
+	// Fast mode culls with fewer iterations first; a batch that already fits on the results list
+	// (plus the equipped gear) has nothing to cull, so it runs at full iterations straight away.
+	if b.Request.BulkSettings.FastMode && len(validCombos) > maxResults+1 {
+		newIters = bulkFastModeStartIterations(int64(iterations))
 	}
 
-	maxIterations := newIters * int64(len(validCombos))
+	maxIterations := max(newIters*int64(len(validCombos)), int64(iterations)*int64(maxResults+1))
 	if maxIterations > math.MaxInt32 {
 		return nil, fmt.Errorf("number of total iterations %d too large", maxIterations)
 	}
@@ -259,7 +272,7 @@ func (b *bulkSimRunner) Run(pctx context.Context, progress chan *proto.ProgressM
 		}
 
 		// Increase accuracy
-		newIters *= 2
+		newIters = min(newIters*2, int64(iterations))
 		newNumCombos := len(rankedResults) / 2
 		validCombos = validCombos[:newNumCombos]
 		rankedResults = rankedResults[:newNumCombos]
@@ -272,12 +285,15 @@ func (b *bulkSimRunner) Run(pctx context.Context, progress chan *proto.ProgressM
 		}
 	}
 
-	if baseResult == nil {
-		return nil, fmt.Errorf("no base result for equipped gear found in bulk sim")
-	}
-
 	if len(rankedResults) > maxResults {
 		rankedResults = rankedResults[:maxResults]
+	}
+
+	// Final pass: everything shown, and the equipped gear they're compared to, at the full
+	// iteration count. Fast mode's culling rounds can end below it.
+	rankedResults, baseResult, err := b.finalizeIterations(ctx, rankedResults, baseResult, *baseCombo, int64(iterations), progress)
+	if err != nil {
+		return nil, err
 	}
 
 	bum := baseResult.Result.GetRaidMetrics().GetParties()[0].GetPlayers()[0]
@@ -399,7 +415,7 @@ func (b *bulkSimRunner) getRankedResults(pctx context.Context, validCombos []sin
 			cancel() // cancel reporter
 			return nil, nil, errors.New("simulation failed: " + result.Result.ErrorResult)
 		}
-		if !result.Substitution.HasItemReplacements() && result.ChangeLog.TalentLoadout == nil {
+		if result.isBase() {
 			baseResult = result
 		}
 		rankedResults[i] = result
@@ -412,6 +428,54 @@ func (b *bulkSimRunner) getRankedResults(pctx context.Context, validCombos []sin
 	return rankedResults, baseResult, nil
 }
 
+// bulkFastModeStartIterations is Cata's fast-mode start: a tenth of the full count, kept between
+// 1000 and 2000 (the old 1/100 started at 50, too few to cull on), never above the full count.
+// ui/core/components/individual_sim_ui/bulk_tab.ts mirrors this for its round counter.
+func bulkFastModeStartIterations(iterations int64) int64 {
+	return min(min(max(iterations/10, 1000), 2000), iterations)
+}
+
+// finalizeIterations re-sims at the full iteration count every shown result that ran with fewer
+// iterations, plus the equipped gear when its latest result did, and returns the results re-sorted.
+// The equipped gear's own row is only added back when it was among the shown results.
+func (b *bulkSimRunner) finalizeIterations(ctx context.Context, ranked []*itemSubstitutionSimResult, base *itemSubstitutionSimResult, baseCombo singleBulkSim, iterations int64, progress chan *proto.ProgressMetrics) ([]*itemSubstitutionSimResult, *itemSubstitutionSimResult, error) {
+	final := make([]*itemSubstitutionSimResult, 0, len(ranked))
+	var rerun []singleBulkSim
+	baseShown := false
+	for _, r := range ranked {
+		baseShown = baseShown || r.isBase()
+		if int64(r.Request.SimOptions.Iterations) >= iterations {
+			final = append(final, r)
+		} else {
+			rerun = append(rerun, singleBulkSim{req: r.Request, cl: r.ChangeLog, eq: r.Substitution})
+		}
+	}
+	if !baseShown && (base == nil || int64(base.Request.SimOptions.Iterations) < iterations) {
+		rerun = append(rerun, baseCombo)
+	}
+	if len(rerun) == 0 {
+		return ranked, base, nil
+	}
+
+	rerunResults, rerunBase, err := b.getRankedResults(ctx, rerun, iterations, progress)
+	if err != nil {
+		return nil, nil, err
+	}
+	if rerunBase != nil {
+		base = rerunBase
+	}
+	for _, r := range rerunResults {
+		if r.isBase() && !baseShown {
+			continue
+		}
+		final = append(final, r)
+	}
+	sort.Slice(final, func(i, j int) bool {
+		return final[i].Score() > final[j].Score()
+	})
+	return final, base, nil
+}
+
 // itemSubstitutionSimResult stores the request and response of a simulation, along with the used
 // equipment susbstitution and a changelog of which items were added and removed from the base
 // equipment set.
@@ -420,6 +484,11 @@ type itemSubstitutionSimResult struct {
 	Result       *proto.RaidSimResult
 	Substitution *equipmentSubstitution
 	ChangeLog    *raidSimRequestChangeLog
+}
+
+// isBase is true for the equipped gear with the current talents.
+func (r *itemSubstitutionSimResult) isBase() bool {
+	return !r.Substitution.HasItemReplacements() && r.ChangeLog.TalentLoadout == nil
 }
 
 // Score used to rank results.
@@ -479,19 +548,54 @@ func (es *equipmentSubstitution) CanonicalHash() string {
 	return strings.Join(parts, ":")
 }
 
-// isValidEquipment returns true if the specified equipment spec is valid. An equipment spec
-// is valid if it does not reference a two-hander and off-hand weapon combo.
-func isValidEquipment(equipment *proto.EquipmentSpec) bool {
-	var usesTwoHander, usesOffhand bool
+// Must match warrior.TalentTreeSizes (core can't import the warrior package).
+var bulkWarriorTalentTreeSizes = [3]int{31, 27, 27}
 
+// bulkCanDualWield2H mirrors the UI's Player.canDualWield2H: a warrior with Titan's Grip.
+func bulkCanDualWield2H(class proto.Class, talentsString string) bool {
+	if class != proto.Class_ClassWarrior {
+		return false
+	}
+	talents := &proto.WarriorTalents{}
+	FillTalentsProto(talents.ProtoReflect(), talentsString, bulkWarriorTalentTreeSizes)
+	return talents.TitansGrip
+}
+
+// bulkValidWeaponCombo mirrors the UI's validWeaponCombo (ui/core/proto_utils/utils.ts), so the
+// batch sim only sims weapon pairs the Equip button can actually equip. Unknown or empty weapons
+// always pass.
+func bulkValidWeaponCombo(mainHandID int32, offHandID int32, canDualWield2H bool) bool {
+	mainHand, mhOk := ItemsByID[mainHandID]
+	offHand, ohOk := ItemsByID[offHandID]
+	if mainHandID == 0 || offHandID == 0 || !mhOk || !ohOk {
+		return true
+	}
+	for _, weapon := range []Item{mainHand, offHand} {
+		if weapon.HandType != proto.HandType_HandTypeTwoHand {
+			continue
+		}
+		if !canDualWield2H || weapon.WeaponType == proto.WeaponType_WeaponTypePolearm || weapon.WeaponType == proto.WeaponType_WeaponTypeStaff {
+			return false
+		}
+	}
+	return true
+}
+
+// bulkEligibleSlotsForItem is eligibleSlotsForItem plus the off hand for two-handers a Titan's
+// Grip warrior can dual wield.
+func bulkEligibleSlotsForItem(item Item, canDualWield2H bool) []proto.ItemSlot {
+	if canDualWield2H && item.Type == proto.ItemType_ItemTypeWeapon && item.HandType == proto.HandType_HandTypeTwoHand &&
+		item.WeaponType != proto.WeaponType_WeaponTypePolearm && item.WeaponType != proto.WeaponType_WeaponTypeStaff {
+		return []proto.ItemSlot{proto.ItemSlot_ItemSlotMainHand, proto.ItemSlot_ItemSlotOffHand}
+	}
+	return eligibleSlotsForItem(item)
+}
+
+// isValidEquipment returns true if the specified equipment spec is valid: a weapon pair the
+// player can wield together, and no duplicate rings or trinkets.
+func isValidEquipment(equipment *proto.EquipmentSpec, canDualWield2H bool) bool {
 	// Validate weapons
-	if knownItem, ok := ItemsByID[equipment.Items[proto.ItemSlot_ItemSlotMainHand].Id]; ok {
-		usesTwoHander = knownItem.HandType == proto.HandType_HandTypeTwoHand
-	}
-	if knownItem, ok := ItemsByID[equipment.Items[proto.ItemSlot_ItemSlotOffHand].Id]; ok {
-		usesOffhand = knownItem.HandType == proto.HandType_HandTypeOffHand
-	}
-	if usesTwoHander && usesOffhand {
+	if !bulkValidWeaponCombo(equipment.Items[proto.ItemSlot_ItemSlotMainHand].GetId(), equipment.Items[proto.ItemSlot_ItemSlotOffHand].GetId(), canDualWield2H) {
 		return false
 	}
 
@@ -522,7 +626,7 @@ func isValidEquipment(equipment *proto.EquipmentSpec) bool {
 // given bulk sim request. Also returns the unchanged equipment ("base equipment set") set as the
 // first result. This ensures that simming over all possible equipment substitutions includes the
 // base case as well.
-func generateAllEquipmentSubstitutions(_ context.Context, baseItems []*proto.ItemSpec, combinations bool, distinctItemSlotCombos []*itemWithSlot) chan *equipmentSubstitution {
+func generateAllEquipmentSubstitutions(_ context.Context, baseItems []*proto.ItemSpec, combinations bool, distinctItemSlotCombos []*itemWithSlot, canDualWield2H bool) chan *equipmentSubstitution {
 	results := make(chan *equipmentSubstitution)
 	go func() {
 		defer close(results)
@@ -581,7 +685,7 @@ func generateAllEquipmentSubstitutions(_ context.Context, baseItems []*proto.Ite
 		// the best set of items in your bags.
 		subComboChecker := SubstitutionComboChecker{}
 		for i := 0; i < len(itemsBySlot); i++ {
-			genSlotCombos(proto.ItemSlot(i), baseItems, equipmentSubstitution{}, itemsBySlot, subComboChecker, results)
+			genSlotCombos(proto.ItemSlot(i), baseItems, equipmentSubstitution{}, itemsBySlot, subComboChecker, results, canDualWield2H)
 		}
 	}()
 
@@ -614,11 +718,16 @@ func shouldSkipCombo(baseItems []*proto.ItemSpec, item *proto.ItemSpec, slot pro
 	return false
 }
 
-func genSlotCombos(slot proto.ItemSlot, baseItems []*proto.ItemSpec, baseRepl equipmentSubstitution, replaceBySlot [][]*proto.ItemSpec, comboChecker SubstitutionComboChecker, results chan *equipmentSubstitution) {
+func genSlotCombos(slot proto.ItemSlot, baseItems []*proto.ItemSpec, baseRepl equipmentSubstitution, replaceBySlot [][]*proto.ItemSpec, comboChecker SubstitutionComboChecker, results chan *equipmentSubstitution, canDualWield2H bool) {
 	// Iterate all items in this slot, add to the baseRepl, then descend to add all other item combos.
 	for _, item := range replaceBySlot[slot] {
 		// Create a new equipment substitution from the current replacements plus the new item.
 		combo := createReplacement(baseRepl, &itemWithSlot{Slot: slot, Item: item})
+		// Skip weapon pairs that can't be wielded together (e.g. a two-hander with an off hand),
+		// and everything built on top of them.
+		if !combo.hasValidWeaponPair(canDualWield2H) {
+			continue
+		}
 		if comboChecker.HasCombo(combo) {
 			continue
 		}
@@ -626,9 +735,24 @@ func genSlotCombos(slot proto.ItemSlot, baseItems []*proto.ItemSpec, baseRepl eq
 
 		// Now descend to each other slot to pair with this combo.
 		for j := slot + 1; int(j) < len(replaceBySlot); j++ {
-			genSlotCombos(j, baseItems, combo, replaceBySlot, comboChecker, results)
+			genSlotCombos(j, baseItems, combo, replaceBySlot, comboChecker, results, canDualWield2H)
 		}
 	}
+}
+
+// hasValidWeaponPair returns false when the substitution itself puts two weapons in the hands
+// that can't be wielded together. Pairs with an equipped weapon are checked later.
+func (es *equipmentSubstitution) hasValidWeaponPair(canDualWield2H bool) bool {
+	var mainHandID, offHandID int32
+	for _, repl := range es.Items {
+		switch repl.Slot {
+		case proto.ItemSlot_ItemSlotMainHand:
+			mainHandID = repl.Item.Id
+		case proto.ItemSlot_ItemSlotOffHand:
+			offHandID = repl.Item.Id
+		}
+	}
+	return bulkValidWeaponCombo(mainHandID, offHandID, canDualWield2H)
 }
 
 // itemWithSlot pairs an item with its fixed item slot.
@@ -651,11 +775,20 @@ type raidSimRequestChangeLog struct {
 
 // createNewRequestWithSubstitution creates a copy of the input RaidSimRequest and applis the given
 // equipment susbstitution to the player's equipment. Copies enchant if specified and possible.
-func createNewRequestWithSubstitution(readonlyInputRequest *proto.RaidSimRequest, substitution *equipmentSubstitution, autoEnchant bool) (*proto.RaidSimRequest, *raidSimRequestChangeLog) {
+//
+// Like equipping in the UI, putting a main hand in that can't be wielded with the equipped off hand
+// (a two-hander without Titan's Grip) unequips the off hand. An off hand that can't go with the
+// equipped main hand is left in place, so isValidEquipment rejects that combo.
+func createNewRequestWithSubstitution(readonlyInputRequest *proto.RaidSimRequest, substitution *equipmentSubstitution, autoEnchant bool, canDualWield2H bool) (*proto.RaidSimRequest, *raidSimRequestChangeLog) {
 	request := goproto.Clone(readonlyInputRequest).(*proto.RaidSimRequest)
 	changeLog := &raidSimRequestChangeLog{}
 	player := request.Raid.Parties[0].Players[0]
 	equipment := player.Equipment
+	var replacesMainHand, replacesOffHand bool
+	for _, is := range substitution.Items {
+		replacesMainHand = replacesMainHand || is.Slot == proto.ItemSlot_ItemSlotMainHand
+		replacesOffHand = replacesOffHand || is.Slot == proto.ItemSlot_ItemSlotOffHand
+	}
 	for _, is := range substitution.Items {
 		oldItem := equipment.Items[is.Slot]
 		if autoEnchant && oldItem.Enchant > 0 && is.Item.Enchant == 0 {
@@ -678,6 +811,11 @@ func createNewRequestWithSubstitution(readonlyInputRequest *proto.RaidSimRequest
 			})
 		}
 	}
+
+	mainHand, offHand := equipment.Items[proto.ItemSlot_ItemSlotMainHand], equipment.Items[proto.ItemSlot_ItemSlotOffHand]
+	if replacesMainHand && !replacesOffHand && !bulkValidWeaponCombo(mainHand.GetId(), offHand.GetId(), canDualWield2H) {
+		equipment.Items[proto.ItemSlot_ItemSlotOffHand] = &proto.ItemSpec{}
+	}
 	return request, changeLog
 }
 
@@ -697,11 +835,13 @@ func (ic *ItemComboChecker) HasCombo(itema int32, itemb int32) bool {
 }
 
 // put this function on ic just so it isn't in global namespace
+// The key is order independent and packs both IDs into separate halves, so two different pairs
+// never share a key (the old `a + b<<4` key collided, e.g. 50000/40000 and 50016/39999).
 func (ic *ItemComboChecker) generateComboKey(itemA int32, itemB int32) int64 {
-	if itemA > itemB {
-		return int64(itemA) + int64(itemB)<<4
+	if itemA < itemB {
+		itemA, itemB = itemB, itemA
 	}
-	return int64(itemB) + int64(itemA)<<4
+	return int64(itemA)<<32 | int64(uint32(itemB))
 }
 
 type SubstitutionComboChecker map[string]struct{}

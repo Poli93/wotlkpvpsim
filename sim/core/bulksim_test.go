@@ -67,7 +67,7 @@ func TestIsValidEquipment(t *testing.T) {
 			want:    false,
 		},
 	} {
-		if got := isValidEquipment(tc.spec); got != tc.want {
+		if got := isValidEquipment(tc.spec, false); got != tc.want {
 			t.Fatalf("%s: isValidEquipment(%v) = %v, want %v", tc.comment, tc.spec, got, tc.want)
 		}
 	}
@@ -359,7 +359,7 @@ func TestGenerateAllEquipmentSubstitutions(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			results := generateAllEquipmentSubstitutions(context.Background(), baseItems, tt.args.combinations, tt.args.distinctItemSlotCombos)
+			results := generateAllEquipmentSubstitutions(context.Background(), baseItems, tt.args.combinations, tt.args.distinctItemSlotCombos, false)
 
 			idx := 0
 			for got := range results {

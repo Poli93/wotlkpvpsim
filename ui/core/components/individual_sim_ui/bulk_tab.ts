@@ -494,6 +494,7 @@ export class BulkTab extends SimTab {
 
 			let simStart = new Date().getTime();
 			let lastTotal = 0;
+			let lastCompleted = 0;
 			let rounds = 0;
 			let currentRound = 0;
 			let combinations = 0;
@@ -507,19 +508,21 @@ export class BulkTab extends SimTab {
 				if (combinations == 0) {
 					combinations = progressMetrics.totalSims;
 				}
-				if (this.fastMode) {
-					if (rounds == 0 && progressMetrics.totalSims > 0) {
-						rounds = Math.ceil(Math.log(progressMetrics.totalSims / 20) / Math.log(2)) + 1;
+				if (this.fastMode && progressMetrics.totalSims > 0) {
+					if (rounds == 0) {
+						rounds = this.countSimRounds(progressMetrics.totalSims);
 						currentRound = 1;
 					}
-					if (progressMetrics.totalSims < lastTotal) {
-						currentRound += 1;
+					// Each round restarts the counts.
+					if (lastTotal > 0 && (progressMetrics.totalSims != lastTotal || progressMetrics.completedIterations < lastCompleted)) {
+						currentRound = Math.min(currentRound + 1, rounds);
 						simStart = new Date().getTime();
 					}
 				}
 
 				this.setSimProgress(progressMetrics, iterPerSecond, currentRound, rounds, combinations);
 				lastTotal = progressMetrics.totalSims;
+				lastCompleted = progressMetrics.completedIterations;
 
 				if (progressMetrics.finalBulkResult != null) {
 					// reset state
@@ -805,7 +808,8 @@ export class BulkTab extends SimTab {
 
 		new BooleanPicker<BulkTab>(settingsBlock.bodyElement, this, {
 			label: 'Fast Mode',
-			labelTooltip: 'Fast mode reduces accuracy but will run faster.',
+			labelTooltip:
+				'Drops the weakest combinations early, using fewer iterations, so big batches finish faster. The shown results and your equipped gear always finish at your full iteration count.',
 			changedEvent: (obj: BulkTab) => this.itemsChangedEmitter,
 			getValue: obj => this.fastMode,
 			setValue: (id: EventID, obj: BulkTab, value: boolean) => {
@@ -870,11 +874,34 @@ export class BulkTab extends SimTab {
 		settingsBlock.bodyElement.appendChild(talentsToSimDiv);
 	}
 
+	// Expected fast-mode rounds; mirrors bulkSimRunner.Run in sim/core/bulksim.go (culling rounds that
+	// halve the combinations, then a final pass at the full iteration count). The final pass only
+	// happens when something shown ran below the full count, so this can overcount by one.
+	private countSimRounds(combinations: number): number {
+		const maxResults = 30;
+		const fullIterations = this.simUI.sim.getIterations();
+		if (combinations <= maxResults + 1) {
+			return 1;
+		}
+		// bulkFastModeStartIterations
+		let iterations = Math.min(Math.min(Math.max(Math.floor(fullIterations / 10), 1000), 2000), fullIterations);
+		let remaining = combinations;
+		let rounds = 1;
+		while (remaining > maxResults * 2 && iterations < fullIterations) {
+			remaining = Math.floor(remaining / 2);
+			iterations = Math.min(iterations * 2, fullIterations);
+			rounds++;
+		}
+		return iterations < fullIterations || rounds > 1 ? rounds + 1 : rounds;
+	}
+
 	private setSimProgress(progress: ProgressMetrics, iterPerSecond: number, currentRound: number, rounds: number, combinations: number) {
-		const secondsRemain = ((progress.totalIterations - progress.completedIterations) / iterPerSecond).toFixed();
+		// Each round restarts the count, so there's no speed to estimate from right after one starts.
+		const secondsLeft = (progress.totalIterations - progress.completedIterations) / iterPerSecond;
+		const secondsRemain = Number.isFinite(secondsLeft) ? secondsLeft.toFixed() : '...';
 
 		let roundsText = '';
-		if (rounds > 0) {
+		if (rounds > 1) {
 			roundsText = `${currentRound} / ${rounds} refining rounds`;
 		}
 
