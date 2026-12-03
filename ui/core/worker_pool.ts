@@ -8,6 +8,14 @@ import { BulkSimCandidatesResult, BulkSimRequest, BulkSimResult } from './proto/
 
 const SIM_WORKER_URL = `/${REPO_NAME}/sim_worker.js`;
 
+// What calls to a terminated worker pool fail with.
+export class SimCancelledError extends Error {
+	constructor() {
+		super('The sim was cancelled.');
+		this.name = 'SimCancelledError';
+	}
+}
+
 export class WorkerPool {
 	private workers: Array<SimWorker>;
 
@@ -29,6 +37,12 @@ export class WorkerPool {
 
 	getNumWorkers(): number {
 		return this.workers.length;
+	}
+
+	// Stops every worker right away, mid-sim included (a running wasm sim can't be interrupted any
+	// other way), and fails their pending calls with SimCancelledError. The pool can't be used after.
+	terminate() {
+		this.workers.forEach(worker => worker.terminate());
 	}
 
 	// True when the workers run the sim as wasm in the browser, false for the local app's net worker.
@@ -153,6 +167,8 @@ class SimWorker {
 	private onReady: Promise<void>;
 	private wasm: boolean = false;
 	private retired: boolean = false;
+	private terminated: boolean = false;
+	private rejectReady: ((error: any) => void) | null = null;
 
 	constructor() {
 		this.numTasksRunning = 0;
@@ -162,7 +178,10 @@ class SimWorker {
 		let resolveReady: (() => void) | null = null;
 		this.onReady = new Promise((_resolve, _reject) => {
 			resolveReady = _resolve;
+			this.rejectReady = _reject;
 		});
+		// Nothing may be waiting on a worker terminated before it loaded.
+		this.onReady.catch(() => {});
 
 		this.worker.onmessage = event => {
 			if (event.data.msg == 'ready') {
@@ -199,6 +218,20 @@ class SimWorker {
 		return this.wasm;
 	}
 
+	// Stops the worker now, even mid-sim, and fails everything waiting on it.
+	terminate() {
+		if (this.terminated) {
+			return;
+		}
+		this.terminated = true;
+		this.worker.terminate();
+		this.rejectReady?.(new SimCancelledError());
+		const pending = this.taskIdsToPromiseFuncs;
+		this.taskIdsToPromiseFuncs = {};
+		this.numTasksRunning = 0;
+		Object.values(pending).forEach(([_resolve, reject]) => reject(new SimCancelledError()));
+	}
+
 	// Called when the pool shrinks: terminate now if idle, otherwise once the running tasks finish.
 	retire() {
 		this.retired = true;
@@ -221,8 +254,14 @@ class SimWorker {
 	}
 
 	async doApiCall(requestName: string, request: Uint8Array, id: string): Promise<Uint8Array> {
+		if (this.terminated) {
+			throw new SimCancelledError();
+		}
 		this.numTasksRunning++;
 		await this.onReady;
+		if (this.terminated) {
+			throw new SimCancelledError();
+		}
 
 		const taskPromise = new Promise<Uint8Array>((resolve, reject) => {
 			if (!id) {

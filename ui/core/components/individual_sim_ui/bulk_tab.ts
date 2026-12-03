@@ -231,6 +231,8 @@ export class BulkTab extends SimTab {
 
 	private pendingResults: ResultsViewer;
 	private pendingDiv: HTMLDivElement;
+	// Shown in the progress overlay while a batch runs in the browser.
+	private cancelButton: HTMLButtonElement;
 
 	// TODO: Make a real options probably
 	private doCombos: boolean;
@@ -257,6 +259,18 @@ export class BulkTab extends SimTab {
 		this.pendingDiv.classList.add('results-pending-overlay');
 		this.pendingResults = new ResultsViewer(this.pendingDiv);
 		this.pendingResults.hideAll();
+
+		// Stops only the batch's own workers (see Sim.runBulkSim), so it never touches Simulate.
+		this.cancelButton = document.createElement('button');
+		this.cancelButton.classList.add('btn', 'btn-danger', 'bulk-cancel-button');
+		this.cancelButton.textContent = 'Cancel';
+		this.cancelButton.hidden = true;
+		this.cancelButton.addEventListener('click', () => {
+			this.cancelButton.disabled = true;
+			this.cancelButton.textContent = 'Cancelling...';
+			this.simUI.sim.cancelBulkSim();
+		});
+		this.pendingDiv.appendChild(this.cancelButton);
 
 		this.contentContainer.appendChild(this.leftPanel);
 		this.contentContainer.appendChild(this.rightPanel);
@@ -492,6 +506,15 @@ export class BulkTab extends SimTab {
 			bulkSimButton.classList.add('.disabled');
 			bulkSimButton.innerHTML = `<i class="fa fa-spinner fa-spin"></i>&nbsp;Running`;
 
+			this.cancelButton.disabled = false;
+			this.cancelButton.textContent = 'Cancel';
+			this.simUI.sim.canCancelBulkSim().then(canCancel => {
+				// The batch may already be over.
+				if (bulkSimButton.disabled) {
+					this.cancelButton.hidden = !canCancel;
+				}
+			});
+
 			let simStart = new Date().getTime();
 			let lastTotal = 0;
 			let lastCompleted = 0;
@@ -531,6 +554,7 @@ export class BulkTab extends SimTab {
 					this.rightPanel.classList.remove('blurred');
 
 					this.pendingResults.hideAll();
+					this.cancelButton.hidden = true;
 					bulkSimButton.disabled = false;
 					bulkSimButton.classList.remove('.disabled');
 					bulkSimButton.innerHTML = previousContents;

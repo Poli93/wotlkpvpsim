@@ -11,7 +11,7 @@ import {
 	UnitMetrics,
 } from './proto/api.js';
 import { runConcurrentSim } from './sim_concurrent.js';
-import { WorkerPool } from './worker_pool.js';
+import { SimCancelledError, WorkerPool } from './worker_pool.js';
 
 // Multi-core batch sim, after the MoP sim's browser bulk sim (ui/sim/wasm/bulk_sim there).
 //
@@ -39,25 +39,46 @@ interface SimmedCandidate {
 	result: RaidSimResult;
 }
 
+// signal cancels the batch: workerPool is terminated (stopping its sims mid-run, the only way to
+// interrupt wasm), so it must be a pool only this batch uses. A cancelled batch returns an empty
+// result without an error.
 export async function runConcurrentBulkSim(
 	request: BulkSimRequest,
 	workerPool: WorkerPool,
 	onProgress: (progress: ProgressMetrics) => void,
+	signal?: AbortSignal,
 ): Promise<BulkSimResult> {
+	const onAbort = () => workerPool.terminate();
+	signal?.addEventListener('abort', onAbort);
+
 	let result: BulkSimResult;
 	try {
-		result = await runBatch(request, workerPool, onProgress);
+		if (signal?.aborted) {
+			throw new SimCancelledError();
+		}
+		result = await runBatch(request, workerPool, onProgress, signal);
 	} catch (e) {
-		const errorResult = e instanceof Error ? e.message : String(e);
-		console.error(errorResult);
-		result = BulkSimResult.create({ errorResult: errorResult });
+		if (signal?.aborted) {
+			result = BulkSimResult.create();
+		} else {
+			const errorResult = e instanceof Error ? e.message : String(e);
+			console.error(errorResult);
+			result = BulkSimResult.create({ errorResult: errorResult });
+		}
+	} finally {
+		signal?.removeEventListener('abort', onAbort);
 	}
 	// The batch tab resets its pending state on the final result, so it's always sent.
 	onProgress(ProgressMetrics.create({ finalBulkResult: result }));
 	return result;
 }
 
-async function runBatch(request: BulkSimRequest, workerPool: WorkerPool, onProgress: (progress: ProgressMetrics) => void): Promise<BulkSimResult> {
+async function runBatch(
+	request: BulkSimRequest,
+	workerPool: WorkerPool,
+	onProgress: (progress: ProgressMetrics) => void,
+	signal?: AbortSignal,
+): Promise<BulkSimResult> {
 	const plan = await workerPool.bulkSimCandidates(request);
 	if (plan.errorResult) {
 		throw new Error(plan.errorResult);
@@ -74,6 +95,7 @@ async function runBatch(request: BulkSimRequest, workerPool: WorkerPool, onProgr
 		plan.candidates.map(candidate => ({ candidate, iterations: startIterations, seedOffset: 0 })),
 		workerPool,
 		onProgress,
+		signal,
 	);
 	sortByDps(simmed);
 
@@ -89,6 +111,7 @@ async function runBatch(request: BulkSimRequest, workerPool: WorkerPool, onProgr
 			toExtend.map(s => ({ candidate: s.candidate, iterations: fullIterations - startIterations, seedOffset: startIterations })),
 			workerPool,
 			onProgress,
+			signal,
 		);
 		const extended = await Promise.all(
 			toExtend.map(async (s, i) => {
@@ -129,6 +152,7 @@ async function runPass(
 	tasks: Array<BulkSimTask>,
 	workerPool: WorkerPool,
 	onProgress: (progress: ProgressMetrics) => void,
+	signal?: AbortSignal,
 ): Promise<Array<SimmedCandidate>> {
 	const totalIterations = tasks.reduce((sum, task) => sum + task.iterations, 0);
 	const iterationsDone: Array<number> = new Array(tasks.length).fill(0);
@@ -173,9 +197,17 @@ async function runPass(
 		report(false);
 	};
 
+	// A cancel terminates the pool, which fails the running sims; this stops new ones starting.
+	const throwIfCancelled = () => {
+		if (signal?.aborted) {
+			throw new SimCancelledError();
+		}
+	};
+
 	const numWorkers = workerPool.getNumWorkers();
 	if (tasks.length < numWorkers) {
 		for (let i = 0; i < tasks.length; i++) {
+			throwIfCancelled();
 			await runTask(i, true);
 		}
 	} else {
@@ -183,6 +215,7 @@ async function runPass(
 		let failed = false;
 		const lane = async () => {
 			while (!failed && next < tasks.length) {
+				throwIfCancelled();
 				const index = next++;
 				try {
 					await runTask(index, false);
@@ -194,6 +227,7 @@ async function runPass(
 		};
 		await Promise.all(Array.from({ length: numWorkers }, lane));
 	}
+	throwIfCancelled();
 
 	report(true);
 	return results;

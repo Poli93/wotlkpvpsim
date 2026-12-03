@@ -106,6 +106,12 @@
   }
 }
 
+// The batch tab's overlay stacks its Cancel button under the progress.
+.bulk-tab .results-pending-overlay {
+  flex-direction: column;
+  gap: 1rem;
+}
+
 .bulk-tab {
   position: relative;
 

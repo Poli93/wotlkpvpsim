@@ -61,6 +61,8 @@ export enum SimSettingCategories {
 // Core Sim module which deals only with api types, no UI-related stuff.
 export class Sim {
 	private readonly workerPool: WorkerPool;
+	// Cancels the running batch sim (its own workers, see runBulkSim).
+	private bulkSimAbort: AbortController | null = null;
 
 	private iterations: number = 3000;
 	private phase: number = OtherConstants.CURRENT_PHASE;
@@ -305,18 +307,48 @@ export class Sim {
 
 		this.bulkSimStartEmitter.emit(TypedEvent.nextEventID(), request);
 
-		// In the browser the batch is spread over all wasm workers (even with one worker, fast mode
-		// then extends its survivors instead of re-simming them). The local app's sim server runs the
-		// whole batch natively on every core.
-		var result = (await this.workerPool.isWasm())
-			? await runConcurrentBulkSim(request, this.workerPool, progress => onProgress(progress))
-			: await this.workerPool.bulkSimAsync(request, onProgress);
+		let result: BulkSimResult;
+		if (await this.workerPool.isWasm()) {
+			// In the browser the batch is spread over its own wasm workers, as many as "Use Multiple
+			// CPU Cores" gives the main pool (even with one worker, fast mode then extends its survivors
+			// instead of re-simming them). Its own, so cancelling can stop them mid-sim without touching
+			// Simulate, stat weights or the stats panel, which share the main pool.
+			const batchPool = new WorkerPool(this.workerPool.getNumWorkers());
+			const abort = new AbortController();
+			this.bulkSimAbort = abort;
+			try {
+				result = await runConcurrentBulkSim(request, batchPool, progress => onProgress(progress), abort.signal);
+			} finally {
+				batchPool.terminate();
+				if (this.bulkSimAbort === abort) {
+					this.bulkSimAbort = null;
+				}
+			}
+			if (abort.signal.aborted) {
+				// Cancelled: no results and no error.
+				return result;
+			}
+		} else {
+			// The local app's sim server runs the whole batch natively on every core.
+			result = await this.workerPool.bulkSimAsync(request, onProgress);
+		}
 		if (result.errorResult != "") {
 			throw new SimError(result.errorResult);
 		}
 
 		this.bulkSimResultEmitter.emit(TypedEvent.nextEventID(), result);
 		return result;
+	}
+
+	// Whether a batch sim can be cancelled: in the browser it runs on its own workers, which a cancel
+	// stops. The local app's sim server can't be stopped from here.
+	canCancelBulkSim(): Promise<boolean> {
+		return this.workerPool.isWasm();
+	}
+
+	// Cancels the running batch sim, if any. Only the batch's own workers stop.
+	cancelBulkSim() {
+		this.bulkSimAbort?.abort();
 	}
 
 	async runRaidSim(eventID: EventID, onProgress: Function): Promise<SimResult> {
