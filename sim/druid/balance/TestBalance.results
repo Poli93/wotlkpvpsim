@@ -567,8 +567,8 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-Malfurion'sRegalia"
  value: {
-  dps: 7461.75238
-  tps: 7243.20007
+  dps: 7422.50144
+  tps: 7203.94912
  }
 }
 dps_results: {
@@ -1050,43 +1050,43 @@ dps_results: {
 dps_results: {
  key: "TestBalance-Settings-Tauren-p3_alliance-Default-basic_p3-FullBuffs-LongMultiTarget"
  value: {
-  dps: 16225.15197
-  tps: 18691.1636
+  dps: 16161.68784
+  tps: 18627.69947
  }
 }
 dps_results: {
  key: "TestBalance-Settings-Tauren-p3_alliance-Default-basic_p3-FullBuffs-LongSingleTarget"
  value: {
-  dps: 11447.9821
-  tps: 11209.57008
+  dps: 11386.31752
+  tps: 11147.90549
  }
 }
 dps_results: {
  key: "TestBalance-Settings-Tauren-p3_alliance-Default-basic_p3-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 12603.11112
-  tps: 11702.81608
+  dps: 12548.32076
+  tps: 11648.02573
  }
 }
 dps_results: {
  key: "TestBalance-Settings-Tauren-p3_alliance-Default-basic_p3-NoBuffs-LongMultiTarget"
  value: {
-  dps: 7179.05663
-  tps: 8161.86099
+  dps: 7154.40764
+  tps: 8137.212
  }
 }
 dps_results: {
  key: "TestBalance-Settings-Tauren-p3_alliance-Default-basic_p3-NoBuffs-LongSingleTarget"
  value: {
-  dps: 4840.92
-  tps: 4743.44594
+  dps: 4818.53543
+  tps: 4721.06136
  }
 }
 dps_results: {
  key: "TestBalance-Settings-Tauren-p3_alliance-Default-basic_p3-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 7686.3136
-  tps: 7397.10564
+  dps: 7651.53259
+  tps: 7362.32463
  }
 }
 dps_results: {
