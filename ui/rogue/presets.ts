@@ -68,9 +68,9 @@ export const ROTATION_PRESET_COMBAT = PresetUtils.makePresetAPLRotation('Combat'
 import CombatExposeApl from './apls/combat_expose.apl.json'
 export const ROTATION_PRESET_COMBAT_EXPOSE = PresetUtils.makePresetAPLRotation('Combat w/ Expose', CombatExposeApl, { talentTree: 1 });
 import CombatPoolingApl from './apls/combat_pooling.apl.json'
-export const ROTATION_PRESET_COMBAT_POOLING = PresetUtils.makePresetAPLRotation('Combat Pooling (advanced)', CombatPoolingApl, { talentTree: 1 });
+export const ROTATION_PRESET_COMBAT_POOLING = PresetUtils.makePresetAPLRotation('Combat Pooling (Advanced)', CombatPoolingApl, { talentTree: 1 });
 import CombatExposePoolingApl from './apls/combat_expose_pooling.apl.json'
-export const ROTATION_PRESET_COMBAT_EXPOSE_POOLING = PresetUtils.makePresetAPLRotation('Combat w/ Expose Pooling (advanced)', CombatExposePoolingApl, { talentTree: 1 });
+export const ROTATION_PRESET_COMBAT_EXPOSE_POOLING = PresetUtils.makePresetAPLRotation('Combat w/ Expose Pooling (Advanced)', CombatExposePoolingApl, { talentTree: 1 });
 import CombatCleaveSndApl from './apls/combat_cleave_snd.apl.json'
 export const ROTATION_PRESET_COMBAT_CLEAVE_SND = PresetUtils.makePresetAPLRotation('Combat Cleave SND', CombatCleaveSndApl, { talentTree: 1 });
 import CombatCleaveSndExposeApl from './apls/combat_cleave_snd_expose.apl.json'
