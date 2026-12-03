@@ -12,7 +12,7 @@ func (druid *Druid) registerHurricaneSpell() {
 		SpellSchool:    core.SpellSchoolNature,
 		ProcMask:       core.ProcMaskProc,
 		Flags:          SpellFlagOmenTrigger,
-		CritMultiplier: 1,
+		CritMultiplier: 1.5,
 		DamageMultiplier: 1 +
 			0.15*float64(druid.Talents.GaleWinds) +
 			0.01*float64(druid.Talents.Genesis),
