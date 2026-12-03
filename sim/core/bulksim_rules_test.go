@@ -305,3 +305,60 @@ func TestBulkSimSharesOneSeed(t *testing.T) {
 		}
 	}
 }
+
+// The browser's multi-worker batch sim gets its combinations and rounds from BulkSimCandidates.
+func TestBulkSimCandidates(t *testing.T) {
+	for _, numItems := range []int{10, 200} {
+		db := &proto.SimDatabase{}
+		var items []*proto.ItemSpec
+		for i := 0; i < numItems; i++ {
+			id := int32(bulkTestHeadBase + i)
+			db.Items = append(db.Items, &proto.SimItem{Id: id, Type: proto.ItemType_ItemTypeHead})
+			items = append(items, &proto.ItemSpec{Id: id})
+		}
+		result := BulkSimCandidates(&proto.BulkSimRequest{
+			BaseSettings: &proto.RaidSimRequest{
+				Raid:       &proto.Raid{Parties: []*proto.Party{{Players: []*proto.Player{{Name: "p", Class: proto.Class_ClassMage, Equipment: bulkTestEquipment(0, 0), Database: db}}}}},
+				SimOptions: &proto.SimOptions{Iterations: 3000},
+			},
+			BulkSettings: &proto.BulkSettings{Items: items, FastMode: true, IterationsPerCombo: 3000},
+		})
+		if result.ErrorResult != "" {
+			t.Fatalf("%d items: %s", numItems, result.ErrorResult)
+		}
+
+		if len(result.Candidates) != numItems+1 {
+			t.Errorf("%d items: got %d candidates, want %d", numItems, len(result.Candidates), numItems+1)
+		}
+		wantStart := bulkFastModeStartIterations(numItems+1, 3000, 30)
+		if result.Iterations != 3000 || int64(result.StartIterations) != wantStart || result.Survivors != 60 || result.MaxResults != 30 {
+			t.Errorf("%d items: got rounds %d/%d/%d/%d, want 3000/%d/60/30", numItems, result.Iterations, result.StartIterations, result.Survivors, result.MaxResults, wantStart)
+		}
+
+		base := result.BaseRequest
+		if base.SimOptions.RandomSeed == 0 {
+			t.Errorf("%d items: the base request's seed should be pinned", numItems)
+		}
+		if got := len(base.Raid.Parties[0].Players[0].GetDatabase().GetItems()); got != numItems {
+			t.Errorf("%d items: the base request should keep the player's database, has %d items", numItems, got)
+		}
+
+		equipped := 0
+		for _, candidate := range result.Candidates {
+			head := candidate.Equipment.Items[proto.ItemSlot_ItemSlotHead].Id
+			if candidate.IsEquippedGear {
+				equipped++
+				if len(candidate.ItemsAdded) != 0 || head != 0 {
+					t.Errorf("%d items: the equipped gear candidate changes items", numItems)
+				}
+				continue
+			}
+			if len(candidate.ItemsAdded) != 1 || candidate.ItemsAdded[0].Item.Id != head {
+				t.Errorf("%d items: candidate gear (head %d) doesn't match its items added %v", numItems, head, candidate.ItemsAdded)
+			}
+		}
+		if equipped != 1 {
+			t.Errorf("%d items: %d candidates are the equipped gear, want exactly 1", numItems, equipped)
+		}
+	}
+}

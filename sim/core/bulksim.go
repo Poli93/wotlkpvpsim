@@ -72,6 +72,84 @@ func (b *bulkSimRunner) Run(pctx context.Context, progress chan *proto.ProgressM
 		cancel()
 	}()
 
+	plan, err := b.plan(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return b.runPlan(ctx, plan, progress)
+}
+
+// BulkSimCandidates returns every combination of a batch and fast mode's rounds, for the browser to
+// sim over several web workers itself (ui/core/bulk_sim_concurrent.ts). It is the same plan
+// BulkSim's own runner uses.
+func BulkSimCandidates(request *proto.BulkSimRequest) (result *proto.BulkSimCandidatesResult) {
+	defer func() {
+		if err := recover(); err != nil {
+			result = &proto.BulkSimCandidatesResult{
+				ErrorResult: fmt.Sprintf("%v\nStack Trace:\n%s", err, string(debug.Stack())),
+			}
+		}
+	}()
+
+	// plan clears the player's database to save memory, but the workers need it to know the
+	// batch's items.
+	var database *proto.SimDatabase
+	for _, party := range request.GetBaseSettings().GetRaid().GetParties() {
+		for _, player := range party.GetPlayers() {
+			if player.GetName() != "" {
+				database = player.GetDatabase()
+			}
+		}
+	}
+
+	b := &bulkSimRunner{Request: request}
+	plan, err := b.plan(context.Background())
+	if err != nil {
+		return &proto.BulkSimCandidatesResult{ErrorResult: err.Error()}
+	}
+
+	baseRequest := goproto.Clone(request.BaseSettings).(*proto.RaidSimRequest)
+	baseRequest.Raid.Parties[0].Players[0].Database = database
+
+	result = &proto.BulkSimCandidatesResult{
+		Iterations:      int32(plan.iterations),
+		StartIterations: int32(plan.startIterations),
+		Survivors:       int32(bulkFastModeSurvivors(plan.maxResults)),
+		MaxResults:      int32(plan.maxResults),
+		BaseRequest:     baseRequest,
+	}
+	for _, combo := range plan.combos {
+		player := combo.req.Raid.Parties[0].Players[0]
+		candidate := &proto.BulkSimCandidate{
+			Equipment:      player.Equipment,
+			ItemsAdded:     combo.cl.AddedItems,
+			TalentLoadout:  combo.cl.TalentLoadout,
+			IsEquippedGear: !combo.eq.HasItemReplacements() && combo.cl.TalentLoadout == nil,
+		}
+		if combo.cl.TalentLoadout != nil {
+			candidate.TalentsString = player.TalentsString
+			candidate.Glyphs = player.Glyphs
+		}
+		result.Candidates = append(result.Candidates, candidate)
+	}
+	return result
+}
+
+// bulkSimPlan is everything a batch sim runs: every valid combination, and how many iterations
+// each round uses. The browser runs the same plan over several web workers (BulkSimCandidates).
+type bulkSimPlan struct {
+	combos    []singleBulkSim
+	baseCombo singleBulkSim // the equipped gear with the current talents
+	// The full iteration count every shown result and the equipped gear finish at.
+	iterations int64
+	// Fast mode's quick first round; equal to iterations when nothing is culled.
+	startIterations int64
+	maxResults      int
+}
+
+// plan builds and validates every combination of the batch and decides fast mode's rounds.
+// It applies auto-gem to the request's bulk items and pins its random seed.
+func (b *bulkSimRunner) plan(ctx context.Context) (*bulkSimPlan, error) {
 	// Bulk simming is only supported for the single-player use (i.e. not whole raid-wide simming).
 	// Verify that we have exactly 1 player.
 	var playerCount int
@@ -251,18 +329,31 @@ func (b *bulkSimRunner) Run(pctx context.Context, progress chan *proto.ProgressM
 		return nil, fmt.Errorf("number of total iterations %d too large", maxIterations)
 	}
 
+	return &bulkSimPlan{
+		combos:          validCombos,
+		baseCombo:       *baseCombo,
+		iterations:      int64(iterations),
+		startIterations: newIters,
+		maxResults:      maxResults,
+	}, nil
+}
+
+// runPlan sims a plan on this machine (all CPU cores natively, one wasm worker in the browser).
+func (b *bulkSimRunner) runPlan(ctx context.Context, plan *bulkSimPlan, progress chan *proto.ProgressMetrics) (result *proto.BulkSimResult, resultErr error) {
+	maxResults, iterations := plan.maxResults, plan.iterations
+
 	// TODO: we could theoretically make getRankedResults accept a channel of validCombos that stream in to it and launches sims as it gets them...
-	rankedResults, baseResult, err := b.getRankedResults(ctx, validCombos, newIters, progress)
+	rankedResults, baseResult, err := b.getRankedResults(ctx, plan.combos, plan.startIterations, progress)
 	if err != nil {
 		return nil, err
 	}
-	if survivors := bulkFastModeSurvivors(maxResults); newIters < int64(iterations) && len(rankedResults) > survivors {
+	if survivors := bulkFastModeSurvivors(maxResults); plan.startIterations < iterations && len(rankedResults) > survivors {
 		rankedResults = rankedResults[:survivors]
 	}
 
 	// Final pass: fast mode's survivors, and the equipped gear they're compared to, at the full
 	// iteration count. A no-op when everything already ran at the full count.
-	rankedResults, baseResult, err = b.finalizeIterations(ctx, rankedResults, baseResult, *baseCombo, int64(iterations), progress)
+	rankedResults, baseResult, err = b.finalizeIterations(ctx, rankedResults, baseResult, plan.baseCombo, iterations, progress)
 	if err != nil {
 		return nil, err
 	}

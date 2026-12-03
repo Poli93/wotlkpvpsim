@@ -22,7 +22,12 @@ const PROGRESS_INTERVAL_MS = 100;
  * Runs a raid sim split over all workers in the pool. Progress callbacks only report progress;
  * the merged result is returned (and sent once more as the final progress update).
  */
-export async function runConcurrentSim(request: RaidSimRequest, workerPool: WorkerPool, onProgress: Function): Promise<RaidSimResult> {
+export async function runConcurrentSim(
+	request: RaidSimRequest,
+	workerPool: WorkerPool,
+	onProgress: Function,
+	options?: { quiet?: boolean },
+): Promise<RaidSimResult> {
 	const totalIterations = request.simOptions!.iterations;
 	const split = await workerPool.raidSimRequestSplit(RaidSimRequestSplitRequest.create({
 		splitCount: workerPool.getNumWorkers(),
@@ -68,7 +73,7 @@ export async function runConcurrentSim(request: RaidSimRequest, workerPool: Work
 				lastReport = now;
 				onProgress(mergedProgress());
 			}
-		})));
+		}, options)));
 
 	const errored = results.find(r => !r || r.errorResult);
 	if (errored) {

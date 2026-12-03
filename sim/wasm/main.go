@@ -33,6 +33,7 @@ func main() {
 	js.Global().Set("statWeightsAsync", js.FuncOf(statWeightsAsync))
 	js.Global().Set("bulkSimAsync", js.FuncOf(bulkSimAsync))
 	js.Global().Set("raidSimRequestSplit", js.FuncOf(raidSimRequestSplit))
+	js.Global().Set("bulkSimCandidates", js.FuncOf(bulkSimCandidates))
 	js.Global().Set("raidSimResultCombination", js.FuncOf(raidSimResultCombination))
 	js.Global().Set("statWeightRequests", js.FuncOf(statWeightRequests))
 	js.Global().Set("statWeightCompute", js.FuncOf(statWeightCompute))
@@ -236,6 +237,20 @@ func raidSimRequestSplit(this js.Value, args []js.Value) (response interface{}) 
 		return toJSBinary(&proto.RaidSimRequestSplitResult{ErrorResult: "Failed to parse request: " + err.Error()})
 	}
 	return toJSBinary(core.SplitRaidSimRequest(req))
+}
+
+// Multi-core batch sim: every combination of a batch, which the UI then sims over all workers.
+func bulkSimCandidates(this js.Value, args []js.Value) (response interface{}) {
+	defer func() {
+		if err := recover(); err != nil {
+			response = toJSBinary(&proto.BulkSimCandidatesResult{ErrorResult: panicMessage(err)})
+		}
+	}()
+	req := &proto.BulkSimRequest{}
+	if err := googleProto.Unmarshal(getArgsBinary(args[0]), req); err != nil {
+		return toJSBinary(&proto.BulkSimCandidatesResult{ErrorResult: "Failed to parse request: " + err.Error()})
+	}
+	return toJSBinary(core.BulkSimCandidates(req))
 }
 
 func raidSimResultCombination(this js.Value, args []js.Value) (response interface{}) {

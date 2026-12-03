@@ -29,6 +29,7 @@ import { Raid } from './raid.js';
 import { EventID, TypedEvent } from './typed_event.js';
 import { getEnumValues } from './utils.js';
 import { WorkerPool } from './worker_pool.js';
+import { runConcurrentBulkSim } from './bulk_sim_concurrent.js';
 import { runConcurrentSim, runConcurrentStatWeights } from './sim_concurrent.js';
 
 import * as OtherConstants from './constants/other.js';
@@ -304,7 +305,12 @@ export class Sim {
 
 		this.bulkSimStartEmitter.emit(TypedEvent.nextEventID(), request);
 
-		var result = await this.workerPool.bulkSimAsync(request, onProgress);
+		// In the browser the batch is spread over all wasm workers (even with one worker, fast mode
+		// then extends its survivors instead of re-simming them). The local app's sim server runs the
+		// whole batch natively on every core.
+		var result = (await this.workerPool.isWasm())
+			? await runConcurrentBulkSim(request, this.workerPool, progress => onProgress(progress))
+			: await this.workerPool.bulkSimAsync(request, onProgress);
 		if (result.errorResult != "") {
 			throw new SimError(result.errorResult);
 		}

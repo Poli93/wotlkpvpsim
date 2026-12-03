@@ -569,6 +569,36 @@ message BulkComboResult {
 	TalentLoadout talent_loadout = 3;
 }
 
+// Multi-core batch sim: the browser asks one worker for every combination of the batch, then sims
+// them over all workers itself. Takes a BulkSimRequest.
+message BulkSimCandidate {
+	// The player's gear (and talents/glyphs when talent_loadout is set) for this combination.
+	EquipmentSpec equipment = 1;
+	string talents_string = 2;
+	Glyphs glyphs = 3;
+	// What goes into BulkComboResult.
+	repeated ItemSpecWithSlot items_added = 4;
+	TalentLoadout talent_loadout = 5;
+	// The equipped gear with the current talents; exactly one candidate has this set.
+	bool is_equipped_gear = 6;
+}
+
+message BulkSimCandidatesResult {
+	repeated BulkSimCandidate candidates = 1;
+	// The full iteration count every shown result and the equipped gear finish at.
+	int32 iterations = 2;
+	// Fast mode's quick first round; equal to iterations when nothing is culled.
+	int32 start_iterations = 3;
+	// How many combinations fast mode keeps after its quick round.
+	int32 survivors = 4;
+	// How many results are shown.
+	int32 max_results = 5;
+	// The base request every candidate is simmed with: auto-gem applied, seed pinned, first party
+	// only. The player's database is kept so each worker knows the batch's items.
+	RaidSimRequest base_request = 6;
+	string error_result = 7;
+}
+
 message ItemSpecWithSlot {
     ItemSpec item = 1;
     ItemSlot slot = 2;

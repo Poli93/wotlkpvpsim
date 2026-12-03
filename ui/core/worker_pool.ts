@@ -4,7 +4,7 @@ import { ComputeStatsRequest, ComputeStatsResult } from './proto/api.js';
 import { RaidSimRequest, RaidSimResult, ProgressMetrics } from './proto/api.js';
 import { RaidSimRequestSplitRequest, RaidSimRequestSplitResult, RaidSimResultCombinationRequest } from './proto/api.js';
 import { StatWeightsRequest, StatWeightsResult, StatWeightRequestsData, StatWeightsCalcRequest } from './proto/api.js';
-import { BulkSimRequest, BulkSimResult } from './proto/api.js';
+import { BulkSimCandidatesResult, BulkSimRequest, BulkSimResult } from './proto/api.js';
 
 const SIM_WORKER_URL = `/${REPO_NAME}/sim_worker.js`;
 
@@ -80,8 +80,12 @@ export class WorkerPool {
 		return result.finalBulkResult!;
 	}
 
-	async raidSimAsync(request: RaidSimRequest, onProgress: Function): Promise<RaidSimResult> {
-		console.log('Raid sim request: ' + RaidSimRequest.toJsonString(request));
+	// quiet skips logging the request and result, for callers that run many sims (the batch sim).
+	async raidSimAsync(request: RaidSimRequest, onProgress: Function, options?: { quiet?: boolean }): Promise<RaidSimResult> {
+		const quiet = options?.quiet ?? false;
+		if (!quiet) {
+			console.log('Raid sim request: ' + RaidSimRequest.toJsonString(request));
+		}
 		const worker = this.getLeastBusyWorker();
 		const id = worker.makeTaskId();
 		// Add handler for the progress events
@@ -91,11 +95,19 @@ export class WorkerPool {
 		const resultData = await worker.doApiCall('raidSimAsync', RaidSimRequest.toBinary(request), id);
 		const result = ProgressMetrics.fromBinary(resultData)
 
-		// Don't print the logs because it just clogs the console.
-		const resultJson = RaidSimResult.toJson(result.finalRaidResult!) as any;
-		delete resultJson!['logs'];
-		console.log('Raid sim result: ' + JSON.stringify(resultJson));
+		if (!quiet) {
+			// Don't print the logs because it just clogs the console.
+			const resultJson = RaidSimResult.toJson(result.finalRaidResult!) as any;
+			delete resultJson!['logs'];
+			console.log('Raid sim result: ' + JSON.stringify(resultJson));
+		}
 		return result.finalRaidResult!;
+	}
+
+	// Multi-core batch sim: every combination of a batch, which the UI then sims over all workers.
+	async bulkSimCandidates(request: BulkSimRequest): Promise<BulkSimCandidatesResult> {
+		const result = await this.makeApiCall('bulkSimCandidates', BulkSimRequest.toBinary(request));
+		return BulkSimCandidatesResult.fromBinary(result);
 	}
 
 	// Multi-core: split one sim into one sim per worker, and merge their results afterwards.
