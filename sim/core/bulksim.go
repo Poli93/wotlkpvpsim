@@ -110,6 +110,7 @@ func BulkSimCandidates(request *proto.BulkSimRequest) (result *proto.BulkSimCand
 	result = &proto.BulkSimCandidatesResult{
 		Iterations:  int32(plan.iterations),
 		MaxResults:  int32(plan.maxResults),
+		RankByHps:   plan.rankByHps,
 		BaseRequest: baseRequest,
 	}
 	for _, combo := range plan.combos {
@@ -139,6 +140,8 @@ type bulkSimPlan struct {
 	// Fast mode: run the culling stages (bulksim_stages.go).
 	fastMode   bool
 	maxResults int
+	// Healers are ranked by HPS, everyone else by DPS.
+	rankByHps bool
 }
 
 // plan builds and validates every combination of the batch.
@@ -163,8 +166,9 @@ func (b *bulkSimRunner) plan(ctx context.Context) (*bulkSimPlan, error) {
 	if player.GetDatabase() != nil {
 		addToDatabase(player.GetDatabase())
 	}
-	// reduce to just base party.
-	b.Request.BaseSettings.Raid.Parties = []*proto.Party{b.Request.BaseSettings.Raid.Parties[0]}
+	// The raid keeps all its parties: healer sims place their heal-target dummies in party slots
+	// past the first party (cutting the raid to one party made every healer batch sim fail with
+	// "Raid is full"), and the main sim runs the same raid.
 	// clean to reduce memory
 	player.Database = nil
 
@@ -277,6 +281,7 @@ func (b *bulkSimRunner) plan(ctx context.Context) (*bulkSimPlan, error) {
 		baseCombo:  *baseCombo,
 		iterations: int64(iterations),
 		fastMode:   b.Request.BulkSettings.FastMode,
+		rankByHps:  bulkSimRanksByHps(player),
 		maxResults: maxResults,
 	}, nil
 }
@@ -289,6 +294,16 @@ func (b *bulkSimRunner) runPlan(ctx context.Context, plan *bulkSimPlan, progress
 		return nil, err
 	}
 	return bulkSimResultFromStages(baseline, results, plan.maxResults), nil
+}
+
+// bulkSimRanksByHps is true for the healing specs (isHealingSpec in ui/core/proto_utils/utils.ts):
+// their DPS is 0, or melee noise, so a batch ranks them by HPS.
+func bulkSimRanksByHps(player *proto.Player) bool {
+	switch player.GetSpec().(type) {
+	case *proto.Player_HolyPaladin, *proto.Player_HealingPriest, *proto.Player_RestorationDruid, *proto.Player_RestorationShaman:
+		return true
+	}
+	return false
 }
 
 // isBase is true for the equipped gear with the current talents.

@@ -62,18 +62,21 @@ const BULK_SIM_STAGE_CONFIGS: Array<BulkSimStageConfig> = [
 // One combination, or the equipped gear, and everything simmed for it so far.
 interface BulkSimEntry {
 	candidate: BulkSimCandidate;
-	// Slimmed (slimResult); the raid DPS keeps its per-iteration values.
+	// Slimmed (slimResult); the raid DPS and HPS keep their per-iteration values.
 	result?: RaidSimResult;
+	// Healers are ranked by HPS: their DPS is 0, or melee noise (a Holy Paladin's).
+	rankByHps: boolean;
 }
 
-function entryDps(entry: BulkSimEntry): DistributionMetrics | undefined {
-	return entry.result?.raidMetrics?.dps;
+// The metric the batch ranks by: raid HPS for healers, raid DPS for everyone else.
+function entryScore(entry: BulkSimEntry): DistributionMetrics | undefined {
+	return entry.rankByHps ? entry.result?.raidMetrics?.hps : entry.result?.raidMetrics?.dps;
 }
 function entryIterations(entry: BulkSimEntry): number {
-	return entryDps(entry)?.allValues.length ?? 0;
+	return entryScore(entry)?.allValues.length ?? 0;
 }
 function entryAvg(entry: BulkSimEntry): number {
-	return entryDps(entry)?.avg ?? 0;
+	return entryScore(entry)?.avg ?? 0;
 }
 
 // Sims each entry iterations[i] more, continuing its seed sequence, and merges that into its result.
@@ -175,8 +178,10 @@ async function runBulkSimStages(
 	if (!baseCandidate) {
 		throw new Error('no base result for equipped gear found in bulk sim');
 	}
-	const baseline: BulkSimEntry = { candidate: baseCandidate };
-	let candidates: Array<BulkSimEntry> = plan.candidates.filter(c => !c.isEquippedGear).map(candidate => ({ candidate }));
+	const baseline: BulkSimEntry = { candidate: baseCandidate, rankByHps: plan.rankByHps };
+	let candidates: Array<BulkSimEntry> = plan.candidates
+		.filter(c => !c.isEquippedGear)
+		.map(candidate => ({ candidate, rankByHps: plan.rankByHps }));
 
 	const userIterations = plan.iterations;
 	const originalCount = candidates.length;
@@ -208,7 +213,7 @@ async function runBulkSimStage(
 	const minIterations = bulkSimStageMinIterations(config, userIterations);
 	await bulkSimExtendTo(config.stage, [baseline], minIterations, extend);
 
-	let iterations = Math.max(minIterations, bulkSimTargetIterations(config.targetErrorPct, entryDps(baseline), candidates.length), entryIterations(baseline));
+	let iterations = Math.max(minIterations, bulkSimTargetIterations(config.targetErrorPct, entryScore(baseline), candidates.length), entryIterations(baseline));
 	const all = [baseline, ...candidates];
 	await bulkSimExtendTo(config.stage, all, iterations, extend);
 
@@ -327,7 +332,7 @@ function bulkSimTargetIterations(targetErrorPct: number, dps: DistributionMetric
 function bulkSimStageTargetIterations(targetErrorPct: number, entries: Array<BulkSimEntry>, count: number): number {
 	let target = 0;
 	for (const entry of entries) {
-		target = Math.max(target, bulkSimTargetIterations(targetErrorPct, entryDps(entry), count));
+		target = Math.max(target, bulkSimTargetIterations(targetErrorPct, entryScore(entry), count));
 	}
 	return target;
 }
@@ -342,7 +347,7 @@ function bulkSimDpsError(dps: DistributionMetrics | undefined, iterations: numbe
 function bulkSimObservedStageErrorPct(entries: Array<BulkSimEntry>, iterations: number, count: number): number {
 	let worst = 0;
 	for (const entry of entries) {
-		const dps = entryDps(entry);
+		const dps = entryScore(entry);
 		if (!dps || dps.avg <= 0) {
 			continue;
 		}
@@ -354,8 +359,8 @@ function bulkSimObservedStageErrorPct(entries: Array<BulkSimEntry>, iterations: 
 // The mean per-iteration DPS difference a - b over the iterations both ran, and its standard error;
 // undefined when either has no per-iteration values.
 function bulkSimPairedDiff(a: BulkSimEntry, b: BulkSimEntry): { diff: number; stdErr: number } | undefined {
-	const aValues = entryDps(a)?.allValues ?? [];
-	const bValues = entryDps(b)?.allValues ?? [];
+	const aValues = entryScore(a)?.allValues ?? [];
+	const bValues = entryScore(b)?.allValues ?? [];
 	const n = Math.min(aValues.length, bValues.length);
 	if (n == 0) {
 		return undefined;
@@ -391,7 +396,7 @@ function selectBulkSimSurvivors(
 		}
 	}
 	const intervalMultiplier = config.cullingCoefficient * bulkSimCombinationErrorMultiplier(originalCount);
-	const bestLowerBound = entryAvg(best) - bulkSimDpsError(entryDps(best), iterations) * intervalMultiplier;
+	const bestLowerBound = entryAvg(best) - bulkSimDpsError(entryScore(best), iterations) * intervalMultiplier;
 
 	let survivors = topBulkSimEntries(results, config.minSurvivors);
 	const kept = new Set(survivors);
@@ -418,7 +423,7 @@ function bulkSimIsCulled(result: BulkSimEntry, best: BulkSimEntry, bestLowerBoun
 	if (paired) {
 		return entryAvg(best) - entryAvg(result) > paired.stdErr * intervalMultiplier * BULK_SIM_PAIRED_INTERVAL_CONSERVATISM;
 	}
-	return entryAvg(result) + bulkSimDpsError(entryDps(result), iterations) * intervalMultiplier < bestLowerBound;
+	return entryAvg(result) + bulkSimDpsError(entryScore(result), iterations) * intervalMultiplier < bestLowerBound;
 }
 
 function bulkSimUnresolvedFinalistPair(sortedFinalists: Array<BulkSimEntry>): boolean {
@@ -441,8 +446,8 @@ function bulkSimSignificantlyDifferent(a: BulkSimEntry, b: BulkSimEntry): boolea
 	if (paired) {
 		return Math.abs(paired.diff) > BULK_SIM_Z95 * paired.stdErr;
 	}
-	const aErr = bulkSimDpsError(entryDps(a), entryIterations(a));
-	const bErr = bulkSimDpsError(entryDps(b), entryIterations(b));
+	const aErr = bulkSimDpsError(entryScore(a), entryIterations(a));
+	const bErr = bulkSimDpsError(entryScore(b), entryIterations(b));
 	return Math.abs(entryAvg(a) - entryAvg(b)) > BULK_SIM_Z95 * Math.sqrt(aErr * aErr + bErr * bErr);
 }
 
@@ -458,6 +463,7 @@ function bulkSimResultFromStages(baseline: BulkSimEntry, results: Array<BulkSimE
 	const rows = topBulkSimEntries([...results, baseline], maxResults);
 	return BulkSimResult.create({
 		equippedGearResult: bulkSimComboResult(baseline),
+		rankByHps: baseline.rankByHps,
 		results: rows.map((entry, i) => {
 			const row = bulkSimComboResult(entry);
 			if (entry !== baseline) {
@@ -476,7 +482,7 @@ function bulkSimResultFromStages(baseline: BulkSimEntry, results: Array<BulkSimE
 function bulkSimComboResult(entry: BulkSimEntry): BulkComboResult {
 	return BulkComboResult.create({
 		unitMetrics: entry.result?.raidMetrics?.parties[0]?.players[0],
-		dpsError: BULK_SIM_Z95 * bulkSimDpsError(entryDps(entry), entryIterations(entry)),
+		dpsError: BULK_SIM_Z95 * bulkSimDpsError(entryScore(entry), entryIterations(entry)),
 		iterations: entryIterations(entry),
 	});
 }
@@ -598,7 +604,8 @@ function makeCandidateRequest(baseRequest: RaidSimRequest, candidate: BulkSimCan
 }
 
 // slimBulkSimResult in bulksim_stages.go: drops what the batch doesn't show (per-action, aura,
-// resource and pet metrics, targets, logs) and every per-iteration value but the raid DPS's.
+// resource and pet metrics, targets, logs) and every per-iteration value but the raid DPS's and
+// HPS's (the ranking metrics).
 // Results are slimmed the same way before they're merged, so merging stays consistent.
 function slimResult(result: RaidSimResult): RaidSimResult {
 	result.logs = '';
@@ -609,7 +616,6 @@ function slimResult(result: RaidSimResult): RaidSimResult {
 			}
 		}
 	};
-	clearValues(result.raidMetrics?.hps);
 	for (const party of result.raidMetrics?.parties ?? []) {
 		clearValues(party.dps, party.hps);
 		for (const player of party.players) {

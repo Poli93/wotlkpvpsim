@@ -576,6 +576,8 @@ message BulkSimResult {
     repeated BulkComboResult results = 1;
 		BulkComboResult equipped_gear_result = 2;
     string error_result = 3; // only set if sim failed.
+	// Healers: the results are ranked (and dps_error is measured) by HPS instead of DPS.
+	bool rank_by_hps = 4;
 }
 
 message BulkComboResult {
@@ -583,7 +585,8 @@ message BulkComboResult {
     UnitMetrics unit_metrics = 2;
 	TalentLoadout talent_loadout = 3;
 
-	// The 95% confidence half-width of this row's raid DPS (its own sim noise).
+	// The 95% confidence half-width of this row's ranking metric, raid DPS (HPS for healers): its
+	// own sim noise.
 	double dps_error = 4;
 	// Not statistically different (95%, paired over the shared seeds) from the equipped gear.
 	bool same_as_equipped = 5;
@@ -613,8 +616,10 @@ message BulkSimCandidatesResult {
 	reserved 3, 4; // fast mode's old start_iterations / survivors
 	// How many results are shown.
 	int32 max_results = 5;
-	// The base request every candidate is simmed with: seed pinned, first party
-	// only. The player's database is kept so each worker knows the batch's items.
+	// Healers are ranked by HPS instead of DPS (bulkSimRanksByHps).
+	bool rank_by_hps = 8;
+	// The base request every candidate is simmed with: seed pinned. The player's database is kept
+	// so each worker knows the batch's items.
 	RaidSimRequest base_request = 6;
 	string error_result = 7;
 }

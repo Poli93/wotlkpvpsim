@@ -77,20 +77,26 @@ var bulkSimStageConfigs = []bulkSimStageConfig{
 // bulkSimEntry is one combination, or the equipped gear, and everything simmed for it so far.
 type bulkSimEntry struct {
 	combo singleBulkSim
-	// Slimmed (slimBulkSimResult); the raid DPS keeps its per-iteration values.
+	// Slimmed (slimBulkSimResult); the raid DPS and HPS keep their per-iteration values.
 	result *proto.RaidSimResult
+	// Healers are ranked by HPS: their DPS is 0, or melee noise (a Holy Paladin's).
+	rankByHps bool
 }
 
-func (e *bulkSimEntry) dps() *proto.DistributionMetrics {
+// The metric the batch ranks by: raid HPS for healers, raid DPS for everyone else.
+func (e *bulkSimEntry) score() *proto.DistributionMetrics {
+	if e.rankByHps {
+		return e.result.GetRaidMetrics().GetHps()
+	}
 	return e.result.GetRaidMetrics().GetDps()
 }
 
 func (e *bulkSimEntry) iterations() int64 {
-	return int64(len(e.dps().GetAllValues()))
+	return int64(len(e.score().GetAllValues()))
 }
 
 func (e *bulkSimEntry) avg() float64 {
-	return e.dps().GetAvg()
+	return e.score().GetAvg()
 }
 
 // bulkSimExtend sims each entry iterations[i] more, continuing its seed sequence (seed + its
@@ -116,11 +122,11 @@ func bulkSimExtendTo(ctx context.Context, stage proto.BulkSimStage, entries []*b
 // runBulkSimStages runs a plan's stages and returns the equipped gear and the combinations that
 // made it through, simmed.
 func runBulkSimStages(ctx context.Context, plan *bulkSimPlan, extend bulkSimExtend) (*bulkSimEntry, []*bulkSimEntry, error) {
-	baseline := &bulkSimEntry{combo: plan.baseCombo}
+	baseline := &bulkSimEntry{combo: plan.baseCombo, rankByHps: plan.rankByHps}
 	candidates := make([]*bulkSimEntry, 0, len(plan.combos))
 	for _, combo := range plan.combos {
 		if !combo.isBase() {
-			candidates = append(candidates, &bulkSimEntry{combo: combo})
+			candidates = append(candidates, &bulkSimEntry{combo: combo, rankByHps: plan.rankByHps})
 		}
 	}
 
@@ -160,7 +166,7 @@ func runBulkSimStage(ctx context.Context, config bulkSimStageConfig, userIterati
 		return 0, err
 	}
 
-	iterations := max(minIterations, bulkSimTargetIterations(config.targetErrorPct, baseline.dps(), len(candidates)), baseline.iterations())
+	iterations := max(minIterations, bulkSimTargetIterations(config.targetErrorPct, baseline.score(), len(candidates)), baseline.iterations())
 	all := append([]*bulkSimEntry{baseline}, candidates...)
 	if err := bulkSimExtendTo(ctx, config.stage, all, iterations, extend); err != nil {
 		return 0, err
@@ -297,7 +303,7 @@ func bulkSimTargetIterations(targetErrorPct float64, dps *proto.DistributionMetr
 func bulkSimStageTargetIterations(targetErrorPct float64, entries []*bulkSimEntry, count int) int64 {
 	var target int64
 	for _, entry := range entries {
-		target = max(target, bulkSimTargetIterations(targetErrorPct, entry.dps(), count))
+		target = max(target, bulkSimTargetIterations(targetErrorPct, entry.score(), count))
 	}
 	return target
 }
@@ -313,7 +319,7 @@ func bulkSimDpsError(dps *proto.DistributionMetrics, iterations int64) float64 {
 func bulkSimObservedStageErrorPct(entries []*bulkSimEntry, iterations int64, count int) float64 {
 	var worst float64
 	for _, entry := range entries {
-		dps := entry.dps()
+		dps := entry.score()
 		if dps == nil || dps.Avg <= 0 {
 			continue
 		}
@@ -326,7 +332,7 @@ func bulkSimObservedStageErrorPct(entries []*bulkSimEntry, iterations int64, cou
 // ran (the same seeds, since every entry continues one seed sequence), and its standard error.
 // ok is false when either has no per-iteration values.
 func bulkSimPairedDiff(a *bulkSimEntry, b *bulkSimEntry) (diff float64, stdErr float64, ok bool) {
-	aValues, bValues := a.dps().GetAllValues(), b.dps().GetAllValues()
+	aValues, bValues := a.score().GetAllValues(), b.score().GetAllValues()
 	n := min(len(aValues), len(bValues))
 	if n == 0 {
 		return 0, 0, false
@@ -360,7 +366,7 @@ func selectBulkSimSurvivors(results []*bulkSimEntry, baseline *bulkSimEntry, ite
 		}
 	}
 	intervalMultiplier := config.cullingCoefficient * bulkSimCombinationErrorMultiplier(originalCount)
-	bestLowerBound := best.avg() - bulkSimDpsError(best.dps(), iterations)*intervalMultiplier
+	bestLowerBound := best.avg() - bulkSimDpsError(best.score(), iterations)*intervalMultiplier
 
 	survivors := topBulkSimEntries(results, config.minSurvivors)
 	for _, result := range results {
@@ -385,7 +391,7 @@ func bulkSimIsCulled(result *bulkSimEntry, best *bulkSimEntry, bestLowerBound fl
 	if _, pairedErr, ok := bulkSimPairedDiff(result, best); ok {
 		return best.avg()-result.avg() > pairedErr*intervalMultiplier*bulkSimPairedIntervalConservatism
 	}
-	return result.avg()+bulkSimDpsError(result.dps(), iterations)*intervalMultiplier < bestLowerBound
+	return result.avg()+bulkSimDpsError(result.score(), iterations)*intervalMultiplier < bestLowerBound
 }
 
 // Whether two neighbors in the finalists' order (sorted by mean) still can't be told apart.
@@ -409,7 +415,7 @@ func bulkSimSignificantlyDifferent(a *bulkSimEntry, b *bulkSimEntry) bool {
 	if diff, pairedErr, ok := bulkSimPairedDiff(a, b); ok {
 		return math.Abs(diff) > bulkSimZ95*pairedErr
 	}
-	aErr, bErr := bulkSimDpsError(a.dps(), a.iterations()), bulkSimDpsError(b.dps(), b.iterations())
+	aErr, bErr := bulkSimDpsError(a.score(), a.iterations()), bulkSimDpsError(b.score(), b.iterations())
 	return math.Abs(a.avg()-b.avg()) > bulkSimZ95*math.Sqrt(aErr*aErr+bErr*bErr)
 }
 
@@ -438,6 +444,7 @@ func bulkSimResultFromStages(baseline *bulkSimEntry, results []*bulkSimEntry, ma
 
 	result := &proto.BulkSimResult{
 		EquippedGearResult: bulkSimComboResult(baseline),
+		RankByHps:          baseline.rankByHps,
 	}
 	for i, entry := range rows {
 		row := bulkSimComboResult(entry)
@@ -457,13 +464,14 @@ func bulkSimResultFromStages(baseline *bulkSimEntry, results []*bulkSimEntry, ma
 func bulkSimComboResult(entry *bulkSimEntry) *proto.BulkComboResult {
 	return &proto.BulkComboResult{
 		UnitMetrics: entry.result.GetRaidMetrics().GetParties()[0].GetPlayers()[0],
-		DpsError:    bulkSimZ95 * bulkSimDpsError(entry.dps(), entry.iterations()),
+		DpsError:    bulkSimZ95 * bulkSimDpsError(entry.score(), entry.iterations()),
 		Iterations:  int32(entry.iterations()),
 	}
 }
 
 // slimBulkSimResult drops what the batch doesn't show (per-action, aura, resource and pet metrics,
-// targets, logs) and every per-iteration value but the raid DPS's, so big batches stay small.
+// targets, logs) and every per-iteration value but the raid DPS's and HPS's (the ranking metrics),
+// so big batches stay small.
 func slimBulkSimResult(result *proto.RaidSimResult) *proto.RaidSimResult {
 	result.Logs = ""
 	clearValues := func(dists ...*proto.DistributionMetrics) {
@@ -473,7 +481,6 @@ func slimBulkSimResult(result *proto.RaidSimResult) *proto.RaidSimResult {
 			}
 		}
 	}
-	clearValues(result.GetRaidMetrics().GetHps())
 	for _, party := range result.GetRaidMetrics().GetParties() {
 		clearValues(party.Dps, party.Hps)
 		for _, player := range party.Players {

@@ -21,8 +21,11 @@ type stagesFakeItem struct {
 // from the seed (the same for every item, like real shared rolls) + the item's own noise, so the
 // paired statistics see what they do in a real batch.
 type stagesFakeSim struct {
-	mu    sync.Mutex
-	items map[int32]stagesFakeItem
+	// A healer: the values above are its HPS, and its DPS runs the opposite way, so ranking by the
+	// wrong metric reverses the order.
+	healer bool
+	mu     sync.Mutex
+	items  map[int32]stagesFakeItem
 	// Every sim: its head item and iterations.
 	sims []struct {
 		head       int32
@@ -84,6 +87,25 @@ func (f *stagesFakeSim) run(_ context.Context, rsr *proto.RaidSimRequest, _ chan
 	}{head, rsr.SimOptions.Iterations})
 	f.mu.Unlock()
 
+	if f.healer {
+		dpsValues := make([]float64, len(values))
+		for i, v := range values {
+			dpsValues[i] = 20000 - v
+		}
+		return &proto.RaidSimResult{
+			RaidMetrics: &proto.RaidMetrics{
+				Dps: stagesFakeDist(dpsValues),
+				Hps: stagesFakeDist(values),
+				Parties: []*proto.PartyMetrics{{
+					Dps:     stagesFakeDist(dpsValues),
+					Hps:     stagesFakeDist(values),
+					Players: []*proto.UnitMetrics{{Dps: stagesFakeDist(dpsValues), Hps: stagesFakeDist(values)}},
+				}},
+			},
+			EncounterMetrics: &proto.EncounterMetrics{},
+			IterationsDone:   rsr.SimOptions.Iterations,
+		}
+	}
 	return &proto.RaidSimResult{
 		RaidMetrics: &proto.RaidMetrics{
 			Dps: stagesFakeDist(values),
@@ -105,8 +127,13 @@ type stagesFakeRun struct {
 
 // Runs a batch of head pieces with the fake sim. items[i] becomes head bulkTestHeadBase+i.
 func runStagesFake(t *testing.T, items []stagesFakeItem, fastMode bool, iterations int32, seed int64) stagesFakeRun {
+	return runStagesFakeAs(t, items, fastMode, iterations, seed, false)
+}
+
+// runStagesFake as a mage, or as a Holy Paladin (a healer) with healer set.
+func runStagesFakeAs(t *testing.T, items []stagesFakeItem, fastMode bool, iterations int32, seed int64, healer bool) stagesFakeRun {
 	db := &proto.SimDatabase{}
-	fake := &stagesFakeSim{items: map[int32]stagesFakeItem{}}
+	fake := &stagesFakeSim{items: map[int32]stagesFakeItem{}, healer: healer}
 	var specs []*proto.ItemSpec
 	for i, item := range items {
 		id := int32(bulkTestHeadBase + i)
@@ -116,12 +143,18 @@ func runStagesFake(t *testing.T, items []stagesFakeItem, fastMode bool, iteratio
 	}
 	addToDatabase(db)
 
+	player := &proto.Player{Name: "p", Class: proto.Class_ClassMage, Equipment: bulkTestEquipment(0, 0)}
+	if healer {
+		player.Class = proto.Class_ClassPaladin
+		player.Spec = &proto.Player_HolyPaladin{HolyPaladin: &proto.HolyPaladin{}}
+	}
+
 	progress := make(chan *proto.ProgressMetrics, 100000)
 	bulk := &bulkSimRunner{
 		SingleRaidSimRunner: fake.run,
 		Request: &proto.BulkSimRequest{
 			BaseSettings: &proto.RaidSimRequest{
-				Raid:       &proto.Raid{Parties: []*proto.Party{{Players: []*proto.Player{{Name: "p", Class: proto.Class_ClassMage, Equipment: bulkTestEquipment(0, 0)}}}}},
+				Raid:       &proto.Raid{Parties: []*proto.Party{{Players: []*proto.Player{player}}}},
 				SimOptions: &proto.SimOptions{Iterations: iterations, RandomSeed: seed},
 			},
 			BulkSettings: &proto.BulkSettings{Items: specs, FastMode: fastMode, IterationsPerCombo: iterations},
@@ -386,6 +419,49 @@ func TestBulkSimStagesDeterministic(t *testing.T) {
 	for i := range a.Results {
 		if stagesRowHead(a.Results[i]) != stagesRowHead(b.Results[i]) || a.Results[i].UnitMetrics.Dps.Avg != b.Results[i].UnitMetrics.Dps.Avg {
 			t.Errorf("row %d differs between two runs with the same seed", i)
+		}
+	}
+}
+
+// Healers are ranked by HPS: here their DPS runs the other way, so ranking by DPS would reverse
+// the order. Everyone else stays ranked by DPS.
+func TestBulkSimRanksHealersByHps(t *testing.T) {
+	var items []stagesFakeItem
+	for i := 0; i < 150; i++ {
+		items = append(items, stagesFakeItem{edge: float64(i) * 3, salt: uint64(i + 1)})
+	}
+	run := runStagesFakeAs(t, items, true, 1000, 21, true)
+	if !run.result.RankByHps {
+		t.Errorf("a Holy Paladin's batch should be ranked by HPS")
+	}
+	rows := run.result.Results
+	for i := 0; i < 5; i++ {
+		if got, want := stagesRowHead(rows[i]), int32(bulkTestHeadBase+149-i); got != want {
+			t.Errorf("row %d is item %d, want %d (the best HPS first)", i, got, want)
+		}
+	}
+	for i := 1; i < len(rows); i++ {
+		if rows[i].UnitMetrics.Hps.Avg > rows[i-1].UnitMetrics.Hps.Avg {
+			t.Errorf("rows not sorted by HPS at %d", i)
+		}
+	}
+
+	if runStagesFake(t, items, true, 1000, 21).result.RankByHps {
+		t.Errorf("a mage's batch should be ranked by DPS")
+	}
+	for _, tc := range []struct {
+		player *proto.Player
+		want   bool
+	}{
+		{&proto.Player{Spec: &proto.Player_HolyPaladin{}}, true},
+		{&proto.Player{Spec: &proto.Player_HealingPriest{}}, true},
+		{&proto.Player{Spec: &proto.Player_RestorationDruid{}}, true},
+		{&proto.Player{Spec: &proto.Player_RestorationShaman{}}, true},
+		{&proto.Player{Spec: &proto.Player_ShadowPriest{}}, false},
+		{&proto.Player{Spec: &proto.Player_ProtectionPaladin{}}, false},
+	} {
+		if got := bulkSimRanksByHps(tc.player); got != tc.want {
+			t.Errorf("ranks %T by HPS = %v, want %v", tc.player.Spec, got, tc.want)
 		}
 	}
 }

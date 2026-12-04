@@ -50,16 +50,22 @@ export class BulkGearJsonImporter<SpecType extends Spec> extends Importer {
 }
 
 class BulkSimResultRenderer {
-	constructor(parent: HTMLElement, simUI: IndividualSimUI<Spec>, result: BulkComboResult, baseResult: BulkComboResult) {
+	// rankByHps: a healer's batch, ranked (and shown) by HPS instead of DPS.
+	constructor(parent: HTMLElement, simUI: IndividualSimUI<Spec>, result: BulkComboResult, baseResult: BulkComboResult, rankByHps: boolean) {
+		const metric = (r: BulkComboResult) => (rankByHps ? r.unitMetrics?.hps?.avg : r.unitMetrics?.dps?.avg) ?? 0;
+
 		const dpsDivParent = document.createElement('div');
 		dpsDivParent.classList.add('results-sim');
 
+		// The metric classes label the number (DPS / HPS) and follow the "show damage / healing metrics"
+		// settings, which healer sims flip.
 		const dpsDiv = document.createElement('div');
-		dpsDiv.classList.add('bulk-result-body-dps', 'bulk-items-text-line', 'results-sim-dps', 'damage-metrics');
+		dpsDiv.classList.add('bulk-result-body-dps', 'bulk-items-text-line');
+		dpsDiv.classList.add(...(rankByHps ? ['results-sim-hps', 'healing-metrics'] : ['results-sim-dps', 'damage-metrics']));
 		dpsDivParent.appendChild(dpsDiv);
 
 		const dpsNumber = document.createElement('span');
-		dpsNumber.textContent = this.formatDps(result.unitMetrics?.dps?.avg!);
+		dpsNumber.textContent = this.formatDps(metric(result));
 		dpsNumber.classList.add('topline-result-avg');
 		dpsDiv.appendChild(dpsNumber);
 
@@ -67,11 +73,11 @@ class BulkSimResultRenderer {
 			const errorSpan = document.createElement('span');
 			errorSpan.textContent = `± ${this.formatDps(result.dpsError)}`;
 			errorSpan.classList.add('bulk-result-error');
-			errorSpan.title = `95% precision of this result's DPS, from ${result.iterations} iterations.`;
+			errorSpan.title = `95% precision of this result's ${rankByHps ? 'HPS' : 'DPS'}, from ${result.iterations} iterations.`;
 			dpsDiv.appendChild(errorSpan);
 		}
 
-		const dpsDelta = result.unitMetrics?.dps?.avg! - baseResult.unitMetrics?.dps?.avg!;
+		const dpsDelta = metric(result) - metric(baseResult);
 		const dpsDeltaSpan = document.createElement('span');
 		if (result.sameAsEquipped) {
 			// Compared iteration by iteration over the same dice rolls, the gap is within the noise.
@@ -508,7 +514,7 @@ export class BulkTab extends SimTab {
 					header: { title: '' },
 					bodyClasses: ['bulk-results-body'],
 				});
-				new BulkSimResultRenderer(resultBlock.bodyElement, this.simUI, r, bulkSimResult.equippedGearResult!);
+				new BulkSimResultRenderer(resultBlock.bodyElement, this.simUI, r, bulkSimResult.equippedGearResult!, bulkSimResult.rankByHps);
 			}
 		});
 
