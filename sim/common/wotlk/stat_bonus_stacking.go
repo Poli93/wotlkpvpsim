@@ -331,7 +331,7 @@ func init() {
 		AuraID:      65000,
 		Duration:    time.Second * 20,
 		MaxStacks:   20,
-		Bonus:       stats.Stats{stats.MP5: 75},
+		Bonus:       stats.Stats{stats.MP5: 60},
 		CD:          time.Minute * 2,
 		Callback:    core.CallbackOnCastComplete,
 		IsDefensive: true,
