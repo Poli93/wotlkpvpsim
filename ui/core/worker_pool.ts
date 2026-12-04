@@ -45,6 +45,14 @@ export class WorkerPool {
 		this.workers.forEach(worker => worker.terminate());
 	}
 
+	// Like terminate(), but puts as many fresh workers in their place, so the pool stays usable.
+	restart() {
+		const numWorkers = this.workers.length;
+		this.terminate();
+		this.workers = [];
+		this.setNumWorkers(numWorkers);
+	}
+
 	// True when the workers run the sim as wasm in the browser, false for the local app's net worker.
 	isWasm(): Promise<boolean> {
 		return this.workers[0].isWasm();
@@ -79,7 +87,8 @@ export class WorkerPool {
 		return result.finalWeightResult!;
 	}
 
-	async bulkSimAsync(request: BulkSimRequest, onProgress: Function): Promise<BulkSimResult> {
+	// signal: see raidSimAsync.
+	async bulkSimAsync(request: BulkSimRequest, onProgress: Function, signal?: AbortSignal): Promise<BulkSimResult> {
 		console.log('bulk sim request: ' + BulkSimRequest.toJsonString(request, { enumAsInteger: true }));
 		const worker = this.getLeastBusyWorker();
 		const id = worker.makeTaskId();
@@ -87,7 +96,7 @@ export class WorkerPool {
 		worker.addPromiseFunc(id + "progress", this.newProgressHandler(id, worker, onProgress), (err) => { })
 
 		// Now start the async sim
-		const resultData = await worker.doApiCall('bulkSimAsync', BulkSimRequest.toBinary(request), id);
+		const resultData = await worker.doApiCall('bulkSimAsync', BulkSimRequest.toBinary(request), id, signal);
 		const result = ProgressMetrics.fromBinary(resultData)
 		const resultJson = BulkSimResult.toJson(result.finalBulkResult!) as any;
 		console.log('bulk sim result: ' + JSON.stringify(resultJson));
@@ -95,7 +104,9 @@ export class WorkerPool {
 	}
 
 	// quiet skips logging the request and result, for callers that run many sims (the batch sim).
-	async raidSimAsync(request: RaidSimRequest, onProgress: Function, options?: { quiet?: boolean }): Promise<RaidSimResult> {
+	// Aborting signal fails the call with SimCancelledError right away. The local app's server then
+	// stops the sim; a wasm worker can't be interrupted, so it must be terminated (see Sim.cancelRaidSim).
+	async raidSimAsync(request: RaidSimRequest, onProgress: Function, options?: { quiet?: boolean, signal?: AbortSignal }): Promise<RaidSimResult> {
 		const quiet = options?.quiet ?? false;
 		if (!quiet) {
 			console.log('Raid sim request: ' + RaidSimRequest.toJsonString(request));
@@ -106,7 +117,7 @@ export class WorkerPool {
 		worker.addPromiseFunc(id + "progress", this.newProgressHandler(id, worker, onProgress), (err) => { })
 
 		// Now start the async sim
-		const resultData = await worker.doApiCall('raidSimAsync', RaidSimRequest.toBinary(request), id);
+		const resultData = await worker.doApiCall('raidSimAsync', RaidSimRequest.toBinary(request), id, options?.signal);
 		const result = ProgressMetrics.fromBinary(resultData)
 
 		if (!quiet) {
@@ -253,8 +264,8 @@ class SimWorker {
 		return id;
 	}
 
-	async doApiCall(requestName: string, request: Uint8Array, id: string): Promise<Uint8Array> {
-		if (this.terminated) {
+	async doApiCall(requestName: string, request: Uint8Array, id: string, signal?: AbortSignal): Promise<Uint8Array> {
+		if (this.terminated || signal?.aborted) {
 			throw new SimCancelledError();
 		}
 		this.numTasksRunning++;
@@ -262,19 +273,53 @@ class SimWorker {
 		if (this.terminated) {
 			throw new SimCancelledError();
 		}
+		if (signal?.aborted) {
+			this.numTasksRunning--;
+			throw new SimCancelledError();
+		}
 
+		if (!id) {
+			id = this.makeTaskId();
+		}
+		const taskId = id;
 		const taskPromise = new Promise<Uint8Array>((resolve, reject) => {
-			if (!id) {
-				id = this.makeTaskId();
-			}
-			this.taskIdsToPromiseFuncs[id] = [resolve, reject];
+			this.taskIdsToPromiseFuncs[taskId] = [resolve, reject];
 
 			this.worker.postMessage({
 				msg: requestName,
-				id: id,
+				id: taskId,
 				inputData: request,
 			});
 		});
-		return await taskPromise;
+		if (!signal) {
+			return await taskPromise;
+		}
+		const onAbort = () => this.cancelTask(taskId);
+		signal.addEventListener('abort', onAbort);
+		try {
+			return await taskPromise;
+		} finally {
+			signal.removeEventListener('abort', onAbort);
+		}
+	}
+
+	// Fails a running task with SimCancelledError and drops its progress updates. The local app's
+	// net worker also has the server stop the sim; a wasm sim keeps running until terminated.
+	private cancelTask(id: string) {
+		const promiseFuncs = this.taskIdsToPromiseFuncs[id];
+		if (!promiseFuncs) {
+			return;
+		}
+		delete this.taskIdsToPromiseFuncs[id];
+		delete this.taskIdsToPromiseFuncs[id + 'progress'];
+		this.numTasksRunning--;
+		if (!this.wasm) {
+			this.worker.postMessage({ msg: 'abort', id: id });
+		}
+		promiseFuncs[1](new SimCancelledError());
+
+		if (this.retired && this.numTasksRunning <= 0) {
+			this.worker.terminate();
+		}
 	}
 }

@@ -11,8 +11,8 @@ import {
 	UnitReference,
 	UnitReference_Type as UnitType,
 } from './proto/common.js';
-import { BulkSimRequest, BulkSimResult, BulkSettings, Raid as RaidProto } from './proto/api.js';
-import { ComputeStatsRequest } from './proto/api.js';
+import { BulkSimRequest, BulkSimResult, BulkSettings, ProgressMetrics, Raid as RaidProto } from './proto/api.js';
+import { ComputeStatsRequest, ComputeStatsResult } from './proto/api.js';
 import { RaidSimRequest, RaidSimResult } from './proto/api.js';
 import { SimOptions } from './proto/api.js';
 import { StatWeightsRequest, StatWeightsResult } from './proto/api.js';
@@ -31,7 +31,7 @@ import { Player, UnitMetadata } from './player.js';
 import { Raid } from './raid.js';
 import { EventID, TypedEvent } from './typed_event.js';
 import { getEnumValues } from './utils.js';
-import { WorkerPool } from './worker_pool.js';
+import { SimCancelledError, WorkerPool } from './worker_pool.js';
 import { runConcurrentBulkSim } from './bulk_sim_concurrent.js';
 import { runConcurrentSim, runConcurrentStatWeights } from './sim_concurrent.js';
 
@@ -66,6 +66,7 @@ export class Sim {
 	private readonly workerPool: WorkerPool;
 	// Cancels the running batch sim (its own workers, see runBulkSim).
 	private bulkSimAbort: AbortController | null = null;
+	private raidSimAbort: AbortController | null = null;
 
 	private iterations: number = 3000;
 	private phase: number = OtherConstants.CURRENT_PHASE;
@@ -338,8 +339,25 @@ export class Sim {
 				return result;
 			}
 		} else {
-			// The local app's sim server runs the whole batch natively on every core.
-			result = await this.workerPool.bulkSimAsync(request, onProgress);
+			// The local app's sim server runs the whole batch natively on every core. Cancelling
+			// has the server stop it.
+			const abort = new AbortController();
+			this.bulkSimAbort = abort;
+			try {
+				result = await this.workerPool.bulkSimAsync(request, onProgress, abort.signal);
+			} catch (e) {
+				if (!(e instanceof SimCancelledError)) {
+					throw e;
+				}
+				// Cancelled: no results and no error. The batch tab resets on the final result.
+				result = BulkSimResult.create();
+				onProgress(ProgressMetrics.create({ finalBulkResult: result }));
+				return result;
+			} finally {
+				if (this.bulkSimAbort === abort) {
+					this.bulkSimAbort = null;
+				}
+			}
 		}
 		if (result.errorResult != "") {
 			throw new SimError(result.errorResult);
@@ -372,17 +390,33 @@ export class Sim {
 		return gear.asSpec();
 	}
 
-	// Whether a batch sim can be cancelled: in the browser it runs on its own workers, which a cancel
-	// stops. The local app's sim server can't be stopped from here.
-	canCancelBulkSim(): Promise<boolean> {
-		return this.workerPool.isWasm();
-	}
-
-	// Cancels the running batch sim, if any. Only the batch's own workers stop.
+	// Cancels the running batch sim, if any. In the browser only the batch's own workers stop; in
+	// the local app the server stops the batch.
 	cancelBulkSim() {
 		this.bulkSimAbort?.abort();
 	}
 
+	// Stops the running Simulate, if any (the Stop button). In the local app the server stops the sim.
+	// A running wasm sim can't be interrupted, so in the browser the main pool's workers are replaced
+	// with fresh ones: anything else running on them at the time (the stats panel, stat weights)
+	// fails with SimCancelledError too.
+	cancelRaidSim() {
+		const abort = this.raidSimAbort;
+		if (!abort) {
+			return;
+		}
+		abort.abort();
+		this.raidSimAbort = null;
+		this.workerPool.isWasm().then(isWasm => {
+			if (isWasm) {
+				this.workerPool.restart();
+				// A stats update may have been running on the old workers.
+				this.updateCharacterStats(TypedEvent.nextEventID());
+			}
+		});
+	}
+
+	// Fails with SimCancelledError when stopped by cancelRaidSim().
 	async runRaidSim(eventID: EventID, onProgress: Function): Promise<SimResult> {
 		if (this.raid.isEmpty()) {
 			throw new Error('Raid is empty! Try adding some players first.');
@@ -390,19 +424,34 @@ export class Sim {
 			throw new Error('Encounter has no targets! Try adding some targets first.');
 		}
 
-		await this.waitForInit();
+		const abort = new AbortController();
+		this.raidSimAbort = abort;
+		try {
+			await this.waitForInit();
+			// Stopped before the sim reached the workers.
+			if (abort.signal.aborted) {
+				throw new SimCancelledError();
+			}
 
-		const request = this.makeRaidSimRequest(false);
+			const request = this.makeRaidSimRequest(false);
 
-		var result = await this.shouldUseWasmConcurrency()
-			? await runConcurrentSim(request, this.workerPool, onProgress)
-			: await this.workerPool.raidSimAsync(request, onProgress);
-		if (result.errorResult != "") {
-			throw new SimError(result.errorResult);
+			var result = await this.shouldUseWasmConcurrency()
+				? await runConcurrentSim(request, this.workerPool, onProgress)
+				: await this.workerPool.raidSimAsync(request, onProgress, { signal: abort.signal });
+			if (abort.signal.aborted) {
+				throw new SimCancelledError();
+			}
+			if (result.errorResult != "") {
+				throw new SimError(result.errorResult);
+			}
+			const simResult = await SimResult.makeNew(request, result);
+			this.simResultEmitter.emit(eventID, simResult);
+			return simResult;
+		} finally {
+			if (this.raidSimAbort === abort) {
+				this.raidSimAbort = null;
+			}
 		}
-		const simResult = await SimResult.makeNew(request, result);
-		this.simResultEmitter.emit(eventID, simResult);
-		return simResult;
 	}
 
 	// Runs the current setup without publishing any results, so that candidate setups can be compared.
@@ -482,7 +531,16 @@ export class Sim {
 			raid: this.getModifiedRaidProto(),
 			encounter: this.encounter.toProto(),
 		});
-		const result = await this.workerPool.computeStats(req);
+		let result: ComputeStatsResult;
+		try {
+			result = await this.workerPool.computeStats(req);
+		} catch (e) {
+			// Its worker was replaced by a stopped Simulate, which starts a new update.
+			if (e instanceof SimCancelledError) {
+				return;
+			}
+			throw e;
+		}
 
 		if (result.errorResult != "") {
 			this.crashEmitter.emit(eventID, new SimError(result.errorResult));

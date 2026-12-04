@@ -1,6 +1,7 @@
 package core
 
 import (
+	"context"
 	"fmt"
 	"math"
 	"time"
@@ -311,7 +312,12 @@ func mergeAura(base *proto.AuraMetrics, add *proto.AuraMetrics) {
 // Runs a sim natively on several goroutines (one per split) and reports merged progress.
 // Like RunSim, it sends the final result on progress but does not rely on split channels
 // being closed (test-mode sims never close theirs).
-func RunConcurrentRaidSim(request *proto.RaidSimRequest, splitCount int32, progress chan *proto.ProgressMetrics) (result *proto.RaidSimResult) {
+func RunConcurrentRaidSim(request *proto.RaidSimRequest, splitCount int32, progress chan *proto.ProgressMetrics) *proto.RaidSimResult {
+	return RunConcurrentRaidSimWithContext(context.Background(), request, splitCount, progress)
+}
+
+// Like RunConcurrentRaidSim, but every split stops once ctx is done, with a SimCancelledError result.
+func RunConcurrentRaidSimWithContext(ctx context.Context, request *proto.RaidSimRequest, splitCount int32, progress chan *proto.ProgressMetrics) (result *proto.RaidSimResult) {
 	defer func() {
 		if err := recover(); err != nil {
 			result = &proto.RaidSimResult{ErrorResult: fmt.Sprintf("%v", err)}
@@ -341,7 +347,7 @@ func RunConcurrentRaidSim(request *proto.RaidSimRequest, splitCount int32, progr
 	updates := make(chan update, 32*numSplits)
 	for i, req := range splitRes.Requests {
 		splitProgress := make(chan *proto.ProgressMetrics, 32)
-		go RunSim(req, splitProgress)
+		go RunSimWithContext(ctx, req, splitProgress)
 		go func() {
 			for pm := range splitProgress {
 				updates <- update{i, pm}
@@ -392,6 +398,14 @@ func RunConcurrentRaidSim(request *proto.RaidSimRequest, splitCount int32, progr
 			progress <- merged()
 			lastReport = time.Now()
 		}
+	}
+
+	if ctx.Err() != nil {
+		result = &proto.RaidSimResult{ErrorResult: SimCancelledError}
+		if progress != nil {
+			progress <- &proto.ProgressMetrics{FinalRaidResult: result}
+		}
+		return result
 	}
 
 	result = CombineConcurrentSimResults(finals, request.SimOptions.Debug)

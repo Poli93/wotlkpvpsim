@@ -68,7 +68,7 @@ func stagesFakeDist(values []float64) *proto.DistributionMetrics {
 	}
 }
 
-func (f *stagesFakeSim) run(rsr *proto.RaidSimRequest, _ chan *proto.ProgressMetrics, _ bool) *proto.RaidSimResult {
+func (f *stagesFakeSim) run(_ context.Context, rsr *proto.RaidSimRequest, _ chan *proto.ProgressMetrics, _ bool) *proto.RaidSimResult {
 	head := rsr.Raid.Parties[0].Players[0].Equipment.Items[proto.ItemSlot_ItemSlotHead].Id
 	item := f.items[head] // the equipped gear (head 0) has no edge and salt 0
 	values := make([]float64, rsr.SimOptions.Iterations)

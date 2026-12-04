@@ -1,6 +1,7 @@
 package core
 
 import (
+	"context"
 	"fmt"
 	"log"
 	"math"
@@ -41,6 +42,9 @@ type Simulation struct {
 	NeedsInput     bool          // Sim is in interactive mode and needs input
 
 	ProgressReport func(*proto.ProgressMetrics)
+
+	// Closed when the sim is stopped (the Stop button), checked between iterations. Nil: never.
+	cancelled <-chan struct{}
 
 	Log func(string, ...interface{})
 
@@ -107,11 +111,23 @@ func (sim *Simulation) RemoveTask(task Task) {
 	}
 }
 
+// The error result of a sim stopped through its context.
+const SimCancelledError = "The sim was cancelled."
+
 func RunSim(rsr *proto.RaidSimRequest, progress chan *proto.ProgressMetrics) *proto.RaidSimResult {
 	return runSim(rsr, progress, false)
 }
 
-func runSim(rsr *proto.RaidSimRequest, progress chan *proto.ProgressMetrics, skipPresim bool) (result *proto.RaidSimResult) {
+// Like RunSim, but stops between iterations once ctx is done, with a SimCancelledError result.
+func RunSimWithContext(ctx context.Context, rsr *proto.RaidSimRequest, progress chan *proto.ProgressMetrics) *proto.RaidSimResult {
+	return runSimWithContext(ctx, rsr, progress, false)
+}
+
+func runSim(rsr *proto.RaidSimRequest, progress chan *proto.ProgressMetrics, skipPresim bool) *proto.RaidSimResult {
+	return runSimWithContext(context.Background(), rsr, progress, skipPresim)
+}
+
+func runSimWithContext(ctx context.Context, rsr *proto.RaidSimRequest, progress chan *proto.ProgressMetrics, skipPresim bool) (result *proto.RaidSimResult) {
 	if !rsr.SimOptions.IsTest {
 		defer func() {
 			if err := recover(); err != nil {
@@ -140,6 +156,7 @@ func runSim(rsr *proto.RaidSimRequest, progress chan *proto.ProgressMetrics, ski
 	}
 
 	sim := NewSim(rsr)
+	sim.cancelled = ctx.Done()
 
 	if !skipPresim {
 		if progress != nil {
@@ -311,6 +328,14 @@ func (sim *Simulation) run() *proto.RaidSimResult {
 
 	var st time.Time
 	for i := int32(1); i < sim.Options.Iterations; i++ {
+		if sim.isCancelled() {
+			result := &proto.RaidSimResult{ErrorResult: SimCancelledError}
+			// Callers wait for a final result (RunConcurrentRaidSim, the batch sim).
+			if sim.ProgressReport != nil {
+				sim.ProgressReport(&proto.ProgressMetrics{TotalIterations: sim.Options.Iterations, CompletedIterations: i, FinalRaidResult: result})
+			}
+			return result
+		}
 		// fmt.Printf("Iteration: %d\n", i)
 		if sim.ProgressReport != nil && time.Since(st) > time.Millisecond*100 {
 			metrics := sim.Raid.GetMetrics()
@@ -349,6 +374,15 @@ func (sim *Simulation) run() *proto.RaidSimResult {
 	}
 
 	return result
+}
+
+func (sim *Simulation) isCancelled() bool {
+	select {
+	case <-sim.cancelled:
+		return true
+	default:
+		return false
+	}
 }
 
 // RunOnce is the main event loop. It will run the simulation for number of seconds.

@@ -103,18 +103,17 @@ var handlers = map[string]apiHandler{
 	}},
 }
 
+// ctx is cancelled by /abortAsync (the Simulate button's Stop, the batch sim's Cancel).
 var asyncAPIHandlers = map[string]asyncAPIHandler{
-	"/raidSimAsync": {msg: func() googleProto.Message { return &proto.RaidSimRequest{} }, handle: func(msg googleProto.Message, reporter chan *proto.ProgressMetrics) {
+	"/raidSimAsync": {msg: func() googleProto.Message { return &proto.RaidSimRequest{} }, handle: func(ctx context.Context, msg googleProto.Message, reporter chan *proto.ProgressMetrics) {
 		// The native app splits single sims over all CPU cores (the browser does this with web workers).
-		core.RunRaidSimConcurrentAsync(msg.(*proto.RaidSimRequest), int32(runtime.NumCPU()), reporter)
+		core.RunRaidSimConcurrentAsync(ctx, msg.(*proto.RaidSimRequest), int32(runtime.NumCPU()), reporter)
 	}},
-	"/statWeightsAsync": {msg: func() googleProto.Message { return &proto.StatWeightsRequest{} }, handle: func(msg googleProto.Message, reporter chan *proto.ProgressMetrics) {
+	"/statWeightsAsync": {msg: func() googleProto.Message { return &proto.StatWeightsRequest{} }, handle: func(_ context.Context, msg googleProto.Message, reporter chan *proto.ProgressMetrics) {
 		core.StatWeightsAsync(msg.(*proto.StatWeightsRequest), reporter)
 	}},
-	"/bulkSimAsync": {msg: func() googleProto.Message { return &proto.BulkSimRequest{} }, handle: func(msg googleProto.Message, reporter chan *proto.ProgressMetrics) {
-		// TODO: we can use context's to cancel stuff.
-		// We should have all the async APIs take in context and let it be cancelled via its async ID.
-		core.RunBulkSimAsync(context.Background(), msg.(*proto.BulkSimRequest), reporter)
+	"/bulkSimAsync": {msg: func() googleProto.Message { return &proto.BulkSimRequest{} }, handle: func(ctx context.Context, msg googleProto.Message, reporter chan *proto.ProgressMetrics) {
+		core.RunBulkSimAsync(ctx, msg.(*proto.BulkSimRequest), reporter)
 	}},
 }
 
@@ -129,18 +128,20 @@ type apiHandler struct {
 }
 type asyncAPIHandler struct {
 	msg    func() googleProto.Message
-	handle func(googleProto.Message, chan *proto.ProgressMetrics)
+	handle func(context.Context, googleProto.Message, chan *proto.ProgressMetrics)
 }
 
 type asyncProgress struct {
 	id             string
 	latestProgress atomic.Value
+	cancel         context.CancelFunc
 }
 
-func (s *server) addNewSim() *asyncProgress {
+func (s *server) addNewSim(cancel context.CancelFunc) *asyncProgress {
 	newID := uuid.NewString()
 	simProgress := &asyncProgress{
-		id: newID,
+		id:     newID,
+		cancel: cancel,
 	}
 	simProgress.latestProgress.Store(&proto.ProgressMetrics{})
 
@@ -175,14 +176,16 @@ func (s *server) handleAsyncAPI(w http.ResponseWriter, r *http.Request) {
 	//  as the simulation advances it will push changes to the channel
 	//  these changes will be consumed by the goroutine below so the asyncProgress endpoint can fetch the results.
 	reporter := make(chan *proto.ProgressMetrics, 100)
-	handler.handle(msg, reporter)
+	ctx, cancel := context.WithCancel(context.Background())
+	handler.handle(ctx, msg, reporter)
 
 	// Generate a new async simulation
-	simProgress := s.addNewSim()
+	simProgress := s.addNewSim(cancel)
 
 	// Now launch a background process that pulls progress reports off the reporter channel
 	// and pushes it into the async progress cache.
 	go func() {
+		defer cancel()
 		for {
 			select {
 			case <-time.After(time.Minute * 10):
@@ -225,6 +228,30 @@ func (s *server) setupAsyncServer() {
 			s.handleAsyncAPI(w, r)
 		})
 	}
+
+	// abortAsync stops a running simulation by its UUID, which is then forgotten: the page
+	// that stopped it doesn't poll /asyncProgress for it again.
+	http.HandleFunc("/abortAsync", func(w http.ResponseWriter, r *http.Request) {
+		body, err := io.ReadAll(r.Body)
+		if err != nil {
+			return
+		}
+		msg := &proto.AsyncAPIResult{}
+		if err := googleProto.Unmarshal(body, msg); err != nil {
+			log.Printf("Failed to parse request: %s", err.Error())
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
+
+		s.progMut.Lock()
+		progress, ok := s.asyncProgresses[msg.ProgressId]
+		delete(s.asyncProgresses, msg.ProgressId)
+		s.progMut.Unlock()
+		if ok {
+			progress.cancel()
+		}
+		w.WriteHeader(http.StatusNoContent)
+	})
 
 	// asyncProgress will fetch the current progress of a simulation by its UUID.
 	http.HandleFunc("/asyncProgress", func(w http.ResponseWriter, r *http.Request) {

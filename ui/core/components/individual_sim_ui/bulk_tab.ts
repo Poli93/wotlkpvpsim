@@ -283,7 +283,7 @@ export class BulkTab extends SimTab {
 		this.pendingResults = new ResultsViewer(this.pendingDiv);
 		this.pendingResults.hideAll();
 
-		// Stops only the batch's own workers (see Sim.runBulkSim), so it never touches Simulate.
+		// Stops only the batch (see Sim.runBulkSim), never Simulate.
 		this.cancelButton = document.createElement('button');
 		this.cancelButton.classList.add('btn', 'btn-danger', 'bulk-cancel-button');
 		this.cancelButton.textContent = 'Cancel';
@@ -531,12 +531,7 @@ export class BulkTab extends SimTab {
 
 			this.cancelButton.disabled = false;
 			this.cancelButton.textContent = 'Cancel';
-			this.simUI.sim.canCancelBulkSim().then(canCancel => {
-				// The batch may already be over.
-				if (bulkSimButton.disabled) {
-					this.cancelButton.hidden = !canCancel;
-				}
-			});
+			this.cancelButton.hidden = false;
 
 			let stepStart = new Date().getTime();
 			let lastStep = '';

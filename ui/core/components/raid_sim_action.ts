@@ -11,9 +11,44 @@ import { Tooltip } from 'bootstrap';
 import tippy from 'tippy.js';
 
 export function addRaidSimAction(simUI: SimUI): RaidSimResultsManager {
-	simUI.addAction('Simulate', 'dps-action', async () => simUI.runSim((progress: ProgressMetrics) => {
-		resultsManager.setSimProgress(progress);
-	}));
+	// While a sim runs, Simulate turns into Stop (like the Forever sims), in the browser and the local app.
+	let state: 'idle' | 'running' | 'stopping' = 'idle';
+	const setState = (newState: typeof state) => {
+		const wasStopping = state == 'stopping';
+		state = newState;
+		button.classList.toggle('btn-primary', state == 'idle');
+		button.classList.toggle('btn-danger', state != 'idle');
+		if (state == 'idle') {
+			button.textContent = 'Simulate';
+		} else {
+			button.innerHTML = `<i class="fas fa-times me-1"></i>${state == 'stopping' ? 'Stopping...' : 'Stop'}`;
+		}
+		// Only undo our own disabling: Suggest Gems disables every action while it runs.
+		if (state == 'stopping') {
+			button.disabled = true;
+		} else if (wasStopping) {
+			button.disabled = false;
+		}
+	};
+
+	const button = simUI.addAction('Simulate', 'dps-action', async () => {
+		if (state == 'running') {
+			setState('stopping');
+			simUI.sim.cancelRaidSim();
+			return;
+		} else if (state == 'stopping') {
+			return;
+		}
+
+		setState('running');
+		try {
+			await simUI.runSim((progress: ProgressMetrics) => {
+				resultsManager.setSimProgress(progress);
+			});
+		} finally {
+			setState('idle');
+		}
+	});
 
 	const resultsManager = new RaidSimResultsManager(simUI);
 	simUI.sim.simResultEmitter.on((eventID, simResult) => {

@@ -54,8 +54,9 @@ func RunRaidSimAsync(request *proto.RaidSimRequest, progress chan *proto.Progres
 }
 
 // Like RunRaidSimAsync, but spread over splitCount goroutines (native multi-core).
-func RunRaidSimConcurrentAsync(request *proto.RaidSimRequest, splitCount int32, progress chan *proto.ProgressMetrics) {
-	go RunConcurrentRaidSim(request, splitCount, progress)
+// Stops (with a SimCancelledError result) once ctx is done.
+func RunRaidSimConcurrentAsync(ctx context.Context, request *proto.RaidSimRequest, splitCount int32, progress chan *proto.ProgressMetrics) {
+	go RunConcurrentRaidSimWithContext(ctx, request, splitCount, progress)
 }
 
 /**

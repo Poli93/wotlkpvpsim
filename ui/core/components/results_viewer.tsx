@@ -27,6 +27,8 @@ export class ResultsViewer extends Component {
 	private warningsLink: HTMLElement;
 
 	private warnings: Array<SimWarning> = [];
+	// What was shown before setPending(), for restorePrevious().
+	private previousContent: DocumentFragment | null = null;
 
 	constructor(parentElem: HTMLElement) {
 		super(parentElem, 'results-viewer');
@@ -135,8 +137,26 @@ export class ResultsViewer extends Component {
 	}
 
 	setPending() {
+		// Moved out rather than copied, so its buttons and tooltips keep working when put back.
+		this.previousContent = null;
+		if (this.contentElem.style.display != 'none' && this.contentElem.hasChildNodes()) {
+			this.previousContent = document.createDocumentFragment();
+			this.previousContent.append(...Array.from(this.contentElem.childNodes));
+		}
 		this.contentElem.style.display = 'none';
 		this.pendingElem.style.display = 'block';
+	}
+
+	// Shows again what was shown before setPending(), e.g. the last result after a stopped sim.
+	restorePrevious() {
+		if (!this.previousContent) {
+			this.hideAll();
+			return;
+		}
+		this.contentElem.replaceChildren(this.previousContent);
+		this.previousContent = null;
+		this.contentElem.style.display = 'block';
+		this.pendingElem.style.display = 'none';
 	}
 
 	setContent(innerHTML: string) {

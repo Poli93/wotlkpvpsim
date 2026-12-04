@@ -546,6 +546,12 @@ func (b *bulkSimRunner) nativeExtend(progress chan *proto.ProgressMetrics) bulkS
 		var wg sync.WaitGroup
 		for i, entry := range entries {
 			tickets <- struct{}{}
+			// Cancelled: start no more sims (the running ones stop at their next iteration).
+			if ctx.Err() != nil {
+				<-tickets
+				errs[i] = ctx.Err()
+				break
+			}
 			wg.Add(1)
 			go func(i int, entry *bulkSimEntry) {
 				defer wg.Done()
@@ -581,7 +587,7 @@ func (b *bulkSimRunner) nativeExtend(progress chan *proto.ProgressMetrics) bulkS
 						}
 					}
 				}()
-				simResult := b.SingleRaidSimRunner(request, simProgress, false)
+				simResult := b.SingleRaidSimRunner(ctx, request, simProgress, false)
 				close(simDone)
 				readerDone.Wait()
 

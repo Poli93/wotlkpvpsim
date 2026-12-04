@@ -12,6 +12,7 @@ import { ActionId } from './proto_utils/action_id.js';
 import { SimResult } from './proto_utils/sim_result.js';
 import { Sim, SimError } from './sim.js';
 import { EventID, TypedEvent } from './typed_event.js';
+import { SimCancelledError } from './worker_pool.js';
 
 const URLMAXLEN = 2048;
 const globalKnownIssues: Array<string> = [];
@@ -266,12 +267,17 @@ export abstract class SimUI extends Component {
 		return this.rootElem.classList.contains('individual-sim-ui');
 	}
 
-	// Returns the result, or null if the sim failed.
+	// Returns the result, or null if the sim failed or was stopped.
 	async runSim(onProgress: (_?: any) => void): Promise<SimResult | null> {
 		this.resultsViewer.setPending();
 		try {
 			return await this.sim.runRaidSim(TypedEvent.nextEventID(), onProgress);
 		} catch (e) {
+			if (e instanceof SimCancelledError) {
+				// Stopped: back to the last result, as if this run never happened.
+				this.resultsViewer.restorePrevious();
+				return null;
+			}
 			this.resultsViewer.hideAll();
 			this.handleCrash(e);
 			return null;
@@ -289,6 +295,10 @@ export abstract class SimUI extends Component {
 	}
 
 	async handleCrash(error: any): Promise<void> {
+		// Stopped by the user (Stop terminates the workers), not a crash.
+		if (error instanceof SimCancelledError) {
+			return;
+		}
 		if (!(error instanceof SimError)) {
 			alert(error);
 			return;

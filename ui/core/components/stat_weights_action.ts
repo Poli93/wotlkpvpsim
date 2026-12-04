@@ -1,4 +1,5 @@
 import { StatWeightsResult, StatWeightValues, ProgressMetrics } from '../proto/api.js';
+import { SimCancelledError } from '../worker_pool.js';
 import { ItemSlot } from '../proto/common.js';
 import { GemColor } from '../proto/common.js';
 import { Profession } from '../proto/common.js';
@@ -332,13 +333,23 @@ class EpWeightsMenu extends BaseModal {
 			this.container.classList.add('pending');
 			this.resultsViewer.setPending();
 			const iterations = this.simUI.sim.getIterations();
-			const result = await this.simUI.player.computeStatWeights(TypedEvent.nextEventID(), this.epStats, this.epPseudoStats, this.epReferenceStat, (progress: ProgressMetrics) => {
-				this.setSimProgress(progress);
-			});
-			this.container.classList.remove('pending');
-			this.resultsViewer.hideAll();
-			calcButton.innerHTML = previousContents;
-			calcButton.classList.remove('disabled');
+			let result: StatWeightsResult;
+			try {
+				result = await this.simUI.player.computeStatWeights(TypedEvent.nextEventID(), this.epStats, this.epPseudoStats, this.epReferenceStat, (progress: ProgressMetrics) => {
+					this.setSimProgress(progress);
+				});
+			} catch (e) {
+				// Stopping Simulate replaces the workers these sims were running on.
+				if (e instanceof SimCancelledError) {
+					return;
+				}
+				throw e;
+			} finally {
+				this.container.classList.remove('pending');
+				this.resultsViewer.hideAll();
+				calcButton.innerHTML = previousContents;
+				calcButton.classList.remove('disabled');
+			}
 			this.simUI.prevEpIterations = iterations;
 			this.simUI.prevEpSimResult = this.calculateEp(result);
 			this.updateTable();
