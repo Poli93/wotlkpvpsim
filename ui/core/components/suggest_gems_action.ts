@@ -4,6 +4,7 @@ import { Sim } from '../sim.js';
 import { Gear } from '../proto_utils/gear.js';
 import { EquippedItem } from '../proto_utils/equipped_item.js';
 import { TypedEvent } from '../typed_event.js';
+import { SimCancelledError } from '../worker_pool.js';
 import { Stats } from '../proto_utils/stats.js';
 import { GemColor, Stat, Profession, ItemSlot, Spec, TristateEffect } from '../proto/common.js';
 import * as Mechanics from '../constants/mechanics.js';
@@ -50,6 +51,8 @@ abstract class GemOptimizer {
 	trialSeed: number = 0;
 	trialDpsCache: Map<string, number> = new Map<string, number>();
 	onProgress: (numTested: number, numToTest: number) => void = () => { };
+	// Aborted by the Stop button.
+	signal: AbortSignal | null = null;
 
 	static jcUpgradesById: Record<number, number> = {
 		40118: 42154,
@@ -75,21 +78,51 @@ abstract class GemOptimizer {
 
 		this.jcUpgradePriority = new Array<GemCapsData>();	
 
+		// While it runs, the button turns into Stop (like Simulate), which puts the gems back as they were.
+		let running: AbortController | null = null;
 		const button = simUI.addAction('Suggest Gems', 'suggest-gems-action', async () => {
+			if (running) {
+				button.disabled = true;
+				button.innerHTML = `<i class="fas fa-times me-1"></i>Stopping...`;
+				this.sim.cancelSims(running);
+				return;
+			}
+
+			const abort = new AbortController();
+			running = abort;
+			this.signal = abort.signal;
+			const startingGear = this.player.getGear();
+
 			// The gear keeps changing until this finishes, so a sim started in the meantime would use a partial gem set.
 			const previousContents = button.innerHTML;
 			simUI.setActionsDisabled(true);
-			button.innerHTML = `<i class="fa fa-spinner fa-spin"></i>&nbsp;Running`;
-			this.onProgress = (numTested, numToTest) => {
-				button.innerHTML = `<i class="fa fa-spinner fa-spin"></i>&nbsp;Running ${numTested}/${numToTest}`;
+			button.disabled = false;
+			button.classList.replace('btn-primary', 'btn-danger');
+			const showProgress = (progress: string) => {
+				if (!abort.signal.aborted) {
+					button.innerHTML = `<i class="fas fa-times me-1"></i>Stop${progress}`;
+				}
 			};
+			showProgress('');
+			this.onProgress = (numTested, numToTest) => showProgress(` ${numTested}/${numToTest}`);
 
 			try {
-				await this.optimizeGems();
+				try {
+					await this.optimizeGems();
+				} catch (e) {
+					if (!(e instanceof SimCancelledError)) {
+						throw e;
+					}
+					// Stopped: back to the gems from before.
+					this.player.setGear(TypedEvent.nextEventID(), startingGear);
+				}
 
 				// The automatic stat updates can finish out of order, so make sure the displayed stats match the final gear.
 				await this.sim.updateCharacterStats(TypedEvent.nextEventID());
 			} finally {
+				running = null;
+				this.signal = null;
+				button.classList.replace('btn-danger', 'btn-primary');
 				button.innerHTML = previousContents;
 				simUI.setActionsDisabled(false);
 			}
@@ -184,8 +217,9 @@ abstract class GemOptimizer {
 		let dps = this.trialDpsCache.get(key);
 
 		if (dps == undefined) {
+			this.throwIfStopped();
 			this.player.setGear(TypedEvent.nextEventID(), gear);
-			dps = await this.sim.computeTrialDps(iterations, this.trialSeed);
+			dps = await this.sim.computeTrialDps(iterations, this.trialSeed, this.signal ?? undefined);
 			this.trialDpsCache.set(key, dps);
 		}
 
@@ -232,9 +266,18 @@ abstract class GemOptimizer {
 	}
 	
 	async updateGear(gear: Gear): Promise<Stats> {
+		this.throwIfStopped();
 		this.player.setGear(TypedEvent.nextEventID(), gear);
 		const playerStats = await this.sim.computePlayerStats(this.player);
+		this.throwIfStopped();
 		return Stats.fromProto(playerStats.finalStats);
+	}
+
+	// The stats requests can't be stopped mid-way (they're quick), so check between steps.
+	private throwIfStopped() {
+		if (this.signal?.aborted) {
+			throw new SimCancelledError();
+		}
 	}
 
 	gemEP(gemId: number): number {

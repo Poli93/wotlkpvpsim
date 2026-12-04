@@ -405,8 +405,14 @@ export class Sim {
 		if (!abort) {
 			return;
 		}
-		abort.abort();
 		this.raidSimAbort = null;
+		this.cancelSims(abort);
+	}
+
+	// Stops the sims started with abort's signal (Simulate, Suggest Gems' computeTrialDps), the
+	// same way as cancelRaidSim.
+	cancelSims(abort: AbortController) {
+		abort.abort();
 		this.workerPool.isWasm().then(isWasm => {
 			if (isWasm) {
 				this.workerPool.restart();
@@ -455,8 +461,12 @@ export class Sim {
 	}
 
 	// Runs the current setup without publishing any results, so that candidate setups can be compared.
-	async computeTrialDps(iterations: number, rngSeed: number): Promise<number> {
+	// Fails with SimCancelledError when stopped through signal (see cancelSims).
+	async computeTrialDps(iterations: number, rngSeed: number, signal?: AbortSignal): Promise<number> {
 		await this.waitForInit();
+		if (signal?.aborted) {
+			throw new SimCancelledError();
+		}
 
 		const request = this.makeRaidSimRequest(false);
 		request.simOptions!.iterations = iterations;
@@ -465,7 +475,10 @@ export class Sim {
 
 		const result = await this.shouldUseWasmConcurrency()
 			? await runConcurrentSim(request, this.workerPool, () => { })
-			: await this.workerPool.raidSimAsync(request, () => { });
+			: await this.workerPool.raidSimAsync(request, () => { }, { signal: signal });
+		if (signal?.aborted) {
+			throw new SimCancelledError();
+		}
 		if (result.errorResult != "") {
 			throw new SimError(result.errorResult);
 		}
