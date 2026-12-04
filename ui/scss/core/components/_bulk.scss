@@ -41,6 +41,21 @@
   color: rgb(218, 92, 53);
 }
 
+// A difference from the equipped gear that's within the sims' noise.
+.bulk-result-header-neutral {
+  font-weight: bold;
+  margin-left: 0.5rem;
+  color: rgb(160, 160, 160);
+}
+
+// The row's own ±95% precision, and the "tied with the result above" tag.
+.bulk-result-error,
+.bulk-result-tied {
+  margin-left: 0.5rem;
+  font-size: smaller;
+  opacity: 0.75;
+}
+
 .bulk-result-body-dps {
   font-size: map-get($font-sizes, 6);
   text-align: left;

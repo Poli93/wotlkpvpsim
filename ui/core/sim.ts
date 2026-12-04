@@ -310,8 +310,12 @@ export class Sim {
 
 		this.bulkSimStartEmitter.emit(TypedEvent.nextEventID(), request);
 
+		// Debugging: "?bulkRunner=go" in the address runs the batch through the Go runner (in one wasm
+		// worker), the code the local app uses, to compare it with the browser's mirror of it.
+		const forceGoRunner = new URLSearchParams(window.location.search).get('bulkRunner') == 'go';
+
 		let result: BulkSimResult;
-		if (await this.workerPool.isWasm()) {
+		if ((await this.workerPool.isWasm()) && !forceGoRunner) {
 			// In the browser the batch is spread over its own wasm workers, as many as "Use Multiple
 			// CPU Cores" gives the main pool (even with one worker, fast mode then extends its survivors
 			// instead of re-simming them). Its own, so cancelling can stop them mid-sim without touching

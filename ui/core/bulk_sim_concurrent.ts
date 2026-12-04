@@ -4,6 +4,8 @@ import {
 	BulkSimCandidatesResult,
 	BulkSimRequest,
 	BulkSimResult,
+	BulkSimStage,
+	DistributionMetrics,
 	Player,
 	ProgressMetrics,
 	RaidSimRequest,
@@ -17,29 +19,65 @@ import { SimCancelledError, WorkerPool } from './worker_pool.js';
 
 // Multi-core batch sim, after the MoP sim's browser bulk sim (ui/sim/wasm/bulk_sim there).
 //
-// One worker lists every combination of the batch (BulkSimCandidates in sim/core/bulksim.go, the
-// same plan the Go runner uses), then the combinations are simmed one per worker, all on the same
-// seed sequence so they're compared fairly.
+// One worker lists every combination of the batch (BulkSimCandidates in sim/core/bulksim.go), then
+// the staged batch sim runs with each combination simmed on its own worker, all on the same seed
+// sequence so they're compared fairly.
 //
-// Fast mode: a quick round of every combination at plan.startIterations, then the best
-// plan.survivors and the equipped gear are extended to the full count. The extension only sims
-// the remaining iterations, starting at seed + startIterations, and is merged with the quick round.
-// Every iteration reseeds to seed + i, so that equals simming the full count from scratch, which
-// is what the Go runner does (same results up to float rounding).
+// The stages below MIRROR sim/core/bulksim_stages.go, which the local app runs: the same constants,
+// functions (with the same names, camelCased) and order of decisions, so the browser and the local
+// app give the same results. Keep the two in step; the Go side has the unit tests.
 
 const PROGRESS_INTERVAL_MS = 250;
 
-interface BulkSimTask {
-	candidate: BulkSimCandidate;
-	iterations: number;
-	// Iterations already simmed for this candidate: the task continues the seed sequence there.
-	seedOffset: number;
+// --- Constants and stage settings (bulksim_stages.go) ---
+
+const BULK_SIM_FINALISTS = 5;
+const BULK_SIM_MIN_STAGED_COMBINATIONS = 20;
+const BULK_SIM_CULLING_COEFFICIENT = 1.35;
+const BULK_SIM_COMBINATION_LOG_MIN = 10;
+const BULK_SIM_MAX_ADAPTIVE_PASSES = 2;
+const BULK_SIM_ADAPTIVE_MAX_ITERATION_MULTIPLIER = 4;
+const BULK_SIM_FINALIST_MAX_EXTRA_ITERATION_MULTIPLIER = 3;
+const BULK_SIM_SURVIVOR_SOFT_CAP_MULTIPLIER = 2;
+const BULK_SIM_LOW_STAGE_SURVIVOR_SCALE_REFERENCE = 1000;
+const BULK_SIM_MEDIUM_STAGE_SURVIVOR_SCALE_REFERENCE = 100;
+const BULK_SIM_Z95 = 1.96;
+const BULK_SIM_PAIRED_INTERVAL_CONSERVATISM = Math.SQRT2;
+
+interface BulkSimStageConfig {
+	stage: BulkSimStage;
+	minIterations: number;
+	targetErrorPct: number;
+	minSurvivors: number;
+	maxSurvivors: number;
+	cullingCoefficient: number;
 }
 
-interface SimmedCandidate {
+const BULK_SIM_STAGE_CONFIGS: Array<BulkSimStageConfig> = [
+	{ stage: BulkSimStage.BulkSimStageLow, minIterations: 100, targetErrorPct: 1, minSurvivors: 20, maxSurvivors: 100, cullingCoefficient: BULK_SIM_CULLING_COEFFICIENT },
+	{ stage: BulkSimStage.BulkSimStageMedium, minIterations: 1000, targetErrorPct: 0.2, minSurvivors: 5, maxSurvivors: 25, cullingCoefficient: BULK_SIM_CULLING_COEFFICIENT },
+	{ stage: BulkSimStage.BulkSimStageHigh, minIterations: 1000, targetErrorPct: 0.05, minSurvivors: 0, maxSurvivors: 0, cullingCoefficient: 0 },
+];
+
+// One combination, or the equipped gear, and everything simmed for it so far.
+interface BulkSimEntry {
 	candidate: BulkSimCandidate;
-	result: RaidSimResult;
+	// Slimmed (slimResult); the raid DPS keeps its per-iteration values.
+	result?: RaidSimResult;
 }
+
+function entryDps(entry: BulkSimEntry): DistributionMetrics | undefined {
+	return entry.result?.raidMetrics?.dps;
+}
+function entryIterations(entry: BulkSimEntry): number {
+	return entryDps(entry)?.allValues.length ?? 0;
+}
+function entryAvg(entry: BulkSimEntry): number {
+	return entryDps(entry)?.avg ?? 0;
+}
+
+// Sims each entry iterations[i] more, continuing its seed sequence, and merges that into its result.
+type BulkSimExtend = (stage: BulkSimStage, entries: Array<BulkSimEntry>, iterations: Array<number>) => Promise<void>;
 
 // Prepares a combination's gear for its sim (see Sim.prepareBatchGear); changedSlots are the slots
 // the combination swaps items into.
@@ -105,79 +143,360 @@ async function runBatch(
 			}
 		}
 	}
-	if (!plan.candidates.some(c => c.isEquippedGear)) {
+
+	const extend: BulkSimExtend = (stage, entries, iterations) => runExtend(plan, stage, entries, iterations, workerPool, onProgress, signal);
+	const { baseline, results } = await runBulkSimStages(plan, request.bulkSettings?.fastMode ?? false, extend);
+	return bulkSimResultFromStages(baseline, results, plan.maxResults);
+}
+
+// --- The stages (bulksim_stages.go) ---
+
+async function bulkSimExtendTo(stage: BulkSimStage, entries: Array<BulkSimEntry>, target: number, extend: BulkSimExtend) {
+	const todo: Array<BulkSimEntry> = [];
+	const deltas: Array<number> = [];
+	for (const entry of entries) {
+		const delta = target - entryIterations(entry);
+		if (delta > 0) {
+			todo.push(entry);
+			deltas.push(delta);
+		}
+	}
+	if (todo.length > 0) {
+		await extend(stage, todo, deltas);
+	}
+}
+
+async function runBulkSimStages(
+	plan: BulkSimCandidatesResult,
+	fastMode: boolean,
+	extend: BulkSimExtend,
+): Promise<{ baseline: BulkSimEntry; results: Array<BulkSimEntry> }> {
+	const baseCandidate = plan.candidates.find(c => c.isEquippedGear);
+	if (!baseCandidate) {
 		throw new Error('no base result for equipped gear found in bulk sim');
 	}
-	const fullIterations = plan.iterations;
-	const startIterations = plan.startIterations;
+	const baseline: BulkSimEntry = { candidate: baseCandidate };
+	let candidates: Array<BulkSimEntry> = plan.candidates.filter(c => !c.isEquippedGear).map(candidate => ({ candidate }));
 
-	// Quick round (or the only round, when fast mode doesn't cull).
-	let simmed = await runPass(
-		plan,
-		plan.candidates.map(candidate => ({ candidate, iterations: startIterations, seedOffset: 0 })),
-		workerPool,
-		onProgress,
-		signal,
-	);
-	sortByDps(simmed);
-
-	let shown = simmed;
-	let equipped = simmed.find(s => s.candidate.isEquippedGear)!;
-	if (startIterations < fullIterations) {
-		const survivors = simmed.slice(0, plan.survivors);
-		const equippedSurvived = survivors.includes(equipped);
-		const toExtend = equippedSurvived ? survivors : [...survivors, equipped];
-
-		const extensions = await runPass(
-			plan,
-			toExtend.map(s => ({ candidate: s.candidate, iterations: fullIterations - startIterations, seedOffset: startIterations })),
-			workerPool,
-			onProgress,
-			signal,
-		);
-		const extended = await Promise.all(
-			toExtend.map(async (s, i) => {
-				// In seed order: the quick round's iterations come first.
-				const merged = await workerPool.raidSimResultCombination(
-					RaidSimResultCombinationRequest.create({ results: [s.result, extensions[i].result] }),
-				);
-				if (merged.errorResult) {
-					throw new Error(merged.errorResult);
-				}
-				return { candidate: s.candidate, result: merged };
-			}),
-		);
-
-		equipped = extended.find(s => s.candidate.isEquippedGear)!;
-		// The equipped gear's own row only shows when it made the cut on its own.
-		shown = equippedSurvived ? extended : extended.filter(s => s !== equipped);
-		sortByDps(shown);
+	const userIterations = plan.iterations;
+	const originalCount = candidates.length;
+	const legacy = !fastMode || bulkSimShouldUseLegacy(userIterations, candidates.length);
+	for (const config of BULK_SIM_STAGE_CONFIGS) {
+		if (legacy && config.stage != BulkSimStage.BulkSimStageHigh) {
+			continue;
+		}
+		if (!bulkSimShouldRunStage(config, candidates.length)) {
+			continue;
+		}
+		const iterations = await runBulkSimStage(config, userIterations, baseline, candidates, extend);
+		if (config.maxSurvivors > 0) {
+			candidates = selectBulkSimSurvivors(candidates, baseline, iterations, config, originalCount);
+		}
 	}
 
+	await runBulkSimFinalistStage(baseline, candidates, extend);
+	return { baseline, results: candidates };
+}
+
+async function runBulkSimStage(
+	config: BulkSimStageConfig,
+	userIterations: number,
+	baseline: BulkSimEntry,
+	candidates: Array<BulkSimEntry>,
+	extend: BulkSimExtend,
+): Promise<number> {
+	const minIterations = bulkSimStageMinIterations(config, userIterations);
+	await bulkSimExtendTo(config.stage, [baseline], minIterations, extend);
+
+	let iterations = Math.max(minIterations, bulkSimTargetIterations(config.targetErrorPct, entryDps(baseline), candidates.length), entryIterations(baseline));
+	const all = [baseline, ...candidates];
+	await bulkSimExtendTo(config.stage, all, iterations, extend);
+
+	const maxAdaptiveIterations = iterations * BULK_SIM_ADAPTIVE_MAX_ITERATION_MULTIPLIER;
+	for (let pass = 1; pass <= BULK_SIM_MAX_ADAPTIVE_PASSES; pass++) {
+		if (bulkSimObservedStageErrorPct(all, iterations, candidates.length) <= config.targetErrorPct) {
+			break;
+		}
+		const target = Math.min(maxAdaptiveIterations, Math.max(iterations + 1, bulkSimStageTargetIterations(config.targetErrorPct, all, candidates.length)));
+		if (target <= iterations) {
+			break;
+		}
+		await bulkSimExtendTo(config.stage, all, target, extend);
+		iterations = target;
+	}
+	return iterations;
+}
+
+async function runBulkSimFinalistStage(baseline: BulkSimEntry, results: Array<BulkSimEntry>, extend: BulkSimExtend) {
+	let finalists = topBulkSimEntries(results, BULK_SIM_FINALISTS);
+	if (finalists.length < 2) {
+		return;
+	}
+	const iterations = entryIterations(baseline);
+	if (finalists.some(finalist => entryIterations(finalist) != iterations)) {
+		return;
+	}
+	if (iterations == 0 || !bulkSimUnresolvedFinalistPair(finalists)) {
+		return;
+	}
+
+	const budget = iterations * BULK_SIM_FINALIST_MAX_EXTRA_ITERATION_MULTIPLIER;
+	let used = 0;
+	while (used < budget && bulkSimUnresolvedFinalistPair(finalists)) {
+		const additional = Math.min(iterations + used, budget - used);
+		await bulkSimExtendTo(BulkSimStage.BulkSimStageFinalist, [baseline, ...finalists], iterations + used + additional, extend);
+		used += additional;
+		finalists = topBulkSimEntries(finalists, finalists.length);
+	}
+}
+
+function bulkSimStageMinIterations(config: BulkSimStageConfig, userIterations: number): number {
+	if (config.stage == BulkSimStage.BulkSimStageHigh && userIterations > 0) {
+		return userIterations;
+	}
+	return config.minIterations;
+}
+
+function bulkSimStageMaxSurvivors(config: BulkSimStageConfig, count: number): number {
+	if (config.maxSurvivors == 0) {
+		return 0;
+	}
+	let reference: number;
+	switch (config.stage) {
+		case BulkSimStage.BulkSimStageLow:
+			reference = BULK_SIM_LOW_STAGE_SURVIVOR_SCALE_REFERENCE;
+			break;
+		case BulkSimStage.BulkSimStageMedium:
+			reference = BULK_SIM_MEDIUM_STAGE_SURVIVOR_SCALE_REFERENCE;
+			break;
+		default:
+			return config.maxSurvivors;
+	}
+	if (count <= reference) {
+		return config.maxSurvivors;
+	}
+	const scale = Math.sqrt(count / reference);
+	return Math.max(config.maxSurvivors, Math.ceil(config.maxSurvivors * scale));
+}
+
+function bulkSimShouldRunStage(config: BulkSimStageConfig, count: number): boolean {
+	const maxSurvivors = bulkSimStageMaxSurvivors(config, count);
+	return maxSurvivors == 0 || count > maxSurvivors;
+}
+
+function bulkSimShouldUseLegacy(userIterations: number, count: number): boolean {
+	if (count < BULK_SIM_MIN_STAGED_COMBINATIONS) {
+		return true;
+	}
+	return bulkSimStagedIterationsUpperBound(userIterations, count) >= userIterations * count;
+}
+
+function bulkSimStagedIterationsUpperBound(userIterations: number, count: number): number {
+	let remaining = count;
+	let iterations = 0;
+	for (const config of BULK_SIM_STAGE_CONFIGS) {
+		if (config.stage == BulkSimStage.BulkSimStageHigh) {
+			break;
+		}
+		if (!bulkSimShouldRunStage(config, remaining)) {
+			continue;
+		}
+		iterations += bulkSimStageMinIterations(config, userIterations) * (remaining + 1);
+		remaining = Math.min(remaining, bulkSimStageMaxSurvivors(config, remaining));
+	}
+	return iterations + userIterations * (remaining + 1);
+}
+
+function bulkSimCombinationErrorMultiplier(count: number): number {
+	return Math.sqrt(Math.max(1, Math.log10(Math.max(count, BULK_SIM_COMBINATION_LOG_MIN))));
+}
+
+function bulkSimTargetIterations(targetErrorPct: number, dps: DistributionMetrics | undefined, count: number): number {
+	if (!dps || dps.avg <= 0) {
+		return 0;
+	}
+	const targetError = (dps.avg * targetErrorPct) / 100;
+	if (targetError <= 0) {
+		return 0;
+	}
+	// x*x rather than pow: exact in both Go and JS, so both round the same way.
+	const ratio = (dps.stdev * bulkSimCombinationErrorMultiplier(count)) / targetError;
+	return Math.ceil(ratio * ratio);
+}
+
+function bulkSimStageTargetIterations(targetErrorPct: number, entries: Array<BulkSimEntry>, count: number): number {
+	let target = 0;
+	for (const entry of entries) {
+		target = Math.max(target, bulkSimTargetIterations(targetErrorPct, entryDps(entry), count));
+	}
+	return target;
+}
+
+function bulkSimDpsError(dps: DistributionMetrics | undefined, iterations: number): number {
+	if (!dps || iterations <= 0) {
+		return 0;
+	}
+	return dps.stdev / Math.sqrt(iterations);
+}
+
+function bulkSimObservedStageErrorPct(entries: Array<BulkSimEntry>, iterations: number, count: number): number {
+	let worst = 0;
+	for (const entry of entries) {
+		const dps = entryDps(entry);
+		if (!dps || dps.avg <= 0) {
+			continue;
+		}
+		worst = Math.max(worst, ((bulkSimDpsError(dps, iterations) * bulkSimCombinationErrorMultiplier(count)) / dps.avg) * 100);
+	}
+	return worst;
+}
+
+// The mean per-iteration DPS difference a - b over the iterations both ran, and its standard error;
+// undefined when either has no per-iteration values.
+function bulkSimPairedDiff(a: BulkSimEntry, b: BulkSimEntry): { diff: number; stdErr: number } | undefined {
+	const aValues = entryDps(a)?.allValues ?? [];
+	const bValues = entryDps(b)?.allValues ?? [];
+	const n = Math.min(aValues.length, bValues.length);
+	if (n == 0) {
+		return undefined;
+	}
+	let sum = 0;
+	let sumSq = 0;
+	for (let i = 0; i < n; i++) {
+		const d = aValues[i] - bValues[i];
+		sum += d;
+		sumSq += d * d;
+	}
+	const mean = sum / n;
+	const variance = Math.max(0, sumSq / n - mean * mean);
+	return { diff: mean, stdErr: Math.sqrt(variance / n) };
+}
+
+function selectBulkSimSurvivors(
+	results: Array<BulkSimEntry>,
+	baseline: BulkSimEntry,
+	iterations: number,
+	config: BulkSimStageConfig,
+	originalCount: number,
+): Array<BulkSimEntry> {
+	const maxSurvivors = bulkSimStageMaxSurvivors(config, results.length);
+	if (maxSurvivors == 0 || results.length <= maxSurvivors) {
+		return results;
+	}
+
+	let best = baseline;
+	for (const result of results) {
+		if (entryAvg(result) > entryAvg(best)) {
+			best = result;
+		}
+	}
+	const intervalMultiplier = config.cullingCoefficient * bulkSimCombinationErrorMultiplier(originalCount);
+	const bestLowerBound = entryAvg(best) - bulkSimDpsError(entryDps(best), iterations) * intervalMultiplier;
+
+	let survivors = topBulkSimEntries(results, config.minSurvivors);
+	const kept = new Set(survivors);
+	for (const result of results) {
+		if (kept.has(result)) {
+			continue;
+		}
+		if (bulkSimIsCulled(result, best, bestLowerBound, iterations, intervalMultiplier)) {
+			continue;
+		}
+		survivors.push(result);
+		kept.add(result);
+	}
+
+	const softCap = maxSurvivors * BULK_SIM_SURVIVOR_SOFT_CAP_MULTIPLIER;
+	if (survivors.length > softCap) {
+		survivors = topBulkSimEntries(survivors, softCap);
+	}
+	return survivors;
+}
+
+function bulkSimIsCulled(result: BulkSimEntry, best: BulkSimEntry, bestLowerBound: number, iterations: number, intervalMultiplier: number): boolean {
+	const paired = bulkSimPairedDiff(result, best);
+	if (paired) {
+		return entryAvg(best) - entryAvg(result) > paired.stdErr * intervalMultiplier * BULK_SIM_PAIRED_INTERVAL_CONSERVATISM;
+	}
+	return entryAvg(result) + bulkSimDpsError(entryDps(result), iterations) * intervalMultiplier < bestLowerBound;
+}
+
+function bulkSimUnresolvedFinalistPair(sortedFinalists: Array<BulkSimEntry>): boolean {
+	for (let i = 0; i + 1 < sortedFinalists.length; i++) {
+		const upper = sortedFinalists[i];
+		const lower = sortedFinalists[i + 1];
+		const paired = bulkSimPairedDiff(lower, upper);
+		if (!paired || paired.stdErr == 0) {
+			continue;
+		}
+		if (Math.abs(entryAvg(upper) - entryAvg(lower)) <= BULK_SIM_Z95 * paired.stdErr) {
+			return true;
+		}
+	}
+	return false;
+}
+
+function bulkSimSignificantlyDifferent(a: BulkSimEntry, b: BulkSimEntry): boolean {
+	const paired = bulkSimPairedDiff(a, b);
+	if (paired) {
+		return Math.abs(paired.diff) > BULK_SIM_Z95 * paired.stdErr;
+	}
+	const aErr = bulkSimDpsError(entryDps(a), entryIterations(a));
+	const bErr = bulkSimDpsError(entryDps(b), entryIterations(b));
+	return Math.abs(entryAvg(a) - entryAvg(b)) > BULK_SIM_Z95 * Math.sqrt(aErr * aErr + bErr * bErr);
+}
+
+// The best entries by mean, best first; ties keep their order (sort is stable).
+function topBulkSimEntries(entries: Array<BulkSimEntry>, limit: number): Array<BulkSimEntry> {
+	return entries
+		.slice()
+		.sort((a, b) => entryAvg(b) - entryAvg(a))
+		.slice(0, limit);
+}
+
+function bulkSimResultFromStages(baseline: BulkSimEntry, results: Array<BulkSimEntry>, maxResults: number): BulkSimResult {
+	const rows = topBulkSimEntries([...results, baseline], maxResults);
 	return BulkSimResult.create({
-		equippedGearResult: BulkComboResult.create({ unitMetrics: playerMetrics(equipped.result) }),
-		results: shown.slice(0, plan.maxResults).map(s =>
-			BulkComboResult.create({
-				itemsAdded: s.candidate.itemsAdded,
-				unitMetrics: playerMetrics(s.result),
-				talentLoadout: s.candidate.talentLoadout,
-			}),
-		),
+		equippedGearResult: bulkSimComboResult(baseline),
+		results: rows.map((entry, i) => {
+			const row = bulkSimComboResult(entry);
+			if (entry !== baseline) {
+				row.itemsAdded = entry.candidate.itemsAdded;
+				row.talentLoadout = entry.candidate.talentLoadout;
+				row.sameAsEquipped = !bulkSimSignificantlyDifferent(entry, baseline);
+			}
+			if (i > 0) {
+				row.tiedWithPrevious = !bulkSimSignificantlyDifferent(entry, rows[i - 1]);
+			}
+			return row;
+		}),
 	});
 }
 
-// Sims every task and returns their results in task order. With at least as many tasks as workers,
-// each worker sims one combination at a time; with fewer, each combination is split over all
-// workers in turn so none sit idle.
-async function runPass(
+function bulkSimComboResult(entry: BulkSimEntry): BulkComboResult {
+	return BulkComboResult.create({
+		unitMetrics: entry.result?.raidMetrics?.parties[0]?.players[0],
+		dpsError: BULK_SIM_Z95 * bulkSimDpsError(entryDps(entry), entryIterations(entry)),
+		iterations: entryIterations(entry),
+	});
+}
+
+// --- Running sims on the workers ---
+
+// Sims each entry iterations[i] more, continuing its seed sequence, and merges that into its
+// result. With at least as many entries as workers, each worker sims one at a time; with fewer, each
+// one is split over all workers in turn so none sit idle.
+async function runExtend(
 	plan: BulkSimCandidatesResult,
-	tasks: Array<BulkSimTask>,
+	stage: BulkSimStage,
+	entries: Array<BulkSimEntry>,
+	iterations: Array<number>,
 	workerPool: WorkerPool,
 	onProgress: (progress: ProgressMetrics) => void,
 	signal?: AbortSignal,
-): Promise<Array<SimmedCandidate>> {
-	const totalIterations = tasks.reduce((sum, task) => sum + task.iterations, 0);
-	const iterationsDone: Array<number> = new Array(tasks.length).fill(0);
+) {
+	const totalIterations = iterations.reduce((sum, n) => sum + n, 0);
+	const iterationsDone: Array<number> = new Array(entries.length).fill(0);
 	let completedSims = 0;
 	let lastReport = 0;
 	const report = (force: boolean) => {
@@ -188,7 +507,8 @@ async function runPass(
 		lastReport = now;
 		onProgress(
 			ProgressMetrics.create({
-				totalSims: tasks.length,
+				bulkStage: stage,
+				totalSims: entries.length,
 				completedSims: completedSims,
 				totalIterations: totalIterations,
 				completedIterations: iterationsDone.reduce((a, b) => a + b, 0),
@@ -197,24 +517,31 @@ async function runPass(
 	};
 	report(true);
 
-	const results: Array<SimmedCandidate> = new Array(tasks.length);
 	const runTask = async (index: number, split: boolean) => {
-		const task = tasks[index];
+		const entry = entries[index];
 		const onTaskProgress = (pm: ProgressMetrics) => {
 			if (pm.completedIterations > 0) {
-				iterationsDone[index] = Math.min(pm.completedIterations, task.iterations);
+				iterationsDone[index] = Math.min(pm.completedIterations, iterations[index]);
 				report(false);
 			}
 		};
-		const request = makeCandidateRequest(plan.baseRequest!, task);
-		const result = split
+		const request = makeCandidateRequest(plan.baseRequest!, entry.candidate, iterations[index], entryIterations(entry));
+		let result = split
 			? await runConcurrentSim(request, workerPool, onTaskProgress, { quiet: true })
 			: await workerPool.raidSimAsync(request, onTaskProgress, { quiet: true });
 		if (!result || result.errorResult) {
 			throw new Error(result?.errorResult || 'A batch sim returned no result.');
 		}
-		results[index] = { candidate: task.candidate, result: slimResult(result) };
-		iterationsDone[index] = task.iterations;
+		result = slimResult(result);
+		if (entry.result) {
+			// In seed order: what was simmed so far comes first.
+			result = await workerPool.raidSimResultCombination(RaidSimResultCombinationRequest.create({ results: [entry.result, result] }));
+			if (result.errorResult) {
+				throw new Error(result.errorResult);
+			}
+		}
+		entry.result = result;
+		iterationsDone[index] = iterations[index];
 		completedSims++;
 		report(false);
 	};
@@ -227,8 +554,8 @@ async function runPass(
 	};
 
 	const numWorkers = workerPool.getNumWorkers();
-	if (tasks.length < numWorkers) {
-		for (let i = 0; i < tasks.length; i++) {
+	if (entries.length < numWorkers) {
+		for (let i = 0; i < entries.length; i++) {
 			throwIfCancelled();
 			await runTask(i, true);
 		}
@@ -236,7 +563,7 @@ async function runPass(
 		let next = 0;
 		let failed = false;
 		const lane = async () => {
-			while (!failed && next < tasks.length) {
+			while (!failed && next < entries.length) {
 				throwIfCancelled();
 				const index = next++;
 				try {
@@ -250,34 +577,44 @@ async function runPass(
 		await Promise.all(Array.from({ length: numWorkers }, lane));
 	}
 	throwIfCancelled();
-
 	report(true);
-	return results;
 }
 
-function makeCandidateRequest(baseRequest: RaidSimRequest, task: BulkSimTask): RaidSimRequest {
+function makeCandidateRequest(baseRequest: RaidSimRequest, candidate: BulkSimCandidate, iterations: number, seedOffset: number): RaidSimRequest {
 	const request = RaidSimRequest.clone(baseRequest);
 	const player = request.raid!.parties[0].players[0];
-	player.equipment = task.candidate.equipment;
-	if (task.candidate.talentLoadout) {
-		player.talentsString = task.candidate.talentsString;
-		player.glyphs = task.candidate.glyphs;
+	player.equipment = candidate.equipment;
+	if (candidate.talentLoadout) {
+		player.talentsString = candidate.talentsString;
+		player.glyphs = candidate.glyphs;
 	}
-	request.simOptions!.iterations = task.iterations;
-	request.simOptions!.randomSeed = request.simOptions!.randomSeed + BigInt(task.seedOffset);
+	request.simOptions!.iterations = iterations;
+	request.simOptions!.randomSeed = request.simOptions!.randomSeed + BigInt(seedOffset);
+	// The stages compare combinations iteration by iteration.
+	request.simOptions!.saveAllValues = true;
 	request.simOptions!.debugFirstIteration = false;
 	request.simOptions!.debug = false;
 	return request;
 }
 
-// Only the DPS/HPS distributions are shown, and a batch can sim a thousand combinations, so drop
-// the per-action, aura, resource and pet metrics and the logs. Results are slimmed the same way
-// before they're merged, so merging stays consistent.
+// slimBulkSimResult in bulksim_stages.go: drops what the batch doesn't show (per-action, aura,
+// resource and pet metrics, targets, logs) and every per-iteration value but the raid DPS's.
+// Results are slimmed the same way before they're merged, so merging stays consistent.
 function slimResult(result: RaidSimResult): RaidSimResult {
 	result.logs = '';
+	const clearValues = (...dists: Array<DistributionMetrics | undefined>) => {
+		for (const dist of dists) {
+			if (dist) {
+				dist.allValues = [];
+			}
+		}
+	};
+	clearValues(result.raidMetrics?.hps);
 	for (const party of result.raidMetrics?.parties ?? []) {
+		clearValues(party.dps, party.hps);
 		for (const player of party.players) {
 			slimUnit(player);
+			clearValues(player.dps, player.dpasp, player.threat, player.dtps, player.tmi, player.hps, player.tto);
 		}
 	}
 	if (result.encounterMetrics) {
@@ -291,12 +628,4 @@ function slimUnit(unit: UnitMetrics) {
 	unit.auras = [];
 	unit.resources = [];
 	unit.pets = [];
-}
-
-function playerMetrics(result: RaidSimResult): UnitMetrics | undefined {
-	return result.raidMetrics?.parties[0]?.players[0];
-}
-
-function sortByDps(simmed: Array<SimmedCandidate>) {
-	simmed.sort((a, b) => (b.result.raidMetrics?.dps?.avg ?? 0) - (a.result.raidMetrics?.dps?.avg ?? 0));
 }

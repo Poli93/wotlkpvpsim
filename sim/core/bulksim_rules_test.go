@@ -3,7 +3,6 @@ package core
 import (
 	"context"
 	"fmt"
-	"sync"
 	"testing"
 
 	"github.com/wowsims/wotlk/sim/core/proto"
@@ -167,147 +166,7 @@ func TestItemComboCheckerKey(t *testing.T) {
 	}
 }
 
-type fakeBulkSimRun struct {
-	result *proto.BulkSimResult
-	// Iteration count of each gear set's last sim (key 0 = the equipped gear).
-	lastIterations  map[int32]int32
-	totalIterations int64
-	seeds           map[int64]bool
-}
-
-// runFakeBulkSim runs a batch of numItems head pieces with a fake sim whose DPS rises with the item
-// ID.
-func runFakeBulkSim(t *testing.T, numItems int, fastMode bool, iterations int32, seed int64) fakeBulkSimRun {
-	db := &proto.SimDatabase{}
-	var items []*proto.ItemSpec
-	for i := 0; i < numItems; i++ {
-		id := int32(bulkTestHeadBase + i)
-		db.Items = append(db.Items, &proto.SimItem{Id: id, Type: proto.ItemType_ItemTypeHead})
-		items = append(items, &proto.ItemSpec{Id: id})
-	}
-	addToDatabase(db)
-
-	var mu sync.Mutex
-	run := fakeBulkSimRun{lastIterations: map[int32]int32{}, seeds: map[int64]bool{}}
-	fakeRunSim := func(rsr *proto.RaidSimRequest, progress chan *proto.ProgressMetrics, _ bool) *proto.RaidSimResult {
-		head := rsr.Raid.Parties[0].Players[0].Equipment.Items[proto.ItemSlot_ItemSlotHead].Id
-		mu.Lock()
-		if rsr.SimOptions.Iterations > iterations {
-			t.Errorf("sim ran %d iterations, above the %d asked for", rsr.SimOptions.Iterations, iterations)
-		}
-		run.lastIterations[head] = rsr.SimOptions.Iterations
-		run.totalIterations += int64(rsr.SimOptions.Iterations)
-		run.seeds[rsr.SimOptions.RandomSeed] = true
-		mu.Unlock()
-		go func() {
-			progress <- &proto.ProgressMetrics{CompletedIterations: rsr.SimOptions.Iterations, FinalRaidResult: &proto.RaidSimResult{}}
-		}()
-		dps := 1000.0 // equipped gear
-		if head != 0 {
-			dps += float64(head-bulkTestHeadBase) + 1
-		}
-		return &proto.RaidSimResult{RaidMetrics: &proto.RaidMetrics{
-			Dps:     &proto.DistributionMetrics{Avg: dps},
-			Parties: []*proto.PartyMetrics{{Players: []*proto.UnitMetrics{{}}}},
-		}}
-	}
-
-	// Never closed: the bulk sim's progress reporters may still send after Run returns.
-	progress := make(chan *proto.ProgressMetrics, 100)
-	go func() {
-		for range progress {
-		}
-	}()
-
-	bulk := &bulkSimRunner{
-		SingleRaidSimRunner: fakeRunSim,
-		Request: &proto.BulkSimRequest{
-			BaseSettings: &proto.RaidSimRequest{
-				Raid:       &proto.Raid{Parties: []*proto.Party{{Players: []*proto.Player{{Name: "p", Class: proto.Class_ClassMage, Equipment: bulkTestEquipment(0, 0)}}}}},
-				SimOptions: &proto.SimOptions{Iterations: iterations, RandomSeed: seed},
-			},
-			BulkSettings: &proto.BulkSettings{Items: items, FastMode: fastMode, IterationsPerCombo: iterations},
-		},
-	}
-	result, err := bulk.Run(context.Background(), progress)
-	if err != nil {
-		t.Fatalf("bulk sim failed: %v", err)
-	}
-	run.result = result
-	return run
-}
-
-func TestBulkSimFinishesAtFullIterations(t *testing.T) {
-	const iterations = 3000
-	for _, tc := range []struct {
-		numItems int
-		fastMode bool
-	}{
-		{10, true}, {45, true}, {200, true}, {1000, true}, {10, false},
-	} {
-		run := runFakeBulkSim(t, tc.numItems, tc.fastMode, iterations, 101)
-		result, lastIterations := run.result, run.lastIterations
-
-		if got := lastIterations[0]; got != iterations {
-			t.Errorf("%d items, fast %v: equipped gear finished at %d iterations, want %d", tc.numItems, tc.fastMode, got, iterations)
-		}
-		wantResults := min(tc.numItems+1, 30)
-		if len(result.Results) != wantResults {
-			t.Fatalf("%d items, fast %v: got %d results, want %d", tc.numItems, tc.fastMode, len(result.Results), wantResults)
-		}
-		// The fake's DPS rises with the item ID (equipped gear, ID 0, lowest), so sorted by DPS
-		// means sorted by ID.
-		prevHead := int32(1 << 30)
-		for i, r := range result.Results {
-			head := int32(0)
-			for _, added := range r.ItemsAdded {
-				head = added.Item.Id
-			}
-			if got := lastIterations[head]; got != iterations {
-				t.Errorf("%d items, fast %v: result %d (item %d) finished at %d iterations, want %d", tc.numItems, tc.fastMode, i, head, got, iterations)
-			}
-			if head >= prevHead {
-				t.Errorf("%d items, fast %v: results not sorted by DPS at %d", tc.numItems, tc.fastMode, i)
-			}
-			prevHead = head
-		}
-		if best := result.Results[0].ItemsAdded[0].Item.Id; best != int32(bulkTestHeadBase+tc.numItems-1) {
-			t.Errorf("%d items, fast %v: best result is item %d, want %d", tc.numItems, tc.fastMode, best, bulkTestHeadBase+tc.numItems-1)
-		}
-	}
-}
-
-// Fast mode re-runs its combinations from scratch each round, so it must only cull when that sims
-// fewer iterations than running everything at the full count.
-func TestBulkSimFastModeNeverCostsMore(t *testing.T) {
-	for _, iterations := range []int32{1000, 1100, 3000, 12500} {
-		for _, numItems := range []int{5, 30, 31, 40, 46, 47, 60, 100, 300} {
-			fast := runFakeBulkSim(t, numItems, true, iterations, 101).totalIterations
-			full := runFakeBulkSim(t, numItems, false, iterations, 101).totalIterations
-			if fast > full {
-				t.Errorf("%d items at %d iterations: fast mode simmed %d iterations, more than the %d without it", numItems, iterations, fast, full)
-			}
-		}
-	}
-
-	// Big batches are what fast mode is for.
-	fast := runFakeBulkSim(t, 1000, true, 3000, 101).totalIterations
-	full := runFakeBulkSim(t, 1000, false, 3000, 101).totalIterations
-	if fast*2 > full {
-		t.Errorf("1000 items: fast mode simmed %d iterations, expected well under half of %d", fast, full)
-	}
-}
-
-func TestBulkSimSharesOneSeed(t *testing.T) {
-	for _, fastMode := range []bool{false, true} {
-		run := runFakeBulkSim(t, 100, fastMode, 3000, 0)
-		if len(run.seeds) != 1 || run.seeds[0] {
-			t.Errorf("fast %v, seed 0: every sim should share one picked seed, got %v", fastMode, run.seeds)
-		}
-	}
-}
-
-// The browser's multi-worker batch sim gets its combinations and rounds from BulkSimCandidates.
+// The browser's multi-worker batch sim gets its combinations from BulkSimCandidates.
 func TestBulkSimCandidates(t *testing.T) {
 	for _, numItems := range []int{10, 200} {
 		db := &proto.SimDatabase{}
@@ -331,9 +190,8 @@ func TestBulkSimCandidates(t *testing.T) {
 		if len(result.Candidates) != numItems+1 {
 			t.Errorf("%d items: got %d candidates, want %d", numItems, len(result.Candidates), numItems+1)
 		}
-		wantStart := bulkFastModeStartIterations(numItems+1, 3000, 30)
-		if result.Iterations != 3000 || int64(result.StartIterations) != wantStart || result.Survivors != 60 || result.MaxResults != 30 {
-			t.Errorf("%d items: got rounds %d/%d/%d/%d, want 3000/%d/60/30", numItems, result.Iterations, result.StartIterations, result.Survivors, result.MaxResults, wantStart)
+		if result.Iterations != 3000 || result.MaxResults != 30 {
+			t.Errorf("%d items: got iterations %d, max results %d, want 3000, 30", numItems, result.Iterations, result.MaxResults)
 		}
 
 		base := result.BaseRequest

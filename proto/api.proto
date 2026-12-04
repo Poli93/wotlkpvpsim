@@ -518,6 +518,19 @@ message ProgressMetrics {
 	RaidSimResult final_raid_result = 6; // only set when completed
 	StatWeightsResult final_weight_result = 7;
 	BulkSimResult final_bulk_result = 10;
+
+	// Batch sim: which stage the sims and iterations above belong to.
+	BulkSimStage bulk_stage = 11;
+}
+
+// The batch sim's stages (after the MoP sim): quick check, medium and final precision for every
+// remaining combination, then the tie-break for the top results.
+enum BulkSimStage {
+	BulkSimStageUnknown = 0;
+	BulkSimStageLow = 1;
+	BulkSimStageMedium = 2;
+	BulkSimStageHigh = 3;
+	BulkSimStageFinalist = 4;
 }
 
 // RPC: BulkSim
@@ -535,7 +548,9 @@ message TalentLoadout {
 message BulkSettings {
 	repeated ItemSpec items = 1;
 	bool combinations = 2;
-	bool fast_mode = 3; // Used to run with less iterations to start and slowly increase to weed out items faster.
+	// On: the staged batch sim, which drops combinations that are statistically behind early
+	// (sim/core/bulksim_stages.go). Off: every combination at full precision.
+	bool fast_mode = 3;
 	// Use current enchant on the slot if not specified by the ItemSpec.
 	// Only works when replacement item is valid target for enchant.
 	bool auto_enchant = 4;
@@ -567,6 +582,14 @@ message BulkComboResult {
     repeated ItemSpecWithSlot items_added = 1;
     UnitMetrics unit_metrics = 2;
 	TalentLoadout talent_loadout = 3;
+
+	// The 95% confidence half-width of this row's raid DPS (its own sim noise).
+	double dps_error = 4;
+	// Not statistically different (95%, paired over the shared seeds) from the equipped gear.
+	bool same_as_equipped = 5;
+	// Not statistically different (95%, paired) from the result listed above it.
+	bool tied_with_previous = 6;
+	int32 iterations = 7;
 }
 
 // Multi-core batch sim: the browser asks one worker for every combination of the batch, then sims
@@ -585,12 +608,9 @@ message BulkSimCandidate {
 
 message BulkSimCandidatesResult {
 	repeated BulkSimCandidate candidates = 1;
-	// The full iteration count every shown result and the equipped gear finish at.
+	// The user's iteration count: the final stage's minimum.
 	int32 iterations = 2;
-	// Fast mode's quick first round; equal to iterations when nothing is culled.
-	int32 start_iterations = 3;
-	// How many combinations fast mode keeps after its quick round.
-	int32 survivors = 4;
+	reserved 3, 4; // fast mode's old start_iterations / survivors
 	// How many results are shown.
 	int32 max_results = 5;
 	// The base request every candidate is simmed with: seed pinned, first party

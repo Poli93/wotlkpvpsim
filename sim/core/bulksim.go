@@ -2,14 +2,10 @@ package core
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"math"
-	"runtime"
 	"runtime/debug"
-	"sort"
 	"strings"
-	"sync/atomic"
 	"time"
 
 	goproto "google.golang.org/protobuf/proto"
@@ -79,9 +75,9 @@ func (b *bulkSimRunner) Run(pctx context.Context, progress chan *proto.ProgressM
 	return b.runPlan(ctx, plan, progress)
 }
 
-// BulkSimCandidates returns every combination of a batch and fast mode's rounds, for the browser to
-// sim over several web workers itself (ui/core/bulk_sim_concurrent.ts). It is the same plan
-// BulkSim's own runner uses.
+// BulkSimCandidates returns every combination of a batch, for the browser to run the stages over
+// several web workers itself (ui/core/bulk_sim_concurrent.ts, mirroring bulksim_stages.go). It is
+// the same plan BulkSim's own runner uses.
 func BulkSimCandidates(request *proto.BulkSimRequest) (result *proto.BulkSimCandidatesResult) {
 	defer func() {
 		if err := recover(); err != nil {
@@ -112,11 +108,9 @@ func BulkSimCandidates(request *proto.BulkSimRequest) (result *proto.BulkSimCand
 	baseRequest.Raid.Parties[0].Players[0].Database = database
 
 	result = &proto.BulkSimCandidatesResult{
-		Iterations:      int32(plan.iterations),
-		StartIterations: int32(plan.startIterations),
-		Survivors:       int32(bulkFastModeSurvivors(plan.maxResults)),
-		MaxResults:      int32(plan.maxResults),
-		BaseRequest:     baseRequest,
+		Iterations:  int32(plan.iterations),
+		MaxResults:  int32(plan.maxResults),
+		BaseRequest: baseRequest,
 	}
 	for _, combo := range plan.combos {
 		player := combo.req.Raid.Parties[0].Players[0]
@@ -135,19 +129,19 @@ func BulkSimCandidates(request *proto.BulkSimRequest) (result *proto.BulkSimCand
 	return result
 }
 
-// bulkSimPlan is everything a batch sim runs: every valid combination, and how many iterations
-// each round uses. The browser runs the same plan over several web workers (BulkSimCandidates).
+// bulkSimPlan is everything a batch sim runs: every valid combination, and the settings its
+// stages use. The browser runs the same plan over several web workers (BulkSimCandidates).
 type bulkSimPlan struct {
 	combos    []singleBulkSim
 	baseCombo singleBulkSim // the equipped gear with the current talents
 	// The full iteration count every shown result and the equipped gear finish at.
 	iterations int64
-	// Fast mode's quick first round; equal to iterations when nothing is culled.
-	startIterations int64
-	maxResults      int
+	// Fast mode: run the culling stages (bulksim_stages.go).
+	fastMode   bool
+	maxResults int
 }
 
-// plan builds and validates every combination of the batch and decides fast mode's rounds.
+// plan builds and validates every combination of the batch.
 // It pins the request's random seed.
 func (b *bulkSimRunner) plan(ctx context.Context) (*bulkSimPlan, error) {
 	// Bulk simming is only supported for the single-player use (i.e. not whole raid-wide simming).
@@ -273,274 +267,33 @@ func (b *bulkSimRunner) plan(ctx context.Context) (*bulkSimPlan, error) {
 		return nil, fmt.Errorf("no base result for equipped gear found in bulk sim")
 	}
 
-	newIters := int64(iterations)
-	// Fast mode sims everything with fewer iterations first and keeps only the best few, but only
-	// when that sims fewer iterations in total than running every combination at the full count.
-	if b.Request.BulkSettings.FastMode {
-		newIters = bulkFastModeStartIterations(len(validCombos), int64(iterations), maxResults)
-	}
-
-	maxIterations := max(newIters*int64(len(validCombos)), int64(iterations)*int64(bulkFastModeSurvivors(maxResults)+1))
-	if maxIterations > math.MaxInt32 {
-		return nil, fmt.Errorf("number of total iterations %d too large", maxIterations)
+	// The int32 progress counters must hold every stage's iterations.
+	if int64(len(validCombos))*int64(max(iterations, 1000)) > math.MaxInt32 {
+		return nil, fmt.Errorf("too many combinations (%d) to sim", len(validCombos))
 	}
 
 	return &bulkSimPlan{
-		combos:          validCombos,
-		baseCombo:       *baseCombo,
-		iterations:      int64(iterations),
-		startIterations: newIters,
-		maxResults:      maxResults,
+		combos:     validCombos,
+		baseCombo:  *baseCombo,
+		iterations: int64(iterations),
+		fastMode:   b.Request.BulkSettings.FastMode,
+		maxResults: maxResults,
 	}, nil
 }
 
-// runPlan sims a plan on this machine (all CPU cores natively, one wasm worker in the browser).
-func (b *bulkSimRunner) runPlan(ctx context.Context, plan *bulkSimPlan, progress chan *proto.ProgressMetrics) (result *proto.BulkSimResult, resultErr error) {
-	maxResults, iterations := plan.maxResults, plan.iterations
-
-	// TODO: we could theoretically make getRankedResults accept a channel of validCombos that stream in to it and launches sims as it gets them...
-	rankedResults, baseResult, err := b.getRankedResults(ctx, plan.combos, plan.startIterations, progress)
+// runPlan sims a plan's stages on this machine (all CPU cores natively, one at a time in a wasm
+// worker).
+func (b *bulkSimRunner) runPlan(ctx context.Context, plan *bulkSimPlan, progress chan *proto.ProgressMetrics) (*proto.BulkSimResult, error) {
+	baseline, results, err := runBulkSimStages(ctx, plan, b.nativeExtend(progress))
 	if err != nil {
 		return nil, err
 	}
-	if survivors := bulkFastModeSurvivors(maxResults); plan.startIterations < iterations && len(rankedResults) > survivors {
-		rankedResults = rankedResults[:survivors]
-	}
-
-	// Final pass: fast mode's survivors, and the equipped gear they're compared to, at the full
-	// iteration count. A no-op when everything already ran at the full count.
-	rankedResults, baseResult, err = b.finalizeIterations(ctx, rankedResults, baseResult, plan.baseCombo, iterations, progress)
-	if err != nil {
-		return nil, err
-	}
-	if len(rankedResults) > maxResults {
-		rankedResults = rankedResults[:maxResults]
-	}
-
-	bum := baseResult.Result.GetRaidMetrics().GetParties()[0].GetPlayers()[0]
-	bum.Actions = nil
-	bum.Auras = nil
-	bum.Resources = nil
-	bum.Pets = nil
-
-	result = &proto.BulkSimResult{
-		EquippedGearResult: &proto.BulkComboResult{
-			UnitMetrics: bum,
-		},
-	}
-
-	for _, r := range rankedResults {
-		um := r.Result.GetRaidMetrics().GetParties()[0].GetPlayers()[0]
-		um.Actions = nil
-		um.Auras = nil
-		um.Resources = nil
-		um.Pets = nil
-		result.Results = append(result.Results, &proto.BulkComboResult{
-			ItemsAdded:    r.ChangeLog.AddedItems,
-			UnitMetrics:   um,
-			TalentLoadout: r.ChangeLog.TalentLoadout,
-		})
-	}
-
-	if progress != nil {
-		progress <- &proto.ProgressMetrics{
-			FinalBulkResult: result,
-		}
-	}
-
-	return result, nil
-}
-
-func (b *bulkSimRunner) getRankedResults(pctx context.Context, validCombos []singleBulkSim, iterations int64, progress chan *proto.ProgressMetrics) ([]*itemSubstitutionSimResult, *itemSubstitutionSimResult, error) {
-	concurrency := runtime.NumCPU() + 1
-	if concurrency <= 0 {
-		concurrency = 2
-	}
-
-	tickets := make(chan struct{}, concurrency)
-	for i := 0; i < concurrency; i++ {
-		tickets <- struct{}{}
-	}
-
-	results := make(chan *itemSubstitutionSimResult, 10)
-
-	numCombinations := int32(len(validCombos))
-	totalIterationsUpperBound := int64(numCombinations) * iterations
-
-	var totalCompletedIterations int32
-	var totalCompletedSims int32
-
-	ctx, cancel := context.WithCancel(pctx)
-	// reporter for all sims combined.
-	go func() {
-		for ctx.Err() == nil {
-			complIters := atomic.LoadInt32(&totalCompletedIterations)
-			complSims := atomic.LoadInt32(&totalCompletedSims)
-
-			// stop reporting
-			if complIters == int32(totalIterationsUpperBound) || numCombinations == complSims {
-				return
-			}
-
-			progress <- &proto.ProgressMetrics{
-				TotalSims:           numCombinations,
-				CompletedSims:       complSims,
-				CompletedIterations: complIters,
-				TotalIterations:     int32(totalIterationsUpperBound),
-			}
-			time.Sleep(time.Second)
-		}
-	}()
-
-	// launcher for all combos (limited by concurrency max)
-	go func() {
-		for _, singleCombo := range validCombos {
-			<-tickets
-			singleSimProgress := make(chan *proto.ProgressMetrics)
-
-			// watches this progress and pushes up to main reporter.
-			go func(prog chan *proto.ProgressMetrics) {
-				var prevDone int32
-				for p := range singleSimProgress {
-					delta := p.CompletedIterations - prevDone
-					atomic.AddInt32(&totalCompletedIterations, delta)
-					prevDone = p.CompletedIterations
-					if p.FinalRaidResult != nil {
-						break
-					}
-				}
-			}(singleSimProgress)
-			// actually run the sim in here.
-			go func(sub singleBulkSim) {
-				// overwrite the requests iterations with the input for this function.
-
-				sub.req.SimOptions.Iterations = int32(iterations)
-				results <- &itemSubstitutionSimResult{
-					Request:      sub.req,
-					Result:       b.SingleRaidSimRunner(sub.req, singleSimProgress, false),
-					Substitution: sub.eq,
-					ChangeLog:    sub.cl,
-				}
-				atomic.AddInt32(&totalCompletedSims, 1)
-				tickets <- struct{}{} // when done, allow for new sim to be launched.
-			}(singleCombo)
-		}
-	}()
-
-	rankedResults := make([]*itemSubstitutionSimResult, numCombinations)
-	var baseResult *itemSubstitutionSimResult
-
-	for i := range rankedResults {
-		result := <-results
-		if result.Result == nil || result.Result.ErrorResult != "" {
-			cancel() // cancel reporter
-			return nil, nil, errors.New("simulation failed: " + result.Result.ErrorResult)
-		}
-		if result.isBase() {
-			baseResult = result
-		}
-		rankedResults[i] = result
-	}
-	cancel() // cancel reporter
-
-	sort.Slice(rankedResults, func(i, j int) bool {
-		return rankedResults[i].Score() > rankedResults[j].Score()
-	})
-	return rankedResults, baseResult, nil
-}
-
-// bulkFastModeSurvivors is how many combinations fast mode keeps after its quick first round: twice
-// the shown results, so the cut-off has a margin. Every combination runs on the same seed sequence,
-// so at 1000+ iterations the noise in the difference between two of them is around 0.05%, far too
-// little to push a real top result below this.
-func bulkFastModeSurvivors(maxResults int) int {
-	return maxResults * 2
-}
-
-// bulkFastModeStartIterations returns the iteration count fast mode's quick first round runs at.
-//
-// Fast mode sims every combination at the start count, keeps bulkFastModeSurvivors, and re-sims
-// those plus the equipped gear at the full count. The start is Cata's: a tenth of the full count,
-// kept between 1000 and 2000 (the old 1/100 started at 50, too few to cull on). (Cata's halving
-// rounds, which double the iterations each time, cost as much per round as the first one, so
-// they barely save anything at our 3000-iteration default.)
-//
-// When that wouldn't sim fewer iterations than every combination at the full count, it returns the
-// full count, i.e. no culling.
-//
-// ui/core/components/individual_sim_ui/bulk_tab.ts mirrors this for its round counter.
-func bulkFastModeStartIterations(numCombos int, iterations int64, maxResults int) int64 {
-	start := min(min(max(iterations/10, 1000), 2000), iterations)
-	survivors := int64(min(numCombos, bulkFastModeSurvivors(maxResults)))
-	cost := int64(numCombos)*start + (survivors+1)*iterations
-	if start >= iterations || cost >= int64(numCombos)*iterations {
-		return iterations
-	}
-	return start
-}
-
-// finalizeIterations re-sims at the full iteration count every given result that ran with fewer
-// iterations, plus the equipped gear when its latest result did, and returns the results re-sorted.
-// The equipped gear's own row is only added back when it was among the given results.
-func (b *bulkSimRunner) finalizeIterations(ctx context.Context, ranked []*itemSubstitutionSimResult, base *itemSubstitutionSimResult, baseCombo singleBulkSim, iterations int64, progress chan *proto.ProgressMetrics) ([]*itemSubstitutionSimResult, *itemSubstitutionSimResult, error) {
-	final := make([]*itemSubstitutionSimResult, 0, len(ranked))
-	var rerun []singleBulkSim
-	baseShown := false
-	for _, r := range ranked {
-		baseShown = baseShown || r.isBase()
-		if int64(r.Request.SimOptions.Iterations) >= iterations {
-			final = append(final, r)
-		} else {
-			rerun = append(rerun, singleBulkSim{req: r.Request, cl: r.ChangeLog, eq: r.Substitution})
-		}
-	}
-	if !baseShown && (base == nil || int64(base.Request.SimOptions.Iterations) < iterations) {
-		rerun = append(rerun, baseCombo)
-	}
-	if len(rerun) == 0 {
-		return ranked, base, nil
-	}
-
-	rerunResults, rerunBase, err := b.getRankedResults(ctx, rerun, iterations, progress)
-	if err != nil {
-		return nil, nil, err
-	}
-	if rerunBase != nil {
-		base = rerunBase
-	}
-	for _, r := range rerunResults {
-		if r.isBase() && !baseShown {
-			continue
-		}
-		final = append(final, r)
-	}
-	sort.Slice(final, func(i, j int) bool {
-		return final[i].Score() > final[j].Score()
-	})
-	return final, base, nil
-}
-
-// itemSubstitutionSimResult stores the request and response of a simulation, along with the used
-// equipment susbstitution and a changelog of which items were added and removed from the base
-// equipment set.
-type itemSubstitutionSimResult struct {
-	Request      *proto.RaidSimRequest
-	Result       *proto.RaidSimResult
-	Substitution *equipmentSubstitution
-	ChangeLog    *raidSimRequestChangeLog
+	return bulkSimResultFromStages(baseline, results, plan.maxResults), nil
 }
 
 // isBase is true for the equipped gear with the current talents.
-func (r *itemSubstitutionSimResult) isBase() bool {
-	return !r.Substitution.HasItemReplacements() && r.ChangeLog.TalentLoadout == nil
-}
-
-// Score used to rank results.
-func (r *itemSubstitutionSimResult) Score() float64 {
-	if r.Result == nil || r.Result.ErrorResult != "" {
-		return 0
-	}
-	return r.Result.RaidMetrics.Dps.Avg
+func (s singleBulkSim) isBase() bool {
+	return !s.eq.HasItemReplacements() && s.cl.TalentLoadout == nil
 }
 
 // equipmentSubstitution specifies all items to be used as replacements for the equipped gear.

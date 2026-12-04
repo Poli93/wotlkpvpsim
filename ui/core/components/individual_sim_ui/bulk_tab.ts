@@ -1,5 +1,5 @@
 import { IndividualSimUI } from '../../individual_sim_ui';
-import { BulkComboResult, BulkSettings, ItemSpecWithSlot, ProgressMetrics, TalentLoadout } from '../../proto/api';
+import { BulkComboResult, BulkSettings, BulkSimStage, ItemSpecWithSlot, ProgressMetrics, TalentLoadout } from '../../proto/api';
 import { EquipmentSpec, GemColor, ItemSlot, ItemSpec, SimDatabase, SimEnchant, SimGem, SimItem, Spec } from '../../proto/common';
 import { SavedTalents, UIEnchant, UIGem, UIItem, UIItem_FactionRestriction } from '../../proto/ui';
 import { ActionId } from '../../proto_utils/action_id';
@@ -63,11 +63,34 @@ class BulkSimResultRenderer {
 		dpsNumber.classList.add('topline-result-avg');
 		dpsDiv.appendChild(dpsNumber);
 
+		if (result.dpsError > 0) {
+			const errorSpan = document.createElement('span');
+			errorSpan.textContent = `± ${this.formatDps(result.dpsError)}`;
+			errorSpan.classList.add('bulk-result-error');
+			errorSpan.title = `95% precision of this result's DPS, from ${result.iterations} iterations.`;
+			dpsDiv.appendChild(errorSpan);
+		}
+
 		const dpsDelta = result.unitMetrics?.dps?.avg! - baseResult.unitMetrics?.dps?.avg!;
 		const dpsDeltaSpan = document.createElement('span');
-		dpsDeltaSpan.textContent = `${this.formatDpsDelta(dpsDelta)}`;
-		dpsDeltaSpan.classList.add(dpsDelta >= 0 ? 'bulk-result-header-positive' : 'bulk-result-header-negative');
+		if (result.sameAsEquipped) {
+			// Compared iteration by iteration over the same dice rolls, the gap is within the noise.
+			dpsDeltaSpan.textContent = `≈ ${this.formatDpsDelta(dpsDelta)}`;
+			dpsDeltaSpan.classList.add('bulk-result-header-neutral');
+			dpsDeltaSpan.title = 'Within the noise: not statistically different from your equipped gear (95%).';
+		} else {
+			dpsDeltaSpan.textContent = `${this.formatDpsDelta(dpsDelta)}`;
+			dpsDeltaSpan.classList.add(dpsDelta >= 0 ? 'bulk-result-header-positive' : 'bulk-result-header-negative');
+		}
 		dpsDiv.appendChild(dpsDeltaSpan);
+
+		if (result.tiedWithPrevious) {
+			const tiedSpan = document.createElement('span');
+			tiedSpan.textContent = 'tied with the result above';
+			tiedSpan.classList.add('bulk-result-tied');
+			tiedSpan.title = 'Not statistically different from the result above (95%): their order could swap between runs.';
+			dpsDiv.appendChild(tiedSpan);
+		}
 
 		const itemsContainer = document.createElement('div');
 		itemsContainer.classList.add('bulk-gear-combo');
@@ -515,37 +538,22 @@ export class BulkTab extends SimTab {
 				}
 			});
 
-			let simStart = new Date().getTime();
-			let lastTotal = 0;
+			let stepStart = new Date().getTime();
+			let lastStep = '';
 			let lastCompleted = 0;
-			let rounds = 0;
-			let currentRound = 0;
-			let combinations = 0;
 
 			this.runBulkSim((progressMetrics: ProgressMetrics) => {
-				console.log(progressMetrics);
-
-				const msSinceStart = new Date().getTime() - simStart;
-				const iterPerSecond = progressMetrics.completedIterations / (msSinceStart / 1000);
-
-				if (combinations == 0) {
-					combinations = progressMetrics.totalSims;
-				}
-				if (this.fastMode && progressMetrics.totalSims > 0) {
-					if (rounds == 0) {
-						rounds = this.countSimRounds(progressMetrics.totalSims);
-						currentRound = 1;
+				if (progressMetrics.finalBulkResult == null) {
+					// Every stage (and every extra pass within one) restarts the counts.
+					const step = `${progressMetrics.bulkStage}:${progressMetrics.totalSims}:${progressMetrics.totalIterations}`;
+					if (step != lastStep || progressMetrics.completedIterations < lastCompleted) {
+						stepStart = new Date().getTime();
+						lastStep = step;
 					}
-					// Each round restarts the counts.
-					if (lastTotal > 0 && (progressMetrics.totalSims != lastTotal || progressMetrics.completedIterations < lastCompleted)) {
-						currentRound = Math.min(currentRound + 1, rounds);
-						simStart = new Date().getTime();
-					}
+					lastCompleted = progressMetrics.completedIterations;
+					const iterPerSecond = progressMetrics.completedIterations / ((new Date().getTime() - stepStart) / 1000);
+					this.setSimProgress(progressMetrics, iterPerSecond);
 				}
-
-				this.setSimProgress(progressMetrics, iterPerSecond, currentRound, rounds, combinations);
-				lastTotal = progressMetrics.totalSims;
-				lastCompleted = progressMetrics.completedIterations;
 
 				if (progressMetrics.finalBulkResult != null) {
 					// reset state
@@ -833,7 +841,7 @@ export class BulkTab extends SimTab {
 		new BooleanPicker<BulkTab>(settingsBlock.bodyElement, this, {
 			label: 'Fast Mode',
 			labelTooltip:
-				'Drops the weakest combinations early, using fewer iterations, so big batches finish faster. The shown results and your equipped gear always finish at your full iteration count.',
+				'Sims in stages: a quick check of every gear set, then only the ones that could still be the best get more iterations. A gear set is dropped only when it is statistically behind the leader, so fewer than 30 results can show. Every result shown reaches at least your iteration count. Off: every gear set gets the full precision.',
 			changedEvent: (obj: BulkTab) => this.itemsChangedEmitter,
 			getValue: obj => this.fastMode,
 			setValue: (id: EventID, obj: BulkTab, value: boolean) => {
@@ -900,37 +908,28 @@ export class BulkTab extends SimTab {
 		settingsBlock.bodyElement.appendChild(talentsToSimDiv);
 	}
 
-	// Expected fast-mode rounds: 2 (a quick round over everything, then the survivors at the full
-	// iteration count) when fast mode culls, else 1. Mirrors bulkFastModeStartIterations in
-	// sim/core/bulksim.go.
-	private countSimRounds(combinations: number): number {
-		const survivors = 60; // bulkFastModeSurvivors
-		const fullIterations = this.simUI.sim.getIterations();
-		const start = Math.min(Math.min(Math.max(Math.floor(fullIterations / 10), 1000), 2000), fullIterations);
-		const cost = combinations * start + (Math.min(combinations, survivors) + 1) * fullIterations;
-		return start >= fullIterations || cost >= combinations * fullIterations ? 1 : 2;
-	}
-
-	private setSimProgress(progress: ProgressMetrics, iterPerSecond: number, currentRound: number, rounds: number, combinations: number) {
-		// Each round restarts the count, so there's no speed to estimate from right after one starts.
+	private setSimProgress(progress: ProgressMetrics, iterPerSecond: number) {
+		// Each step restarts the count, so there's no speed to estimate from right after one starts.
 		const secondsLeft = (progress.totalIterations - progress.completedIterations) / iterPerSecond;
 		const secondsRemain = Number.isFinite(secondsLeft) ? secondsLeft.toFixed() : '...';
 
-		let roundsText = '';
-		if (rounds > 1) {
-			roundsText = `${currentRound} / ${rounds} refining rounds`;
-		}
+		// The batch sim's stages (sim/core/bulksim_stages.go).
+		const stageText: Partial<Record<BulkSimStage, string>> = {
+			[BulkSimStage.BulkSimStageLow]: 'Quick check: dropping gear sets that are clearly behind',
+			[BulkSimStage.BulkSimStageMedium]: 'Narrowing down: dropping more gear sets that are behind',
+			[BulkSimStage.BulkSimStageHigh]: 'Final precision for the remaining gear sets',
+			[BulkSimStage.BulkSimStageFinalist]: `Tie-break: extra iterations for the top results`,
+		};
 
 		this.pendingResults.setContent(`
       <div class="results-sim">
-        <div class="">${combinations} total combinations.</div>
-        <div class="">${roundsText}</div>
-        <div class=""> ${progress.completedSims} / ${progress.totalSims}<br>simulations complete</div>
+        <div class="">${stageText[progress.bulkStage] ?? ''}</div>
+        <div class=""> ${progress.completedSims} / ${progress.totalSims}<br>gear sets simmed in this step</div>
         <div class="">
           ${progress.completedIterations} / ${progress.totalIterations}<br>iterations complete
         </div>
         <div class="">
-          ${secondsRemain} seconds remaining.
+          ${secondsRemain} seconds remaining in this step.
         </div>
       </div>
     `);
