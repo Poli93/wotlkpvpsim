@@ -80,7 +80,7 @@ func TestBulkWeaponRules(t *testing.T) {
 		}
 	}
 
-	axe, polearm := ItemsByID[bulkTestTwoHandAxe], ItemsByID[bulkTestPolearm]
+	axe, polearm := ItemsByID()[bulkTestTwoHandAxe], ItemsByID()[bulkTestPolearm]
 	if got := len(bulkEligibleSlotsForItem(axe, true)); got != 2 {
 		t.Errorf("Titan's Grip two-hander should fit both hands, got %d slots", got)
 	}

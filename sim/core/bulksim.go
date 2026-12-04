@@ -196,7 +196,7 @@ func (b *bulkSimRunner) plan(ctx context.Context) (*bulkSimPlan, error) {
 	// We verify later that we are not emitting any invalid equipment set.
 	var distinctItemSlotCombos []*itemWithSlot
 	for index, is := range items {
-		item, ok := ItemsByID[is.Id]
+		item, ok := ItemsByID()[is.Id]
 		if !ok {
 			return nil, fmt.Errorf("unknown item with id %d in bulk settings", is.Id)
 		}
@@ -362,8 +362,8 @@ func bulkCanDualWield2H(class proto.Class, talentsString string) bool {
 // batch sim only sims weapon pairs the Equip button can actually equip. Unknown or empty weapons
 // always pass.
 func bulkValidWeaponCombo(mainHandID int32, offHandID int32, canDualWield2H bool) bool {
-	mainHand, mhOk := ItemsByID[mainHandID]
-	offHand, ohOk := ItemsByID[offHandID]
+	mainHand, mhOk := ItemsByID()[mainHandID]
+	offHand, ohOk := ItemsByID()[offHandID]
 	if mainHandID == 0 || offHandID == 0 || !mhOk || !ohOk {
 		return true
 	}
@@ -404,14 +404,14 @@ func isValidEquipment(equipment *proto.EquipmentSpec, canDualWield2H bool) bool 
 	}
 
 	// Validate rings/trinkets for heroic/non-heroic (matching name)
-	f1, ok1 := ItemsByID[equipment.Items[proto.ItemSlot_ItemSlotFinger1].Id]
-	f2, ok2 := ItemsByID[equipment.Items[proto.ItemSlot_ItemSlotFinger2].Id]
+	f1, ok1 := ItemsByID()[equipment.Items[proto.ItemSlot_ItemSlotFinger1].Id]
+	f2, ok2 := ItemsByID()[equipment.Items[proto.ItemSlot_ItemSlotFinger2].Id]
 	if ok1 && ok2 && f1.Name == f2.Name {
 		return false
 	}
 
-	t1, ok1 := ItemsByID[equipment.Items[proto.ItemSlot_ItemSlotTrinket1].Id]
-	t2, ok2 := ItemsByID[equipment.Items[proto.ItemSlot_ItemSlotTrinket2].Id]
+	t1, ok1 := ItemsByID()[equipment.Items[proto.ItemSlot_ItemSlotTrinket1].Id]
+	t2, ok2 := ItemsByID()[equipment.Items[proto.ItemSlot_ItemSlotTrinket2].Id]
 	if ok1 && ok2 && t1.Name == t2.Name {
 		return false
 	}
@@ -626,7 +626,7 @@ func createNewRequestWithSubstitution(readonlyInputRequest *proto.RaidSimRequest
 // with auto-gem, the default red gem (auto-gem assumes a belt buckle). Whether a Blacksmithing
 // socket counts is decided later, like for equipped gear.
 func bulkSimFillGems(oldItem *proto.ItemSpec, newItem *proto.ItemSpec, slot proto.ItemSlot, settings *proto.BulkSettings) []int32 {
-	newData, ok := ItemsByID[newItem.GetId()]
+	newData, ok := ItemsByID()[newItem.GetId()]
 	if !ok {
 		return newItem.GetGems()
 	}
@@ -635,7 +635,7 @@ func bulkSimFillGems(oldItem *proto.ItemSpec, newItem *proto.ItemSpec, slot prot
 	copy(gems, newItem.GetGems())
 
 	var oldSocketCount int
-	if oldData, ok := ItemsByID[oldItem.GetId()]; ok {
+	if oldData, ok := ItemsByID()[oldItem.GetId()]; ok {
 		oldSocketCount = len(oldData.GemSockets)
 	}
 	oldGems := oldItem.GetGems()
@@ -647,7 +647,7 @@ func bulkSimFillGems(oldItem *proto.ItemSpec, newItem *proto.ItemSpec, slot prot
 		if i >= oldSocketCount || gemID == 0 {
 			continue
 		}
-		gem, ok := GemsByID[gemID]
+		gem, ok := GemsByID()[gemID]
 		if !ok {
 			continue
 		}

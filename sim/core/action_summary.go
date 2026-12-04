@@ -179,7 +179,7 @@ func ActionLabel(id *proto.ActionID) string {
 			base = fmt.Sprintf("Spell %d", id.GetSpellId())
 		}
 	case id.GetItemId() != 0:
-		if item, ok := ItemsByID[id.GetItemId()]; ok && item.Name != "" {
+		if item, ok := ItemsByID()[id.GetItemId()]; ok && item.Name != "" {
 			base = fmt.Sprintf("%s (%d)", item.Name, id.GetItemId())
 		} else {
 			base = fmt.Sprintf("Item %d", id.GetItemId())

@@ -18,7 +18,7 @@ type ItemSet struct {
 
 func (set ItemSet) Items() []Item {
 	var items []Item
-	for _, item := range ItemsByID {
+	for _, item := range ItemsByID() {
 		if item.SetName == "" {
 			continue
 		}
@@ -39,7 +39,7 @@ var sets []*ItemSet
 func NewItemSet(set ItemSet) *ItemSet {
 	foundName := false
 	foundAlternativeName := set.AlternativeName == ""
-	for _, item := range ItemsByID {
+	for _, item := range ItemsByID() {
 		if item.SetName == "" {
 			continue
 		}

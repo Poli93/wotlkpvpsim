@@ -102,7 +102,7 @@ func (character *Character) enableMetaGemWeave(config *proto.MetaGemWeave) {
 		return
 	}
 
-	weaveGem, ok := GemsByID[config.GemId]
+	weaveGem, ok := GemsByID()[config.GemId]
 	if !ok {
 		return
 	}

@@ -2,6 +2,10 @@ package core
 
 import (
 	"fmt"
+	"maps"
+	"sync"
+	"sync/atomic"
+
 	"github.com/wowsims/wotlk/sim/core/proto"
 	"github.com/wowsims/wotlk/sim/core/stats"
 	"google.golang.org/protobuf/encoding/protojson"
@@ -9,28 +13,56 @@ import (
 
 var WITH_DB = false
 
-var ItemsByID = map[int32]Item{}
-var GemsByID = map[int32]Gem{}
-var EnchantsByEffectID = map[int32]Enchant{}
+// The item, gem and enchant lookup tables. The local app's server handles requests concurrently, and
+// a request adds the items it brings while others read: so a table is never changed once published,
+// addToDatabase publishes a copy with the new entries instead. The returned maps are read-only.
+var (
+	itemsByID          = newDatabaseTable[Item]()
+	gemsByID           = newDatabaseTable[Gem]()
+	enchantsByEffectID = newDatabaseTable[Enchant]()
+	databaseWriteMutex sync.Mutex
+)
+
+func ItemsByID() map[int32]Item             { return *itemsByID.Load() }
+func GemsByID() map[int32]Gem               { return *gemsByID.Load() }
+func EnchantsByEffectID() map[int32]Enchant { return *enchantsByEffectID.Load() }
+
+func newDatabaseTable[T any]() *atomic.Pointer[map[int32]T] {
+	table := &atomic.Pointer[map[int32]T]{}
+	empty := map[int32]T{}
+	table.Store(&empty)
+	return table
+}
+
+// Adds the entries the table doesn't have yet (the first one wins, as before), copying it only
+// when there are any. Callers hold databaseWriteMutex.
+func addToDatabaseTable[T any, P any](table *atomic.Pointer[map[int32]T], protos []P, id func(P) int32, fromProto func(P) T) {
+	current := *table.Load()
+	var updated map[int32]T
+	for _, v := range protos {
+		key := id(v)
+		if _, ok := current[key]; ok {
+			continue
+		}
+		if updated == nil {
+			updated = maps.Clone(current)
+		}
+		if _, ok := updated[key]; !ok {
+			updated[key] = fromProto(v)
+		}
+	}
+	if updated != nil {
+		table.Store(&updated)
+	}
+}
 
 func addToDatabase(newDB *proto.SimDatabase) {
-	for _, v := range newDB.Items {
-		if _, ok := ItemsByID[v.Id]; !ok {
-			ItemsByID[v.Id] = ItemFromProto(v)
-		}
-	}
+	databaseWriteMutex.Lock()
+	defer databaseWriteMutex.Unlock()
 
-	for _, v := range newDB.Enchants {
-		if _, ok := EnchantsByEffectID[v.EffectId]; !ok {
-			EnchantsByEffectID[v.EffectId] = EnchantFromProto(v)
-		}
-	}
-
-	for _, v := range newDB.Gems {
-		if _, ok := GemsByID[v.Id]; !ok {
-			GemsByID[v.Id] = GemFromProto(v)
-		}
-	}
+	addToDatabaseTable(itemsByID, newDB.Items, func(v *proto.SimItem) int32 { return v.Id }, ItemFromProto)
+	addToDatabaseTable(enchantsByEffectID, newDB.Enchants, func(v *proto.SimEnchant) int32 { return v.EffectId }, EnchantFromProto)
+	addToDatabaseTable(gemsByID, newDB.Gems, func(v *proto.SimGem) int32 { return v.Id }, GemFromProto)
 }
 
 type Item struct {
@@ -221,14 +253,14 @@ func ProtoToEquipmentSpec(es *proto.EquipmentSpec) EquipmentSpec {
 
 func NewItem(itemSpec ItemSpec) Item {
 	item := Item{}
-	if foundItem, ok := ItemsByID[itemSpec.ID]; ok {
+	if foundItem, ok := ItemsByID()[itemSpec.ID]; ok {
 		item = foundItem
 	} else {
 		panic(fmt.Sprintf("No item with id: %d", itemSpec.ID))
 	}
 
 	if itemSpec.Enchant != 0 {
-		if enchant, ok := EnchantsByEffectID[itemSpec.Enchant]; ok {
+		if enchant, ok := EnchantsByEffectID()[itemSpec.Enchant]; ok {
 			item.Enchant = enchant
 		}
 		// else {
@@ -245,7 +277,7 @@ func NewItem(itemSpec ItemSpec) Item {
 
 		item.Gems = make([]Gem, numGems)
 		for gemIdx, gemID := range itemSpec.Gems {
-			if gem, ok := GemsByID[gemID]; ok {
+			if gem, ok := GemsByID()[gemID]; ok {
 				item.Gems[gemIdx] = gem
 			} else {
 				if gemID != 0 {
