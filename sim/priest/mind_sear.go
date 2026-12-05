@@ -18,9 +18,8 @@ func (priest *Priest) getMindSearBaseConfig() core.SpellConfig {
 		ProcMask:        core.ProcMaskProc,
 		BonusHitRating:  float64(priest.Talents.ShadowFocus) * 1 * core.SpellHitRatingPerHitChance,
 		BonusCritRating: float64(priest.Talents.MindMelt) * 2 * core.CritRatingPerCritChance,
-		DamageMultiplier: 1 +
-			0.02*float64(priest.Talents.Darkness) +
-			0.01*float64(priest.Talents.TwinDisciplines),
+		// No Twin Disciplines: its spell mask covers the Mind Sear channel (53023), not the damage tick (53022).
+		DamageMultiplier: 1 + 0.02*float64(priest.Talents.Darkness),
 		ThreatMultiplier: 1 - 0.08*float64(priest.Talents.ShadowAffinity),
 		CritMultiplier:   priest.DefaultSpellCritMultiplier(),
 	}
