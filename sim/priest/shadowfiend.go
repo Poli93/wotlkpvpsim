@@ -6,6 +6,8 @@ import (
 	"github.com/wowsims/wotlk/sim/core"
 )
 
+const shadowfiendFirstSwingDelay = time.Millisecond * 25
+
 func (priest *Priest) registerShadowfiendSpell() {
 	if !priest.UseShadowfiend {
 		return
@@ -37,8 +39,15 @@ func (priest *Priest) registerShadowfiendSpell() {
 		},
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			priest.ShadowfiendPet.EnableWithTimeout(sim, priest.ShadowfiendPet, time.Second*15.0)
+			pet := priest.ShadowfiendPet
+			pet.EnableWithTimeout(sim, pet, time.Second*15.0)
 			priest.ShadowfiendAura.Activate(sim)
+
+			// On Warmane the first swing comes ~25 ms after the summon (logs: 23-29 ms, sniff: 16-32 ms), so the
+			// 11th swing (+15.025 s) falls after the 15 s despawn: 10 swings per summon. Shadowcrawl is cast in the
+			// same ms as that first swing, after it, so the first swing is unbuffed.
+			pet.AutoAttacks.DelayMeleeBy(sim, shadowfiendFirstSwingDelay)
+			pet.SetGCDTimer(sim, sim.CurrentTime+shadowfiendFirstSwingDelay)
 		},
 	})
 }
