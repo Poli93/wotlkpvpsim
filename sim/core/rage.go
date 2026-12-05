@@ -68,8 +68,14 @@ func (unit *Unit) EnableRageBar(options RageBarOptions) {
 
 			damage := result.Damage
 			if result.Outcome.Matches(OutcomeDodge | OutcomeParry) {
-				// Rage is still generated for dodges/parries, based on the damage it WOULD have done.
+				// Rage is still generated for dodges/parries, based on the damage it WOULD have done, taken BEFORE
+				// the target's armor (Warmane / TrinityCore: the dodged swing's clean damage includes what armor
+				// would have removed). Sniffed on Warmane: dodge rage matched the weapon damage roll and was the
+				// same against a fully armored and a naked target; misses give no rage.
 				damage = result.PreOutcomeDamage
+				if result.ResistanceMultiplier > 0 {
+					damage /= result.ResistanceMultiplier
+				}
 			}
 
 			// generatedRage is capped for very low damage swings

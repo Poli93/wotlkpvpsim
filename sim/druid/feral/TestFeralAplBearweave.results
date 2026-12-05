@@ -203,8 +203,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-Deathbringer'sWill-50363"
  value: {
-  dps: 10965.61492
-  tps: 11776.80458
+  dps: 10964.36556
+  tps: 11775.32689
  }
 }
 dps_results: {
@@ -224,29 +224,29 @@ dps_results: {
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-DislodgedForeignObject-50348"
  value: {
-  dps: 10598.4518
-  tps: 11410.00228
+  dps: 10588.12022
+  tps: 11395.79354
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-DislodgedForeignObject-50353"
  value: {
-  dps: 10498.61584
-  tps: 11267.37341
+  dps: 10498.33376
+  tps: 11262.13438
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-DreamwalkerBattlegear"
  value: {
-  dps: 8781.88133
-  tps: 9474.85639
+  dps: 8797.48289
+  tps: 9491.10498
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-DreamwalkerGarb"
  value: {
-  dps: 7625.66782
-  tps: 8419.63294
+  dps: 7609.38521
+  tps: 8395.55176
  }
 }
 dps_results: {
@@ -371,15 +371,15 @@ dps_results: {
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-Gladiator'sSanctuary"
  value: {
-  dps: 9290.30229
-  tps: 10104.96901
+  dps: 9294.59365
+  tps: 10112.15316
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-Gladiator'sWildhide"
  value: {
-  dps: 7665.63802
-  tps: 8317.58647
+  dps: 7661.0704
+  tps: 8326.57477
  }
 }
 dps_results: {
@@ -420,8 +420,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-Heartpierce-50641"
  value: {
-  dps: 11053.68104
-  tps: 11770.74311
+  dps: 11046.04916
+  tps: 11742.5823
  }
 }
 dps_results: {
@@ -497,8 +497,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-IncisorFragment-37723"
  value: {
-  dps: 10598.66832
-  tps: 11353.86291
+  dps: 10595.14195
+  tps: 11349.92316
  }
 }
 dps_results: {
@@ -526,8 +526,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-LasherweaveRegalia"
  value: {
-  dps: 8261.95414
-  tps: 9112.64273
+  dps: 8248.13685
+  tps: 9066.83746
  }
 }
 dps_results: {
@@ -561,15 +561,15 @@ dps_results: {
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-Malfurion'sBattlegear"
  value: {
-  dps: 9210.66791
-  tps: 9898.22356
+  dps: 9203.12273
+  tps: 9885.77219
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-Malfurion'sRegalia"
  value: {
-  dps: 7558.65272
-  tps: 8397.81411
+  dps: 7571.63498
+  tps: 8404.33828
  }
 }
 dps_results: {
@@ -582,8 +582,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-NevermeltingIceCrystal-50259"
  value: {
-  dps: 10535.28163
-  tps: 11274.59628
+  dps: 10560.40296
+  tps: 11292.1185
  }
 }
 dps_results: {
@@ -610,8 +610,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-NightsongGarb"
  value: {
-  dps: 7448.41842
-  tps: 8209.25723
+  dps: 7451.24874
+  tps: 8250.83953
  }
 }
 dps_results: {
@@ -785,8 +785,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-SphereofRedDragon'sBlood-37166"
  value: {
-  dps: 10501.42385
-  tps: 11218.40728
+  dps: 10499.08285
+  tps: 11212.75012
  }
 }
 dps_results: {
@@ -841,15 +841,15 @@ dps_results: {
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-ThunderheartHarness"
  value: {
-  dps: 7057.47224
-  tps: 7833.81024
+  dps: 7077.1589
+  tps: 7855.16635
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-ThunderheartRegalia"
  value: {
-  dps: 6294.67228
-  tps: 6901.00492
+  dps: 6304.68722
+  tps: 6929.43004
  }
 }
 dps_results: {
@@ -932,8 +932,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralAplBearweave-AllItems-WingedTalisman-37844"
  value: {
-  dps: 10375.07578
-  tps: 11113.27451
+  dps: 10373.05534
+  tps: 11105.75803
  }
 }
 dps_results: {
@@ -953,8 +953,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralAplBearweave-Average-Default"
  value: {
-  dps: 10909.56816
-  tps: 11634.06964
+  dps: 10909.47355
+  tps: 11634.21365
  }
 }
 dps_results: {
@@ -988,15 +988,15 @@ dps_results: {
 dps_results: {
  key: "TestFeralAplBearweave-Settings-Tauren-p3_horde-Bearweave-Default-lacerateweaving-NoBuffs-LongMultiTarget"
  value: {
-  dps: 5381.72635
-  tps: 5802.38389
+  dps: 5378.60915
+  tps: 5799.86174
  }
 }
 dps_results: {
  key: "TestFeralAplBearweave-Settings-Tauren-p3_horde-Bearweave-Default-lacerateweaving-NoBuffs-LongSingleTarget"
  value: {
-  dps: 5381.72635
-  tps: 5802.38389
+  dps: 5378.60915
+  tps: 5799.86174
  }
 }
 dps_results: {

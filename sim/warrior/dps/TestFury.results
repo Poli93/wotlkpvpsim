@@ -118,22 +118,22 @@ dps_results: {
 dps_results: {
  key: "TestFury-AllItems-BlessedBattlegearofUndeadSlaying"
  value: {
-  dps: 5532.09974
-  tps: 4120.12668
+  dps: 5501.84584
+  tps: 4097.10028
  }
 }
 dps_results: {
  key: "TestFury-AllItems-BlessedGarboftheUndeadSlayer"
  value: {
-  dps: 5458.55604
-  tps: 4068.15286
+  dps: 5471.40842
+  tps: 4077.55954
  }
 }
 dps_results: {
  key: "TestFury-AllItems-BlessedRegaliaofUndeadCleansing"
  value: {
-  dps: 5151.8074
-  tps: 3841.67119
+  dps: 5094.07434
+  tps: 3799.10678
  }
 }
 dps_results: {
@@ -266,15 +266,15 @@ dps_results: {
 dps_results: {
  key: "TestFury-AllItems-DreadnaughtBattlegear"
  value: {
-  dps: 6352.48626
-  tps: 4724.69076
+  dps: 6292.63166
+  tps: 4684.19632
  }
 }
 dps_results: {
  key: "TestFury-AllItems-DreadnaughtPlate"
  value: {
-  dps: 5384.59404
-  tps: 4012.26986
+  dps: 5346.15933
+  tps: 3985.04406
  }
 }
 dps_results: {
@@ -399,8 +399,8 @@ dps_results: {
 dps_results: {
  key: "TestFury-AllItems-Gladiator'sBattlegear"
  value: {
-  dps: 6743.33327
-  tps: 5004.20829
+  dps: 6769.05898
+  tps: 5023.88409
  }
 }
 dps_results: {
@@ -533,15 +533,15 @@ dps_results: {
 dps_results: {
  key: "TestFury-AllItems-OnslaughtArmor"
  value: {
-  dps: 4119.57865
-  tps: 3081.20777
+  dps: 4111.87982
+  tps: 3079.88483
  }
 }
 dps_results: {
  key: "TestFury-AllItems-OnslaughtBattlegear"
  value: {
-  dps: 4965.57332
-  tps: 3705.85221
+  dps: 4983.57107
+  tps: 3718.67933
  }
 }
 dps_results: {
@@ -666,15 +666,15 @@ dps_results: {
 dps_results: {
  key: "TestFury-AllItems-SiegebreakerBattlegear"
  value: {
-  dps: 6482.82848
-  tps: 4817.79072
+  dps: 6445.52511
+  tps: 4790.38807
  }
 }
 dps_results: {
  key: "TestFury-AllItems-SiegebreakerPlate"
  value: {
-  dps: 5529.27748
-  tps: 4117.07273
+  dps: 5469.41871
+  tps: 4074.88921
  }
 }
 dps_results: {
@@ -729,8 +729,8 @@ dps_results: {
 dps_results: {
  key: "TestFury-AllItems-StormshroudArmor"
  value: {
-  dps: 5053.71942
-  tps: 3770.92278
+  dps: 5083.41387
+  tps: 3794.93938
  }
 }
 dps_results: {
@@ -785,8 +785,8 @@ dps_results: {
 dps_results: {
  key: "TestFury-AllItems-TheTwinBladesofAzzinoth"
  value: {
-  dps: 5123.08398
-  tps: 3817.38091
+  dps: 5139.42319
+  tps: 3827.96454
  }
 }
 dps_results: {
@@ -848,15 +848,15 @@ dps_results: {
 dps_results: {
  key: "TestFury-AllItems-UndeadSlayer'sBlessedArmor"
  value: {
-  dps: 5460.96428
-  tps: 4069.96523
+  dps: 5460.2009
+  tps: 4067.45945
  }
 }
 dps_results: {
  key: "TestFury-AllItems-Val'anyr,HammerofAncientKings-46017"
  value: {
-  dps: 5146.08219
-  tps: 3887.34201
+  dps: 5146.35784
+  tps: 3887.28208
  }
 }
 dps_results: {
@@ -876,29 +876,29 @@ dps_results: {
 dps_results: {
  key: "TestFury-AllItems-Wrynn'sBattlegear"
  value: {
-  dps: 7524.82099
-  tps: 5575.46779
+  dps: 7546.21275
+  tps: 5595.54498
  }
 }
 dps_results: {
  key: "TestFury-AllItems-Wrynn'sPlate"
  value: {
-  dps: 5849.01846
-  tps: 4354.76623
+  dps: 5833.03611
+  tps: 4346.17439
  }
 }
 dps_results: {
  key: "TestFury-AllItems-YmirjarLord'sBattlegear"
  value: {
-  dps: 8303.30365
-  tps: 6145.99872
+  dps: 8316.68452
+  tps: 6157.92354
  }
 }
 dps_results: {
  key: "TestFury-AllItems-YmirjarLord'sPlate"
  value: {
-  dps: 6187.83805
-  tps: 4609.76827
+  dps: 6176.94557
+  tps: 4601.5847
  }
 }
 dps_results: {
@@ -918,15 +918,15 @@ dps_results: {
 dps_results: {
  key: "TestFury-Settings-Human-p1_fury-Basic-fury-FullBuffs-LongMultiTarget"
  value: {
-  dps: 10500.26929
-  tps: 8043.19947
+  dps: 10530.30586
+  tps: 8067.09858
  }
 }
 dps_results: {
  key: "TestFury-Settings-Human-p1_fury-Basic-fury-FullBuffs-LongSingleTarget"
  value: {
-  dps: 7022.5958
-  tps: 5215.84698
+  dps: 7018.6389
+  tps: 5213.11124
  }
 }
 dps_results: {
@@ -939,22 +939,22 @@ dps_results: {
 dps_results: {
  key: "TestFury-Settings-Human-p1_fury-Basic-fury-NoBuffs-LongMultiTarget"
  value: {
-  dps: 4312.87375
-  tps: 3391.24908
+  dps: 4313.60093
+  tps: 3391.79512
  }
 }
 dps_results: {
  key: "TestFury-Settings-Human-p1_fury-Basic-fury-NoBuffs-LongSingleTarget"
  value: {
-  dps: 2778.89619
-  tps: 2095.67073
+  dps: 2773.39918
+  tps: 2091.42672
  }
 }
 dps_results: {
  key: "TestFury-Settings-Human-p1_fury-Basic-fury-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 2942.06262
-  tps: 2229.09573
+  dps: 2942.15827
+  tps: 2229.17942
  }
 }
 dps_results: {
@@ -1002,7 +1002,7 @@ dps_results: {
 dps_results: {
  key: "TestFury-SwitchInFrontOfTarget-Default"
  value: {
-  dps: 6596.05101
-  tps: 4901.53685
+  dps: 6613.13443
+  tps: 4911.32128
  }
 }
