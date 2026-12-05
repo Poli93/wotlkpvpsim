@@ -118,15 +118,15 @@ dps_results: {
 dps_results: {
  key: "TestCombatPhase4-AllItems-BlessedRegaliaofUndeadCleansing"
  value: {
-  dps: 7784.21457
-  tps: 5526.79234
+  dps: 7810.13839
+  tps: 5545.19825
  }
 }
 dps_results: {
  key: "TestCombatPhase4-AllItems-BonescytheBattlegear"
  value: {
-  dps: 8657.54759
-  tps: 6146.85879
+  dps: 8663.72583
+  tps: 6151.24534
  }
 }
 dps_results: {
@@ -371,8 +371,8 @@ dps_results: {
 dps_results: {
  key: "TestCombatPhase4-AllItems-Gladiator'sVestments"
  value: {
-  dps: 8797.15073
-  tps: 6245.97702
+  dps: 8798.64686
+  tps: 6247.03927
  }
 }
 dps_results: {
@@ -624,8 +624,8 @@ dps_results: {
 dps_results: {
  key: "TestCombatPhase4-AllItems-Shadowblade'sBattlegear"
  value: {
-  dps: 10532.66273
-  tps: 7478.19054
+  dps: 10531.01552
+  tps: 7477.02102
  }
 }
 dps_results: {
@@ -652,8 +652,8 @@ dps_results: {
 dps_results: {
  key: "TestCombatPhase4-AllItems-Slayer'sArmor"
  value: {
-  dps: 6595.74542
-  tps: 4682.97925
+  dps: 6606.26952
+  tps: 4690.45136
  }
 }
 dps_results: {
@@ -701,8 +701,8 @@ dps_results: {
 dps_results: {
  key: "TestCombatPhase4-AllItems-StormshroudArmor"
  value: {
-  dps: 7956.09555
-  tps: 5648.82784
+  dps: 7944.69188
+  tps: 5640.73123
  }
 }
 dps_results: {
@@ -743,15 +743,15 @@ dps_results: {
 dps_results: {
  key: "TestCombatPhase4-AllItems-TerrorbladeBattlegear"
  value: {
-  dps: 9021.52246
-  tps: 6405.28095
+  dps: 9015.4792
+  tps: 6400.99023
  }
 }
 dps_results: {
  key: "TestCombatPhase4-AllItems-TheFistsofFury"
  value: {
-  dps: 9559.66834
-  tps: 6787.36452
+  dps: 9551.41759
+  tps: 6781.50649
  }
 }
 dps_results: {
@@ -827,8 +827,8 @@ dps_results: {
 dps_results: {
  key: "TestCombatPhase4-AllItems-UndeadSlayer'sBlessedArmor"
  value: {
-  dps: 8190.95568
-  tps: 5815.57853
+  dps: 8236.87972
+  tps: 5848.1846
  }
 }
 dps_results: {
@@ -2213,7 +2213,7 @@ dps_results: {
 dps_results: {
  key: "TestCombatPhase4-SwitchInFrontOfTarget-Default"
  value: {
-  dps: 10976.33785
-  tps: 7793.19987
+  dps: 11026.61206
+  tps: 7828.89456
  }
 }

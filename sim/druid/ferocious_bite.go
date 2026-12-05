@@ -15,7 +15,8 @@ func (druid *Druid) registerFerociousBiteSpell() {
 
 		EnergyCost: core.EnergyCostOptions{
 			Cost:          35,
-			Refund:        0.4 * float64(druid.Talents.PrimalPrecision),
+			RollFailCost:  true,
+			TalentRefund:  0.4 * float64(druid.Talents.PrimalPrecision),
 			RefundMetrics: druid.PrimalPrecisionRecoveryMetrics,
 		},
 		Cast: core.CastConfig{

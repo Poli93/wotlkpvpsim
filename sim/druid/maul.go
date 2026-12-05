@@ -15,8 +15,8 @@ func (druid *Druid) registerMaulSpell() {
 		Flags:       core.SpellFlagMeleeMetrics | core.SpellFlagIncludeTargetBonusDamage | core.SpellFlagNoOnCastComplete,
 
 		RageCost: core.RageCostOptions{
-			Cost:   15 - float64(druid.Talents.Ferocity),
-			Refund: 0.8,
+			Cost:         15 - float64(druid.Talents.Ferocity),
+			RollFailCost: true,
 		},
 
 		DamageMultiplier: 1 + 0.1*float64(druid.Talents.SavageFury),
@@ -49,7 +49,9 @@ func (druid *Druid) registerMaulSpell() {
 
 				result := spell.CalcAndDealDamage(sim, curTarget, baseDamage, spell.OutcomeMeleeSpecialHitAndCrit)
 
-				if !result.Landed() {
+				// Only the primary target decides the failed-hit cost (TrinityCore checks the cast's unit target), so a
+				// Glyph of Maul second target that avoids it changes nothing.
+				if hitIndex == 0 && !result.Landed() {
 					spell.IssueRefund(sim)
 				}
 

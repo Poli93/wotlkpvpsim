@@ -14,8 +14,7 @@ func (warrior *Warrior) registerSlamSpell() {
 		Flags:       core.SpellFlagMeleeMetrics | core.SpellFlagIncludeTargetBonusDamage | core.SpellFlagAPL,
 
 		RageCost: core.RageCostOptions{
-			Cost:   15 - float64(warrior.Talents.FocusedRage),
-			Refund: 0.8,
+			Cost: 15 - float64(warrior.Talents.FocusedRage),
 		},
 		Cast: core.CastConfig{
 			DefaultCast: core.Cast{
@@ -41,10 +40,9 @@ func (warrior *Warrior) registerSlamSpell() {
 				spell.Unit.MHWeaponDamage(sim, spell.MeleeAttackPower()) +
 				spell.BonusWeaponDamage()
 
-			result := spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMeleeWeaponSpecialHitAndCrit)
-			if !result.Landed() {
-				spell.IssueRefund(sim)
-			}
+			// Warmane: Slam always pays its full rage. The cast (47475) is a dummy that triggers the damage spell (50783),
+			// and only the damage spell rolls miss/dodge/parry, so the cast's cost never gets the failed-hit reduction.
+			spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMeleeWeaponSpecialHitAndCrit)
 		},
 	})
 }

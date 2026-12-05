@@ -19,8 +19,8 @@ func (warrior *Warrior) registerMortalStrikeSpell(cdTimer *core.Timer) {
 		Flags:       core.SpellFlagMeleeMetrics | core.SpellFlagIncludeTargetBonusDamage | core.SpellFlagAPL,
 
 		RageCost: core.RageCostOptions{
-			Cost:   30,
-			Refund: 0.8,
+			Cost:         30,
+			RollFailCost: true,
 		},
 		Cast: core.CastConfig{
 			DefaultCast: core.Cast{

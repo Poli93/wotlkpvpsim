@@ -118,15 +118,15 @@ dps_results: {
 dps_results: {
  key: "TestAssassination-AllItems-BlessedRegaliaofUndeadCleansing"
  value: {
-  dps: 4870.29151
-  tps: 3457.90697
+  dps: 4893.93507
+  tps: 3474.6939
  }
 }
 dps_results: {
  key: "TestAssassination-AllItems-BonescytheBattlegear"
  value: {
-  dps: 5988.55174
-  tps: 4251.87174
+  dps: 6053.48995
+  tps: 4297.97786
  }
 }
 dps_results: {
@@ -357,8 +357,8 @@ dps_results: {
 dps_results: {
  key: "TestAssassination-AllItems-Gladiator'sVestments"
  value: {
-  dps: 6436.09162
-  tps: 4569.62505
+  dps: 6497.19363
+  tps: 4613.00747
  }
 }
 dps_results: {
@@ -575,8 +575,8 @@ dps_results: {
 dps_results: {
  key: "TestAssassination-AllItems-Shadowblade'sBattlegear"
  value: {
-  dps: 7932.85113
-  tps: 5632.3243
+  dps: 7964.09154
+  tps: 5654.50499
  }
 }
 dps_results: {
@@ -596,8 +596,8 @@ dps_results: {
 dps_results: {
  key: "TestAssassination-AllItems-Slayer'sArmor"
  value: {
-  dps: 4780.09954
-  tps: 3393.87068
+  dps: 4814.25928
+  tps: 3418.12409
  }
 }
 dps_results: {
@@ -645,8 +645,8 @@ dps_results: {
 dps_results: {
  key: "TestAssassination-AllItems-StormshroudArmor"
  value: {
-  dps: 5225.16365
-  tps: 3709.86619
+  dps: 5277.45136
+  tps: 3746.99047
  }
 }
 dps_results: {
@@ -687,8 +687,8 @@ dps_results: {
 dps_results: {
  key: "TestAssassination-AllItems-TerrorbladeBattlegear"
  value: {
-  dps: 6275.59584
-  tps: 4455.67305
+  dps: 6351.91324
+  tps: 4509.8584
  }
 }
 dps_results: {
@@ -764,15 +764,15 @@ dps_results: {
 dps_results: {
  key: "TestAssassination-AllItems-UndeadSlayer'sBlessedArmor"
  value: {
-  dps: 5187.99981
-  tps: 3683.47987
+  dps: 5240.96698
+  tps: 3721.08656
  }
 }
 dps_results: {
  key: "TestAssassination-AllItems-VanCleef'sBattlegear"
  value: {
-  dps: 6297.97629
-  tps: 4471.56317
+  dps: 6304.53082
+  tps: 4476.21689
  }
 }
 dps_results: {
@@ -2143,7 +2143,7 @@ dps_results: {
 dps_results: {
  key: "TestAssassination-SwitchInFrontOfTarget-Default"
  value: {
-  dps: 6239.81341
-  tps: 4430.26752
+  dps: 6351.56547
+  tps: 4509.61148
  }
 }

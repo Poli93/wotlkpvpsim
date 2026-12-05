@@ -267,9 +267,19 @@ type EnergyCostOptions struct {
 
 	Refund        float64
 	RefundMetrics *ResourceMetrics // Optional, will default to unit.EnergyRefundMetrics if not supplied.
+
+	// RollFailCost: Warmane (TrinityCore Spell::TakePower) charges a player's energy attack that fails to land
+	// (miss, dodge or parry) a random whole irand(0, cost/4) instead of the retail 80% refund. Sniffed on Warmane:
+	// 39 dodged Mangle (Cat) cost 0..10 energy (mean 5.03), parries the same. Refund is ignored when this is set.
+	RollFailCost bool
+	// TalentRefund: a talent that refunds part of a failed finisher (Primal Precision, Quick Recovery). It shrinks
+	// the cost first (TrinityCore SPELLMOD_SPELL_COST_REFUND_ON_FAIL), then the irand roll applies to what is left.
+	TalentRefund float64
 }
 type EnergyCost struct {
 	Refund            float64
+	RollFailCost      bool
+	TalentRefund      float64
 	RefundMetrics     *ResourceMetrics
 	ResourceMetrics   *ResourceMetrics
 	ComboPointMetrics *ResourceMetrics
@@ -277,12 +287,14 @@ type EnergyCost struct {
 
 func newEnergyCost(spell *Spell, options EnergyCostOptions) *EnergyCost {
 	spell.DefaultCast.Cost = options.Cost
-	if options.Refund > 0 && options.RefundMetrics == nil {
+	if (options.Refund > 0 || options.RollFailCost) && options.RefundMetrics == nil {
 		options.RefundMetrics = spell.Unit.EnergyRefundMetrics
 	}
 
 	return &EnergyCost{
 		Refund:            options.Refund,
+		RollFailCost:      options.RollFailCost,
+		TalentRefund:      options.TalentRefund,
 		RefundMetrics:     options.RefundMetrics,
 		ResourceMetrics:   spell.Unit.NewEnergyMetrics(spell.ActionID),
 		ComboPointMetrics: spell.Unit.NewComboPointMetrics(spell.ActionID),
@@ -300,6 +312,21 @@ func (ec *EnergyCost) SpendCost(sim *Simulation, spell *Spell) {
 	spell.Unit.SpendEnergy(sim, spell.CurCast.Cost, ec.ResourceMetrics)
 }
 func (ec *EnergyCost) IssueRefund(sim *Simulation, spell *Spell) {
+	if ec.RollFailCost {
+		paid := spell.CurCast.Cost
+		if paid <= 0 {
+			return // Clearcasting etc.: nothing was paid
+		}
+		// TrinityCore power costs are integers; the talent spellmod truncates (ApplySpellMod), then cost/4 is
+		// integer division and irand(0, n) is inclusive.
+		cost := math.Floor(math.Floor(paid+1e-6)*(1-ec.TalentRefund) + 1e-6)
+		maxCharge := int(cost) / 4
+		charged := float64(int(sim.RandomFloat("Failed Attack Cost") * float64(maxCharge+1)))
+		if refund := paid - charged; refund > 0 {
+			spell.Unit.AddEnergy(sim, refund, ec.RefundMetrics)
+		}
+		return
+	}
 	if ec.Refund > 0 {
 		spell.Unit.AddEnergy(sim, ec.Refund*spell.CurCast.Cost, ec.RefundMetrics)
 	}

@@ -18,8 +18,8 @@ func (warrior *Warrior) registerConcussionBlowSpell() {
 		Flags:       core.SpellFlagMeleeMetrics | core.SpellFlagIncludeTargetBonusDamage | core.SpellFlagAPL,
 
 		RageCost: core.RageCostOptions{
-			Cost:   15 - float64(warrior.Talents.FocusedRage),
-			Refund: 0.8,
+			Cost:         15 - float64(warrior.Talents.FocusedRage),
+			RollFailCost: true,
 		},
 		Cast: core.CastConfig{
 			DefaultCast: core.Cast{

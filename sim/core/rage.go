@@ -2,6 +2,7 @@ package core
 
 import (
 	"fmt"
+	"math"
 
 	"github.com/wowsims/wotlk/sim/core/proto"
 )
@@ -205,21 +206,30 @@ type RageCostOptions struct {
 
 	Refund        float64
 	RefundMetrics *ResourceMetrics // Optional, will default to unit.RageRefundMetrics if not supplied.
+
+	// RollFailCost: Warmane (TrinityCore Spell::TakePower) charges a player's single-target rage attack that fails to
+	// land (miss, dodge or parry) a random irand(0, cost/4) in tenths of rage instead of the retail 80% refund.
+	// Sniffed on Warmane: failed Rend 0.1-2.5, Heroic Strike 0.3-3.7, Bloodthirst 0.5-4.2, Mortal Strike 0-7.0 rage.
+	// Spells whose hit roll happens on a triggered spell (Slam, Execute) or that have no unit target (Whirlwind)
+	// always pay full cost and use neither this nor Refund. Refund is ignored when this is set.
+	RollFailCost bool
 }
 type RageCost struct {
 	Refund          float64
+	RollFailCost    bool
 	RefundMetrics   *ResourceMetrics
 	ResourceMetrics *ResourceMetrics
 }
 
 func newRageCost(spell *Spell, options RageCostOptions) *RageCost {
 	spell.DefaultCast.Cost = options.Cost
-	if options.Refund > 0 && options.RefundMetrics == nil {
+	if (options.Refund > 0 || options.RollFailCost) && options.RefundMetrics == nil {
 		options.RefundMetrics = spell.Unit.RageRefundMetrics
 	}
 
 	return &RageCost{
 		Refund:          options.Refund * options.Cost,
+		RollFailCost:    options.RollFailCost,
 		RefundMetrics:   options.RefundMetrics,
 		ResourceMetrics: spell.Unit.NewRageMetrics(spell.ActionID),
 	}
@@ -238,6 +248,19 @@ func (rc *RageCost) SpendCost(sim *Simulation, spell *Spell) {
 	}
 }
 func (rc *RageCost) IssueRefund(sim *Simulation, spell *Spell) {
+	if rc.RollFailCost {
+		paid := spell.CurCast.Cost
+		if paid <= 0 {
+			return // Clearcasting etc.: nothing was paid
+		}
+		// TrinityCore stores rage in tenths: cost/4 is integer division on tenths and irand(0, n) is inclusive.
+		tenths := int(math.Floor(paid*10 + 1e-6))
+		charged := float64(int(sim.RandomFloat("Failed Attack Cost")*float64(tenths/4+1))) / 10
+		if refund := paid - charged; refund > 0 {
+			spell.Unit.AddRage(sim, refund, rc.RefundMetrics)
+		}
+		return
+	}
 	if rc.Refund > 0 {
 		spell.Unit.AddRage(sim, rc.Refund, rc.RefundMetrics)
 	}

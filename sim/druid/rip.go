@@ -20,7 +20,8 @@ func (druid *Druid) registerRipSpell() {
 
 		EnergyCost: core.EnergyCostOptions{
 			Cost:          30 - core.TernaryFloat64(druid.HasSetBonus(ItemSetLasherweaveBattlegear, 2), 10, 0),
-			Refund:        0.4 * float64(druid.Talents.PrimalPrecision),
+			RollFailCost:  true,
+			TalentRefund:  0.4 * float64(druid.Talents.PrimalPrecision),
 			RefundMetrics: druid.PrimalPrecisionRecoveryMetrics,
 		},
 		Cast: core.CastConfig{

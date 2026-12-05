@@ -30,7 +30,8 @@ func (rogue *Rogue) registerExposeArmorSpell() {
 
 		EnergyCost: core.EnergyCostOptions{
 			Cost:          25.0 - 5*float64(rogue.Talents.ImprovedExposeArmor),
-			Refund:        0.4 * float64(rogue.Talents.QuickRecovery),
+			RollFailCost:  true,
+			TalentRefund:  0.4 * float64(rogue.Talents.QuickRecovery),
 			RefundMetrics: rogue.QuickRecoveryMetrics,
 		},
 		Cast: core.CastConfig{

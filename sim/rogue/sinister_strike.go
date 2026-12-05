@@ -17,8 +17,8 @@ func (rogue *Rogue) registerSinisterStrikeSpell() {
 		Flags:       core.SpellFlagMeleeMetrics | core.SpellFlagIncludeTargetBonusDamage | SpellFlagBuilder | SpellFlagColdBlooded | core.SpellFlagAPL,
 
 		EnergyCost: core.EnergyCostOptions{
-			Cost:   rogue.costModifier([]float64{45, 42, 40}[rogue.Talents.ImprovedSinisterStrike]),
-			Refund: 0.8,
+			Cost:         rogue.costModifier([]float64{45, 42, 40}[rogue.Talents.ImprovedSinisterStrike]),
+			RollFailCost: true,
 		},
 		Cast: core.CastConfig{
 			DefaultCast: core.Cast{

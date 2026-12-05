@@ -118,22 +118,22 @@ dps_results: {
 dps_results: {
  key: "TestFuryPhase4-AllItems-BlessedBattlegearofUndeadSlaying"
  value: {
-  dps: 11105.86832
-  tps: 8202.17144
+  dps: 11105.07333
+  tps: 8202.92493
  }
 }
 dps_results: {
  key: "TestFuryPhase4-AllItems-BlessedGarboftheUndeadSlayer"
  value: {
-  dps: 11028.75479
-  tps: 8150.55757
+  dps: 11034.84901
+  tps: 8157.2224
  }
 }
 dps_results: {
  key: "TestFuryPhase4-AllItems-BlessedRegaliaofUndeadCleansing"
  value: {
-  dps: 10509.92452
-  tps: 7777.30378
+  dps: 10508.0928
+  tps: 7777.66964
  }
 }
 dps_results: {
@@ -245,8 +245,8 @@ dps_results: {
 dps_results: {
  key: "TestFuryPhase4-AllItems-DislodgedForeignObject-50348"
  value: {
-  dps: 15370.18663
-  tps: 11304.40399
+  dps: 15383.46558
+  tps: 11314.02704
  }
 }
 dps_results: {
@@ -266,8 +266,8 @@ dps_results: {
 dps_results: {
  key: "TestFuryPhase4-AllItems-DreadnaughtPlate"
  value: {
-  dps: 10172.17969
-  tps: 7533.24959
+  dps: 10183.54006
+  tps: 7540.34833
  }
 }
 dps_results: {
@@ -392,8 +392,8 @@ dps_results: {
 dps_results: {
  key: "TestFuryPhase4-AllItems-Gladiator'sBattlegear"
  value: {
-  dps: 11990.44756
-  tps: 8853.9074
+  dps: 11950.79491
+  tps: 8825.29118
  }
 }
 dps_results: {
@@ -513,7 +513,7 @@ dps_results: {
  key: "TestFuryPhase4-AllItems-NevermeltingIceCrystal-50259"
  value: {
   dps: 15072.29772
-  tps: 11097.11541
+  tps: 11097.11458
  }
 }
 dps_results: {
@@ -540,15 +540,15 @@ dps_results: {
 dps_results: {
  key: "TestFuryPhase4-AllItems-OnslaughtArmor"
  value: {
-  dps: 7538.93179
-  tps: 5599.82893
+  dps: 7567.6558
+  tps: 5616.62561
  }
 }
 dps_results: {
  key: "TestFuryPhase4-AllItems-OnslaughtBattlegear"
  value: {
-  dps: 8726.81606
-  tps: 6470.9435
+  dps: 8750.47246
+  tps: 6487.57053
  }
 }
 dps_results: {
@@ -673,8 +673,8 @@ dps_results: {
 dps_results: {
  key: "TestFuryPhase4-AllItems-SiegebreakerPlate"
  value: {
-  dps: 10391.81722
-  tps: 7694.89102
+  dps: 10394.77032
+  tps: 7697.1505
  }
 }
 dps_results: {
@@ -729,8 +729,8 @@ dps_results: {
 dps_results: {
  key: "TestFuryPhase4-AllItems-StormshroudArmor"
  value: {
-  dps: 10407.65767
-  tps: 7707.31595
+  dps: 10414.20259
+  tps: 7716.78915
  }
 }
 dps_results: {
@@ -771,8 +771,8 @@ dps_results: {
 dps_results: {
  key: "TestFuryPhase4-AllItems-TheFistsofFury"
  value: {
-  dps: 9382.45944
-  tps: 6916.82493
+  dps: 9363.49062
+  tps: 6901.27388
  }
 }
 dps_results: {
@@ -785,8 +785,8 @@ dps_results: {
 dps_results: {
  key: "TestFuryPhase4-AllItems-TheTwinBladesofAzzinoth"
  value: {
-  dps: 9534.81496
-  tps: 7028.80729
+  dps: 9552.25504
+  tps: 7045.60758
  }
 }
 dps_results: {
@@ -848,8 +848,8 @@ dps_results: {
 dps_results: {
  key: "TestFuryPhase4-AllItems-UndeadSlayer'sBlessedArmor"
  value: {
-  dps: 11008.05658
-  tps: 8135.70543
+  dps: 11016.55928
+  tps: 8143.63157
  }
 }
 dps_results: {
@@ -863,14 +863,14 @@ dps_results: {
  key: "TestFuryPhase4-AllItems-WingedTalisman-37844"
  value: {
   dps: 14825.32989
-  tps: 10918.55886
+  tps: 10918.55802
  }
 }
 dps_results: {
  key: "TestFuryPhase4-AllItems-WrathfulGladiator'sPlateGauntlets-51542"
  value: {
   dps: 15355.41194
-  tps: 11308.28586
+  tps: 11308.28681
  }
 }
 dps_results: {
@@ -883,8 +883,8 @@ dps_results: {
 dps_results: {
  key: "TestFuryPhase4-AllItems-Wrynn'sPlate"
  value: {
-  dps: 10825.25561
-  tps: 8007.69646
+  dps: 10819.67532
+  tps: 8002.63563
  }
 }
 dps_results: {
@@ -904,15 +904,15 @@ dps_results: {
 dps_results: {
  key: "TestFuryPhase4-Average-Default"
  value: {
-  dps: 16247.28803
-  tps: 11953.98589
+  dps: 16247.46337
+  tps: 11954.14943
  }
 }
 dps_results: {
  key: "TestFuryPhase4-Burst-Default"
  value: {
-  dps: 22086.3793
-  tps: 16327.07731
+  dps: 22087.02035
+  tps: 16327.53454
  }
 }
 dps_results: {
@@ -946,15 +946,15 @@ dps_results: {
 dps_results: {
  key: "TestFuryPhase4-Settings-Human-p4_fury_horde-Basic-fury-NoBuffs-LongSingleTarget"
  value: {
-  dps: 7516.98288
-  tps: 5598.91677
+  dps: 7517.57388
+  tps: 5599.22472
  }
 }
 dps_results: {
  key: "TestFuryPhase4-Settings-Human-p4_fury_horde-Basic-fury-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 8181.08098
-  tps: 6107.37908
+  dps: 8187.55337
+  tps: 6112.88278
  }
 }
 dps_results: {
@@ -988,21 +988,21 @@ dps_results: {
 dps_results: {
  key: "TestFuryPhase4-Settings-Orc-p4_fury_horde-Basic-fury-NoBuffs-LongSingleTarget"
  value: {
-  dps: 7594.01199
-  tps: 5656.37637
+  dps: 7598.58253
+  tps: 5659.72703
  }
 }
 dps_results: {
  key: "TestFuryPhase4-Settings-Orc-p4_fury_horde-Basic-fury-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 8306.33355
-  tps: 6198.64636
+  dps: 8312.80943
+  tps: 6204.15299
  }
 }
 dps_results: {
  key: "TestFuryPhase4-SwitchInFrontOfTarget-Default"
  value: {
-  dps: 15021.14356
-  tps: 11050.52077
+  dps: 15024.51584
+  tps: 11055.32516
  }
 }

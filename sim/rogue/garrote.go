@@ -22,8 +22,8 @@ func (rogue *Rogue) registerGarrote() {
 		Flags:       core.SpellFlagMeleeMetrics | SpellFlagBuilder | core.SpellFlagAPL,
 
 		EnergyCost: core.EnergyCostOptions{
-			Cost:   rogue.costModifier(50 - 10*float64(rogue.Talents.DirtyDeeds)),
-			Refund: 0.8,
+			Cost:         rogue.costModifier(50 - 10*float64(rogue.Talents.DirtyDeeds)),
+			RollFailCost: true,
 		},
 		Cast: core.CastConfig{
 			DefaultCast: core.Cast{

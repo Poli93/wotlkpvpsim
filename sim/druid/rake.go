@@ -16,8 +16,8 @@ func (druid *Druid) registerRakeSpell() {
 		Flags:       core.SpellFlagMeleeMetrics | core.SpellFlagIgnoreResists | core.SpellFlagAPL,
 
 		EnergyCost: core.EnergyCostOptions{
-			Cost:   40 - float64(druid.Talents.Ferocity),
-			Refund: 0.8,
+			Cost:         40 - float64(druid.Talents.Ferocity),
+			RollFailCost: true,
 		},
 		Cast: core.CastConfig{
 			DefaultCast: core.Cast{

@@ -17,7 +17,8 @@ func (rogue *Rogue) registerEviscerate() {
 
 		EnergyCost: core.EnergyCostOptions{
 			Cost:          35,
-			Refund:        0.4 * float64(rogue.Talents.QuickRecovery),
+			RollFailCost:  true,
+			TalentRefund:  0.4 * float64(rogue.Talents.QuickRecovery),
 			RefundMetrics: rogue.QuickRecoveryMetrics,
 		},
 		Cast: core.CastConfig{
