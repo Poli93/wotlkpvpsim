@@ -102,7 +102,12 @@ func (priest *Priest) registerDevouringPlagueSpell() {
 			// and no Imp. DP without a landed DoT.
 			result := spell.CalcOutcome(sim, target, spell.OutcomeMagicHit)
 			if result.Landed() {
-				spell.Dot(target).Apply(sim)
+				// Shadow Weaving lands after the DoT's snapshot (see Shadow Word: Pain).
+				dot := spell.Dot(target)
+				dot.AtHostileLanding(sim, func(sim *core.Simulation) {
+					dot.Apply(sim)
+					priest.AddShadowWeavingStack(sim)
+				})
 				if impDevouringPlague != nil {
 					impDevouringPlague.Cast(sim, target)
 				}
@@ -111,7 +116,6 @@ func (priest *Priest) registerDevouringPlagueSpell() {
 			spell.DealOutcome(sim, result)
 			if result.Landed() {
 				spell.SpellMetrics[target.UnitIndex].Hits--
-				priest.AddShadowWeavingStack(sim)
 			}
 		},
 		ExpectedTickDamage: func(sim *core.Simulation, target *core.Unit, spell *core.Spell, useSnapshot bool) *core.SpellResult {

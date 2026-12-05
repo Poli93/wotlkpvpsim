@@ -85,8 +85,13 @@ func (priest *Priest) registerShadowWordPainSpell() {
 			result := spell.CalcOutcome(sim, target, spell.OutcomeMagicHit)
 			if result.Landed() {
 				spell.SpellMetrics[target.UnitIndex].Hits--
-				priest.AddShadowWeavingStack(sim)
-				spell.Dot(target).Apply(sim)
+				// Warmane: Shadow Weaving is a hit-phase proc, added after the DoT lands and snapshots, so the
+				// DoT doesn't get its own stack (cast-phase procs like Eye of the Broodmother do).
+				dot := spell.Dot(target)
+				dot.AtHostileLanding(sim, func(sim *core.Simulation) {
+					dot.Apply(sim)
+					priest.AddShadowWeavingStack(sim)
+				})
 			}
 			spell.DealOutcome(sim, result)
 		},

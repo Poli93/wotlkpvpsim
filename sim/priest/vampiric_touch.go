@@ -58,8 +58,12 @@ func (priest *Priest) registerVampiricTouchSpell() {
 			result := spell.CalcOutcome(sim, target, spell.OutcomeMagicHit)
 			if result.Landed() {
 				spell.SpellMetrics[target.UnitIndex].Hits--
-				priest.AddShadowWeavingStack(sim)
-				spell.Dot(target).Apply(sim)
+				// Shadow Weaving lands after the DoT's snapshot (see Shadow Word: Pain).
+				dot := spell.Dot(target)
+				dot.AtHostileLanding(sim, func(sim *core.Simulation) {
+					dot.Apply(sim)
+					priest.AddShadowWeavingStack(sim)
+				})
 			}
 			spell.DealOutcome(sim, result)
 		},
