@@ -2,6 +2,7 @@ package core
 
 import (
 	"fmt"
+	"math"
 	"time"
 )
 
@@ -326,5 +327,9 @@ func (spell *Spell) recalcManaCostAtCompletion() {
 func (spell *Spell) ApplyCostModifiers(cost float64) float64 {
 	cost -= spell.Unit.PseudoStats.CostReduction
 	cost = max(0, cost*spell.Unit.PseudoStats.CostMultiplier)
-	return max(0, cost*spell.CostMultiplier)
+	cost = max(0, cost*spell.CostMultiplier)
+	if spell.RoundDownCost {
+		cost = math.Floor(cost + 1e-9)
+	}
+	return cost
 }

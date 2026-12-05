@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/wowsims/wotlk/sim/core"
+	"github.com/wowsims/wotlk/sim/druid"
 )
 
 func (cat *FeralDruid) doAoeRotation(sim *core.Simulation) (bool, time.Duration) {
@@ -69,14 +70,14 @@ func (cat *FeralDruid) doAoeRotation(sim *core.Simulation) (bool, time.Duration)
 	pendingPool := PoolingActions{}
 
 	if cat.SavageRoarAura.IsActive() {
-		roarCost := core.Ternary(cat.berserkExpectedAt(sim, cat.SavageRoarAura.ExpiresAt()), cat.SavageRoar.DefaultCast.Cost*0.5, cat.SavageRoar.DefaultCast.Cost)
+		roarCost := core.Ternary(cat.berserkExpectedAt(sim, cat.SavageRoarAura.ExpiresAt()), druid.BerserkCost(cat.SavageRoar.DefaultCast.Cost), cat.SavageRoar.DefaultCast.Cost)
 		pendingPool.addAction(cat.SavageRoarAura.ExpiresAt(), roarCost)
 
 		if curCp == 0 && cat.SavageRoarAura.RemainingDuration(sim) > time.Second {
 			expireTime := cat.SavageRoarAura.ExpiresAt() - time.Second
 			if cat.FaerieFire.TimeToReady(sim) > expireTime-sim.CurrentTime {
 				builderCost := core.Ternary(aoeMangleBuilder, cat.MangleCat.DefaultCast.Cost, cat.Rake.DefaultCast.Cost)
-				builderCost = core.Ternary(cat.berserkExpectedAt(sim, expireTime), builderCost*0.5, builderCost)
+				builderCost = core.Ternary(cat.berserkExpectedAt(sim, expireTime), druid.BerserkCost(builderCost), builderCost)
 				pendingPool.addAction(expireTime, builderCost)
 			}
 		}
