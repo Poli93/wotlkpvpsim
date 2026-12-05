@@ -20,7 +20,7 @@ func (druid *Druid) registerStarfallSpell() {
 		ActionID:         core.ActionID{SpellID: 53195},
 		SpellSchool:      core.SpellSchoolArcane,
 		ProcMask:         core.ProcMaskSuppressedProc,
-		Flags:            SpellFlagNaturesGrace | SpellFlagOmenTrigger, // changed Starfall Splash effect to proc OOC to fit Warmane.
+		Flags:            SpellFlagNaturesGrace | SpellFlagOmenTrigger, // each star rolls Clearcasting, like an instant spell
 		BonusCritRating:  2 * float64(druid.Talents.NaturesMajesty) * core.CritRatingPerCritChance,
 		DamageMultiplier: 1 * (1 + core.TernaryFloat64(druid.HasMajorGlyph(proto.DruidMajorGlyph_GlyphOfFocus), 0.1, 0)),
 		CritMultiplier:   druid.BalanceCritMultiplier(),
@@ -73,9 +73,12 @@ func (druid *Druid) registerStarfallSpell() {
 	})
 
 	starfallSplashTickSpell := druid.RegisterSpell(Any, core.SpellConfig{
-		ActionID:         core.ActionID{SpellID: 53190},
-		SpellSchool:      core.SpellSchoolArcane,
-		ProcMask:         core.ProcMaskSuppressedProc,
+		ActionID:    core.ActionID{SpellID: 53190},
+		SpellSchool: core.SpellSchoolArcane,
+		ProcMask:    core.ProcMaskSuppressedProc,
+		// Each splash hit also rolls Clearcasting at the instant-spell rate (raid logs: 8.7% per star and per
+		// splash hit). Splash crits don't give Nature's Grace, so no SpellFlagNaturesGrace here.
+		Flags:            SpellFlagOmenTrigger,
 		BonusCritRating:  2 * float64(druid.Talents.NaturesMajesty) * core.CritRatingPerCritChance,
 		DamageMultiplier: 1 * (1 + core.TernaryFloat64(druid.HasMajorGlyph(proto.DruidMajorGlyph_GlyphOfFocus), 0.1, 0)),
 		CritMultiplier:   druid.BalanceCritMultiplier(),
