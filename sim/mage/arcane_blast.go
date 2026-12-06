@@ -15,7 +15,7 @@ func (mage *Mage) registerArcaneBlastSpell() {
 	mage.ArcaneBlastAura = mage.GetOrRegisterAura(core.Aura{
 		Label:     "Arcane Blast",
 		ActionID:  core.ActionID{SpellID: 36032},
-		Duration:  time.Second * 8,
+		Duration:  time.Second * 6,
 		MaxStacks: 4,
 		OnStacksChange: func(aura *core.Aura, sim *core.Simulation, oldStacks int32, newStacks int32) {
 			oldMultiplier := 1 + float64(oldStacks)*abAuraMultiplierPerStack
