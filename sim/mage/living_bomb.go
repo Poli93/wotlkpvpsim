@@ -31,6 +31,7 @@ func (mage *Mage) registerLivingBombSpell() {
 			// validated with DamageQA at 1680, 1791 and 2641 spell power.
 			baseDamage := 690 + (1.5/3.5)*spell.SpellPower()
 			baseDamage *= sim.Encounter.AOECapMultiplier()
+			mage.livingBombExplosionRefunded = false // Master of Elements: one refund per explosion
 			for _, aoeTarget := range sim.Encounter.TargetUnits {
 				spell.CalcAndDealDamage(sim, aoeTarget, baseDamage, spell.OutcomeMagicHitAndCrit)
 			}

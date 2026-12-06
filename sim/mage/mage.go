@@ -83,6 +83,9 @@ type Mage struct {
 	BrainFreezeAura    *core.Aura
 
 	CritDebuffCategories core.ExclusiveCategoryArray
+
+	// Set false when a Living Bomb explodes; Master of Elements refunds once per explosion, not per crit target.
+	livingBombExplosionRefunded bool
 }
 
 func (mage *Mage) GetCharacter() *core.Character {

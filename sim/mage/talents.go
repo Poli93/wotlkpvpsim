@@ -408,7 +408,8 @@ func (mage *Mage) applyMasterOfElements() {
 		return
 	}
 
-	refundCoeff := 0.1*float64(mage.Talents.MasterOfElements) - .01*float64(mage.Talents.Burnout)
+	moeCoeff := 0.1 * float64(mage.Talents.MasterOfElements)
+	refundCoeff := moeCoeff - .01*float64(mage.Talents.Burnout)
 	manaMetrics := mage.NewManaMetrics(core.ActionID{SpellID: 29076})
 
 	mage.RegisterAura(core.Aura{
@@ -419,6 +420,17 @@ func (mage *Mage) applyMasterOfElements() {
 		},
 		OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			if spell.ProcMask.Matches(core.ProcMaskMeleeOrRanged) {
+				return
+			}
+			// Living Bomb's explosion (55362) costs nothing, but on Warmane a crit still refunds MoE's share of
+			// Living Bomb's base cost (logs: 215 mana at 3/3 = 30% of 22% base mana), once per explosion no matter
+			// how many targets it crits (3-dummy test: 1-3 crits -> 1 refund). Ticks never refund (periodic damage
+			// can't proc MoE), and Burnout doesn't drain on the explosion (dummy test: Fireball crits drain, explosions don't).
+			if spell.ActionID.SpellID == 55362 {
+				if moeCoeff > 0 && mage.LivingBomb != nil && result.DidCrit() && !mage.livingBombExplosionRefunded {
+					mage.livingBombExplosionRefunded = true
+					mage.AddMana(sim, mage.LivingBomb.DefaultCast.Cost*moeCoeff, manaMetrics)
+				}
 				return
 			}
 			if spell.CurCast.Cost == 0 {
