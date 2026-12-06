@@ -798,8 +798,8 @@ dps_results: {
 dps_results: {
  key: "TestFirePhase4-Settings-Troll-p4_fire_horde-Fire-fire-NoBuffs-LongSingleTarget"
  value: {
-  dps: 6300.91644
-  tps: 5046.34465
+  dps: 6300.86466
+  tps: 5046.33046
  }
 }
 dps_results: {
@@ -819,8 +819,8 @@ dps_results: {
 dps_results: {
  key: "TestFirePhase4-Settings-Troll-p4_fire_horde-Fire-fire_aoe-FullBuffs-LongSingleTarget"
  value: {
-  dps: 4972.43577
-  tps: 3858.78186
+  dps: 4975.23651
+  tps: 3861.24524
  }
 }
 dps_results: {
@@ -840,8 +840,8 @@ dps_results: {
 dps_results: {
  key: "TestFirePhase4-Settings-Troll-p4_fire_horde-Fire-fire_aoe-NoBuffs-LongSingleTarget"
  value: {
-  dps: 2083.08596
-  tps: 1633.51462
+  dps: 2092.8532
+  tps: 1641.53259
  }
 }
 dps_results: {
@@ -882,8 +882,8 @@ dps_results: {
 dps_results: {
  key: "TestFirePhase4-Settings-Troll-p4_fire_horde-Fire-fire_t10-NoBuffs-LongSingleTarget"
  value: {
-  dps: 6351.60612
-  tps: 5087.70938
+  dps: 6346.93348
+  tps: 5083.92503
  }
 }
 dps_results: {

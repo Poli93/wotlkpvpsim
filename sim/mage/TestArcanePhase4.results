@@ -833,22 +833,22 @@ dps_results: {
 dps_results: {
  key: "TestArcanePhase4-Settings-Troll-p4_arcane_horde-Arcane-arcane_aoe-NoBuffs-LongMultiTarget"
  value: {
-  dps: 25407.18508
-  tps: 15638.41604
+  dps: 25408.74949
+  tps: 15641.6526
  }
 }
 dps_results: {
  key: "TestArcanePhase4-Settings-Troll-p4_arcane_horde-Arcane-arcane_aoe-NoBuffs-LongSingleTarget"
  value: {
-  dps: 1363.20036
-  tps: 896.37691
+  dps: 1363.24943
+  tps: 896.18233
  }
 }
 dps_results: {
  key: "TestArcanePhase4-Settings-Troll-p4_arcane_horde-Arcane-arcane_aoe-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 2755.1389
-  tps: 1655.49559
+  dps: 2758.08672
+  tps: 1658.49657
  }
 }
 dps_results: {
