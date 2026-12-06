@@ -72,7 +72,6 @@ func (mage *Mage) applyHotStreak() {
 	}
 
 	procChance := float64(mage.Talents.HotStreak) / 3
-	t10ProcAura := mage.BloodmagesRegalia2pcAura()
 
 	mage.HotStreakAura = mage.RegisterAura(core.Aura{
 		Label:    "HotStreak",
@@ -84,13 +83,11 @@ func (mage *Mage) applyHotStreak() {
 		//		mage.Pyroblast.CastTimeMultiplier -= 1
 		//	}
 		//},
+		// T10 2pc (Pushing the Limit) procs only when Pyroblast consumes Hot Streak (pyroblast.go), not on expiry.
 		OnExpire: func(aura *core.Aura, sim *core.Simulation) {
 			//if mage.Pyroblast != nil {
 			//	mage.Pyroblast.CastTimeMultiplier += 1
 			//}
-			if t10ProcAura != nil {
-				t10ProcAura.Activate(sim)
-			}
 		},
 	})
 
@@ -247,8 +244,6 @@ func (mage *Mage) applyMissileBarrage() {
 		return
 	}
 
-	t10ProcAura := mage.BloodmagesRegalia2pcAura()
-
 	procChance := float64(mage.Talents.MissileBarrage) * .04
 	mage.MissileBarrageAura = mage.RegisterAura(core.Aura{
 		Label:    "Missile Barrage Proc",
@@ -261,9 +256,7 @@ func (mage *Mage) applyMissileBarrage() {
 		OnExpire: func(aura *core.Aura, sim *core.Simulation) {
 			mage.ArcaneMissiles.CostMultiplier += 100
 			mage.ArcaneMissiles.CastTimeMultiplier *= 2
-			if t10ProcAura != nil {
-				t10ProcAura.Activate(sim)
-			}
+			// T10 2pc procs only when Arcane Missiles consumes the buff (arcane_missiles.go), not on expiry.
 		},
 	})
 
@@ -735,14 +728,15 @@ func (mage *Mage) applyBrainFreeze() {
 			mage.Fireball.CastTimeMultiplier += 1
 			mage.FrostfireBolt.CostMultiplier += 100
 			mage.FrostfireBolt.CastTimeMultiplier += 1
-			if t10ProcAura != nil {
-				t10ProcAura.Activate(sim)
-			}
 		},
 		OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			if spell == mage.FrostfireBolt || spell == mage.Fireball {
 				if !hasT8_4pc || sim.RandomFloat("MageT84PC") > T84PcProcChance {
 					aura.Deactivate(sim)
+					// T10 2pc procs only when the buff is consumed, not on expiry.
+					if t10ProcAura != nil {
+						t10ProcAura.Activate(sim)
+					}
 				}
 			}
 		},

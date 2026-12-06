@@ -10,6 +10,7 @@ import (
 func (mage *Mage) registerArcaneMissilesSpell() {
 	spellCoeff := 1/3.5 + 0.03*float64(mage.Talents.ArcaneEmpowerment)
 	hasT8_4pc := mage.HasSetBonus(ItemSetKirinTorGarb, 4)
+	t10ProcAura := mage.BloodmagesRegalia2pcAura()
 
 	mage.ArcaneMissilesTickSpell = mage.GetOrRegisterSpell(core.SpellConfig{
 		ActionID:    core.ActionID{SpellID: 42845},
@@ -59,6 +60,10 @@ func (mage *Mage) registerArcaneMissilesSpell() {
 					if mage.MissileBarrageAura.IsActive() {
 						if !hasT8_4pc || sim.RandomFloat("MageT84PC") > T84PcProcChance {
 							mage.MissileBarrageAura.Deactivate(sim)
+							// T10 2pc procs only on consumption, not when Missile Barrage expires.
+							if t10ProcAura != nil {
+								t10ProcAura.Activate(sim)
+							}
 						}
 					}
 

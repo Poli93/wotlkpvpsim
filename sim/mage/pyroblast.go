@@ -15,6 +15,7 @@ func (mage *Mage) registerPyroblastSpell() {
 	tickCoeff := 0.05 + 0.05*float64(mage.Talents.EmpoweredFire)
 
 	hasT8_4pc := mage.HasSetBonus(ItemSetKirinTorGarb, 4)
+	t10ProcAura := mage.BloodmagesRegalia2pcAura()
 
 	var pyroblastDot *core.Spell
 
@@ -38,6 +39,10 @@ func (mage *Mage) registerPyroblastSpell() {
 					cast.CastTime = 0
 					if !hasT8_4pc || sim.RandomFloat("MageT84PC") > T84PcProcChance {
 						mage.HotStreakAura.Deactivate(sim)
+						// T10 2pc (Pushing the Limit) procs only on consumption, not when Hot Streak expires.
+						if t10ProcAura != nil {
+							t10ProcAura.Activate(sim)
+						}
 					}
 				}
 			},
