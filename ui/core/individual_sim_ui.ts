@@ -54,6 +54,7 @@ import {
 	specTypeFunctions,
 } from './proto_utils/utils';
 import { CURRENT_PHASE } from './constants/other';
+import { defaultHealingEncounter, withCurrentPresetEvents } from './healing_encounter_presets';
 import { SimSettingCategories } from './sim';
 import { SimUI, SimWarning } from './sim_ui';
 import { EventID, TypedEvent } from './typed_event';
@@ -612,8 +613,10 @@ export abstract class IndividualSimUI<SpecType extends Spec> extends SimUI {
 
 			if (this.isWithinRaidSim) {
 				this.sim.raid.setTargetDummies(eventID, 0);
+				this.sim.raid.setHealingEncounter(eventID, undefined);
 			} else {
-				this.sim.raid.setTargetDummies(eventID, healingSpec ? 9 : 0);
+				this.sim.raid.setTargetDummies(eventID, 0);
+				this.sim.raid.setHealingEncounter(eventID, healingSpec ? defaultHealingEncounter(this.sim.getPhase()) : undefined);
 				this.sim.encounter.applyDefaults(eventID);
 				this.sim.raid.setDebuffs(eventID, this.individualConfig.defaults.debuffs);
 				this.sim.applyDefaults(eventID, tankSpec, healingSpec);
@@ -666,6 +669,7 @@ export abstract class IndividualSimUI<SpecType extends Spec> extends SimUI {
 		if (exportCategory(SimSettingCategories.Encounter)) {
 			IndividualSimSettings.mergePartial(proto, {
 				encounter: this.sim.encounter.toProto(),
+				healingEncounter: this.sim.raid.getHealingEncounter(),
 			});
 		}
 		if (exportCategory(SimSettingCategories.External)) {
@@ -729,6 +733,13 @@ export abstract class IndividualSimUI<SpecType extends Spec> extends SimUI {
 					eventID,
 					settings.encounter || EncounterProto.create(),
 				);
+				if (isHealingSpec(this.player.spec) && !this.isWithinRaidSim) {
+					// Settings saved before healing encounters had 9 target dummies instead.
+					this.sim.raid.setHealingEncounter(eventID, settings.healingEncounter
+						? withCurrentPresetEvents(settings.healingEncounter)
+						: defaultHealingEncounter(this.sim.getPhase()));
+					this.sim.raid.setTargetDummies(eventID, 0);
+				}
 			}
 			if (loadCategory(SimSettingCategories.UISettings)) {
 				if (settings.epWeightsStats) {

@@ -78,6 +78,28 @@ type Druid struct {
 	Typhoon              *DruidSpell
 	Wrath                *DruidSpell
 
+	// Restoration, see heals.go, lifebloom.go, wild_growth.go, tree_of_life.go, resto_talents.go, resto_items.go
+	HealingTouch            *DruidSpell
+	Regrowth                *DruidSpell
+	Rejuvenation            *DruidSpell
+	Nourish                 *DruidSpell
+	Swiftmend               *DruidSpell
+	Lifebloom               *DruidSpell
+	LifebloomBloom          *DruidSpell
+	WildGrowth              *DruidSpell
+	TreeOfLife              *DruidSpell
+	TreeOfLifeAura          *core.Aura
+	LivingSeedHeal          *DruidSpell
+	BlessingOfTheEternal    *DruidSpell
+	t8RejuvenationHeal      *DruidSpell
+	glyphOfRejuvenationHeal *DruidSpell
+	lifeblooms              []lifebloomState
+	livingSeeds             core.AuraArray
+	livingSeedAmounts       []float64
+	livingSeedChance        float64
+	glyphHealAmount         float64
+	blessingHeal            float64
+
 	CatForm  *DruidSpell
 	BearForm *DruidSpell
 
@@ -257,6 +279,24 @@ func (druid *Druid) RegisterBalanceSpells() {
 	druid.registerStarfallSpell()
 	druid.registerTyphoonSpell()
 	druid.registerForceOfNatureCD()
+}
+
+// RegisterRestorationSpells registers the Restoration heals. The order matters: Tree of Life and
+// the talents look up the heals.
+func (druid *Druid) RegisterRestorationSpells() {
+	druid.registerHealingTouchSpell()
+	druid.registerRegrowthSpell()
+	druid.registerRejuvenationSpell()
+	druid.registerNourishSpell()
+	druid.registerSwiftmendSpell()
+	druid.registerLifebloomSpell()
+	druid.registerWildGrowthSpell()
+	druid.registerRejuvenationT8()
+	druid.registerTreeOfLife()
+	druid.registerLivingSeed()
+	druid.registerBlessingOfTheEternal()
+	druid.registerRejuvenationProcs()
+	druid.applyRevitalize()
 }
 
 func (druid *Druid) RegisterFeralCatSpells() {

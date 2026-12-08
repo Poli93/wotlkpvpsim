@@ -24,7 +24,9 @@ type Priest struct {
 
 	// cached cast stuff
 	// TODO: aoe multi-target situations will need multiple spells ticking for each target.
-	InnerFocusAura     *core.Aura
+	InnerFocusAura *core.Aura
+	// Icecrown Citadel's buff, which Power Word: Shield's script adds to the absorb
+	strengthOfWrynn    bool
 	ShadowWeavingAura  *core.Aura
 	ShadowyInsightAura *core.Aura
 	ImprovedSpiritTap  *core.Aura
@@ -104,6 +106,7 @@ func (priest *Priest) HasMinorGlyph(glyph proto.PriestMinorGlyph) bool {
 }
 
 func (priest *Priest) AddRaidBuffs(raidBuffs *proto.RaidBuffs) {
+	priest.strengthOfWrynn = raidBuffs.StrengthOfWrynn
 	if !priest.Env.Raid.IsMultiPlayer() {
 		return
 	}

@@ -47,8 +47,15 @@ func (resto *RestorationDruid) GetDruid() *druid.Druid {
 	return resto.Druid
 }
 
+// Initialize gives a heal with no target the first target dummy (the main tank in a healer sim), or the druid.
 func (resto *RestorationDruid) Initialize() {
+	if dummy := resto.Env.Raid.GetFirstTargetDummy(); dummy != nil {
+		resto.CurrentTarget = &dummy.Unit
+	} else {
+		resto.CurrentTarget = &resto.Unit
+	}
 	resto.Druid.Initialize()
+	resto.RegisterRestorationSpells()
 }
 
 func (resto *RestorationDruid) Reset(sim *core.Simulation) {

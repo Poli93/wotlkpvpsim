@@ -9,6 +9,8 @@ import (
 
 type TargetDummy struct {
 	Character
+
+	healerRole HealerRole // in a healing encounter
 }
 
 func NewTargetDummy(dummyIndex int, party *Party, partyIndex int) *TargetDummy {

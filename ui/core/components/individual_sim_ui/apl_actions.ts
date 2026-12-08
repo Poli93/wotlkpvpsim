@@ -10,6 +10,7 @@ import {
 	APLActionChannelSpell,
 	APLActionMultidot,
 	APLActionMultishield,
+	APLActionMultihot,
 	APLActionAutocastOtherCooldowns,
 
 	APLActionWait,
@@ -444,6 +445,41 @@ const actionKindFactories: {[f in NonNullable<APLActionKind>]: ActionKindConfig<
 			AplValues.valueFieldConfig('maxOverlap', {
 				label: 'Overlap',
 				labelTooltip: 'Maximum amount of time before a DoT expires when it may be refreshed.',
+			}),
+		],
+	}),
+	['multihot']: inputBuilder({
+		label: 'Multi HoT',
+		submenu: ['Casting'],
+		shortDescription: 'Casts a HoT on the most hurt raid member who is missing at least the given health and lacks your HoT (healer sims).',
+		includeIf: (player: Player<any>, isPrepull: boolean) => !isPrepull && isHealingSpec(player.spec),
+		newValue: () => APLActionMultihot.create({
+			maxOverlap: {
+				value: {
+					oneofKind: 'const',
+					const: {
+						val: '0ms',
+					},
+				},
+			},
+			minMissingHealth: {
+				value: {
+					oneofKind: 'const',
+					const: {
+						val: '1000',
+					},
+				},
+			},
+		}),
+		fields: [
+			AplHelpers.actionIdFieldConfig('spellId', 'castable_spells', ''),
+			AplValues.valueFieldConfig('maxOverlap', {
+				label: 'Overlap',
+				labelTooltip: 'Maximum amount of time before a HoT expires when it may be refreshed.',
+			}),
+			AplValues.valueFieldConfig('minMissingHealth', {
+				label: 'Min Missing',
+				labelTooltip: 'Only targets missing at least this much health.',
 			}),
 		],
 	}),

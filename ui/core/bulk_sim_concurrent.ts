@@ -62,15 +62,16 @@ const BULK_SIM_STAGE_CONFIGS: Array<BulkSimStageConfig> = [
 // One combination, or the equipped gear, and everything simmed for it so far.
 interface BulkSimEntry {
 	candidate: BulkSimCandidate;
-	// Slimmed (slimResult); the raid DPS and HPS keep their per-iteration values.
+	// Slimmed (slimResult); the raid DPS and the first party's HPS keep their per-iteration values.
 	result?: RaidSimResult;
 	// Healers are ranked by HPS: their DPS is 0, or melee noise (a Holy Paladin's).
 	rankByHps: boolean;
 }
 
-// The metric the batch ranks by: raid HPS for healers, raid DPS for everyone else.
+// The metric the batch ranks by: raid DPS, or for healers the first party's HPS (bulkSimEntry.score in
+// bulksim_stages.go: in a healer sim the raid's has the co-healers' healing in it).
 function entryScore(entry: BulkSimEntry): DistributionMetrics | undefined {
-	return entry.rankByHps ? entry.result?.raidMetrics?.hps : entry.result?.raidMetrics?.dps;
+	return entry.rankByHps ? entry.result?.raidMetrics?.parties[0]?.hps : entry.result?.raidMetrics?.dps;
 }
 function entryIterations(entry: BulkSimEntry): number {
 	return entryScore(entry)?.allValues.length ?? 0;
@@ -604,8 +605,8 @@ function makeCandidateRequest(baseRequest: RaidSimRequest, candidate: BulkSimCan
 }
 
 // slimBulkSimResult in bulksim_stages.go: drops what the batch doesn't show (per-action, aura,
-// resource and pet metrics, targets, logs) and every per-iteration value but the raid DPS's and
-// HPS's (the ranking metrics).
+// resource and pet metrics, targets, logs) and every per-iteration value but the raid DPS's and the
+// first party's HPS's (the ranking metrics).
 // Results are slimmed the same way before they're merged, so merging stays consistent.
 function slimResult(result: RaidSimResult): RaidSimResult {
 	result.logs = '';
@@ -616,13 +617,16 @@ function slimResult(result: RaidSimResult): RaidSimResult {
 			}
 		}
 	};
-	for (const party of result.raidMetrics?.parties ?? []) {
-		clearValues(party.dps, party.hps);
+	(result.raidMetrics?.parties ?? []).forEach((party, i) => {
+		clearValues(party.dps);
+		if (i > 0) {
+			clearValues(party.hps); // the first party's ranks healers (entryScore)
+		}
 		for (const player of party.players) {
 			slimUnit(player);
 			clearValues(player.dps, player.dpasp, player.threat, player.dtps, player.tmi, player.hps, player.tto);
 		}
-	}
+	});
 	if (result.encounterMetrics) {
 		result.encounterMetrics.targets = [];
 	}

@@ -41,9 +41,7 @@ func (shaman *Shaman) ApplyTalents() {
 	if shaman.Talents.MentalDexterity > 0 {
 		shaman.AddStatDependency(stats.Intellect, stats.AttackPower, []float64{0, 0.33, 0.66, 1}[shaman.Talents.MentalDexterity])
 	}
-	if shaman.Talents.NaturesBlessing > 0 {
-		shaman.AddStatDependency(stats.Intellect, stats.SpellPower, 0.1*float64(shaman.Talents.NaturesBlessing))
-	}
+	// Nature's Blessing is healing only (aura 175, 5% of intellect a point): see healingPower in heals.go
 
 	if shaman.Talents.SpiritWeapons {
 		shaman.PseudoStats.ThreatMultiplier *= 0.7

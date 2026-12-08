@@ -7,59 +7,37 @@ import (
 	"github.com/wowsims/wotlk/sim/core/proto"
 )
 
+// beaconOfLight is the unit wearing the paladin's Beacon of Light and the heals that copy onto it.
+type beaconOfLight struct {
+	target *core.Unit
+	amount float64
+
+	holyLight *core.Spell // 53652, Holy Light's copy
+	other     *core.Spell // 53654, every other heal's (TrinityCore has no Flash of Light copy of its own)
+}
+
+// registerBeaconOfLightSpell is 53563, on one target at a time. Light's Beacon (53651) covers the whole raid here.
 func (paladin *Paladin) registerBeaconOfLightSpell() {
 	if !paladin.Talents.BeaconOfLight {
 		return
 	}
-
-	BoLDuration := time.Second * time.Duration(60+core.TernaryInt32(paladin.HasMajorGlyph(proto.PaladinMajorGlyph_GlyphOfBeaconOfLight), 30, 0))
-
 	actionID := core.ActionID{SpellID: 53563}
+	duration := time.Minute + core.TernaryDuration(paladin.HasMajorGlyph(proto.PaladinMajorGlyph_GlyphOfBeaconOfLight), 30*time.Second, 0)
 
-	var beaconHealAmount float64
+	paladin.beacon.holyLight = paladin.registerBeaconHeal(53652)
+	paladin.beacon.other = paladin.registerBeaconHeal(53654)
 
-	beaconHeal := paladin.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: 53652},
-		SpellSchool: core.SpellSchoolHoly,
-		ProcMask:    core.ProcMaskSpellHealing,
-		Flags:       core.SpellFlagHelpful,
-
-		DamageMultiplier: 1,
-		ThreatMultiplier: 0.5,
-
-		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			spell.CalcAndDealHealing(sim, target, beaconHealAmount, spell.OutcomeAlwaysHit)
-		},
-	})
-
-	beaconAura := paladin.RegisterAura(core.Aura{
-		Label:    "Beacon of Light",
-		ActionID: actionID,
-		//Duration: time.Minute,
-		Duration: BoLDuration,
-		OnHealDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			if paladin.BeaconTarget == nil {
-				return
-			}
-			if spell == paladin.HolyLight { // TODO: add other spells
-				// TODO: overhealing needs to be included and multiplicativity with modifiers
-				amount := result.Damage //+ result.PreOutcomeDamage //+ result.HealingString()// + result.Overkill //
-				if amount > 0 {
-					beaconHealAmount = amount
-					beaconHeal.Cast(sim, paladin.BeaconTarget)
-				}
-			}
-		},
-	})
-
-	beaconAuras := paladin.NewAllyAuraArray(func(target *core.Unit) *core.Aura {
-		return target.GetOrRegisterAura(core.Aura{
+	paladin.BeaconOfLightAuras = paladin.NewAllyAuraArray(func(unit *core.Unit) *core.Aura {
+		return unit.GetOrRegisterAura(core.Aura{
 			Label:    "Beacon of Light-" + paladin.Label,
 			ActionID: actionID,
-			Duration: BoLDuration,
+			Duration: duration,
+			OnGain: func(aura *core.Aura, sim *core.Simulation) {
+				paladin.beacon.target = aura.Unit
+			},
 			OnExpire: func(aura *core.Aura, sim *core.Simulation) {
-				if paladin.BeaconTarget == aura.Unit {
-					paladin.BeaconTarget = nil
+				if paladin.beacon.target == aura.Unit {
+					paladin.beacon.target = nil
 				}
 			},
 		})
@@ -68,7 +46,8 @@ func (paladin *Paladin) registerBeaconOfLightSpell() {
 	paladin.BeaconOfLight = paladin.RegisterSpell(core.SpellConfig{
 		ActionID:    actionID,
 		SpellSchool: core.SpellSchoolHoly,
-		Flags:       core.SpellFlagAPL,
+		ProcMask:    core.ProcMaskEmpty,
+		Flags:       core.SpellFlagHelpful | core.SpellFlagAPL,
 
 		ManaCost: core.ManaCostOptions{
 			BaseCost:   0.35,
@@ -81,12 +60,41 @@ func (paladin *Paladin) registerBeaconOfLightSpell() {
 		},
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			if paladin.BeaconTarget != nil {
-				beaconAuras.Get(paladin.BeaconTarget).Deactivate(sim)
+			if old := paladin.beacon.target; old != nil && old != target {
+				paladin.BeaconOfLightAuras.Get(old).Deactivate(sim)
 			}
-			paladin.BeaconTarget = target
-			beaconAuras.Get(target).Activate(sim)
-			beaconAura.Activate(sim)
+			paladin.BeaconOfLightAuras.Get(target).Activate(sim)
 		},
 	})
+}
+
+// registerBeaconHeal is one of the copies, cast for the amount given. It can't crit and ignores the paladin's
+// modifiers, so only the beacon target's healing taken reaches it.
+func (paladin *Paladin) registerBeaconHeal(spellID int32) *core.Spell {
+	return paladin.RegisterSpell(core.SpellConfig{
+		ActionID:    core.ActionID{SpellID: spellID},
+		SpellSchool: core.SpellSchoolHoly,
+		ProcMask:    core.ProcMaskSpellHealing,
+		Flags:       core.SpellFlagHelpful | core.SpellFlagIgnoreAttackerModifiers | core.SpellFlagNoOnCastComplete,
+
+		DamageMultiplier: 1,
+		CritMultiplier:   1,
+		ThreatMultiplier: 0.5,
+
+		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+			spell.CalcAndDealHealing(sim, target, paladin.beacon.amount, spell.OutcomeAlwaysHit)
+		},
+	})
+}
+
+// copyToBeacon is spell_pal_light_s_beacon: a heal on anyone but the beacon target casts the copy on the beacon
+// target for 100% of the heal. TrinityCore copies HealInfo::GetHeal, the heal after the healed unit's healing
+// taken, overheal included; AzerothCore copies the heal before the healed unit's taken modifiers instead.
+func (paladin *Paladin) copyToBeacon(sim *core.Simulation, healed *core.Unit, copySpell *core.Spell, amount float64) {
+	target := paladin.beacon.target
+	if target == nil || target == healed || copySpell == nil || amount <= 0 {
+		return
+	}
+	paladin.beacon.amount = amount
+	copySpell.Cast(sim, target)
 }

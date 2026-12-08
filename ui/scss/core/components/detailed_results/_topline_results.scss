@@ -3,5 +3,8 @@
 .topline-results-root {
 	padding-bottom: 1rem;
 	display: flex;
+	flex-wrap: wrap;
 	justify-content: space-around;
+	// Healer sims show up to 7 results: keep them apart (and wrap) in a narrow window.
+	gap: 0.5rem 1rem;
 }

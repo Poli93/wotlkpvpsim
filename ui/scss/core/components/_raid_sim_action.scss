@@ -23,6 +23,22 @@
 	.results-sim-hps .topline-result-avg:after {
 		content: " HPS";
 	}
+	.results-sim-rawhps .topline-result-avg:after {
+		// No-break space: in the narrow detailed results topline the label wraps under the number as one piece.
+		content: " Raw\00a0 HPS"; // the space after a CSS escape ends it and isn't shown
+	}
+	.results-sim-overheal .topline-result-avg:after {
+		content: "% Overheal";
+	}
+	.results-sim-deaths .topline-result-avg:after {
+		content: " Raid\00a0 Deaths";
+	}
+	.results-sim-raiddtps .topline-result-avg:after {
+		content: " Raid\00a0 DTPS";
+	}
+	.results-sim-teamshare .topline-result-avg:after {
+		content: "% Team\00a0 Share";
+	}
 	.results-sim-tps .topline-result-avg:after {
 		content: " TPS";
 	}

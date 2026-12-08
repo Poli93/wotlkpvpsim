@@ -373,7 +373,15 @@ func (dot *Dot) CalcSnapshotHealing(sim *Simulation, target *Unit, outcomeApplie
 
 // Applies the fully computed spell result to the sim.
 func (spell *Spell) dealHealingInternal(sim *Simulation, isPeriodic bool, result *SpellResult) {
-	spell.SpellMetrics[result.Target.UnitIndex].TotalHealing += result.Damage
+	if slot := result.Target.healthBar.encounterSlot; slot > 0 {
+		// Healing encounter: only what the target is missing counts, the rest is overheal.
+		effective := min(result.Damage, max(0, result.Target.MaxHealth()-result.Target.CurrentHealth()))
+		spell.SpellMetrics[result.Target.UnitIndex].TotalHealing += effective
+		spell.SpellMetrics[result.Target.UnitIndex].TotalOverheal += result.Damage - effective
+		sim.Raid.healingEncounter.onHealed(result.Target, effective)
+	} else {
+		spell.SpellMetrics[result.Target.UnitIndex].TotalHealing += result.Damage
+	}
 	spell.SpellMetrics[result.Target.UnitIndex].TotalThreat += result.Threat
 	if result.Target.HasHealthBar() {
 		result.Target.GainHealth(sim, result.Damage, spell.HealthMetrics(result.Target))

@@ -9,7 +9,8 @@ import (
 
 func (priest *Priest) registerRenewSpell() {
 	actionID := core.ActionID{SpellID: 48068}
-	spellCoeff := (1.88 + .05*float64(priest.Talents.EmpoweredRenew)) / 5
+	// Empowered Renew: +5% coefficient a rank (SPELLMOD_BONUS_MULTIPLIER percent)
+	spellCoeff := 0.376 * (1 + .05*float64(priest.Talents.EmpoweredRenew))
 
 	if priest.Talents.EmpoweredRenew > 0 {
 		priest.EmpoweredRenew = priest.RegisterSpell(core.SpellConfig{
@@ -19,16 +20,17 @@ func (priest *Priest) registerRenewSpell() {
 			Flags:       core.SpellFlagNoOnCastComplete | core.SpellFlagHelpful,
 
 			BonusCritRating: float64(priest.Talents.HolySpecialization) * 1 * core.CritRatingPerCritChance,
-			DamageMultiplier: 1 *
-				float64(priest.renewTicks()) *
-				priest.renewHealingMultiplier() *
-				.05 * float64(priest.Talents.EmpoweredRenew) *
-				core.TernaryFloat64(priest.HasSetBonus(ItemSetZabrasRaiment, 4), 1.1, 1),
+			// 63544 takes no spell mod (Spell.dbc), only the healing done auras
+			DamageMultiplier: priest.healingDoneMultiplier(),
 			CritMultiplier:   priest.DefaultHealingCritMultiplier(),
 			ThreatMultiplier: 0.5 - []float64{0, .07, .14, .20}[priest.Talents.SilentResolve],
 
 			ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-				baseHealing := 280 + spellCoeff*spell.HealingPower(target)
+				// spell_pri_renew (TrinityCore): 5% a rank of the hot's amount (its caster's bonuses in, the target's
+				// healing taken not) times its ticks
+				hot := priest.Renew.Hot(target)
+				tick := float64(int32(hot.SnapshotBaseDamage * hot.SnapshotAttackerMultiplier))
+				baseHealing := tick * float64(priest.renewTicks()) * .05 * float64(priest.Talents.EmpoweredRenew)
 				spell.CalcAndDealHealing(sim, target, baseHealing, spell.OutcomeHealingCrit)
 			},
 		})
@@ -83,12 +85,10 @@ func (priest *Priest) renewTicks() int32 {
 	return 5 - core.TernaryInt32(priest.HasMajorGlyph(proto.PriestMajorGlyph_GlyphOfRenew), 1, 0)
 }
 
+// renewHealingMultiplier is Renew's SPELLMOD_DOT percents, added up (Spiritual Healing, Twin Disciplines, Improved
+// Renew, the glyph), times the healing done auras.
 func (priest *Priest) renewHealingMultiplier() float64 {
-	return 1 *
-		(1 + .02*float64(priest.Talents.SpiritualHealing)) *
-		(1 + .01*float64(priest.Talents.BlessedResilience)) *
-		(1 + .02*float64(priest.Talents.FocusedPower)) *
-		(1 + .01*float64(priest.Talents.TwinDisciplines)) *
-		(1 + .05*float64(priest.Talents.ImprovedRenew)) *
-		core.TernaryFloat64(priest.HasMajorGlyph(proto.PriestMajorGlyph_GlyphOfRenew), 1.25, 1)
+	return priest.healMultiplier(.02*float64(priest.Talents.SpiritualHealing), .01*float64(priest.Talents.TwinDisciplines),
+		.05*float64(priest.Talents.ImprovedRenew),
+		core.TernaryFloat64(priest.HasMajorGlyph(proto.PriestMajorGlyph_GlyphOfRenew), .25, 0))
 }

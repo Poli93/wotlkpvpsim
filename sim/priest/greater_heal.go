@@ -17,9 +17,10 @@ func (priest *Priest) registerGreaterHealSpell() {
 
 		ManaCost: core.ManaCostOptions{
 			BaseCost: 0.32,
-			Multiplier: 1 *
-				(1 - .05*float64(priest.Talents.ImprovedHealing)) *
-				core.TernaryFloat64(priest.HasSetBonus(ItemSetRegaliaOfFaith, 4), .95, 1),
+			// cost percents add up
+			Multiplier: 1 -
+				.05*float64(priest.Talents.ImprovedHealing) -
+				core.TernaryFloat64(priest.HasSetBonus(ItemSetRegaliaOfFaith, 4), .05, 0),
 		},
 		Cast: core.CastConfig{
 			DefaultCast: core.Cast{
@@ -29,11 +30,8 @@ func (priest *Priest) registerGreaterHealSpell() {
 		},
 
 		BonusCritRating: float64(priest.Talents.HolySpecialization) * 1 * core.CritRatingPerCritChance,
-		DamageMultiplier: 1 *
-			(1 + .02*float64(priest.Talents.SpiritualHealing)) *
-			(1 + .01*float64(priest.Talents.BlessedResilience)) *
-			(1 + .02*float64(priest.Talents.FocusedPower)) *
-			core.TernaryFloat64(priest.HasSetBonus(ItemSetVestmentsOfAbsolution, 4), 1.05, 1),
+		DamageMultiplier: priest.healMultiplier(.02*float64(priest.Talents.SpiritualHealing),
+			core.TernaryFloat64(priest.HasSetBonus(ItemSetVestmentsOfAbsolution, 4), .05, 0)),
 		CritMultiplier:   priest.DefaultHealingCritMultiplier(),
 		ThreatMultiplier: 0.5 - []float64{0, .07, .14, .20}[priest.Talents.SilentResolve],
 

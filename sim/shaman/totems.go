@@ -47,17 +47,24 @@ func (shaman *Shaman) registerManaSpringTotemSpell() {
 
 func (shaman *Shaman) registerHealingStreamTotemSpell() {
 	config := shaman.newTotemSpellConfig(0.03, 58757)
+	// spell_sha_healing_stream_totem (TrinityCore): the totem's 25 with Restorative Totems' 15% a point and the
+	// glyph's 20% on it, cast as 52042's base points; 52042 then adds the shaman's healing power at its 0.0827 and
+	// Purification. (AzerothCore puts the healing bonus in before the talent and glyph percents.)
+	basePoints := 25.0
+	basePoints *= 1 + 0.15*float64(shaman.Talents.RestorativeTotems)
+	if shaman.HasMajorGlyph(proto.ShamanMajorGlyph_GlyphOfHealingStreamTotem) {
+		basePoints *= 1.2
+	}
 	hsHeal := shaman.RegisterSpell(core.SpellConfig{
 		ActionID:         core.ActionID{SpellID: 52042},
 		SpellSchool:      core.SpellSchoolNature,
 		ProcMask:         core.ProcMaskEmpty,
 		Flags:            core.SpellFlagHelpful | core.SpellFlagNoOnCastComplete,
-		DamageMultiplier: 1 + (.02 * float64(shaman.Talents.Purification)) + 0.15*float64(shaman.Talents.RestorativeTotems),
+		DamageMultiplier: shaman.healingMultiplier(),
 		CritMultiplier:   1,
-		ThreatMultiplier: 1 - (float64(shaman.Talents.HealingGrace) * 0.05),
+		ThreatMultiplier: shaman.healingThreat(),
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			// TODO: find healing stream coeff
-			healing := 25 + spell.HealingPower(target)*0.08272
+			healing := float64(int32(basePoints)) + 0.0827*shaman.healingPower(spell, target)
 			spell.CalcAndDealHealing(sim, target, healing, spell.OutcomeHealing)
 		},
 	})

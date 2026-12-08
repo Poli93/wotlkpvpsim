@@ -86,6 +86,12 @@ export class HealingMetricsTable extends MetricsTable<ActionMetrics> {
 				getDisplayString: (metric: ActionMetrics) => metric.hps.toFixed(1),
 			},
 			{
+				name: 'Overheal',
+				tooltip: 'Healer sims: % of the raw healing of this spell that landed on full health, or shielding that absorbed nothing',
+				getValue: (metric: ActionMetrics) => metric.overhealPercent,
+				getDisplayString: (metric: ActionMetrics) => metric.overhealPercent.toFixed(1) + '%',
+			},
+			{
 				name: 'Avg Cast',
 				tooltip: 'Healing / Casts',
 				getValue: (metric: ActionMetrics) => metric.avgCastHealing,

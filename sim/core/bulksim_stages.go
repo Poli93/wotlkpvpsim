@@ -77,16 +77,20 @@ var bulkSimStageConfigs = []bulkSimStageConfig{
 // bulkSimEntry is one combination, or the equipped gear, and everything simmed for it so far.
 type bulkSimEntry struct {
 	combo singleBulkSim
-	// Slimmed (slimBulkSimResult); the raid DPS and HPS keep their per-iteration values.
+	// Slimmed (slimBulkSimResult); the raid DPS and the first party's HPS keep their per-iteration values.
 	result *proto.RaidSimResult
 	// Healers are ranked by HPS: their DPS is 0, or melee noise (a Holy Paladin's).
 	rankByHps bool
 }
 
-// The metric the batch ranks by: raid HPS for healers, raid DPS for everyone else.
+// The metric the batch ranks by: raid DPS, or for healers the first party's HPS (the player's: in a healer
+// sim the raid's has the co-healers' healing in it, which the player's gear only shifts between healers).
 func (e *bulkSimEntry) score() *proto.DistributionMetrics {
 	if e.rankByHps {
-		return e.result.GetRaidMetrics().GetHps()
+		if parties := e.result.GetRaidMetrics().GetParties(); len(parties) > 0 {
+			return parties[0].GetHps()
+		}
+		return nil
 	}
 	return e.result.GetRaidMetrics().GetDps()
 }
@@ -481,8 +485,11 @@ func slimBulkSimResult(result *proto.RaidSimResult) *proto.RaidSimResult {
 			}
 		}
 	}
-	for _, party := range result.GetRaidMetrics().GetParties() {
-		clearValues(party.Dps, party.Hps)
+	for i, party := range result.GetRaidMetrics().GetParties() {
+		clearValues(party.Dps)
+		if i > 0 {
+			clearValues(party.Hps) // the first party's ranks healers (bulkSimEntry.score)
+		}
 		for _, player := range party.Players {
 			player.Actions, player.Auras, player.Resources, player.Pets = nil, nil, nil, nil
 			clearValues(player.Dps, player.Dpasp, player.Threat, player.Dtps, player.Tmi, player.Hps, player.Tto)

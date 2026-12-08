@@ -85,6 +85,10 @@ func (env *Environment) construct(raidProto *proto.Raid, encounterProto *proto.E
 		unit.CurrentTarget = env.Encounter.TargetUnits[0]
 	}
 
+	if env.Raid.healingEncounter != nil {
+		env.Raid.healingEncounter.construct(env)
+	}
+
 	// Apply extra debuffs from raid.
 	if raidProto.Debuffs != nil && len(env.Encounter.TargetUnits) > 0 {
 		for targetIdx, targetUnit := range env.Encounter.TargetUnits {
@@ -171,7 +175,7 @@ func (env *Environment) finalize(raidProto *proto.Raid, _ *proto.Encounter, raid
 			// party.Players skips empty slots, so index the proto by the
 			// player's actual slot, not its position in the compacted list.
 			playerIdx := char.PartyIndex
-			if playerIdx >= len(partyProto.Players) {
+			if _, isDummy := player.(*TargetDummy); isDummy || playerIdx >= len(partyProto.Players) {
 				// This happens for target dummies.
 				continue
 			}
@@ -322,6 +326,25 @@ func (env *Environment) GetUnit(ref *proto.UnitReference, contextUnit *Unit) *Un
 			return nil
 		}
 		return contextUnit.CurrentTarget
+	case proto.UnitReference_MainTank, proto.UnitReference_OffTank, proto.UnitReference_MostHurt:
+		enc := env.Raid.healingEncounter
+		if enc == nil {
+			if contextUnit == nil {
+				return nil
+			}
+			return contextUnit.CurrentTarget
+		}
+		switch ref.Type {
+		case proto.UnitReference_MainTank:
+			return enc.mainTank
+		case proto.UnitReference_OffTank:
+			return enc.offTank
+		default:
+			if contextUnit == nil {
+				return enc.mainTank
+			}
+			return contextUnit.MostHurtUnit()
+		}
 	}
 
 	return nil

@@ -17,12 +17,20 @@ func (priest *Priest) registerPrayerOfMendingSpell() {
 		}
 	}
 
-	maxJumps := 5 + core.TernaryInt(priest.HasSetBonus(ItemSetRegaliaOfFaith, 2), 1, 0)
+	// 48111's 5 charges, each heal taking one before the jump: a cast heals 5 times and jumps 4
+	maxJumps := 4 + core.TernaryInt(priest.HasSetBonus(ItemSetRegaliaOfFaith, 2), 1, 0)
+	// spell_pri_prayer_of_mending_heal (TrinityCore) puts T9's 2 piece, Twin Disciplines, Spiritual Healing and
+	// Divine Providence on the base points only, each its own percent; their class masks don't reach the heal
+	basePoints := 1043 *
+		core.TernaryFloat64(priest.HasSetBonus(ItemSetZabrasRaiment, 2), 1.2, 1) *
+		(1 + .01*float64(priest.Talents.TwinDisciplines)) *
+		(1 + .02*float64(priest.Talents.SpiritualHealing)) *
+		(1 + .02*float64(priest.Talents.DivineProvidence))
 
 	var curTarget *core.Unit
 	var remainingJumps int
 	priest.ProcPrayerOfMending = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-		baseHealing := 1043 + 0.8057*spell.HealingPower(target)
+		baseHealing := float64(int32(basePoints)) + 0.8057*spell.HealingPower(target)
 		priest.PrayerOfMending.CalcAndDealHealing(sim, target, baseHealing, spell.OutcomeHealingCrit)
 
 		pomAuras[target.UnitIndex].Deactivate(sim)
@@ -33,19 +41,7 @@ func (priest *Priest) registerPrayerOfMendingSpell() {
 			return
 		}
 
-		// Find ally with lowest % HP and is not the current mending target.
-		var newTarget *core.Unit
-		for _, raidUnit := range priest.Env.Raid.AllUnits {
-			if raidUnit == target {
-				continue
-			}
-
-			if newTarget == nil || (raidUnit.HasHealthBar() && newTarget.HasHealthBar() && raidUnit.CurrentHealthPercent() < newTarget.CurrentHealthPercent()) {
-				newTarget = raidUnit
-			}
-		}
-
-		if newTarget != nil {
+		if newTarget := prayerOfMendingJump(priest.Env.Raid.AllUnits, target); newTarget != nil {
 			pomAuras[newTarget.UnitIndex].Activate(sim)
 			curTarget = newTarget
 			remainingJumps--
@@ -60,9 +56,10 @@ func (priest *Priest) registerPrayerOfMendingSpell() {
 
 		ManaCost: core.ManaCostOptions{
 			BaseCost: 0.15,
-			Multiplier: 1 *
-				(1 - .1*float64(priest.Talents.HealingPrayers)) *
-				(1 - []float64{0, .04, .07, .10}[priest.Talents.MentalAgility]),
+			// cost percents add up
+			Multiplier: 1 -
+				.1*float64(priest.Talents.HealingPrayers) -
+				[]float64{0, .04, .07, .10}[priest.Talents.MentalAgility],
 		},
 		Cast: core.CastConfig{
 			DefaultCast: core.Cast{
@@ -75,13 +72,8 @@ func (priest *Priest) registerPrayerOfMendingSpell() {
 		},
 
 		BonusCritRating: float64(priest.Talents.HolySpecialization) * 1 * core.CritRatingPerCritChance,
-		DamageMultiplier: 1 *
-			(1 + .02*float64(priest.Talents.SpiritualHealing)) *
-			(1 + .01*float64(priest.Talents.BlessedResilience)) *
-			(1 + .02*float64(priest.Talents.FocusedPower)) *
-			(1 + .02*float64(priest.Talents.DivineProvidence)) *
-			(1 + .01*float64(priest.Talents.TwinDisciplines)) *
-			core.TernaryFloat64(priest.HasSetBonus(ItemSetZabrasRaiment, 2), 1.2, 1),
+		// the talents and T9 are in basePoints; only the healing done auras on the whole heal
+		DamageMultiplier: priest.healingDoneMultiplier(),
 		CritMultiplier:   priest.DefaultHealingCritMultiplier(),
 		ThreatMultiplier: 0.5 - []float64{0, .07, .14, .20}[priest.Talents.SilentResolve],
 
@@ -98,7 +90,8 @@ func (priest *Priest) registerPrayerOfMendingSpell() {
 }
 
 func (priest *Priest) makePrayerOfMendingAura(target *core.Unit) *core.Aura {
-	autoProc := true
+	// without a healing encounter's damage the aura procs on a 5 s timer, standing in for the hit it waits on
+	autoProc := priest.Env.Raid.HealingEncounter() == nil
 
 	return target.RegisterAura(core.Aura{
 		Label:    "PrayerOfMending" + strconv.Itoa(int(priest.Index)),
@@ -114,9 +107,33 @@ func (priest *Priest) makePrayerOfMendingAura(target *core.Unit) *core.Aura {
 			}
 		},
 		OnSpellHitTaken: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			if !autoProc && result.Damage > 0 {
+			// a hit a shield took whole still procs
+			if !autoProc && result.Landed() && spell.Unit.Type == core.EnemyUnit {
 				priest.ProcPrayerOfMending(sim, aura.Unit, priest.PrayerOfMending)
 			}
 		},
 	})
+}
+
+// prayerOfMendingJump is the living raid member missing the most health, other than the holder. Everyone is in
+// range; a tie keeps raid order. A unit without a health bar misses none.
+func prayerOfMendingJump(units []*core.Unit, holder *core.Unit) *core.Unit {
+	var next *core.Unit
+	mostMissing := -1.0
+	for _, unit := range units {
+		if unit == holder {
+			continue
+		}
+		missing := 0.0
+		if unit.HasHealthBar() {
+			if unit.CurrentHealth() <= 0 {
+				continue
+			}
+			missing = max(0, unit.MaxHealth()-unit.CurrentHealth())
+		}
+		if missing > mostMissing {
+			next, mostMissing = unit, missing
+		}
+	}
+	return next
 }

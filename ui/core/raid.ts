@@ -1,6 +1,7 @@
 import {
 	Class,
 	Debuffs,
+	HealingEncounter,
 	RaidBuffs,
 	UnitReference,
 	UnitReference_Type as UnitType,
@@ -21,6 +22,7 @@ export class Raid {
 	private debuffs: Debuffs = Debuffs.create();
 	private tanks: Array<UnitReference> = [];
 	private targetDummies: number = 0;
+	private healingEncounter: HealingEncounter | undefined = undefined;
 	private numActiveParties: number = 5;
 
 	// Emits when a raid member is added/removed/moved.
@@ -30,6 +32,7 @@ export class Raid {
 	readonly debuffsChangeEmitter = new TypedEvent<void>();
 	readonly tanksChangeEmitter = new TypedEvent<void>();
 	readonly targetDummiesChangeEmitter = new TypedEvent<void>();
+	readonly healingEncounterChangeEmitter = new TypedEvent<void>();
 	readonly numActivePartiesChangeEmitter = new TypedEvent<void>();
 
 	// Emits when anything in the raid changes.
@@ -62,6 +65,7 @@ export class Raid {
 			this.debuffsChangeEmitter,
 			this.tanksChangeEmitter,
 			this.targetDummiesChangeEmitter,
+			this.healingEncounterChangeEmitter,
 		], 'RaidChange');
 
 		this.changeEmitter.on(() => {
@@ -187,6 +191,20 @@ export class Raid {
 		this.targetDummiesChangeEmitter.emit(eventID);
 	}
 
+	// Healer sims: the raid they heal and the damage it takes. Undefined outside healer sims.
+	getHealingEncounter(): HealingEncounter | undefined {
+		return this.healingEncounter ? HealingEncounter.clone(this.healingEncounter) : undefined;
+	}
+
+	setHealingEncounter(eventID: EventID, newHealingEncounter: HealingEncounter | undefined) {
+		if (this.healingEncounter === newHealingEncounter ||
+			(this.healingEncounter && newHealingEncounter && HealingEncounter.equals(this.healingEncounter, newHealingEncounter)))
+			return;
+
+		this.healingEncounter = newHealingEncounter ? HealingEncounter.clone(newHealingEncounter) : undefined;
+		this.healingEncounterChangeEmitter.emit(eventID);
+	}
+
 	getNumActiveParties(): number {
 		return this.numActiveParties;
 	}
@@ -214,6 +232,7 @@ export class Raid {
 			debuffs: this.getDebuffs(),
 			tanks: this.getTanks(),
 			targetDummies: this.getTargetDummies(),
+			healingEncounter: this.getHealingEncounter(),
 			numActiveParties: this.getNumActiveParties(),
 		});
 	}
@@ -224,6 +243,7 @@ export class Raid {
 			this.setDebuffs(eventID, proto.debuffs || Debuffs.create());
 			this.setTanks(eventID, proto.tanks);
 			this.setTargetDummies(eventID, proto.targetDummies);
+			this.setHealingEncounter(eventID, proto.healingEncounter);
 			this.setNumActiveParties(eventID, proto.numActiveParties || 5);
 
 			for (let i = 0; i < MAX_NUM_PARTIES; i++) {

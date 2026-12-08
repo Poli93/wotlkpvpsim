@@ -24,7 +24,8 @@ func TestRestoration(t *testing.T) {
 		SpecOptions: core.SpecOptionsCombo{Label: "Standard", SpecOptions: PlayerOptionsStandard},
 		Rotation:    core.GetAplRotation("../../../ui/restoration_shaman/apls", "default"),
 
-		IsHealer: true,
+		IsHealer:         true,
+		HealingEncounter: core.MixedHealingEncounter(proto.HealingEncounter_RaidSize25, 1),
 
 		ItemFilter: core.ItemFilter{
 			WeaponTypes: []proto.WeaponType{
@@ -58,7 +59,8 @@ func TestRestorationPhase2(t *testing.T) {
 		SpecOptions: core.SpecOptionsCombo{Label: "Standard", SpecOptions: PlayerOptionsStandard},
 		Rotation:    core.GetAplRotation("../../../ui/restoration_shaman/apls", "default"),
 
-		IsHealer: true,
+		IsHealer:         true,
+		HealingEncounter: core.MixedHealingEncounter(proto.HealingEncounter_RaidSize25, 2),
 
 		ItemFilter: core.ItemFilter{
 			WeaponTypes: []proto.WeaponType{
@@ -90,7 +92,8 @@ func TestRestorationPhase3(t *testing.T) {
 		SpecOptions: core.SpecOptionsCombo{Label: "Standard", SpecOptions: PlayerOptionsStandard},
 		Rotation:    core.GetAplRotation("../../../ui/restoration_shaman/apls", "default"),
 
-		IsHealer: true,
+		IsHealer:         true,
+		HealingEncounter: core.MixedHealingEncounter(proto.HealingEncounter_RaidSize25, 3),
 
 		ItemFilter: core.ItemFilter{
 			WeaponTypes: []proto.WeaponType{
@@ -122,7 +125,8 @@ func TestRestorationPhase4(t *testing.T) {
 		SpecOptions: core.SpecOptionsCombo{Label: "Standard", SpecOptions: PlayerOptionsStandard},
 		Rotation:    core.GetAplRotation("../../../ui/restoration_shaman/apls", "default"),
 
-		IsHealer: true,
+		IsHealer:         true,
+		HealingEncounter: core.MixedHealingEncounter(proto.HealingEncounter_RaidSize25, 4),
 
 		ItemFilter: core.ItemFilter{
 			WeaponTypes: []proto.WeaponType{

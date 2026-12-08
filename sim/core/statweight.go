@@ -117,6 +117,8 @@ func buildStatWeightRequests(swr *proto.StatWeightsRequest, referenceStat stats.
 
 	raidProto := SinglePlayerRaidProto(swr.Player, swr.PartyBuffs, swr.RaidBuffs, swr.Debuffs)
 	raidProto.Tanks = swr.Tanks
+	raidProto.HealingEncounter = swr.HealingEncounter
+	raidProto.CoHealers = swr.CoHealers
 
 	simOptions := swr.SimOptions
 	simOptions.SaveAllValues = true

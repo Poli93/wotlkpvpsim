@@ -4,11 +4,13 @@ import { Player } from '../core/player.js';
 import { TypedEvent } from '../core/typed_event.js';
 
 import { HolyPaladinSimUI } from './sim.js';
+import { installCoHealers } from '../core/healer_roster.js';
 
 const sim = new Sim();
 const player = new Player<Spec.SpecHolyPaladin>(Spec.SpecHolyPaladin, sim);
 player.enableHealing();
 
 sim.raid.setPlayer(TypedEvent.nextEventID(), 0, player);
+installCoHealers(sim, Spec.SpecHolyPaladin);
 
 const simUI = new HolyPaladinSimUI(document.body, player);

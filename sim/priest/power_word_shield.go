@@ -8,7 +8,8 @@ import (
 )
 
 func (priest *Priest) registerPowerWordShieldSpell() {
-	coeff := 0.8057 + 0.08*float64(priest.Talents.BorrowedTime)
+	// spell_pri_power_word_shield_aura: 0.8068, plus Borrowed Time's 8% a point
+	coeff := 0.8068 + 0.08*float64(priest.Talents.BorrowedTime)
 
 	wsDuration := time.Second*15 -
 		core.TernaryDuration(priest.HasSetBonus(ItemSetGladiatorsInvestiture, 4), time.Second*2, 0) -
@@ -46,12 +47,12 @@ func (priest *Priest) registerPowerWordShieldSpell() {
 			return !priest.WeakenedSouls.Get(target).IsActive()
 		},
 
+		// the script: Improved PW: Shield on the whole amount, then Twin Disciplines and Focused Power each as its
+		// own percent (AddPct). Spiritual Healing doesn't reach it (its mask, and no script adds it).
 		DamageMultiplier: 1 *
 			(1 + .05*float64(priest.Talents.ImprovedPowerWordShield)) *
-			(1 +
-				.01*float64(priest.Talents.TwinDisciplines) +
-				.02*float64(priest.Talents.FocusedPower) +
-				.02*float64(priest.Talents.SpiritualHealing)) *
+			(1 + .01*float64(priest.Talents.TwinDisciplines)) *
+			(1 + .02*float64(priest.Talents.FocusedPower)) *
 			core.TernaryFloat64(priest.HasSetBonus(ItemSetCrimsonAcolytesRaiment, 4), 1.05, 1),
 		ThreatMultiplier: 1 - []float64{0, .07, .14, .20}[priest.Talents.SilentResolve],
 
@@ -64,6 +65,10 @@ func (priest *Priest) registerPowerWordShieldSpell() {
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			shieldAmount := 2230.0 + coeff*spell.HealingPower(target)
+			// Icecrown Citadel's buff, which the script adds as a percent
+			if priest.strengthOfWrynn {
+				shieldAmount *= 1.3
+			}
 			shield := spell.Shield(target)
 			shield.Apply(sim, shieldAmount)
 

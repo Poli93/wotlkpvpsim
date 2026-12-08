@@ -128,6 +128,14 @@ message Raid {
 
 	// Extra fake players to add. Currently only used by healing sims.
 	int32 target_dummies = 6;
+
+	// Healer sims: the raid to heal and the damage it takes. When set, the raid is filled up to its
+	// size with tank and DPS dummies and target_dummies is ignored.
+	HealingEncounter healing_encounter = 8;
+
+	// Healer sims: the healer team around the player. They take the encounter's healer slots that no
+	// player holds, in raid order (healing_encounter.go placeCoHealers). Ignored without healing_encounter.
+	repeated Player co_healers = 9;
 }
 
 message SimOptions {
@@ -203,8 +211,13 @@ message TargetedActionMetrics {
 	// Total healing done to this target by this action.
 	double healing = 11;
 
-	// Total shielding done to this target by this action.
+	// Total shielding done to this target by this action. In a healing encounter only the part
+	// that absorbed damage.
 	double shielding = 13;
+
+	// Healing encounters: healing past the target's missing health, plus shielding that expired or
+	// was overwritten without absorbing anything. Raw healing = healing + shielding + overheal.
+	double overheal = 15;
 
 	// Total time spent casting this action, in milliseconds, either from hard casts, GCD, or channeling.
 	double cast_time_ms = 14;
@@ -284,6 +297,8 @@ message UnitMetrics {
 	DistributionMetrics tmi = 17;
 	DistributionMetrics hps = 14;
 	DistributionMetrics tto = 15; // Time To OOM, in seconds.
+	// Healing encounters: healing per second including overheal (hps counts only effective healing).
+	DistributionMetrics raw_hps = 19;
 
 	// average seconds spent oom per iteration
 	double seconds_oom_avg = 3; 
@@ -344,6 +359,36 @@ message RaidSimResult {
 	string error_result = 5;
 
 	int32 iterations_done = 7;
+
+	// Set when the raid had a healing encounter.
+	HealingEncounterMetrics healing_encounter_metrics = 8;
+}
+
+// How the raid fared in a healing encounter, averaged over iterations.
+message HealingEncounterMetrics {
+	// Damage the events dealt to the raid per second, after damage taken modifiers.
+	DistributionMetrics damage_taken = 1;
+	// Of damage_taken, the part shields absorbed.
+	double absorbed_per_second = 2;
+	// Health missing across the raid at the end of the fight, per second of fight.
+	double unhealed_per_second = 3;
+	// Times a unit would have died (its health floored at 1 instead), per iteration.
+	DistributionMetrics deaths = 4;
+	// Seconds units spent below 35% health, summed over the raid, per iteration.
+	double seconds_below_35 = 5;
+	// Per-unit breakdown, in raid order.
+	repeated HealingEncounterUnitMetrics units = 6;
+}
+
+message HealingEncounterUnitMetrics {
+	int32 unit_index = 1;
+	string name = 2;
+	// Tank, Melee, Ranged or Healer.
+	string role = 3;
+	double damage_taken_per_second = 4;
+	double healing_taken_per_second = 5;
+	double deaths = 6;
+	double seconds_below_35 = 7;
 }
 
 // RPC RaidSimRequestSplit: splits one sim into several smaller ones (one per CPU core / web worker).
@@ -449,6 +494,10 @@ message StatWeightsRequest {
 	repeated Stat stats_to_weigh = 6;
 	repeated PseudoStat pseudo_stats_to_weigh = 10;
 	Stat ep_reference_stat = 7;
+
+	// Healer sims: the raid healed and the healer team, as in Raid.
+	HealingEncounter healing_encounter = 11;
+	repeated Player co_healers = 12;
 }
 message StatWeightsResult {
 	StatWeightValues dps = 1;

@@ -37,9 +37,8 @@ func (priest *Priest) makePenanceSpell(isHeal bool) *core.Spell {
 
 		ManaCost: core.ManaCostOptions{
 			BaseCost: 0.16,
-			Multiplier: 1 *
-				(1 - 0.05*float64(priest.Talents.ImprovedHealing)) *
-				(1 - []float64{0, .04, .07, .10}[priest.Talents.MentalAgility]),
+			// Mental Agility's class mask leaves Penance out (Spell.dbc)
+			Multiplier: 1 - 0.05*float64(priest.Talents.ImprovedHealing),
 		},
 		Cast: core.CastConfig{
 			DefaultCast: core.Cast{
@@ -51,14 +50,11 @@ func (priest *Priest) makePenanceSpell(isHeal bool) *core.Spell {
 			},
 		},
 
-		DamageMultiplier: 1 +
-			core.TernaryFloat64(isHeal,
-				1*
-					(1+.02*float64(priest.Talents.SpiritualHealing))*
-					(1+.01*float64(priest.Talents.BlessedResilience))*
-					(1+.02*float64(priest.Talents.FocusedPower)),
-				.05*float64(priest.Talents.SearingLight)) +
-			.01*float64(priest.Talents.TwinDisciplines),
+		// the heal took 1 + (the healing talents' product) + Twin Disciplines, about 2.2x: now its spell mods add
+		// up and the healing done auras multiply
+		DamageMultiplier: core.TernaryFloat64(isHeal,
+			priest.healMultiplier(.02*float64(priest.Talents.SpiritualHealing), .01*float64(priest.Talents.TwinDisciplines)),
+			1+.05*float64(priest.Talents.SearingLight)+.01*float64(priest.Talents.TwinDisciplines)),
 		CritMultiplier:   core.TernaryFloat64(isHeal, priest.DefaultHealingCritMultiplier(), priest.DefaultSpellCritMultiplier()),
 		ThreatMultiplier: 0,
 

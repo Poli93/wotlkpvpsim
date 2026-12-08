@@ -126,6 +126,8 @@ type Unit struct {
 
 	currentPowerBar PowerBarType
 	healthBar
+	// Healing encounters: shields on this unit that absorb damage, in absorb order (shield.go).
+	activeShields []*Shield
 	manaBar
 	rageBar
 	energyBar

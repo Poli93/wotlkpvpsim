@@ -1,0 +1,109 @@
+package restoration
+
+import (
+	"testing"
+	"time"
+
+	"github.com/wowsims/wotlk/sim/core"
+	"github.com/wowsims/wotlk/sim/core/proto"
+)
+
+// newRestoEncounterSim builds a 25-man healer raid with the druid and one far-off damage event (to register the
+// damage spell), reset and ready for spells to be cast by hand.
+func newRestoEncounterSim(t *testing.T, talents string) (*core.Simulation, *RestorationDruid) {
+	raid := core.SinglePlayerRaidProto(&proto.Player{
+		Race: proto.Race_RaceTauren, Class: proto.Class_ClassDruid,
+		Equipment: core.GetGearSet("../../../ui/restoration_druid/gear_sets", "p1").GearSet,
+		Spec:      PlayerOptionsStandard, TalentsString: talents, Glyphs: &proto.Glyphs{},
+	}, nil, nil, nil)
+	raid.HealingEncounter = &proto.HealingEncounter{RaidSize: proto.HealingEncounter_RaidSize25,
+		Events: []*proto.DamageEvent{{Target: proto.DamageEvent_MainTank, Pattern: proto.DamageEvent_Once, Amount: 1, StartSeconds: 1000}}}
+	sim := core.NewSim(&proto.RaidSimRequest{
+		Raid:       raid,
+		Encounter:  &proto.Encounter{Duration: 600, Targets: []*proto.Target{core.NewDefaultTarget()}},
+		SimOptions: &proto.SimOptions{Iterations: 1, RandomSeed: 3, IsTest: true},
+	})
+	sim.Reset()
+	return sim, sim.Raid.Parties[0].Players[0].(*RestorationDruid)
+}
+
+func healingUnit(sim *core.Simulation, name string) *core.Unit {
+	for _, unit := range sim.Raid.HealingTargets() {
+		if unit.Label == name {
+			return unit
+		}
+	}
+	return nil
+}
+
+func healed(spell *core.Spell, unit *core.Unit) float64 {
+	m := spell.SpellMetrics[unit.UnitIndex]
+	return m.TotalHealing + m.TotalOverheal
+}
+
+func TestSwiftmendEatsRejuvenation(t *testing.T) {
+	sim, resto := newRestoEncounterSim(t, StandardTalents)
+	tank := healingUnit(sim, "Main Tank (#2)")
+	tank.RemoveHealth(sim, 30000)
+	if resto.Swiftmend.CanCast(sim, tank) {
+		t.Fatal("Swiftmend castable with no hot on the target")
+	}
+	resto.Rejuvenation.SkipCastAndApplyEffects(sim, tank)
+	tick := resto.Rejuvenation.Hot(tank).SnapshotBaseDamage
+	resto.Swiftmend.SkipCastAndApplyEffects(sim, tank)
+	if resto.Rejuvenation.Hot(tank).IsActive() {
+		t.Error("Swiftmend left the Rejuvenation up without the glyph")
+	}
+	if got, low := healed(resto.Swiftmend.Spell, tank), 4*tick; got < low {
+		t.Errorf("Swiftmend healed %0.0f, want at least 4 ticks of %0.0f", got, tick)
+	}
+}
+
+func TestLifebloomBloomsWithStacks(t *testing.T) {
+	sim, resto := newRestoEncounterSim(t, StandardTalents)
+	tank := healingUnit(sim, "Main Tank (#2)")
+	for i := 0; i < 3; i++ {
+		resto.Lifebloom.SkipCastAndApplyEffects(sim, tank)
+	}
+	if got := resto.Lifebloom.Hot(tank).GetStacks(); got != 3 {
+		t.Fatalf("%d stacks, want 3", got)
+	}
+	// from full mana the refund would be capped away
+	resto.SpendMana(sim, 10000, resto.Lifebloom.Cost.(*core.ManaCost).ResourceMetrics)
+	manaBefore := resto.CurrentMana()
+	sim.AddPendingAction(&core.PendingAction{NextActionAt: 30 * time.Second, OnAction: func(*core.Simulation) {}})
+	for sim.CurrentTime < 20*time.Second {
+		sim.Step()
+	}
+	if resto.Lifebloom.Hot(tank).IsActive() {
+		t.Fatal("Lifebloom still up after its duration")
+	}
+	if healed(resto.LifebloomBloom.Spell, tank) <= 3*776 {
+		t.Errorf("bloom healed %0.0f, want more than 3 stacks' base", healed(resto.LifebloomBloom.Spell, tank))
+	}
+	if resto.CurrentMana() <= manaBefore {
+		t.Error("the bloom gave no mana back")
+	}
+}
+
+func TestLivingSeedBloomsOnHit(t *testing.T) {
+	// the standard build with 3 points moved into Living Seed
+	sim, resto := newRestoEncounterSim(t, "05320031103--230023312131502331053313051")
+	if resto.Talents.LivingSeed == 0 {
+		t.Skip("talent string has no Living Seed")
+	}
+	tank := healingUnit(sim, "Main Tank (#2)")
+	resto.Regrowth.BonusCritRating += 100 * core.CritRatingPerCritChance
+	tank.RemoveHealth(sim, 30000)
+	resto.Regrowth.SkipCastAndApplyEffects(sim, tank)
+	seed := tank.GetAuraByID(core.ActionID{SpellID: 48504})
+	if seed == nil || !seed.IsActive() {
+		t.Fatal("no Living Seed after a crit Regrowth")
+	}
+	boss := sim.Encounter.TargetUnits[0]
+	spell := boss.GetSpell(core.ActionID{OtherID: proto.OtherAction_OtherActionIncomingDamage})
+	spell.CalcAndDealDamage(sim, tank, 1, spell.OutcomeAlwaysHit)
+	if seed.IsActive() || healed(resto.LivingSeedHeal.Spell, tank) <= 0 {
+		t.Errorf("seed still up %v, bloomed for %0.0f", seed.IsActive(), healed(resto.LivingSeedHeal.Spell, tank))
+	}
+}

@@ -81,6 +81,7 @@ func (druid *Druid) ApplyTalents() {
 	}
 
 	druid.setupNaturesGrace()
+	druid.applyGiftOfTheEarthmother()
 	druid.registerNaturesSwiftnessCD()
 	druid.applyEarthAndMoon()
 	druid.applyMoonkinForm()
@@ -409,6 +410,15 @@ func (druid *Druid) applyOmenOfClarity() {
 				druid.Typhoon,
 				druid.Wrath,
 
+				// Restoration
+				druid.HealingTouch,
+				druid.Regrowth,
+				druid.Rejuvenation,
+				druid.Nourish,
+				druid.Swiftmend,
+				druid.Lifebloom,
+				druid.WildGrowth,
+
 				// Feral
 				druid.DemoralizingRoar,
 				druid.FerociousBite,
@@ -544,6 +554,19 @@ func (druid *Druid) applyOmenOfClarity() {
 				if sim.RandomFloat("Clearcasting") < chanceToProc {
 					druid.ProcOoc(sim)
 				}
+			}
+		},
+		// A direct heal lands through OnHealDealt, not OnSpellHitDealt; hots proc it from their landHot hit.
+		OnHealDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
+			if !spell.Flags.Matches(SpellFlagOmenTrigger) {
+				return
+			}
+			castTime := spell.CurCast.CastTime.Seconds()
+			if castTime == 0 {
+				castTime = 1.5
+			}
+			if sim.RandomFloat("Clearcasting") < (castTime/60)*3.5 {
+				druid.ProcOoc(sim)
 			}
 		},
 		// Removed Faefire Fire procing Omen of Clarity glyph to match 3.3.5a

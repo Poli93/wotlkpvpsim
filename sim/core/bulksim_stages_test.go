@@ -265,6 +265,23 @@ func TestBulkSimPairedDiff(t *testing.T) {
 	}
 }
 
+// Healers rank by the first party's HPS: with co-healers the raid's HPS has their healing in it too.
+func TestBulkSimHealerScore(t *testing.T) {
+	entry := &bulkSimEntry{rankByHps: true, result: slimBulkSimResult(&proto.RaidSimResult{RaidMetrics: &proto.RaidMetrics{
+		Hps: stagesFakeDist([]float64{100, 110}),
+		Parties: []*proto.PartyMetrics{
+			{Hps: stagesFakeDist([]float64{30, 32})},
+			{Hps: stagesFakeDist([]float64{70, 78})},
+		},
+	}})}
+	if got := entry.avg(); got != 31 {
+		t.Errorf("healer score = %v, want the first party's 31", got)
+	}
+	if got := entry.iterations(); got != 2 {
+		t.Errorf("healer iterations = %v, want 2: slimming keeps the first party's HPS values", got)
+	}
+}
+
 // A big batch runs every stage, keeps only what could be best, and ranks the best items correctly.
 func TestBulkSimStagedFindsTheBest(t *testing.T) {
 	var items []stagesFakeItem

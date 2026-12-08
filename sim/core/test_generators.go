@@ -113,7 +113,9 @@ type SettingsCombos struct {
 	Encounters  []EncounterCombo
 	SimOptions  *proto.SimOptions
 	IsHealer    bool
-	Cooldowns   *proto.Cooldowns
+	// Healer suites: the raid they heal (healing_encounter.go); nil keeps the one target dummy.
+	HealingEncounter *proto.HealingEncounter
+	Cooldowns        *proto.Cooldowns
 
 	// Distance from the target, in yards. Set explicitly by the caller (0 is valid, e.g. melee weaving).
 	DistanceFromTarget float64
@@ -188,7 +190,7 @@ func (combos *SettingsCombos) GetTest(testIdx int) (string, *proto.ComputeStatsR
 		SimOptions: combos.SimOptions,
 	}
 	if combos.IsHealer {
-		rsr.Raid.TargetDummies = 1
+		setHealerRaid(rsr.Raid, combos.HealingEncounter)
 	}
 
 	return strings.Join(testNameParts, "-"), nil, nil, rsr
@@ -299,6 +301,8 @@ type ItemsTestGenerator struct {
 	Encounter  *proto.Encounter
 	SimOptions *proto.SimOptions
 	IsHealer   bool
+	// Healer suites: the raid they heal; nil keeps the one target dummy.
+	HealingEncounter *proto.HealingEncounter
 
 	// Some fields are populated automatically.
 	ItemFilter ItemFilter
@@ -386,7 +390,7 @@ func (generator *ItemsTestGenerator) GetTest(testIdx int) (string, *proto.Comput
 		SimOptions: generator.SimOptions,
 	}
 	if generator.IsHealer {
-		rsr.Raid.TargetDummies = 1
+		setHealerRaid(rsr.Raid, generator.HealingEncounter)
 	}
 
 	return label, nil, nil, rsr
@@ -447,6 +451,9 @@ type CharacterSuiteConfig struct {
 	IsHealer        bool
 	IsTank          bool
 	InFrontOfTarget bool
+
+	// Healer suites: the raid they heal (healing_encounter.go); nil keeps the one target dummy.
+	HealingEncounter *proto.HealingEncounter
 
 	// DistanceFromTarget overrides the default 30-yard ranged distance for the whole suite.
 	// nil keeps the 30-yard default; set core.Ptr(0.0) for melee (e.g. hunter melee-weaving).
@@ -515,7 +522,7 @@ func FullCharacterTestSuiteGenerator(config CharacterSuiteConfig) TestGenerator 
 		defaultRaid.Tanks = append(defaultRaid.Tanks, &proto.UnitReference{Type: proto.UnitReference_Player, Index: 0})
 	}
 	if config.IsHealer {
-		defaultRaid.TargetDummies = 1
+		setHealerRaid(defaultRaid, config.HealingEncounter)
 	}
 
 	generator := &CombinedTestGenerator{
@@ -552,6 +559,7 @@ func FullCharacterTestSuiteGenerator(config CharacterSuiteConfig) TestGenerator 
 						},
 					},
 					IsHealer:           config.IsHealer,
+					HealingEncounter:   config.HealingEncounter,
 					Encounters:         MakeDefaultEncounterCombos(),
 					SimOptions:         DefaultSimTestOptions,
 					Cooldowns:          config.Cooldowns,
@@ -561,14 +569,15 @@ func FullCharacterTestSuiteGenerator(config CharacterSuiteConfig) TestGenerator 
 			{
 				name: "AllItems",
 				generator: &ItemsTestGenerator{
-					Player:     defaultPlayer,
-					RaidBuffs:  FullRaidBuffs,
-					PartyBuffs: FullPartyBuffs,
-					Debuffs:    FullDebuffs,
-					Encounter:  MakeSingleTargetEncounter(0),
-					SimOptions: DefaultSimTestOptions,
-					ItemFilter: config.ItemFilter,
-					IsHealer:   config.IsHealer,
+					Player:           defaultPlayer,
+					RaidBuffs:        FullRaidBuffs,
+					PartyBuffs:       FullPartyBuffs,
+					Debuffs:          FullDebuffs,
+					Encounter:        MakeSingleTargetEncounter(0),
+					SimOptions:       DefaultSimTestOptions,
+					ItemFilter:       config.ItemFilter,
+					IsHealer:         config.IsHealer,
+					HealingEncounter: config.HealingEncounter,
 				},
 			},
 		},
@@ -653,4 +662,14 @@ func parseGearPhase(label string) int {
 		phase = phase*10 + int(label[i]-'0')
 	}
 	return phase
+}
+
+// setHealerRaid gives a healer test's raid the healing encounter, or the one target dummy without one. Each request
+// gets its own copy: building the raid fills in the encounter's parties.
+func setHealerRaid(raid *proto.Raid, encounter *proto.HealingEncounter) {
+	if encounter == nil {
+		raid.TargetDummies = 1
+		return
+	}
+	raid.HealingEncounter = googleProto.Clone(encounter).(*proto.HealingEncounter)
 }

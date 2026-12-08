@@ -2,6 +2,7 @@ package druid
 
 import (
 	"github.com/wowsims/wotlk/sim/core"
+	"github.com/wowsims/wotlk/sim/core/proto"
 )
 
 // Returns the time to wait before the next action, or 0 if innervate is on CD
@@ -17,6 +18,12 @@ func (druid *Druid) registerInnervateCD() {
 	var innervateSpell *DruidSpell
 
 	innervateCD := core.InnervateCD
+
+	// Spell.dbc: Innervate (29166) costs nothing
+	var glyphAura *core.Aura
+	if druid.HasMajorGlyph(proto.DruidMajorGlyph_GlyphOfInnervate) {
+		glyphAura = druid.registerGlyphOfInnervate()
+	}
 
 	var innervateAura *core.Aura
 	var innervateManaThreshold float64
@@ -40,10 +47,6 @@ func (druid *Druid) registerInnervateCD() {
 		ActionID: actionID,
 		Flags:    SpellFlagOmenTrigger,
 
-		ManaCost: core.ManaCostOptions{
-			BaseCost:   0.04,
-			Multiplier: 1,
-		},
 		Cast: core.CastConfig{
 			DefaultCast: core.Cast{
 				GCD: core.GCDDefault,
@@ -55,12 +58,16 @@ func (druid *Druid) registerInnervateCD() {
 		},
 
 		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			// If target already has another innervate, don't cast.
-			return innervateTarget.HasActiveAuraWithTag(core.InnervateAuraTag)
+			// If target already has another innervate, don't cast. (This was inverted, so Innervate never went
+			// out unless someone else's was already up.)
+			return !innervateTarget.HasActiveAuraWithTag(core.InnervateAuraTag)
 		},
 
 		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
 			innervateAura.Activate(sim)
+			if glyphAura != nil {
+				glyphAura.Activate(sim)
+			}
 		},
 	})
 

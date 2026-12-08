@@ -26,8 +26,9 @@ func TestHoly(t *testing.T) {
 		SpecOptions: core.SpecOptionsCombo{Label: "Basic", SpecOptions: BasicOptions},
 		Rotation:    core.GetAplRotation("../../../ui/holy_paladin/apls", "default"),
 
-		IsHealer:        true,
-		InFrontOfTarget: true,
+		IsHealer:         true,
+		HealingEncounter: core.MixedHealingEncounter(proto.HealingEncounter_RaidSize25, 1),
+		InFrontOfTarget:  true,
 
 		ItemFilter: core.ItemFilter{
 			WeaponTypes: []proto.WeaponType{
@@ -58,8 +59,9 @@ func TestHolyPhase4(t *testing.T) {
 		SpecOptions: core.SpecOptionsCombo{Label: "Basic", SpecOptions: BasicOptions},
 		Rotation:    core.GetAplRotation("../../../ui/holy_paladin/apls", "default"),
 
-		IsHealer:        true,
-		InFrontOfTarget: true,
+		IsHealer:         true,
+		HealingEncounter: core.MixedHealingEncounter(proto.HealingEncounter_RaidSize25, 4),
+		InFrontOfTarget:  true,
 
 		ItemFilter: core.ItemFilter{
 			WeaponTypes: []proto.WeaponType{

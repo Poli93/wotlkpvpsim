@@ -112,6 +112,35 @@ func mergeRaidResult(base *proto.RaidSimResult, add *proto.RaidSimResult) {
 	for i, target := range add.EncounterMetrics.Targets {
 		mergeUnit(base.EncounterMetrics.Targets[i], target)
 	}
+	mergeHealingEncounter(base.HealingEncounterMetrics, add.HealingEncounterMetrics)
+}
+
+// mergeHealingEncounter weighs the splits' averages by their iterations.
+func mergeHealingEncounter(base *proto.HealingEncounterMetrics, add *proto.HealingEncounterMetrics) {
+	if base == nil || add == nil {
+		return
+	}
+	nb, na := float64(distN(base.DamageTaken)), float64(distN(add.DamageTaken))
+	n := nb + na
+	if n == 0 {
+		return
+	}
+	avg := func(b, a float64) float64 { return (b*nb + a*na) / n }
+	base.AbsorbedPerSecond = avg(base.AbsorbedPerSecond, add.AbsorbedPerSecond)
+	base.UnhealedPerSecond = avg(base.UnhealedPerSecond, add.UnhealedPerSecond)
+	base.SecondsBelow_35 = avg(base.SecondsBelow_35, add.SecondsBelow_35)
+	for i, u := range add.Units {
+		if i >= len(base.Units) {
+			break
+		}
+		bu := base.Units[i]
+		bu.DamageTakenPerSecond = avg(bu.DamageTakenPerSecond, u.DamageTakenPerSecond)
+		bu.HealingTakenPerSecond = avg(bu.HealingTakenPerSecond, u.HealingTakenPerSecond)
+		bu.Deaths = avg(bu.Deaths, u.Deaths)
+		bu.SecondsBelow_35 = avg(bu.SecondsBelow_35, u.SecondsBelow_35)
+	}
+	mergeDist(base.DamageTaken, add.DamageTaken)
+	mergeDist(base.Deaths, add.Deaths)
 }
 
 // Sample count (iterations) behind a distribution.
@@ -205,6 +234,7 @@ func mergeUnit(base *proto.UnitMetrics, add *proto.UnitMetrics) {
 	mergeDist(base.Tmi, add.Tmi)
 	mergeDist(base.Hps, add.Hps)
 	mergeDist(base.Tto, add.Tto)
+	mergeDist(base.RawHps, add.RawHps)
 
 	base.AgentCasts += add.AgentCasts
 
@@ -289,6 +319,7 @@ func mergeAction(base *proto.ActionMetrics, add *proto.ActionMetrics) {
 		bt.Threat += at.Threat
 		bt.Healing += at.Healing
 		bt.Shielding += at.Shielding
+		bt.Overheal += at.Overheal
 		bt.CastTimeMs += at.CastTimeMs
 	}
 }
@@ -413,8 +444,7 @@ func RunConcurrentRaidSimWithContext(ctx context.Context, request *proto.RaidSim
 		pm := merged()
 		pm.CompletedIterations = pm.TotalIterations
 		if result.RaidMetrics != nil {
-			pm.Dps = result.RaidMetrics.Dps.Avg
-			pm.Hps = result.RaidMetrics.Hps.Avg
+			pm.Dps, pm.Hps = progressDpsHps(result.RaidMetrics, request.Raid != nil && request.Raid.HealingEncounter != nil)
 		}
 		pm.FinalRaidResult = result
 		progress <- pm

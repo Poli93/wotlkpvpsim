@@ -87,12 +87,12 @@ func (priest *Priest) applyDivineAegis() {
 		ProcMask:    core.ProcMaskSpellHealing,
 		Flags:       core.SpellFlagNoOnCastComplete | core.SpellFlagHelpful,
 
-		DamageMultiplier: 1 *
-			(0.1 * float64(priest.Talents.DivineAegis)) *
-			core.TernaryFloat64(priest.HasSetBonus(ItemSetZabrasRaiment, 4), 1.1, 1),
+		// Zabra's 4 piece doesn't reach it (Spell.dbc)
+		DamageMultiplier: 0.1 * float64(priest.Talents.DivineAegis),
 		ThreatMultiplier: 1,
 
 		Shield: core.ShieldConfig{
+			AbsorbPriority: core.AbsorbPriorityDivineAegis,
 			Aura: core.Aura{
 				Label:    "Divine Aegis",
 				Duration: time.Second * 12,
@@ -108,7 +108,8 @@ func (priest *Priest) applyDivineAegis() {
 		},
 		OnHealDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			if result.Outcome.Matches(core.OutcomeCrit) {
-				divineAegis.Shield(result.Target).Apply(sim, result.Damage)
+				// spell_pri_divine_aegis: a new one adds what the old one still holds, up to the target's level x 125
+				divineAegis.Shield(result.Target).Grow(sim, result.Damage, 125*core.CharacterLevel)
 			}
 		},
 	})
@@ -480,10 +481,26 @@ func (priest *Priest) registerInnerFocus() {
 		OnGain: func(aura *core.Aura, sim *core.Simulation) {
 			aura.Unit.AddStatDynamic(sim, stats.SpellCrit, 25*core.CritRatingPerCritChance)
 			aura.Unit.PseudoStats.CostMultiplier -= 1
+			// its crit mask leaves Circle of Healing out
+			if priest.CircleOfHealing != nil {
+				priest.CircleOfHealing.BonusCritRating -= 25 * core.CritRatingPerCritChance
+			}
 		},
 		OnExpire: func(aura *core.Aura, sim *core.Simulation) {
 			aura.Unit.AddStatDynamic(sim, stats.SpellCrit, -25*core.CritRatingPerCritChance)
 			aura.Unit.PseudoStats.CostMultiplier += 1
+			if priest.CircleOfHealing != nil {
+				priest.CircleOfHealing.BonusCritRating += 25 * core.CritRatingPerCritChance
+			}
+		},
+		// a heal or shield cast uses it up too (it only went on damage hits, so a healer kept it all fight)
+		OnCastComplete: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell) {
+			if !spell.Flags.Matches(core.SpellFlagHelpful) || spell.DefaultCast.Cost <= 0 {
+				return
+			}
+			aura.Deactivate(sim)
+			priest.InnerFocus.CD.Use(sim)
+			priest.UpdateMajorCooldowns()
 		},
 		OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			// Remove the buff and put skill on CD

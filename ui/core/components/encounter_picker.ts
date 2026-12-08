@@ -1,5 +1,6 @@
 import { BooleanPicker } from '../components/boolean_picker.js';
 import { EnumPicker } from '../components/enum_picker.js';
+import { HealingEncounterPicker } from './healing_encounter_picker.js';
 import { ListItemPickerConfig, ListPicker } from '../components/list_picker.js';
 import { NumberPicker } from '../components/number_picker.js';
 import * as Mechanics from '../constants/mechanics.js';
@@ -92,15 +93,7 @@ export class EncounterPicker extends Component {
 			//}
 
 			if (simUI.isIndividualSim() && isHealingSpec((simUI as IndividualSimUI<any>).player.spec)) {
-				new NumberPicker(this.rootElem, simUI.sim.raid, {
-					label: 'Num Allies',
-					labelTooltip: 'Number of allied players in the raid.',
-					changedEvent: (raid: Raid) => raid.targetDummiesChangeEmitter,
-					getValue: (raid: Raid) => raid.getTargetDummies(),
-					setValue: (eventID: EventID, raid: Raid, newValue: number) => {
-						raid.setTargetDummies(eventID, newValue);
-					},
-				});
+				new HealingEncounterPicker(this.rootElem, simUI, (simUI as IndividualSimUI<any>).player.spec);
 			}
 
 			if (simUI.isIndividualSim() && isTankSpec((simUI as IndividualSimUI<any>).player.spec)) {

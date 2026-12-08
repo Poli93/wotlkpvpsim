@@ -45,11 +45,17 @@ type Paladin struct {
 	SovDotSpell           *core.Spell
 	HammerOfJustice       *core.Spell
 	HolyLight             *core.Spell
-	//FlashOfLight          *core.Spell
-	//HolyShock             *core.Spell
-	BeaconOfLight *core.Spell
-	SacredShield  *core.Spell
-	SealOfWisdom  *core.Spell
+	FlashOfLight          *core.Spell
+	HolyShock             *core.Spell // 48825, casts HolyShockHeal or HolyShockDamage
+	HolyShockHeal         *core.Spell
+	HolyShockDamage       *core.Spell
+	BeaconOfLight         *core.Spell
+	SacredShield          *core.Spell
+	SacredShieldAbsorb    *core.Spell
+	DivineFavor           *core.Spell
+	DivineIllumination    *core.Spell
+	LayOnHands            *core.Spell
+	SealOfWisdom          *core.Spell
 	// SealOfLight         *core.Spell
 
 	HolyShieldAura          *core.Aura
@@ -64,15 +70,24 @@ type Paladin struct {
 	DivineProtectionAura    *core.Aura
 	ForbearanceAura         *core.Aura
 	VengeanceAura           *core.Aura
-	LightsGraceAura         *core.Aura
 	SealOfWisdomAura        *core.Aura
+	DivineFavorAura         *core.Aura
+	DivineIlluminationAura  *core.Aura
 
-	// SealOfWisdomAura        *core.Aura
 	// SealOfLightAura         *core.Aura
 
-	BeaconTarget       *core.Unit
-	SacredShieldTarget *core.Unit
+	BeaconOfLightAuras core.AuraArray
 	SacredShieldAuras  core.AuraArray
+
+	// Holy state, see heals.go, holy_talents.go and holy_items.go.
+	beacon          beaconOfLight
+	sacredShield    sacredShieldState
+	lightsGrace     lightsGrace
+	infusionOfLight infusionOfLight
+	illumination    illumination
+	holyItems       holyItems
+	// Icecrown Citadel's buff, which Sacred Shield's script adds to the absorb.
+	strengthOfWrynn bool
 
 	ArtOfWarInstantCast *core.Aura
 
@@ -112,6 +127,8 @@ func (paladin *Paladin) GetPaladin() *Paladin {
 }
 
 func (paladin *Paladin) AddRaidBuffs(raidBuffs *proto.RaidBuffs) {
+	paladin.strengthOfWrynn = raidBuffs.StrengthOfWrynn
+
 	raidBuffs.DevotionAura = max(raidBuffs.DevotionAura, core.MakeTristateValue(
 		paladin.PaladinAura == proto.PaladinAura_DevotionAura,
 		paladin.Talents.ImprovedDevotionAura == 5))
@@ -179,17 +196,30 @@ func (paladin *Paladin) Initialize() {
 	}
 }
 
+// RegisterHealingSpells registers the holy spells, talents and items (see heals.go).
 func (paladin *Paladin) RegisterHealingSpells() {
-	paladin.registerHolyLightSpell()
+	paladin.libramEffects()
 	paladin.registerBeaconOfLightSpell()
+	paladin.registerHolyLightSpell()
+	paladin.registerFlashOfLightSpell()
+	paladin.registerHolyShockSpell()
 	paladin.registerSacredShieldSpell()
+	paladin.registerDivineFavorSpell()
+	paladin.registerDivineIlluminationSpell()
+	paladin.registerLayOnHandsSpell()
+	paladin.registerHolyTalentProcs()
+	paladin.registerHolyItems()
 }
 
 func (paladin *Paladin) Reset(_ *core.Simulation) {
 	paladin.CurrentSeal = nil
 	paladin.CurrentJudgement = nil
-	paladin.BeaconTarget = nil
-	paladin.SacredShieldTarget = nil
+	paladin.beacon.target = nil
+	paladin.sacredShield.target = nil
+	paladin.sacredShield.cooldownEnd = 0
+	paladin.lightsGrace.used = false
+	paladin.infusionOfLight.flashUsed = false
+	paladin.holyItems.holinessUsed = false
 	//paladin.DistanceFromTarget = paladin.rangedDistance
 }
 

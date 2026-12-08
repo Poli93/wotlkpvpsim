@@ -11,7 +11,7 @@ import {
 	UnitReference,
 	UnitReference_Type as UnitType,
 } from './proto/common.js';
-import { BulkSimRequest, BulkSimResult, BulkSettings, ProgressMetrics, Raid as RaidProto } from './proto/api.js';
+import { BulkSimRequest, BulkSimResult, BulkSettings, Player as PlayerProto, ProgressMetrics, Raid as RaidProto } from './proto/api.js';
 import { ComputeStatsRequest, ComputeStatsResult } from './proto/api.js';
 import { RaidSimRequest, RaidSimResult } from './proto/api.js';
 import { SimOptions } from './proto/api.js';
@@ -129,6 +129,8 @@ export class Sim {
 
 	// These callbacks are needed so we can apply BuffBot modifications automatically before sending requests.
 	private modifyRaidProto: ((raidProto: RaidProto) => void) = () => { };
+	// Healer sims: the healer team around the player (healer_roster.ts), sent as Raid.co_healers.
+	private coHealers: (() => Array<PlayerProto>) = () => [];
 
 	constructor() {
 		this.workerPool = new WorkerPool(1);
@@ -217,13 +219,25 @@ export class Sim {
 	setModifyRaidProto(newModFn: (raidProto: RaidProto) => void) {
 		this.modifyRaidProto = newModFn;
 	}
-	getModifiedRaidProto(): RaidProto {
+	setCoHealers(coHealers: () => Array<PlayerProto>) {
+		this.coHealers = coHealers;
+	}
+	// The co-healers the healing encounter asks for (healer_roster.ts reads its team), none outside healer sims.
+	getCoHealers(): Array<PlayerProto> {
+		return this.raid.getHealingEncounter() ? this.coHealers() : [];
+	}
+
+	// withCoHealers: false for requests that only read the player's own stats.
+	getModifiedRaidProto(withCoHealers: boolean = true): RaidProto {
 		const raidProto = this.raid.toProto(false, true);
 		this.modifyRaidProto(raidProto);
+		if (withCoHealers) {
+			raidProto.coHealers = this.getCoHealers();
+		}
 
 		// Remove any inactive meta gems, since the backend doesn't have its own validation.
-		raidProto.parties.forEach(party => {
-			party.players.forEach(player => {
+		[raidProto.parties.flatMap(party => party.players), raidProto.coHealers].forEach(players => {
+			players.forEach(player => {
 				if (!player.equipment) {
 					return;
 				}
@@ -515,7 +529,7 @@ export class Sim {
 
 		const playerIndex = this.raid.getPlayers().indexOf(player);
 		const result = await this.workerPool.computeStats(ComputeStatsRequest.create({
-			raid: this.getModifiedRaidProto(),
+			raid: this.getModifiedRaidProto(false),
 			encounter: this.encounter.toProto(),
 		}));
 
@@ -541,7 +555,7 @@ export class Sim {
 		const players = this.raid.getPlayers();
 
 		const req = ComputeStatsRequest.create({
-			raid: this.getModifiedRaidProto(),
+			raid: this.getModifiedRaidProto(false),
 			encounter: this.encounter.toProto(),
 		});
 		let result: ComputeStatsResult;
@@ -612,6 +626,8 @@ export class Sim {
 					debug: false,
 				}),
 				tanks: tanks,
+				healingEncounter: this.raid.getHealingEncounter(),
+				coHealers: this.getCoHealers(),
 
 				statsToWeigh: epStats,
 				pseudoStatsToWeigh: epPseudoStats,

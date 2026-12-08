@@ -142,6 +142,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecRestorationShaman, {
 			Presets.P2_PRESET,
 			Presets.P3_PRESET,
 			Presets.P4_PRESET,
+			Presets.P5_PRESET,
 		],
 	},
 

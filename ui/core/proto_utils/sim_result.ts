@@ -286,6 +286,8 @@ export class UnitMetrics {
 	readonly dtps: DistributionMetricsProto;
 	readonly tmi: DistributionMetricsProto;
 	readonly tto: DistributionMetricsProto;
+	// Healer sims: healing including overheal (hps is only the healing that landed).
+	readonly rawHps: DistributionMetricsProto | undefined;
 	readonly actions: Array<ActionMetrics>;
 	readonly auras: Array<AuraMetrics>;
 	readonly resources: Array<ResourceMetrics>;
@@ -337,6 +339,7 @@ export class UnitMetrics {
 		this.dtps = this.metrics.dtps!;
 		this.tmi = this.metrics.tmi!;
 		this.tto = this.metrics.tto!;
+		this.rawHps = this.metrics.rawHps;
 		this.actions = actions;
 		this.auras = auras;
 		this.resources = resources;
@@ -722,6 +725,10 @@ export class ActionMetrics {
 		return this.combinedMetrics.healing;
 	}
 
+	get overhealPercent() {
+		return this.combinedMetrics.overhealPercent;
+	}
+
 	get dps() {
 		return this.combinedMetrics.dps;
 	}
@@ -1005,6 +1012,12 @@ export class TargetedActionMetrics {
 		return (this.data.healing + this.data.shielding) / this.iterations;
 	}
 
+	// Healer sims: share of raw healing (healing + shielding + overheal) that was overheal.
+	get overhealPercent() {
+		const raw = this.data.healing + this.data.shielding + this.data.overheal;
+		return raw > 0 ? (this.data.overheal / raw) * 100 : 0;
+	}
+
 	get hps() {
 		return (this.data.healing + this.data.shielding) / this.iterations / this.duration;
 	}
@@ -1143,6 +1156,7 @@ export class TargetedActionMetrics {
 				threat: sum(actions.map(a => a.data.threat)),
 				healing: sum(actions.map(a => a.data.healing)),
 				shielding: sum(actions.map(a => a.data.shielding)),
+				overheal: sum(actions.map(a => a.data.overheal)),
 				castTimeMs: sum(actions.map(a => a.data.castTimeMs)),
 			}));
 	}

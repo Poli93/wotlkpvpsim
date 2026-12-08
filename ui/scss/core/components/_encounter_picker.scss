@@ -17,6 +17,56 @@
 	.advanced-button {
 		min-width: calc(50% - 0.5rem);
 	}
+
+	.healing-encounter-edit-button {
+		width: 100%;
+		margin-bottom: 0.5rem;
+	}
+}
+
+// Healer sims' Raid Setup (healing_encounter_picker.ts).
+.damage-events-modal {
+	.raid-setup-section {
+		margin-bottom: 1rem;
+		padding-bottom: 0.5rem;
+		border-bottom: 1px solid var(--bs-border-color);
+
+		&:last-child {
+			border-bottom: none;
+		}
+	}
+
+	.raid-setup-title {
+		margin-bottom: 0.5rem;
+		font-weight: bold;
+	}
+
+	.raid-setup-row {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+		gap: 0.25rem 0.75rem;
+		align-items: end;
+	}
+
+	.raid-setup-note {
+		margin-bottom: 0.5rem;
+		color: var(--bs-gray-400);
+
+		&:empty {
+			display: none;
+		}
+	}
+
+	.damage-event-picker-root {
+		display: grid !important;
+		grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+		gap: 0.25rem 0.75rem;
+		align-items: end;
+
+		> * {
+			margin-bottom: 0 !important;
+		}
+	}
 }
 
 .advanced-encounter-picker-modal {

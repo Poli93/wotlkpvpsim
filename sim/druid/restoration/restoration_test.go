@@ -22,7 +22,10 @@ func TestRestoration(t *testing.T) {
 		Glyphs:      StandardGlyphs,
 		Consumes:    FullConsumes,
 		SpecOptions: core.SpecOptionsCombo{Label: "Standard", SpecOptions: PlayerOptionsStandard},
-		Rotation:    core.RotationCombo{Label: "Default", Rotation: DefaultRotation},
+		Rotation:    core.GetAplRotation("../../../ui/restoration_druid/apls", "default"),
+
+		IsHealer:         true,
+		HealingEncounter: core.MixedHealingEncounter(proto.HealingEncounter_RaidSize25, 1),
 
 		ItemFilter: core.ItemFilter{
 			WeaponTypes: []proto.WeaponType{

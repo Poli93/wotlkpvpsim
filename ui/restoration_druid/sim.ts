@@ -101,6 +101,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecRestorationDruid, {
 			Presets.ThiccRestoTalents,
 		],
 		rotations: [
+			Presets.ROTATION_DEFAULT,
 		],
 		// Preset gear configurations that the user can quickly select.
 		gear: [
@@ -109,11 +110,12 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecRestorationDruid, {
 			Presets.P2_PRESET,
 			Presets.P3_PRESET,
 			Presets.P4_PRESET,
+			Presets.P5_PRESET,
 		],
 	},
 
 	autoRotation: (_player: Player<Spec.SpecRestorationDruid>): APLRotation => {
-		return APLRotation.create();
+		return Presets.ROTATION_DEFAULT.rotation.rotation!;
 	},
 
 	builds: [

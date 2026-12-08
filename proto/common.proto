@@ -795,6 +795,11 @@ message UnitReference {
 		CurrentTarget = 5;
 		AllPlayers = 6;
 		AllTargets = 7;
+
+		// Healer sims (Raid.healing_encounter), resolved each time they're read.
+		MostHurt = 8; // Raid unit with the lowest health percent.
+		MainTank = 9;
+		OffTank = 10;
 	}
 
 	// The type of unit being referenced.
@@ -829,6 +834,7 @@ enum OtherAction {
 	OtherActionPotion = 17; // Used by APL to generically refer to either the prepull or combat potion.
 	OtherActionMove = 18; // Used by movement to be able to show it in the timeline.
 	OtherActionRestartAttack = 19; // A press of the /startattack macro (the "Sync/Desync Macro" APL action, proto restart_attack), shown in the timeline.
+	OtherActionIncomingDamage = 20; // Raid damage dealt by a healer sim's damage events (HealingEncounter).
 }
 
 message ActionID {
@@ -883,6 +889,99 @@ message HealingModel {
 	double inspiration_uptime = 3;
 	// TMI burst window bin size
 	int32 burst_window = 4;
+}
+
+// The raid a healer sim heals: a 10 or 25-man raid of tanks, DPS and healers that takes damage from
+// a list of damage events. Only set on healer sims; Raid.target_dummies is ignored when it is.
+message HealingEncounter {
+	enum RaidSize {
+		RaidSize25 = 0;
+		RaidSize10 = 1;
+	}
+	RaidSize raid_size = 1;
+
+	enum Preset {
+		PresetCustom = 0;
+		PresetMixed = 1;
+		PresetTankBurst = 2;
+		PresetRaidAoe = 3;
+		PresetAoePulses = 4;
+	}
+	// Which preset the events were filled from. Only used by the UI.
+	Preset preset = 2;
+
+	repeated DamageEvent events = 3;
+
+	// Max health of the tank and DPS dummies; 0 uses the phase 1 default. Healers use their own health.
+	int32 tank_health = 4;
+	int32 dps_health = 5;
+
+	// Content phase the events and health were filled for. Only used by the UI.
+	int32 phase = 6;
+
+	// Only used by the UI: by default it fills Raid.co_healers with the healer team (healer_roster.ts).
+	bool without_co_healers = 7;
+
+	enum CoHealer {
+		CoHealerUnknown = 0;
+		CoHealerHolyPaladin = 1;
+		CoHealerRestoShaman = 2;
+		CoHealerDiscPriest = 3;
+		CoHealerHolyPriest = 4;
+		CoHealerRestoDruid = 5;
+	}
+	// Only used by the UI: when set, the co-healers are co_healer_team instead of the standard team.
+	bool custom_co_healers = 8;
+	repeated CoHealer co_healer_team = 9;
+
+	// Multiplies every event's damage; 0 means 1.
+	double damage_multiplier = 10;
+	// Damage isn't scaled down for empty healer slots: the healers present take the whole raid's damage.
+	bool full_damage = 11;
+}
+
+// One source of raid damage in a HealingEncounter. Amounts are what lands after armor and
+// resistances (a tank's mitigation is in the amount); the target's damage taken modifiers
+// (Inspiration, Pain Suppression, ...) and absorbs still apply.
+message DamageEvent {
+	enum Target {
+		MainTank = 0;
+		OffTank = 1;
+		Tanks = 2;     // both tanks
+		Raid = 3;      // everyone, tanks included
+		RandomRaid = 4; // num_targets random non-tank raid members, drawn per hit
+		Melee = 5;     // melee DPS
+		Ranged = 6;    // ranged DPS and healers
+		Healers = 7;
+	}
+	Target target = 1;
+	// For RandomRaid: how many are hit each time.
+	int32 num_targets = 2;
+
+	enum Pattern {
+		Periodic = 0; // a hit every period_seconds
+		Once = 1;     // a single hit at start_seconds
+		Dot = 2;      // every period_seconds, a dot of `ticks` ticks, tick_seconds apart
+	}
+	Pattern pattern = 3;
+
+	// Damage of one hit (one tick for a Dot), before damage taken modifiers.
+	double amount = 4;
+	// Each hit is amount * (1 +/- variance), uniform.
+	double variance = 5;
+	double period_seconds = 6;
+	// Each period is period_seconds +/- jitter_seconds, uniform.
+	double jitter_seconds = 7;
+	double start_seconds = 8;
+	// 0 means the end of the fight.
+	double end_seconds = 9;
+	int32 ticks = 10;
+	double tick_seconds = 11;
+	// Chance (0-1) that a hit is avoided (a tank's dodge, parry or miss on a boss swing).
+	double avoid_chance = 12;
+	SpellSchool school = 13;
+	string label = 14;
+	bool disabled = 15;
 }
 
 message CustomRotation {

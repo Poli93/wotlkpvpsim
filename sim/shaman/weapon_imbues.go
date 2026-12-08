@@ -367,9 +367,10 @@ func (shaman *Shaman) newEarthlivingImbueSpell() *core.Spell {
 		SpellSchool: core.SpellSchoolNature,
 		ProcMask:    core.ProcMaskEmpty,
 
-		DamageMultiplier: 1,
-		CritMultiplier:   shaman.ElementalCritMultiplier(0),
-		ThreatMultiplier: 1,
+		Flags:            core.SpellFlagHelpful | core.SpellFlagNoOnCastComplete,
+		DamageMultiplier: shaman.healingMultiplier(),
+		CritMultiplier:   1,
+		ThreatMultiplier: shaman.healingThreat(),
 
 		Hot: core.DotConfig{
 			Aura: core.Aura{
@@ -379,7 +380,8 @@ func (shaman *Shaman) newEarthlivingImbueSpell() *core.Spell {
 			NumberOfTicks: 4,
 			TickLength:    time.Second * 3,
 			OnSnapshot: func(sim *core.Simulation, target *core.Unit, dot *core.Dot, _ bool) {
-				dot.SnapshotBaseDamage = 280 + 0.171*dot.Spell.HealingPower(target)
+				// rank 6's hot (52000): 163 a tick, spell_bonus_data 0.164
+				dot.SnapshotBaseDamage = 163 + 0.164*shaman.healingPower(dot.Spell, target)
 				dot.SnapshotAttackerMultiplier = dot.Spell.CasterHealingMultiplier()
 			},
 			OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
@@ -421,10 +423,9 @@ func (shaman *Shaman) RegisterEarthlivingImbue(procMask core.ProcMask) {
 		shaman.ApplyEarthlivingImbueToItem(shaman.OffHand())
 	}
 
-	procChance := 0.2
-	if shaman.HasMajorGlyph(proto.ShamanMajorGlyph_GlyphOfEarthlivingWeapon) {
-		procChance += 0.05
-	}
+	// spell_sha_earthliving_weapon (same in both cores) rolls 20%, plus Blessing of the Eternals' 40% a point on a
+	// target under 35% before the heal. The glyph's +5% goes on the passive's own 100% proc chance, so it adds nothing.
+	eternals := 0.4 * float64(shaman.Talents.BlessingOfTheEternals)
 
 	imbueSpell := shaman.newEarthlivingImbueSpell()
 
@@ -439,6 +440,10 @@ func (shaman *Shaman) RegisterEarthlivingImbue(procMask core.ProcMask) {
 				return
 			}
 
+			procChance := 0.2
+			if shaman.healTargetUnder35 {
+				procChance += eternals
+			}
 			if procMask.Matches(core.ProcMaskMeleeMH) && sim.RandomFloat("earthliving") < procChance {
 				imbueSpell.Cast(sim, result.Target)
 			}

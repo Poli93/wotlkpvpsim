@@ -52,6 +52,9 @@ func NewHolyPaladin(character *core.Character, options *proto.Player) *HolyPalad
 	holy.EnableAutoAttacks(holy, core.AutoAttackOptions{
 		MainHand:       holy.WeaponFromMainHand(0), // Set crit multiplier later when we have targets.
 		AutoSwingMelee: true,
+		// Warmane's hard cast rule (sniffed on Lightning Bolt): a swing due mid-cast is lost and a finished cast
+		// restarts the swing timer, by the real (hasted) cast time.
+		CastsBlockSwings: true,
 	})
 
 	return holy

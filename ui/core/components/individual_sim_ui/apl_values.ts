@@ -27,6 +27,8 @@ import {
 	APLValueIsExecutePhase_ExecutePhaseThreshold as ExecutePhaseThreshold,
 	APLValueCurrentHealth,
 	APLValueCurrentHealthPercent,
+	APLValueMissingHealth,
+	APLValueHurtUnitCount,
 	APLValueCurrentMana,
 	APLValueCurrentManaPercent,
 	APLValueCurrentRage,
@@ -86,6 +88,7 @@ import {
 } from '../../proto/apl.js';
 
 import { EventID } from '../../typed_event.js';
+import { isHealingSpec } from '../../proto_utils/utils.js';
 import { Input, InputConfig } from '../input.js';
 import { Player } from '../../player.js';
 import { TextDropdownPicker, TextDropdownValueConfig } from '../dropdown_picker.js';
@@ -617,6 +620,32 @@ const valueKindFactories: {[f in NonNullable<APLValueKind>]: ValueKindConfig<APL
 		newValue: APLValueCurrentHealthPercent.create,
 		fields: [
 			AplHelpers.unitFieldConfig('sourceUnit', 'aura_sources'),
+		],
+	}),
+	'missingHealth': inputBuilder({
+		label: 'Missing Health',
+		submenu: ['Resources'],
+		shortDescription: 'Max Health minus current Health of a unit, e.g. Most Hurt or a tank (healer sims).',
+		includeIf: (player: Player<any>, _isPrepull: boolean) => isHealingSpec(player.spec),
+		newValue: APLValueMissingHealth.create,
+		fields: [
+			AplHelpers.unitFieldConfig('sourceUnit', 'aura_sources'),
+		],
+	}),
+	'hurtUnitCount': inputBuilder({
+		label: 'Hurt Units',
+		submenu: ['Resources'],
+		shortDescription: 'How many raid members are below a health percent (healer sims), e.g. to pick an AoE heal.',
+		includeIf: (player: Player<any>, _isPrepull: boolean) => isHealingSpec(player.spec),
+		newValue: () => APLValueHurtUnitCount.create({ healthPercent: 80 }),
+		fields: [
+			AplHelpers.numberFieldConfig('healthPercent', true, {
+				label: 'Below %',
+				labelTooltip: 'Counts raid members below this health percent.',
+			}),
+			AplHelpers.booleanFieldConfig('partyOnly', 'Party Only', {
+				labelTooltip: 'Only count your own party (Prayer of Healing, Chain Heal on your group, ...).',
+			}),
 		],
 	}),
 	'currentMana': inputBuilder({

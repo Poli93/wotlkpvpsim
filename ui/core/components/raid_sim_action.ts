@@ -200,7 +200,14 @@ export class RaidSimResultsManager {
 		setResultTooltip('results-sim-dps', 'Damage Per Second');
 		setResultTooltip('results-sim-dpasp', 'Demonic Pact Average Spell Power');
 		setResultTooltip('results-sim-tto', 'Time To OOM');
-		setResultTooltip('results-sim-hps', 'Healing+Shielding Per Second, including overhealing.');
+		setResultTooltip('results-sim-hps', 'Healing+Shielding Per Second. In a healer sim only the healing that landed (up to missing health) and the shielding that absorbed damage; elsewhere including overhealing.');
+		setResultTooltip('results-sim-rawhps', 'Raw HPS: all healing and shielding cast, overheal and unused shields included.');
+		setResultTooltip('results-sim-overheal', 'Overheal: share of raw healing that landed on full health or shields that absorbed nothing.');
+		setResultTooltip('results-sim-deaths', 'Raid deaths per fight: hits that would have killed a raid member (their health stops at 1 instead). Shared with the other healers.');
+		setResultTooltip('results-sim-raiddtps', 'Damage the raid takes per second from the incoming damage events, after damage taken reductions, absorbs included.');
+		const team = healerTeam(simResult);
+		setResultTooltip('results-sim-teamshare', `<p>Your share of the healer team's HPS.</p>${team.map(healer =>
+			`<div>${healer.name}: ${healer.hps.toFixed(0)} HPS (${(healer.rawHps > 0 ? (1 - healer.hps / healer.rawHps) * 100 : 0).toFixed(0)}% overheal)</div>`).join('')}`);
 		setResultTooltip('results-sim-tps', 'Threat Per Second');
 		setResultTooltip('results-sim-dtps', 'Damage Taken Per Second');
 		setResultTooltip('results-sim-tmi', `
@@ -287,7 +294,7 @@ export class RaidSimResultsManager {
 
 		this.formatToplineResult(`.${RaidSimResultsManager.resultMetricClasses['dps']} .results-reference-diff`, res => res.raidMetrics.dps, 2);
 		if (this.simUI.isIndividualSim()) {
-			this.formatToplineResult(`.${RaidSimResultsManager.resultMetricClasses['hps']} .results-reference-diff`, res => res.raidMetrics.hps, 2);
+			this.formatToplineResult(`.${RaidSimResultsManager.resultMetricClasses['hps']} .results-reference-diff`, res => res.getPlayers()[0]!.hps, 2);
 			this.formatToplineResult(`.${RaidSimResultsManager.resultMetricClasses['dpasp']} .results-reference-diff`, res => res.getPlayers()[0]!.dpasp, 2);
 			this.formatToplineResult(`.${RaidSimResultsManager.resultMetricClasses['tto']} .results-reference-diff`, res => res.getPlayers()[0]!.tto, 2);
 			this.formatToplineResult(`.${RaidSimResultsManager.resultMetricClasses['tps']} .results-reference-diff`, res => res.getPlayers()[0]!.tps, 2);
@@ -464,6 +471,37 @@ export class RaidSimResultsManager {
 				stdev: playerMetrics.hps.stdev,
 				classes: this.getResultsLineClasses('hps'),
 			}).outerHTML;
+
+			const encounterMetrics = simResult.result.healingEncounterMetrics;
+			if (encounterMetrics) {
+				const rawHps = playerMetrics.rawHps?.avg || 0;
+				content += this.buildResultsLine({
+					average: rawHps,
+					stdev: playerMetrics.rawHps?.stdev,
+					classes: 'results-sim-rawhps healing-metrics',
+				}).outerHTML;
+				content += this.buildResultsLine({
+					average: rawHps > 0 ? (1 - playerMetrics.hps.avg / rawHps) * 100 : 0,
+					classes: 'results-sim-overheal healing-metrics',
+				}).outerHTML;
+				content += this.buildResultsLine({
+					average: encounterMetrics.deaths?.avg || 0,
+					classes: 'results-sim-deaths healing-metrics',
+				}).outerHTML;
+				content += this.buildResultsLine({
+					average: encounterMetrics.damageTaken?.avg || 0,
+					classes: 'results-sim-raiddtps healing-metrics',
+				}).outerHTML;
+
+				const team = healerTeam(simResult);
+				if (team.length > 1) {
+					const teamHps = team.reduce((sum, healer) => sum + healer.hps, 0);
+					content += this.buildResultsLine({
+						average: teamHps > 0 ? playerMetrics.hps.avg / teamHps * 100 : 0,
+						classes: 'results-sim-teamshare healing-metrics',
+					}).outerHTML;
+				}
+			}
 		} else {
 			const dpsMetrics = simResult.raidMetrics.dps;
 			content += this.buildResultsLine({
@@ -516,4 +554,15 @@ export class RaidSimResultsManager {
 		return resultsFragment.children[0] as HTMLElement;
 	}
 
+}
+
+// A healer sim's healers (the player and the co-healers), in raid order: every unit that cast heals.
+function healerTeam(simResult: SimResult): Array<{ name: string, hps: number, rawHps: number }> {
+	if (!simResult.result.healingEncounterMetrics) {
+		return [];
+	}
+	return (simResult.result.raidMetrics?.parties || [])
+		.flatMap(party => party.players)
+		.filter(player => (player.rawHps?.avg || 0) > 0)
+		.map(player => ({ name: player.name, hps: player.hps?.avg || 0, rawHps: player.rawHps?.avg || 0 }));
 }

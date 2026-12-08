@@ -3,6 +3,7 @@ import { APLValueAutoTimeToNext_AutoType, APLValueRuneSlot, APLValueRuneType } f
 import { ActionID, OtherAction, UnitReference, UnitReference_Type as UnitType } from '../../proto/common.js';
 import { FeralDruid_Rotation_AplType } from '../../proto/druid.js';
 import { ActionId, defaultTargetIcon, getPetIconFromName } from '../../proto_utils/action_id.js';
+import { isHealingSpec } from '../../proto_utils/utils.js';
 import { EventID, TypedEvent } from '../../typed_event.js';
 import { bucket } from '../../utils.js';
 import { BooleanPicker } from '../boolean_picker.js';
@@ -291,6 +292,16 @@ export class APLActionIDPicker extends DropdownPicker<Player<any>, ActionID, Act
 
 export type UNIT_SET = 'aura_sources' | 'aura_sources_targets_first' | 'targets';
 
+// Healer sims: the raid's most hurt unit and the two tanks (proto.HealingEncounter).
+const healingUnits = (player: Player<any>): Array<UnitReference> =>
+	isHealingSpec(player.spec)
+		? [
+				UnitReference.create({ type: UnitType.MostHurt }),
+				UnitReference.create({ type: UnitType.MainTank }),
+				UnitReference.create({ type: UnitType.OffTank }),
+		  ]
+		: [];
+
 const unitSets: Record<
 	UNIT_SET,
 	{
@@ -309,6 +320,7 @@ const unitSets: Record<
 					.map((petMetadata, i) => UnitReference.create({ type: UnitType.Pet, index: i, owner: UnitReference.create({ type: UnitType.Self }) })),
 				UnitReference.create({ type: UnitType.CurrentTarget }),
 				player.sim.encounter.targetsMetadata.asList().map((targetMetadata, i) => UnitReference.create({ type: UnitType.Target, index: i })),
+				healingUnits(player),
 			].flat();
 		},
 	},
@@ -332,6 +344,7 @@ const unitSets: Record<
 			return [
 				undefined,
 				player.sim.encounter.targetsMetadata.asList().map((targetMetadata, i) => UnitReference.create({ type: UnitType.Target, index: i })),
+				healingUnits(player),
 			].flat();
 		},
 	},
@@ -378,6 +391,18 @@ export class APLUnitPicker extends UnitPicker<Player<any>> {
 				value: ref,
 				iconUrl: 'fa-bullseye',
 				text: 'Current Target',
+			};
+		} else if (ref.type == UnitType.MostHurt) {
+			return {
+				value: ref,
+				iconUrl: 'fa-heart-pulse',
+				text: 'Most Hurt',
+			};
+		} else if (ref.type == UnitType.MainTank || ref.type == UnitType.OffTank) {
+			return {
+				value: ref,
+				iconUrl: 'fa-shield-halved',
+				text: ref.type == UnitType.MainTank ? 'Main Tank' : 'Off Tank',
 			};
 		} else if (ref.type == UnitType.Player) {
 			const player = thisPlayer.sim.raid.getPlayer(ref.index);

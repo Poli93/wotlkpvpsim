@@ -211,7 +211,7 @@ func newSimWithEnv(env *Environment, simOptions *proto.SimOptions) *Simulation {
 		rseed = time.Now().UnixNano()
 	}
 
-	return &Simulation{
+	sim := &Simulation{
 		Environment: env,
 		Options:     simOptions,
 
@@ -223,6 +223,10 @@ func newSimWithEnv(env *Environment, simOptions *proto.SimOptions) *Simulation {
 		isTest:    simOptions.IsTest,
 		testRands: make(map[string]Rand),
 	}
+	if env.Raid != nil && env.Raid.healingEncounter != nil {
+		env.Raid.healingEncounter.reseed(rseed)
+	}
+	return sim
 }
 
 // Returns a random float64 between 0.0 (inclusive) and 1.0 (exclusive).
@@ -253,6 +257,9 @@ func (sim *Simulation) reseedRands(i int64) {
 	rseed := sim.Options.RandomSeed + i
 	sim.rand.Seed(rseed)
 	sim.hostileBatch.reseed(rseed)
+	if enc := sim.Raid.healingEncounter; enc != nil {
+		enc.reseed(rseed)
+	}
 
 	if sim.isTest {
 		for label, rng := range sim.testRands {
@@ -338,8 +345,8 @@ func (sim *Simulation) run() *proto.RaidSimResult {
 		}
 		// fmt.Printf("Iteration: %d\n", i)
 		if sim.ProgressReport != nil && time.Since(st) > time.Millisecond*100 {
-			metrics := sim.Raid.GetMetrics()
-			sim.ProgressReport(&proto.ProgressMetrics{TotalIterations: sim.Options.Iterations, CompletedIterations: i, Dps: metrics.Dps.Avg, Hps: metrics.Hps.Avg})
+			dps, hps := progressDpsHps(sim.Raid.GetMetrics(), sim.Raid.healingEncounter != nil)
+			sim.ProgressReport(&proto.ProgressMetrics{TotalIterations: sim.Options.Iterations, CompletedIterations: i, Dps: dps, Hps: hps})
 			runtime.Gosched() // ensure that reporting threads are given time to report, mostly only important in wasm (only 1 thread)
 			st = time.Now()
 		}
@@ -362,6 +369,9 @@ func (sim *Simulation) run() *proto.RaidSimResult {
 		FirstIterationDuration: firstIterationDuration.Seconds(),
 		AvgIterationDuration:   totalDuration.Seconds() / float64(sim.Options.Iterations),
 		IterationsDone:         sim.Options.Iterations,
+	}
+	if enc := sim.Raid.healingEncounter; enc != nil {
+		result.HealingEncounterMetrics = enc.GetMetrics()
 	}
 
 	// Final progress report
@@ -675,4 +685,13 @@ func (sim *Simulation) GetRemainingDurationPercent() float64 {
 		return 1.0 - sim.Encounter.DamageTaken/sim.Encounter.EndFightAtHealth
 	}
 	return float64(sim.Duration-sim.CurrentTime) / float64(sim.Duration)
+}
+
+// progressDpsHps is what a progress report shows: the raid's DPS and HPS, or in a healer sim the first
+// party's (the player and the dummies around them), since the raid's has the co-healers' healing in it.
+func progressDpsHps(metrics *proto.RaidMetrics, healerSim bool) (float64, float64) {
+	if healerSim && len(metrics.Parties) > 0 {
+		return metrics.Parties[0].Dps.Avg, metrics.Parties[0].Hps.Avg
+	}
+	return metrics.Dps.Avg, metrics.Hps.Avg
 }

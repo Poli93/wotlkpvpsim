@@ -91,10 +91,9 @@ func (paladin *Paladin) ApplyTalents() {
 	paladin.applyRighteousVengeance()
 	paladin.applyMinorGlyphOfSenseUndead()
 	paladin.applyGuardedByTheLight()
-	paladin.applyLightsGrace()
 	paladin.applyJudgementsOfThePure()
-	paladin.applyIllumination()
 	paladin.applyDivinity()
+	// Light's Grace, Illumination, Infusion of Light and the healing talents are in holy_talents.go.
 }
 
 func (paladin *Paladin) getTalentSealsOfThePureBonus() float64 {
@@ -710,40 +709,6 @@ func (paladin *Paladin) applyGuardedByTheLight() {
 	})
 }
 
-func (paladin *Paladin) applyLightsGrace() {
-	if paladin.Talents.LightsGrace == 0 {
-		return
-	}
-	procChance := 0.3333 * float64(paladin.Talents.LightsGrace)
-
-	paladin.LightsGraceAura = paladin.RegisterAura(core.Aura{
-		Label:    "Light's Grace",
-		ActionID: core.ActionID{SpellID: 31834},
-		Duration: time.Second * 15,
-		OnGain: func(aura *core.Aura, sim *core.Simulation) {
-			paladin.HolyLight.DefaultCast.CastTime -= time.Millisecond * 500
-		},
-		OnExpire: func(aura *core.Aura, sim *core.Simulation) {
-			paladin.HolyLight.DefaultCast.CastTime += time.Millisecond * 500
-		},
-	})
-
-	paladin.RegisterAura(core.Aura{
-		Label:    "Light's Grace Talent",
-		Duration: core.NeverExpires,
-		OnReset: func(aura *core.Aura, sim *core.Simulation) {
-			aura.Activate(sim)
-		},
-		OnCastComplete: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell) {
-			if spell == paladin.HolyLight {
-				if sim.Proc(procChance, "Light's Grace") {
-					paladin.LightsGraceAura.Activate(sim)
-				}
-			}
-		},
-	})
-}
-
 func (paladin *Paladin) applyJudgementsOfThePure() {
 	if paladin.Talents.JudgementsOfThePure == 0 {
 		return
@@ -780,41 +745,11 @@ func (paladin *Paladin) applyJudgementsOfThePure() {
 	})
 }
 
-func (paladin *Paladin) applyIllumination() {
-	if paladin.Talents.Illumination == 0 {
-		return
-	}
-
-	procChance := 0.2 * float64(paladin.Talents.Illumination)
-	manaMetrics := paladin.NewManaMetrics(core.ActionID{SpellID: 20215})
-
-	paladin.RegisterAura(core.Aura{
-		Label:    "Illumination",
-		Duration: core.NeverExpires,
-		OnReset: func(aura *core.Aura, sim *core.Simulation) {
-			aura.Activate(sim)
-		},
-		OnHealDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			//if result.Outcome.Matches(core.OutcomeCrit) && (spell == paladin.HolyLight || spell == paladin.FlashOfLight || spell == paladin.HolyShock) {
-			if result.Outcome.Matches(core.OutcomeCrit) && (spell == paladin.HolyLight) {
-				if sim.Proc(procChance, "Illumination") {
-					paladin.AddMana(sim, spell.DefaultCast.Cost*0.30, manaMetrics)
-				}
-			}
-		},
-	})
-}
-
+// applyDivinity is 63646 to 63650's aura 118, 1% healing taken a point. Its healing done half (aura 136) is in
+// healingDonePct (heals.go), so heals that ignore the caster's modifiers (Light's Beacon, Glyph of Holy Light) skip it.
 func (paladin *Paladin) applyDivinity() {
 	if paladin.Talents.Divinity == 0 {
 		return
 	}
-
-	// Divinity: Increases all healing done by you and all healing effects on you by 1/2/3/4/5%.
-	multiplier := 1.0 + 0.01*float64(paladin.Talents.Divinity)
-
-	//paladin.PseudoStats.HealingDealtMultiplier *= multiplier
-	//paladin.PseudoStats.HealingTakenMultiplier *= multiplier
-	paladin.PseudoStats.HealingDealtMultiplier *= multiplier
-	//paladin.PseudoStats.DamageDealtMultiplier /= multiplier
+	paladin.PseudoStats.HealingTakenMultiplier *= 1 + 0.01*float64(paladin.Talents.Divinity)
 }

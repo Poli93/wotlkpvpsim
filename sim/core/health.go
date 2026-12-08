@@ -13,9 +13,16 @@ type healthBar struct {
 	currentHealth float64
 
 	DamageTakenHealthMetrics *ResourceMetrics
+
+	// 1 + the unit's index in its raid's healing encounter, 0 outside one.
+	encounterSlot int
 }
 
 func (unit *Unit) EnableHealthBar() {
+	if unit.HasHealthBar() {
+		// A healing encounter enables it first and keeps its slot in it.
+		return
+	}
 	unit.healthBar = healthBar{
 		unit:                     unit,
 		DamageTakenHealthMetrics: unit.NewHealthMetrics(ActionID{OtherID: proto.OtherAction_OtherActionDamageTaken}),
@@ -59,6 +66,9 @@ func (hb *healthBar) GainHealth(sim *Simulation, amount float64, metrics *Resour
 	}
 
 	hb.currentHealth = newHealth
+	if hb.encounterSlot > 0 {
+		hb.unit.Env.Raid.healingEncounter.onHealthChanged(sim, hb.encounterSlot, oldHealth, newHealth)
+	}
 }
 
 func (hb *healthBar) RemoveHealth(sim *Simulation, amount float64) {
@@ -85,6 +95,9 @@ func (hb *healthBar) RemoveHealth(sim *Simulation, amount float64) {
 	}
 
 	hb.currentHealth = newHealth
+	if hb.encounterSlot > 0 {
+		hb.unit.Env.Raid.healingEncounter.onHealthChanged(sim, hb.encounterSlot, oldHealth, newHealth)
+	}
 }
 
 var ChanceOfDeathAuraLabel = "Chance of Death"

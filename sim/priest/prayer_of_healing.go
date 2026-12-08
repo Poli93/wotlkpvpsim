@@ -8,6 +8,8 @@ import (
 )
 
 func (priest *Priest) registerPrayerOfHealingSpell() {
+	// the Prayer of Healing heal the glyph's hot comes off
+	var glyphHeal float64
 	var glyphSpell *core.Spell
 
 	priest.PrayerOfHealing = priest.RegisterSpell(core.SpellConfig{
@@ -32,11 +34,7 @@ func (priest *Priest) registerPrayerOfHealingSpell() {
 		BonusCritRating: 0 +
 			1*float64(priest.Talents.HolySpecialization)*core.CritRatingPerCritChance +
 			core.TernaryFloat64(priest.HasSetBonus(ItemSetSanctificationRegalia, 2), 10*core.CritRatingPerCritChance, 0),
-		DamageMultiplier: 1 *
-			(1 + .02*float64(priest.Talents.SpiritualHealing)) *
-			(1 + .01*float64(priest.Talents.BlessedResilience)) *
-			(1 + .02*float64(priest.Talents.FocusedPower)) *
-			(1 + .02*float64(priest.Talents.DivineProvidence)),
+		DamageMultiplier: priest.healMultiplier(.02*float64(priest.Talents.SpiritualHealing), .02*float64(priest.Talents.DivineProvidence)),
 		CritMultiplier:   priest.DefaultHealingCritMultiplier(),
 		ThreatMultiplier: 0.5 - []float64{0, .07, .14, .20}[priest.Talents.SilentResolve],
 
@@ -47,8 +45,13 @@ func (priest *Priest) registerPrayerOfHealingSpell() {
 			for _, partyAgent := range party.PlayersAndPets {
 				partyTarget := &partyAgent.GetCharacter().Unit
 				baseHealing := sim.Roll(2109, 2228) + 0.526*spell.HealingPower(partyTarget)
-				spell.CalcAndDealHealing(sim, partyTarget, baseHealing, spell.OutcomeHealingCrit)
-				if glyphSpell != nil {
+				result := spell.CalcHealing(sim, partyTarget, baseHealing, spell.OutcomeHealingCrit)
+				heal := result.Damage
+				spell.DealHealing(sim, result)
+				// spell_pri_glyph_of_prayer_of_healing: 20% of the heal (crit and healing taken in) over the hot's 2
+				// ticks, nothing off a heal of 0
+				if glyphSpell != nil && heal > 0 {
+					glyphHeal = float64(int32(heal*0.2) / 2)
 					glyphSpell.Hot(partyTarget).Apply(sim)
 				}
 			}
@@ -62,7 +65,8 @@ func (priest *Priest) registerPrayerOfHealingSpell() {
 			ProcMask:    core.ProcMaskSpellHealing,
 			Flags:       core.SpellFlagNoOnCastComplete | core.SpellFlagHelpful,
 
-			DamageMultiplier: priest.PrayerOfHealing.DamageMultiplier * 0.2 / 2,
+			// 56161's class mask is 0: no talent or spell mod, only the healing done auras at each tick
+			DamageMultiplier: 1,
 			ThreatMultiplier: 0.5 - []float64{0, .07, .14, .20}[priest.Talents.SilentResolve],
 
 			Hot: core.DotConfig{
@@ -72,8 +76,8 @@ func (priest *Priest) registerPrayerOfHealingSpell() {
 				NumberOfTicks: 2,
 				TickLength:    time.Second * 3,
 				OnSnapshot: func(sim *core.Simulation, target *core.Unit, dot *core.Dot, _ bool) {
-					dot.SnapshotBaseDamage = sim.Roll(2109, 2228) + 0.526*dot.Spell.HealingPower(target)
-					dot.SnapshotAttackerMultiplier = dot.Spell.CasterHealingMultiplier()
+					dot.SnapshotBaseDamage = glyphHeal
+					dot.SnapshotAttackerMultiplier = priest.healingDoneMultiplier()
 				},
 				OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
 					dot.CalcAndDealPeriodicSnapshotHealing(sim, target, dot.OutcomeTick)

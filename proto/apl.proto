@@ -54,6 +54,7 @@ message APLAction {
         APLActionChannelSpell channel_spell = 16;
         APLActionMultidot multidot = 8;
         APLActionMultishield multishield = 12;
+        APLActionMultihot multihot = 31;
         APLActionAutocastOtherCooldowns autocast_other_cooldowns = 7;
 
         // Timing
@@ -125,6 +126,8 @@ message APLValue {
         // Resource values
         APLValueCurrentHealth current_health = 26;
         APLValueCurrentHealthPercent current_health_percent = 27;
+        APLValueMissingHealth missing_health = 71;
+        APLValueHurtUnitCount hurt_unit_count = 72;
         APLValueCurrentMana current_mana = 11;
         APLValueCurrentManaPercent current_mana_percent = 12;
         APLValueCurrentRage current_rage = 14;
@@ -226,6 +229,14 @@ message APLActionMultishield {
     ActionID spell_id = 1;
     int32 max_shields = 2;
     APLValue max_overlap = 3;
+}
+
+// Healer sims: casts a heal over time on the most hurt raid unit that is missing at least
+// min_missing_health and doesn't have the caster's hot, or has less than max_overlap left of it.
+message APLActionMultihot {
+    ActionID spell_id = 1;
+    APLValue max_overlap = 2;
+    APLValue min_missing_health = 3;
 }
 
 message APLActionAutocastOtherCooldowns {
@@ -447,6 +458,16 @@ message APLValueCurrentHealth {
 }
 message APLValueCurrentHealthPercent {
     UnitReference source_unit = 1;
+}
+// Max health minus current health of a unit (MostHurt, a tank, ...). 0 for a unit without health.
+message APLValueMissingHealth {
+    UnitReference source_unit = 1;
+}
+// Healer sims: how many raid units (only the caster's party with party_only) are below
+// health_percent health, e.g. to pick an AoE heal.
+message APLValueHurtUnitCount {
+    double health_percent = 1;
+    bool party_only = 2;
 }
 message APLValueCurrentMana {
     UnitReference source_unit = 1;

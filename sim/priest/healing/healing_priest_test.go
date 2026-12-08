@@ -14,9 +14,10 @@ func init() {
 
 func TestDisc(t *testing.T) {
 	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
-		Class:    proto.Class_ClassPriest,
-		Race:     proto.Race_RaceUndead,
-		IsHealer: true,
+		Class:            proto.Class_ClassPriest,
+		Race:             proto.Race_RaceUndead,
+		IsHealer:         true,
+		HealingEncounter: core.MixedHealingEncounter(proto.HealingEncounter_RaidSize25, 1),
 
 		GearSet:     core.GetGearSet("../../../ui/healing_priest/gear_sets", "p1_disc"),
 		Talents:     DiscTalents,
@@ -50,9 +51,10 @@ func TestDisc(t *testing.T) {
 
 func TestHoly(t *testing.T) {
 	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
-		Class:    proto.Class_ClassPriest,
-		Race:     proto.Race_RaceUndead,
-		IsHealer: true,
+		Class:            proto.Class_ClassPriest,
+		Race:             proto.Race_RaceUndead,
+		IsHealer:         true,
+		HealingEncounter: core.MixedHealingEncounter(proto.HealingEncounter_RaidSize25, 1),
 
 		GearSet:     core.GetGearSet("../../../ui/healing_priest/gear_sets", "p1_holy"),
 		Talents:     HolyTalents,
@@ -78,9 +80,10 @@ func TestHoly(t *testing.T) {
 
 func TestDiscPhase4(t *testing.T) {
 	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
-		Class:    proto.Class_ClassPriest,
-		Race:     proto.Race_RaceUndead,
-		IsHealer: true,
+		Class:            proto.Class_ClassPriest,
+		Race:             proto.Race_RaceUndead,
+		IsHealer:         true,
+		HealingEncounter: core.MixedHealingEncounter(proto.HealingEncounter_RaidSize25, 4),
 
 		GearSet:     core.GetGearSet("../../../ui/healing_priest/gear_sets", "p4_disc"),
 		Talents:     DiscTalents,
@@ -106,9 +109,10 @@ func TestDiscPhase4(t *testing.T) {
 
 func TestHolyPhase4(t *testing.T) {
 	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
-		Class:    proto.Class_ClassPriest,
-		Race:     proto.Race_RaceUndead,
-		IsHealer: true,
+		Class:            proto.Class_ClassPriest,
+		Race:             proto.Race_RaceUndead,
+		IsHealer:         true,
+		HealingEncounter: core.MixedHealingEncounter(proto.HealingEncounter_RaidSize25, 4),
 
 		GearSet:     core.GetGearSet("../../../ui/healing_priest/gear_sets", "p4_holy"),
 		Talents:     HolyTalents,

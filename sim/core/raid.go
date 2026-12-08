@@ -139,6 +139,9 @@ type Raid struct {
 	lotpProviderUnits    []*Unit          // The providing druids themselves (set in GetRaidBuffs).
 	rampageProviderUnits []*Unit          // Rampage warriors (set in GetRaidBuffs).
 	lotpRampageRace      *lotpRampageRace // LotP + Rampage in one raid (see rampage_rescan.go).
+
+	healingEncounter *HealingEncounter // healer sims only, see healing_encounter.go
+	encounterDummies []*TargetDummy
 }
 
 // RegisterRampageProvider records a warrior whose Rampage aura is in the raid.
@@ -228,6 +231,10 @@ func (raid *Raid) GetActiveUnits() []*Unit {
 
 // Makes a new raid.
 func NewRaid(raidConfig *proto.Raid) *Raid {
+	if raidConfig.HealingEncounter != nil {
+		placeCoHealers(raidConfig)
+	}
+
 	numParties := int(raidConfig.NumActiveParties)
 	if numParties == 0 {
 		numParties = len(raidConfig.Parties)
@@ -243,6 +250,22 @@ func NewRaid(raidConfig *proto.Raid) *Raid {
 		if partyConfig != nil && partyIndex < numParties {
 			raid.Parties = append(raid.Parties, NewParty(raid, partyIndex, partyConfig))
 		}
+	}
+
+	if raidConfig.HealingEncounter != nil {
+		// The encounter's raid size decides the parties, whatever num_active_parties says.
+		numParties := len(healerRaidLayout(raidConfig.HealingEncounter.RaidSize))
+		for partyIndex := len(raid.Parties); partyIndex < numParties; partyIndex++ {
+			partyConfig := &proto.Party{}
+			if partyIndex < len(raidConfig.Parties) && raidConfig.Parties[partyIndex] != nil {
+				partyConfig = raidConfig.Parties[partyIndex]
+			}
+			raid.Parties = append(raid.Parties, NewParty(raid, partyIndex, partyConfig))
+		}
+		raid.Parties = raid.Parties[:numParties]
+		raid.healingEncounter = newHealingEncounter(raid, raidConfig)
+		raid.nextPetIndex = int32(len(raid.Parties)) * 5
+		return raid
 	}
 
 	numDummies := min(24, int(raidConfig.TargetDummies))
@@ -390,7 +413,7 @@ func (raid *Raid) applyCharacterEffects(raidConfig *proto.Raid) *proto.RaidStats
 			char := player.GetCharacter()
 			// party.Players skips empty slots, so index the proto by the
 			// player's actual slot, not its position in the compacted list.
-			if char.PartyIndex >= len(partyConfig.Players) {
+			if _, isDummy := player.(*TargetDummy); isDummy || char.PartyIndex >= len(partyConfig.Players) {
 				// This happens for target dummies.
 				continue
 			}
@@ -482,9 +505,16 @@ func (raid *Raid) reset(sim *Simulation) {
 	if raid.lotpRampageRace != nil {
 		raid.lotpRampageRace.reset(sim)
 	}
+	if raid.healingEncounter != nil {
+		raid.healingEncounter.reset(sim)
+	}
 }
 
 func (raid *Raid) doneIteration(sim *Simulation) {
+	if raid.healingEncounter != nil {
+		raid.healingEncounter.settleShields(sim)
+		raid.healingEncounter.doneIteration(sim)
+	}
 	for _, party := range raid.Parties {
 		party.doneIteration(sim)
 		raid.dpsMetrics.Total += party.dpsMetrics.Total

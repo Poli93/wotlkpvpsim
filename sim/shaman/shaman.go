@@ -149,8 +149,20 @@ type Shaman struct {
 	ChainHeal              *core.Spell
 	Riptide                *core.Spell
 	EarthShield            *core.Spell
+	TidalForce             *core.Spell
 
 	waterShieldManaMetrics *core.ResourceMetrics
+	// Water Shield's mana per orb, which Improved Water Shield's procs give too
+	waterShieldOrbMana float64
+
+	// Restoration state, see heals.go, chain_heal.go and heal_extras.go
+	healTargetUnder35      bool // the heal being dealt landed on a target under 35% (Blessing of the Eternals)
+	earthShieldReadyAt     map[*core.Unit]time.Duration
+	glyphOfHealingWaveHeal *core.Spell
+	glyphHealAmount        float64
+	chainedHeal            *core.Spell
+	chainedHealAmount      float64
+	onChainHealCast        func(sim *core.Simulation)
 
 	hasHeroicPresence bool
 }
@@ -263,19 +275,29 @@ func (shaman *Shaman) Initialize() {
 	shaman.NewTemporaryStatsAura("DC Pre-Pull SP Proc", core.ActionID{SpellID: 60494}, stats.Stats{stats.SpellPower: 765}, time.Second*10)
 }
 
+// RegisterHealingSpells registers the Restoration heals (heals.go, chain_heal.go, heal_extras.go,
+// items_restoration.go).
 func (shaman *Shaman) RegisterHealingSpells() {
+	// T7's 2 piece adds a tenth to Improved Shields' share of the orb, in the same spell mod
+	shaman.waterShieldOrbMana = 428 * (1 + 0.05*float64(shaman.Talents.ImprovedShields) +
+		core.TernaryFloat64(shaman.HasSetBonus(ItemSetEarthshatterRegalia, 2), 0.1, 0))
+
 	shaman.registerAncestralHealingSpell()
 	shaman.registerLesserHealingWaveSpell()
 	shaman.registerHealingWaveSpell()
 	shaman.registerRiptideSpell()
 	shaman.registerEarthShieldSpell()
 	shaman.registerChainHealSpell()
+	shaman.registerTidalForce()
+	if shaman.HasSetBonus(ItemSetFrostWitchGarb, 4) {
+		shaman.registerChainedHeal()
+	}
 
 	if shaman.Talents.TidalWaves > 0 {
 		shaman.tidalWaveProc = shaman.GetOrRegisterAura(core.Aura{
 			Label:    "Tidal Wave Proc",
 			ActionID: core.ActionID{SpellID: 53390},
-			Duration: core.NeverExpires,
+			Duration: time.Second * 15,
 			OnReset: func(aura *core.Aura, sim *core.Simulation) {
 				aura.Deactivate(sim)
 			},
@@ -295,6 +317,7 @@ func (shaman *Shaman) RegisterHealingSpells() {
 func (shaman *Shaman) Reset(sim *core.Simulation) {
 	// Totem of Wrath is assumed to be down at pull (pre-placed) until another fire totem replaces it.
 	shaman.setTotemOfWrathActive(sim, true)
+	clear(shaman.earthShieldReadyAt)
 }
 
 func (shaman *Shaman) ElementalCritMultiplier(secondary float64) float64 {

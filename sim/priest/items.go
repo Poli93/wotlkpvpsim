@@ -157,7 +157,8 @@ var ItemSetCrimsonAcolytesRaiment = core.NewItemSet(core.ItemSet{
 				ActionID:    core.ActionID{SpellID: 70770},
 				SpellSchool: core.SpellSchoolHoly,
 				ProcMask:    core.ProcMaskEmpty,
-				Flags:       core.SpellFlagNoOnCastComplete | core.SpellFlagIgnoreModifiers | core.SpellFlagHelpful,
+				// the tick (70772) takes the target's healing taken, which SpellFlagIgnoreModifiers would drop
+				Flags: core.SpellFlagNoOnCastComplete | core.SpellFlagHelpful,
 
 				DamageMultiplier: 1,
 				ThreatMultiplier: 1 - []float64{0, .07, .14, .20}[priest.Talents.SilentResolve],
@@ -169,8 +170,10 @@ var ItemSetCrimsonAcolytesRaiment = core.NewItemSet(core.ItemSet{
 					NumberOfTicks: 3,
 					TickLength:    time.Second * 3,
 					OnSnapshot: func(sim *core.Simulation, target *core.Unit, dot *core.Dot, _ bool) {
-						dot.SnapshotBaseDamage = curAmount * 0.33
-						dot.SnapshotAttackerMultiplier = dot.Spell.CasterHealingMultiplier()
+						// spell_pri_t10_heal_2p_bonus: CalculatePct(heal, 33) over the 3 ticks; each tick takes the
+						// healing done auras
+						dot.SnapshotBaseDamage = float64(int32(curAmount*0.33) / 3)
+						dot.SnapshotAttackerMultiplier = priest.healingDoneMultiplier()
 					},
 					OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
 						dot.CalcAndDealPeriodicSnapshotHealing(sim, target, dot.OutcomeTick)
