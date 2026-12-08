@@ -81,7 +81,34 @@ func teamHealerAt(name string, spec proto.Spec, phase int) *proto.Player {
 	return player
 }
 
+// useSizeRotations gives each healer the rotation for the raid size, as the healer pages' Auto rotation does: 10-man
+// healers cover the tanks and the raid, 25-man ones keep to their assignment.
+func useSizeRotations(size proto.HealingEncounter_RaidSize, players ...*proto.Player) {
+	tenMan := size == proto.HealingEncounter_RaidSize10
+	for _, player := range players {
+		dir, ten, twentyFive := "", "", ""
+		switch player.Class {
+		case proto.Class_ClassPaladin:
+			dir, ten, twentyFive = "holy_paladin", "default", "raid25"
+		case proto.Class_ClassShaman:
+			dir, ten, twentyFive = "restoration_shaman", "default", "raid25"
+		case proto.Class_ClassPriest:
+			dir, ten, twentyFive = "healing_priest", "disc", "disc25"
+		case proto.Class_ClassDruid:
+			dir, ten, twentyFive = "restoration_druid", "default", "raid25"
+		default:
+			continue
+		}
+		name := twentyFive
+		if tenMan {
+			name = ten
+		}
+		player.Rotation = core.GetAplRotation("../ui/"+dir+"/apls", name).Rotation
+	}
+}
+
 func runHealerTeam(t *testing.T, size proto.HealingEncounter_RaidSize, player *proto.Player, coHealers []*proto.Player) *proto.RaidSimResult {
+	useSizeRotations(size, append([]*proto.Player{player}, coHealers...)...)
 	raid := core.SinglePlayerRaidProto(player, &proto.PartyBuffs{ManaTideTotems: 1}, &proto.RaidBuffs{
 		GiftOfTheWild:      proto.TristateEffect_TristateEffectImproved,
 		PowerWordFortitude: proto.TristateEffect_TristateEffectImproved,

@@ -50,9 +50,13 @@ export const DISC_P5_PRESET = PresetUtils.makePresetGear('Disc P5 Preset', P5Dis
 export const HOLY_P5_PRESET = PresetUtils.makePresetGear('Holy P5 Preset', P5HolyGear, { talentTree: 1, phase: 5 });
 
 import DiscApl from './apls/disc.apl.json';
-export const ROTATION_PRESET_DISC = PresetUtils.makePresetAPLRotation('Disc', DiscApl);
+export const ROTATION_PRESET_DISC = PresetUtils.makePresetAPLRotation('Disc 10-man', DiscApl);
+import Disc25Apl from './apls/disc25.apl.json';
+export const ROTATION_PRESET_DISC_25 = PresetUtils.makePresetAPLRotation('Disc 25-man', Disc25Apl);
 import HolyApl from './apls/holy.apl.json';
-export const ROTATION_PRESET_HOLY = PresetUtils.makePresetAPLRotation('Holy', HolyApl);
+export const ROTATION_PRESET_HOLY = PresetUtils.makePresetAPLRotation('Holy 10-man', HolyApl);
+import Holy25Apl from './apls/holy25.apl.json';
+export const ROTATION_PRESET_HOLY_25 = PresetUtils.makePresetAPLRotation('Holy 25-man', Holy25Apl);
 
 // Default talents. Uses the wowhead calculator format, make the talents on
 // https://wowhead.com/wotlk/talent-calc and copy the numbers in the url.

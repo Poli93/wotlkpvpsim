@@ -236,7 +236,17 @@ message APLActionMultishield {
 message APLActionMultihot {
     ActionID spell_id = 1;
     APLValue max_overlap = 2;
+    // Unset means 1 (only hurt units); 0 also puts the hot on units at full health.
     APLValue min_missing_health = 3;
+    // Which raid members it picks from (healer sims).
+    enum Scope {
+        All = 0;
+        Tanks = 1;
+        Melee = 2;
+        Ranged = 3; // ranged DPS and healers
+        NonTanks = 4;
+    }
+    Scope scope = 4;
 }
 
 message APLActionAutocastOtherCooldowns {

@@ -550,27 +550,93 @@ func (enc *HealingEncounter) rollAmount(config *proto.DamageEvent) float64 {
 	return math.Max(0, amount)
 }
 
-// MostHurtUnit is the raid unit with the lowest health percent, a tie to the first in raid order, and the
-// main tank while nobody is hurt; the unit's current target outside a healing encounter.
+// IncomingHeals is what the heals being hard cast at the unit are expected to heal, like a healing addon shows
+// it: each cast counts its spell's average direct heal so far this iteration (nothing before its first heal).
+func (unit *Unit) IncomingHeals() float64 {
+	enc := unit.Env.Raid.healingEncounter
+	if enc == nil {
+		return 0
+	}
+	incoming := 0.0
+	for _, healer := range enc.healers {
+		// A finished or interrupted cast has Expires reset (gcd.go newHardcastAction, unit reset).
+		if hc := &healer.Hardcast; hc.Target == unit && hc.Spell != nil && hc.Expires > 0 && hc.Spell.directHealCount > 0 {
+			incoming += hc.Spell.directHealSum / float64(hc.Spell.directHealCount)
+		}
+	}
+	return incoming
+}
+
+// PredictedMissingHealth is the unit's missing health less the heals on their way to it.
+func (unit *Unit) PredictedMissingHealth() float64 {
+	if !unit.HasHealthBar() {
+		return 0
+	}
+	return max(0, unit.MaxHealth()-unit.CurrentHealth()-unit.IncomingHeals())
+}
+
+// PredictedHealthPercent is the unit's health percent once the heals on their way to it land.
+func (unit *Unit) PredictedHealthPercent() float64 {
+	if !unit.HasHealthBar() || unit.MaxHealth() <= 0 {
+		return unit.CurrentHealthPercent()
+	}
+	return 1 - unit.PredictedMissingHealth()/unit.MaxHealth()
+}
+
+// MostHurtUnit is the raid unit with the lowest predicted health percent (heals being cast at it count, so
+// healers don't all pile onto one target), a tie to the first in raid order, and the main tank while nobody is
+// hurt; the unit's current target outside a healing encounter.
 func (unit *Unit) MostHurtUnit() *Unit {
+	return unit.MostHurtUnitIn(proto.UnitReference_MostHurt)
+}
+
+// ScopeUnits are the raid units a MostHurt reference of the given type picks from.
+func (enc *HealingEncounter) ScopeUnits(scope proto.UnitReference_Type) []*Unit {
+	switch scope {
+	case proto.UnitReference_MostHurtTank:
+		return enc.tanks
+	case proto.UnitReference_MostHurtMelee:
+		return enc.melee
+	case proto.UnitReference_MostHurtRanged:
+		return enc.ranged
+	case proto.UnitReference_MostHurtNonTank:
+		return enc.nonTanks
+	}
+	return enc.all
+}
+
+// IsMostHurtReference reports whether a unit reference type picks the most hurt unit of (part of) the raid.
+func IsMostHurtReference(t proto.UnitReference_Type) bool {
+	switch t {
+	case proto.UnitReference_MostHurt, proto.UnitReference_MostHurtTank, proto.UnitReference_MostHurtMelee,
+		proto.UnitReference_MostHurtRanged, proto.UnitReference_MostHurtNonTank:
+		return true
+	}
+	return false
+}
+
+// MostHurtUnitIn is MostHurtUnit within a role (scope is a MostHurt reference type). While nobody there is hurt
+// it's the main tank for the whole raid or the tanks, else the role's first unit.
+func (unit *Unit) MostHurtUnitIn(scope proto.UnitReference_Type) *Unit {
 	enc := unit.Env.Raid.healingEncounter
 	if enc == nil {
 		return unit.CurrentTarget
 	}
 	var best *Unit
 	bestPercent := 0.0
-	for _, other := range enc.all {
-		if percent := other.CurrentHealthPercent(); best == nil || percent < bestPercent {
+	for _, other := range enc.ScopeUnits(scope) {
+		if percent := other.PredictedHealthPercent(); best == nil || percent < bestPercent {
 			best, bestPercent = other, percent
 		}
 	}
-	if bestPercent >= 1 && enc.mainTank != nil {
+	if bestPercent >= 1 && enc.mainTank != nil && (scope == proto.UnitReference_MostHurt || scope == proto.UnitReference_MostHurtTank) {
 		return enc.mainTank
 	}
 	return best
 }
 
-// HurtUnitCount is how many raid units (only the unit's party with partyOnly) are below healthPercent.
+// HurtUnitCount is how many raid units (only the unit's party with partyOnly) are below healthPercent, heals
+// being cast at them counted.
 func (unit *Unit) HurtUnitCount(healthPercent float64, partyOnly bool) int32 {
 	enc := unit.Env.Raid.healingEncounter
 	if enc == nil {
@@ -581,7 +647,7 @@ func (unit *Unit) HurtUnitCount(healthPercent float64, partyOnly bool) int32 {
 		if partyOnly && other.PartyIndexOf() != unit.PartyIndexOf() {
 			continue
 		}
-		if other.CurrentHealthPercent() < healthPercent {
+		if other.PredictedHealthPercent() < healthPercent {
 			count++
 		}
 	}

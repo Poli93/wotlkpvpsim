@@ -10,6 +10,7 @@ type UnitReference struct {
 	fixedUnit       *Unit
 	curTargetSource *Unit
 	mostHurtSource  *Unit // healing encounters: the raid's most hurt unit, looked up on each Get
+	mostHurtScope   proto.UnitReference_Type
 }
 
 func (ur UnitReference) Get() *Unit {
@@ -18,7 +19,7 @@ func (ur UnitReference) Get() *Unit {
 	} else if ur.curTargetSource != nil {
 		return ur.curTargetSource.CurrentTarget
 	} else if ur.mostHurtSource != nil {
-		return ur.mostHurtSource.MostHurtUnit()
+		return ur.mostHurtSource.MostHurtUnitIn(ur.mostHurtScope)
 	} else {
 		return nil
 	}
@@ -35,9 +36,10 @@ func NewUnitReference(ref *proto.UnitReference, contextUnit *Unit) UnitReference
 		return UnitReference{
 			curTargetSource: contextUnit,
 		}
-	} else if ref.Type == proto.UnitReference_MostHurt && contextUnit.Env.Raid.healingEncounter != nil {
+	} else if IsMostHurtReference(ref.Type) && contextUnit.Env.Raid.healingEncounter != nil {
 		return UnitReference{
 			mostHurtSource: contextUnit,
+			mostHurtScope:  ref.Type,
 		}
 	} else {
 		return UnitReference{

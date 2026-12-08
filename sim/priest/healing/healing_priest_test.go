@@ -19,12 +19,13 @@ func TestDisc(t *testing.T) {
 		IsHealer:         true,
 		HealingEncounter: core.MixedHealingEncounter(proto.HealingEncounter_RaidSize25, 1),
 
-		GearSet:     core.GetGearSet("../../../ui/healing_priest/gear_sets", "p1_disc"),
-		Talents:     DiscTalents,
-		Glyphs:      DiscGlyphs,
-		Consumes:    FullConsumes,
-		SpecOptions: core.SpecOptionsCombo{Label: "Disc", SpecOptions: PlayerOptionsDisc},
-		Rotation:    core.GetAplRotation("../../../ui/healing_priest/apls", "disc"),
+		GearSet:        core.GetGearSet("../../../ui/healing_priest/gear_sets", "p1_disc"),
+		Talents:        DiscTalents,
+		Glyphs:         DiscGlyphs,
+		Consumes:       FullConsumes,
+		SpecOptions:    core.SpecOptionsCombo{Label: "Disc", SpecOptions: PlayerOptionsDisc},
+		Rotation:       core.GetAplRotation("../../../ui/healing_priest/apls", "disc25"),
+		OtherRotations: []core.RotationCombo{core.GetAplRotation("../../../ui/healing_priest/apls", "disc")},
 
 		ItemFilter: core.ItemFilter{
 			WeaponTypes: []proto.WeaponType{
@@ -56,12 +57,13 @@ func TestHoly(t *testing.T) {
 		IsHealer:         true,
 		HealingEncounter: core.MixedHealingEncounter(proto.HealingEncounter_RaidSize25, 1),
 
-		GearSet:     core.GetGearSet("../../../ui/healing_priest/gear_sets", "p1_holy"),
-		Talents:     HolyTalents,
-		Glyphs:      HolyGlyphs,
-		Consumes:    FullConsumes,
-		SpecOptions: core.SpecOptionsCombo{Label: "Holy", SpecOptions: PlayerOptionsHoly},
-		Rotation:    core.GetAplRotation("../../../ui/healing_priest/apls", "holy"),
+		GearSet:        core.GetGearSet("../../../ui/healing_priest/gear_sets", "p1_holy"),
+		Talents:        HolyTalents,
+		Glyphs:         HolyGlyphs,
+		Consumes:       FullConsumes,
+		SpecOptions:    core.SpecOptionsCombo{Label: "Holy", SpecOptions: PlayerOptionsHoly},
+		Rotation:       core.GetAplRotation("../../../ui/healing_priest/apls", "holy25"),
+		OtherRotations: []core.RotationCombo{core.GetAplRotation("../../../ui/healing_priest/apls", "holy")},
 
 		ItemFilter: core.ItemFilter{
 			WeaponTypes: []proto.WeaponType{
@@ -85,12 +87,13 @@ func TestDiscPhase4(t *testing.T) {
 		IsHealer:         true,
 		HealingEncounter: core.MixedHealingEncounter(proto.HealingEncounter_RaidSize25, 4),
 
-		GearSet:     core.GetGearSet("../../../ui/healing_priest/gear_sets", "p4_disc"),
-		Talents:     DiscTalents,
-		Glyphs:      DiscGlyphs,
-		Consumes:    FullConsumes,
-		SpecOptions: core.SpecOptionsCombo{Label: "Disc", SpecOptions: PlayerOptionsDisc},
-		Rotation:    core.GetAplRotation("../../../ui/healing_priest/apls", "disc"),
+		GearSet:        core.GetGearSet("../../../ui/healing_priest/gear_sets", "p4_disc"),
+		Talents:        DiscTalents,
+		Glyphs:         DiscGlyphs,
+		Consumes:       FullConsumes,
+		SpecOptions:    core.SpecOptionsCombo{Label: "Disc", SpecOptions: PlayerOptionsDisc},
+		Rotation:       core.GetAplRotation("../../../ui/healing_priest/apls", "disc25"),
+		OtherRotations: []core.RotationCombo{core.GetAplRotation("../../../ui/healing_priest/apls", "disc")},
 
 		ItemFilter: core.ItemFilter{
 			WeaponTypes: []proto.WeaponType{
@@ -114,12 +117,13 @@ func TestHolyPhase4(t *testing.T) {
 		IsHealer:         true,
 		HealingEncounter: core.MixedHealingEncounter(proto.HealingEncounter_RaidSize25, 4),
 
-		GearSet:     core.GetGearSet("../../../ui/healing_priest/gear_sets", "p4_holy"),
-		Talents:     HolyTalents,
-		Glyphs:      HolyGlyphs,
-		Consumes:    FullConsumes,
-		SpecOptions: core.SpecOptionsCombo{Label: "Holy", SpecOptions: PlayerOptionsHoly},
-		Rotation:    core.GetAplRotation("../../../ui/healing_priest/apls", "holy"),
+		GearSet:        core.GetGearSet("../../../ui/healing_priest/gear_sets", "p4_holy"),
+		Talents:        HolyTalents,
+		Glyphs:         HolyGlyphs,
+		Consumes:       FullConsumes,
+		SpecOptions:    core.SpecOptionsCombo{Label: "Holy", SpecOptions: PlayerOptionsHoly},
+		Rotation:       core.GetAplRotation("../../../ui/healing_priest/apls", "holy25"),
+		OtherRotations: []core.RotationCombo{core.GetAplRotation("../../../ui/healing_priest/apls", "holy")},
 
 		ItemFilter: core.ItemFilter{
 			WeaponTypes: []proto.WeaponType{

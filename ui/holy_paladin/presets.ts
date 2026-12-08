@@ -34,7 +34,9 @@ import P5Gear from './gear_sets/p5.gear.json';
 export const P5_PRESET = PresetUtils.makePresetGear('P5 Preset', P5Gear, { phase: 5 });
 
 import DefaultApl from './apls/default.apl.json';
-export const ROTATION_DEFAULT = PresetUtils.makePresetAPLRotation('Default', DefaultApl);
+export const ROTATION_DEFAULT = PresetUtils.makePresetAPLRotation('10-man', DefaultApl);
+import Raid25Apl from './apls/raid25.apl.json';
+export const ROTATION_RAID25 = PresetUtils.makePresetAPLRotation('25-man', Raid25Apl);
 import AoEDefaultApl from './apls/aoedefault.apl.json';
 export const ROTATION_AOEDEFAULT = PresetUtils.makePresetAPLRotation('Default (AoE)', AoEDefaultApl);
 

@@ -102,6 +102,11 @@ type Spell struct {
 	splitSpellMetrics [][]SpellMetrics // Used to split metrics by some condition.
 	casts             int              // Sum of casts on all targets, for efficient CPM calculation
 
+	// Healing encounters: this iteration's direct heals of the spell (raw, overheal included), for the
+	// incoming heal estimate other healers see while it's being cast (healing_encounter.go IncomingHeals).
+	directHealSum   float64
+	directHealCount int32
+
 	// Performs the actions of this spell.
 	ApplyEffects ApplySpellResults
 
@@ -421,6 +426,8 @@ func (spell *Spell) reset(_ *Simulation) {
 		}
 	}
 	spell.casts = 0
+	spell.directHealSum = 0
+	spell.directHealCount = 0
 
 	// Reset dynamic effects.
 	spell.BonusHitRating = spell.initialBonusHitRating

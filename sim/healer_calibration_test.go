@@ -21,18 +21,22 @@ import (
 
 func calibrationTeam(size proto.HealingEncounter_RaidSize, phase int) (*proto.Player, []*proto.Player) {
 	player := teamHealerAt("Pala", proto.Spec_SpecHolyPaladin, phase)
+	var co []*proto.Player
 	if size == proto.HealingEncounter_RaidSize10 {
-		return player, []*proto.Player{
+		co = []*proto.Player{
 			teamHealerAt("Sham", proto.Spec_SpecRestorationShaman, phase),
 			teamHealerAt("Disc", proto.Spec_SpecHealingPriest, phase),
 		}
+	} else {
+		co = []*proto.Player{
+			teamHealerAt("Sham1", proto.Spec_SpecRestorationShaman, phase),
+			teamHealerAt("Sham2", proto.Spec_SpecRestorationShaman, phase),
+			teamHealerAt("Disc", proto.Spec_SpecHealingPriest, phase),
+			teamHealerAt("Druid", proto.Spec_SpecRestorationDruid, phase),
+		}
 	}
-	return player, []*proto.Player{
-		teamHealerAt("Sham1", proto.Spec_SpecRestorationShaman, phase),
-		teamHealerAt("Sham2", proto.Spec_SpecRestorationShaman, phase),
-		teamHealerAt("Disc", proto.Spec_SpecHealingPriest, phase),
-		teamHealerAt("Druid", proto.Spec_SpecRestorationDruid, phase),
-	}
+	useSizeRotations(size, append([]*proto.Player{player}, co...)...)
+	return player, co
 }
 
 // The healer pages' default raid buffs.

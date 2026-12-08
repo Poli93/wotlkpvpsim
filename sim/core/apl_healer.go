@@ -27,10 +27,10 @@ func (value *APLValueMissingHealth) Type() proto.APLValueType {
 }
 func (value *APLValueMissingHealth) GetFloat(sim *Simulation) float64 {
 	unit := value.unit.Get()
-	if unit == nil || !unit.HasHealthBar() {
+	if unit == nil {
 		return 0
 	}
-	return max(0, unit.MaxHealth()-unit.CurrentHealth())
+	return unit.PredictedMissingHealth()
 }
 func (value *APLValueMissingHealth) String() string {
 	return "Missing Health"
@@ -74,6 +74,7 @@ type APLActionMultihot struct {
 	spell      *Spell
 	maxOverlap APLValue
 	minMissing APLValue
+	scope      proto.UnitReference_Type
 
 	nextTarget *Unit
 }
@@ -101,11 +102,20 @@ func (rot *APLRotation) newActionMultihot(config *proto.APLActionMultihot) APLAc
 		minMissing = rot.newValueConst(&proto.APLValueConst{Val: "1"})
 	}
 
+	scope := map[proto.APLActionMultihot_Scope]proto.UnitReference_Type{
+		proto.APLActionMultihot_All:      proto.UnitReference_MostHurt,
+		proto.APLActionMultihot_Tanks:    proto.UnitReference_MostHurtTank,
+		proto.APLActionMultihot_Melee:    proto.UnitReference_MostHurtMelee,
+		proto.APLActionMultihot_Ranged:   proto.UnitReference_MostHurtRanged,
+		proto.APLActionMultihot_NonTanks: proto.UnitReference_MostHurtNonTank,
+	}[config.Scope]
+
 	return &APLActionMultihot{
 		unit:       rot.unit,
 		spell:      spell,
 		maxOverlap: maxOverlap,
 		minMissing: minMissing,
+		scope:      scope,
 	}
 }
 func (action *APLActionMultihot) GetAPLValues() []APLValue {
@@ -116,9 +126,13 @@ func (action *APLActionMultihot) Reset(*Simulation) {
 }
 func (action *APLActionMultihot) IsReady(sim *Simulation) bool {
 	maxOverlap := action.maxOverlap.GetDuration(sim)
-	minMissing := max(action.minMissing.GetFloat(sim), 1)
+	// 0 puts the hot on units at full health too (blanketing the raid).
+	minMissing := max(action.minMissing.GetFloat(sim), 0)
 
-	targets := sim.Raid.HealingTargets()
+	var targets []*Unit
+	if enc := sim.Raid.healingEncounter; enc != nil {
+		targets = enc.ScopeUnits(action.scope)
+	}
 	if len(targets) == 0 {
 		target := action.unit.CurrentTarget
 		if target == nil {
@@ -133,10 +147,10 @@ func (action *APLActionMultihot) IsReady(sim *Simulation) bool {
 	var best *Unit
 	bestPercent := 0.0
 	for _, target := range targets {
-		if target.MaxHealth()-target.CurrentHealth() < minMissing {
+		if missing := target.PredictedMissingHealth(); missing < minMissing || (minMissing > 0 && missing <= 0) {
 			continue
 		}
-		percent := target.CurrentHealthPercent()
+		percent := target.PredictedHealthPercent()
 		if best != nil && percent >= bestPercent {
 			continue
 		}

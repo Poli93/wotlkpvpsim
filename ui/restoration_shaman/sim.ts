@@ -24,6 +24,7 @@ import * as Mechanics from '../core/constants/mechanics.js';
 
 import * as ShamanInputs from './inputs.js';
 import * as Presets from './presets.js';
+import { HealingEncounter_RaidSize } from '../core/proto/common.js';
 
 const SPEC_CONFIG = registerSpecConfig(Spec.SpecRestorationShaman, {
 	cssClass: 'restoration-shaman-sim-ui',
@@ -134,6 +135,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecRestorationShaman, {
 		],
 		rotations: [
 			Presets.ROTATION_DEFAULT,
+			Presets.ROTATION_RAID25,
 		],
 		// Preset gear configurations that the user can quickly select.
 		gear: [
@@ -146,9 +148,11 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecRestorationShaman, {
 		],
 	},
 
-	autoRotation: (_player: Player<Spec.SpecRestorationShaman>): APLRotation => {
-		//return APLRotation.create();
-		return Presets.ROTATION_DEFAULT.rotation.rotation!;
+	// 10-man healers cover the tanks and the raid; 25-man ones keep to their assignment (healer_team.ts).
+	autoRotation: (player: Player<Spec.SpecRestorationShaman>): APLRotation => {
+		return player.sim.raid.getHealingEncounter()?.raidSize == HealingEncounter_RaidSize.RaidSize10
+			? Presets.ROTATION_DEFAULT.rotation.rotation!
+			: Presets.ROTATION_RAID25.rotation.rotation!;
 	},
 
 	builds: [

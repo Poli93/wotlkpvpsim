@@ -379,6 +379,10 @@ func (spell *Spell) dealHealingInternal(sim *Simulation, isPeriodic bool, result
 		spell.SpellMetrics[result.Target.UnitIndex].TotalHealing += effective
 		spell.SpellMetrics[result.Target.UnitIndex].TotalOverheal += result.Damage - effective
 		sim.Raid.healingEncounter.onHealed(result.Target, effective)
+		if !isPeriodic {
+			spell.directHealSum += result.Damage
+			spell.directHealCount++
+		}
 	} else {
 		spell.SpellMetrics[result.Target.UnitIndex].TotalHealing += result.Damage
 	}

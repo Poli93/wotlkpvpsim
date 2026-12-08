@@ -1,5 +1,5 @@
 import { Player, UnitMetadata } from '../../player.js';
-import { APLValueAutoTimeToNext_AutoType, APLValueRuneSlot, APLValueRuneType } from '../../proto/apl.js';
+import { APLActionMultihot_Scope, APLValueAutoTimeToNext_AutoType, APLValueRuneSlot, APLValueRuneType } from '../../proto/apl.js';
 import { ActionID, OtherAction, UnitReference, UnitReference_Type as UnitType } from '../../proto/common.js';
 import { FeralDruid_Rotation_AplType } from '../../proto/druid.js';
 import { ActionId, defaultTargetIcon, getPetIconFromName } from '../../proto_utils/action_id.js';
@@ -290,13 +290,25 @@ export class APLActionIDPicker extends DropdownPicker<Player<any>, ActionID, Act
 	}
 }
 
+const MOST_HURT_TEXT: Partial<Record<UnitType, string>> = {
+	[UnitType.MostHurt]: 'Most Hurt',
+	[UnitType.MostHurtTank]: 'Most Hurt Tank',
+	[UnitType.MostHurtMelee]: 'Most Hurt Melee',
+	[UnitType.MostHurtRanged]: 'Most Hurt Ranged',
+	[UnitType.MostHurtNonTank]: 'Most Hurt Non-Tank',
+};
+
 export type UNIT_SET = 'aura_sources' | 'aura_sources_targets_first' | 'targets';
 
-// Healer sims: the raid's most hurt unit and the two tanks (proto.HealingEncounter).
+// Healer sims: the raid's most hurt unit (in all of it or one role) and the two tanks (proto.HealingEncounter).
 const healingUnits = (player: Player<any>): Array<UnitReference> =>
 	isHealingSpec(player.spec)
 		? [
 				UnitReference.create({ type: UnitType.MostHurt }),
+				UnitReference.create({ type: UnitType.MostHurtTank }),
+				UnitReference.create({ type: UnitType.MostHurtMelee }),
+				UnitReference.create({ type: UnitType.MostHurtRanged }),
+				UnitReference.create({ type: UnitType.MostHurtNonTank }),
 				UnitReference.create({ type: UnitType.MainTank }),
 				UnitReference.create({ type: UnitType.OffTank }),
 		  ]
@@ -392,11 +404,11 @@ export class APLUnitPicker extends UnitPicker<Player<any>> {
 				iconUrl: 'fa-bullseye',
 				text: 'Current Target',
 			};
-		} else if (ref.type == UnitType.MostHurt) {
+		} else if (MOST_HURT_TEXT[ref.type]) {
 			return {
 				value: ref,
 				iconUrl: 'fa-heart-pulse',
-				text: 'Most Hurt',
+				text: MOST_HURT_TEXT[ref.type]!,
 			};
 		} else if (ref.type == UnitType.MainTank || ref.type == UnitType.OffTank) {
 			return {
@@ -711,6 +723,28 @@ export function autoTypeFieldConfig(field: string, includeMelee = true): APLPick
 					{ value: APLValueAutoTimeToNext_AutoType.AutoTypeMainHand, label: 'Main Hand' },
 					{ value: APLValueAutoTimeToNext_AutoType.AutoTypeOffHand, label: 'Off Hand' },
 					{ value: APLValueAutoTimeToNext_AutoType.AutoTypeRanged, label: 'Ranged' },
+				],
+			}),
+	};
+}
+
+export function multihotScopeFieldConfig(field: string): APLPickerBuilderFieldConfig<any, any> {
+	return {
+		field: field,
+		label: 'Scope',
+		labelTooltip: 'Which raid members it picks from.',
+		newValue: () => APLActionMultihot_Scope.All,
+		factory: (parent, player, config) =>
+			new TextDropdownPicker(parent, player, {
+				...config,
+				defaultLabel: 'Whole Raid',
+				equals: (a, b) => a == b,
+				values: [
+					{ value: APLActionMultihot_Scope.All, label: 'Whole Raid' },
+					{ value: APLActionMultihot_Scope.Tanks, label: 'Tanks' },
+					{ value: APLActionMultihot_Scope.Melee, label: 'Melee' },
+					{ value: APLActionMultihot_Scope.Ranged, label: 'Ranged + Healers' },
+					{ value: APLActionMultihot_Scope.NonTanks, label: 'Non-Tanks' },
 				],
 			}),
 	};

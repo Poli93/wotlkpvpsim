@@ -797,9 +797,14 @@ message UnitReference {
 		AllTargets = 7;
 
 		// Healer sims (Raid.healing_encounter), resolved each time they're read.
-		MostHurt = 8; // Raid unit with the lowest health percent.
+		MostHurt = 8; // Raid unit with the lowest health percent (heals being cast at it counted).
 		MainTank = 9;
 		OffTank = 10;
+		// MostHurt within one role, for healers assigned to part of the raid.
+		MostHurtTank = 11;
+		MostHurtMelee = 12;
+		MostHurtRanged = 13; // ranged DPS and healers
+		MostHurtNonTank = 14;
 	}
 
 	// The type of unit being referenced.

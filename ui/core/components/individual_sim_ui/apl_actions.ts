@@ -451,7 +451,7 @@ const actionKindFactories: {[f in NonNullable<APLActionKind>]: ActionKindConfig<
 	['multihot']: inputBuilder({
 		label: 'Multi HoT',
 		submenu: ['Casting'],
-		shortDescription: 'Casts a HoT on the most hurt raid member who is missing at least the given health and lacks your HoT (healer sims).',
+		shortDescription: 'Casts a HoT on the most hurt raid member (of the chosen scope) who is missing at least the given health and lacks your HoT (healer sims).',
 		includeIf: (player: Player<any>, isPrepull: boolean) => !isPrepull && isHealingSpec(player.spec),
 		newValue: () => APLActionMultihot.create({
 			maxOverlap: {
@@ -479,8 +479,9 @@ const actionKindFactories: {[f in NonNullable<APLActionKind>]: ActionKindConfig<
 			}),
 			AplValues.valueFieldConfig('minMissingHealth', {
 				label: 'Min Missing',
-				labelTooltip: 'Only targets missing at least this much health.',
+				labelTooltip: 'Only targets missing at least this much health (heals being cast at them counted). 0 also covers targets at full health, to blanket the raid.',
 			}),
+			AplHelpers.multihotScopeFieldConfig('scope'),
 		],
 	}),
 	['multishield']: inputBuilder({

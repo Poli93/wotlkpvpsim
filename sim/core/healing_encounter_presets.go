@@ -12,23 +12,23 @@ import (
 // healingEncounterScale multiplies a preset's hits for a raid size, by content phase (index 0 = pre-raid). Calibrated
 // (Dec 2026) against the standard healer team (healer_roster.ts) in each phase's preset gear, 180 s fights, the
 // healer pages' default buffs: the damage is 90% of the most the team heals with at most one death a fight, so
-// healing is contested (30-55% team overheal, 45-75% in Tank Burst, whose spikes limit it) but the raid survives.
+// healing is contested (20-50% team overheal, 35-75% in Tank Burst, whose spikes limit it) but the raid survives.
 var healingEncounterScale = map[proto.HealingEncounter_Preset]map[proto.HealingEncounter_RaidSize][]float64{
 	proto.HealingEncounter_PresetMixed: {
-		proto.HealingEncounter_RaidSize25: {1.77, 1.91, 2.2, 2.5, 2.81, 3.11},
-		proto.HealingEncounter_RaidSize10: {1.81, 1.89, 2.11, 2.36, 2.64, 2.92},
+		proto.HealingEncounter_RaidSize25: {1.86, 1.92, 2.22, 2.47, 2.86, 2.98},
+		proto.HealingEncounter_RaidSize10: {1.84, 1.88, 2.13, 2.4, 2.7, 2.91},
 	},
 	proto.HealingEncounter_PresetTankBurst: {
-		proto.HealingEncounter_RaidSize25: {1.29, 1.3, 1.5, 1.65, 1.82, 1.99},
-		proto.HealingEncounter_RaidSize10: {1.28, 1.31, 1.49, 1.66, 1.82, 1.99},
+		proto.HealingEncounter_RaidSize25: {1.27, 1.28, 1.45, 1.61, 1.8, 1.98},
+		proto.HealingEncounter_RaidSize10: {1.28, 1.29, 1.47, 1.63, 1.79, 1.97},
 	},
 	proto.HealingEncounter_PresetRaidAoe: {
-		proto.HealingEncounter_RaidSize25: {2.13, 2.81, 3.35, 3.88, 4.93, 5.19},
-		proto.HealingEncounter_RaidSize10: {3.34, 3.67, 4.51, 5.1, 5.99, 6.52},
+		proto.HealingEncounter_RaidSize25: {2.25, 2.78, 3.65, 4.22, 5.2, 5.55},
+		proto.HealingEncounter_RaidSize10: {3.59, 3.99, 4.76, 5.28, 6.16, 6.67},
 	},
 	proto.HealingEncounter_PresetAoePulses: {
-		proto.HealingEncounter_RaidSize25: {1.83, 2.2, 2.54, 2.75, 3.11, 3.21},
-		proto.HealingEncounter_RaidSize10: {2.64, 2.75, 3.07, 3.26, 3.71, 3.8},
+		proto.HealingEncounter_RaidSize25: {1.76, 2.0, 2.43, 2.76, 3.16, 3.22},
+		proto.HealingEncounter_RaidSize10: {2.63, 2.74, 3.08, 3.25, 3.7, 3.79},
 	},
 }
 

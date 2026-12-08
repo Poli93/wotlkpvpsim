@@ -17,6 +17,7 @@ import {
 import * as HealingPriestInputs from './inputs.js';
 import * as OtherInputs from '../core/components/other_inputs.js';
 import * as Presets from './presets.js';
+import { HealingEncounter_RaidSize } from '../core/proto/common.js';
 
 const SPEC_CONFIG = registerSpecConfig(Spec.SpecHealingPriest, {
 	cssClass: 'healing-priest-sim-ui',
@@ -103,7 +104,9 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecHealingPriest, {
 		// Preset rotations that the user can quickly select.
 		rotations: [
 			Presets.ROTATION_PRESET_DISC,
+			Presets.ROTATION_PRESET_DISC_25,
 			Presets.ROTATION_PRESET_HOLY,
+			Presets.ROTATION_PRESET_HOLY_25,
 		],
 		// Preset gear configurations that the user can quickly select.
 		gear: [
@@ -122,12 +125,13 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecHealingPriest, {
 		],
 	},
 
+	// 10-man healers cover the tanks and the raid; 25-man ones keep to their assignment (healer_team.ts).
 	autoRotation: (player: Player<Spec.SpecHealingPriest>): APLRotation => {
-		const talentTree = player.getTalentTree();
-		if (talentTree == 0) {
-			return Presets.ROTATION_PRESET_DISC.rotation.rotation!;
+		const tenMan = player.sim.raid.getHealingEncounter()?.raidSize == HealingEncounter_RaidSize.RaidSize10;
+		if (player.getTalentTree() == 0) {
+			return (tenMan ? Presets.ROTATION_PRESET_DISC : Presets.ROTATION_PRESET_DISC_25).rotation.rotation!;
 		} else {
-			return Presets.ROTATION_PRESET_HOLY.rotation.rotation!;
+			return (tenMan ? Presets.ROTATION_PRESET_HOLY : Presets.ROTATION_PRESET_HOLY_25).rotation.rotation!;
 		}
 	},
 

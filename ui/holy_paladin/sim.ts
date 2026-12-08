@@ -22,6 +22,7 @@ import * as OtherInputs from '../core/components/other_inputs.js';
 
 import * as HolyPaladinInputs from './inputs.js';
 import * as Presets from './presets.js';
+import { HealingEncounter_RaidSize } from '../core/proto/common.js';
 
 const SPEC_CONFIG = registerSpecConfig(Spec.SpecHolyPaladin, {
 	cssClass: 'holy-paladin-sim-ui',
@@ -143,6 +144,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecHolyPaladin, {
 		],
 		rotations: [
 			Presets.ROTATION_DEFAULT,
+			Presets.ROTATION_RAID25,
 			Presets.ROTATION_AOEDEFAULT,
 		],
 		// Preset gear configurations that the user can quickly select.
@@ -156,8 +158,11 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecHolyPaladin, {
 		],
 	},
 
-	autoRotation: (_player: Player<Spec.SpecHolyPaladin>): APLRotation => {
-		return Presets.ROTATION_DEFAULT.rotation.rotation!;
+	// 10-man healers cover the tanks and the raid; 25-man ones keep to their assignment (healer_team.ts).
+	autoRotation: (player: Player<Spec.SpecHolyPaladin>): APLRotation => {
+		return player.sim.raid.getHealingEncounter()?.raidSize == HealingEncounter_RaidSize.RaidSize10
+			? Presets.ROTATION_DEFAULT.rotation.rotation!
+			: Presets.ROTATION_RAID25.rotation.rotation!;
 	},
 
 	builds: [

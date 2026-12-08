@@ -3,6 +3,7 @@ package core
 import (
 	"math"
 	"testing"
+	"time"
 
 	"github.com/wowsims/wotlk/sim/core/proto"
 )
@@ -145,6 +146,82 @@ func TestHealingEncounterRandomTargets(t *testing.T) {
 	}
 	if hitOthers != 18 {
 		t.Errorf("%d of 18 non-tanks were hit", hitOthers)
+	}
+}
+
+// A heal being cast at a unit counts toward its health, so other healers pick someone else.
+func TestHealingEncounterIncomingHeals(t *testing.T) {
+	request := healingEncounterRequest(proto.HealingEncounter_RaidSize10,
+		&proto.DamageEvent{Target: proto.DamageEvent_MainTank, Pattern: proto.DamageEvent_Once, Amount: 1, StartSeconds: 1000},
+	)
+	sim := NewSim(request)
+	sim.reset()
+	enc := sim.Raid.HealingEncounter()
+	tank, melee := enc.mainTank, enc.melee[0]
+	spell := enc.spells[proto.SpellSchool_SpellSchoolPhysical]
+
+	enc.hit(sim, spell, tank, tank.MaxHealth()*0.5)
+	enc.hit(sim, spell, melee, melee.MaxHealth()*0.6)
+	if got := tank.MostHurtUnit(); got != melee {
+		t.Fatalf("most hurt is %s, want the melee at 40%%", got.Label)
+	}
+
+	// A stand-in healer casting a heal worth 40% of the melee's health at it.
+	healer := enc.ranged[0]
+	enc.healers = append(enc.healers, healer)
+	spell.directHealSum, spell.directHealCount = melee.MaxHealth()*0.8, 2
+	healer.Hardcast = Hardcast{Expires: sim.CurrentTime + time.Second, Spell: spell, Target: melee}
+
+	if got, want := melee.IncomingHeals(), melee.MaxHealth()*0.4; math.Abs(got-want) > 1e-6 {
+		t.Errorf("incoming heals %.0f, want %.0f", got, want)
+	}
+	if got, want := melee.PredictedMissingHealth(), melee.MaxHealth()*0.2; math.Abs(got-want) > 1e-6 {
+		t.Errorf("predicted missing health %.0f, want %.0f", got, want)
+	}
+	if got := tank.MostHurtUnit(); got != tank {
+		t.Errorf("most hurt with a heal on its way to the melee is %s, want the main tank at 50%%", got.Label)
+	}
+
+	healer.Hardcast.Expires = startingCDTime // the cast finished
+	if got := tank.MostHurtUnit(); got != melee {
+		t.Errorf("most hurt after the cast is %s, want the melee again", got.Label)
+	}
+}
+
+// Role-scoped MostHurt references only look at their role.
+func TestHealingEncounterMostHurtScopes(t *testing.T) {
+	request := healingEncounterRequest(proto.HealingEncounter_RaidSize25,
+		&proto.DamageEvent{Target: proto.DamageEvent_MainTank, Pattern: proto.DamageEvent_Once, Amount: 1, StartSeconds: 1000},
+	)
+	sim := NewSim(request)
+	sim.reset()
+	enc := sim.Raid.HealingEncounter()
+	spell := enc.spells[proto.SpellSchool_SpellSchoolPhysical]
+	caster := enc.melee[0]
+
+	if got := caster.MostHurtUnitIn(proto.UnitReference_MostHurtMelee); got != enc.melee[0] {
+		t.Errorf("most hurt melee with nobody hurt is %s, want the first melee", got.Label)
+	}
+	enc.hit(sim, spell, enc.offTank, enc.offTank.MaxHealth()*0.7)
+	enc.hit(sim, spell, enc.melee[2], enc.melee[2].MaxHealth()*0.5)
+	enc.hit(sim, spell, enc.ranged[3], enc.ranged[3].MaxHealth()*0.4)
+
+	for _, tc := range []struct {
+		scope proto.UnitReference_Type
+		want  *Unit
+	}{
+		{proto.UnitReference_MostHurt, enc.offTank},
+		{proto.UnitReference_MostHurtTank, enc.offTank},
+		{proto.UnitReference_MostHurtMelee, enc.melee[2]},
+		{proto.UnitReference_MostHurtRanged, enc.ranged[3]},
+		{proto.UnitReference_MostHurtNonTank, enc.melee[2]}, // 50% beats the ranged's 60%
+	} {
+		if got := caster.MostHurtUnitIn(tc.scope); got != tc.want {
+			t.Errorf("%v: %s, want %s", tc.scope, got.Label, tc.want.Label)
+		}
+		if got := NewUnitReference(&proto.UnitReference{Type: tc.scope}, caster).Get(); got != tc.want {
+			t.Errorf("%v reference: %s, want %s", tc.scope, got.Label, tc.want.Label)
+		}
 	}
 }
 

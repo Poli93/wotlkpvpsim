@@ -13,6 +13,8 @@
         {"action":{"condition":{"cmp":{"op":"OpLe","lhs":{"currentManaPercent":{}},"rhs":{"const":{"val":"60%"}}}},"castSpell":{"spellId":{"spellId":54428}}}},
         {"action":{"condition":{"auraIsActive":{"auraId":{"spellId":54428}}},"castSpell":{"spellId":{"spellId":54758}}}},
         {"action":{"condition":{"not":{"val":{"auraIsActive":{"auraId":{"spellId":54155}}}}},"castSpell":{"spellId":{"spellId":53408},"target":{"type":"Target"}}}},
+        {"action":{"condition":{"cmp":{"op":"OpLt","lhs":{"currentHealthPercent":{"sourceUnit":{"type":"MostHurt"}}},"rhs":{"const":{"val":"35%"}}}},"castSpell":{"spellId":{"spellId":48825},"target":{"type":"MostHurt"}}}},
+        {"action":{"condition":{"cmp":{"op":"OpLt","lhs":{"currentHealthPercent":{"sourceUnit":{"type":"MostHurt"}}},"rhs":{"const":{"val":"35%"}}}},"castSpell":{"spellId":{"spellId":48785},"target":{"type":"MostHurt"}}}},
         {"action":{"condition":{"cmp":{"op":"OpGt","lhs":{"missingHealth":{"sourceUnit":{"type":"MostHurt"}}},"rhs":{"const":{"val":"3500"}}}},"castSpell":{"spellId":{"spellId":48825},"target":{"type":"MostHurt"}}}},
         {"action":{"condition":{"cmp":{"op":"OpGt","lhs":{"missingHealth":{"sourceUnit":{"type":"MostHurt"}}},"rhs":{"const":{"val":"7000"}}}},"castSpell":{"spellId":{"spellId":48782},"target":{"type":"MostHurt"}}}},
         {"action":{"condition":{"cmp":{"op":"OpGt","lhs":{"missingHealth":{"sourceUnit":{"type":"MostHurt"}}},"rhs":{"const":{"val":"2500"}}}},"castSpell":{"spellId":{"spellId":48785},"target":{"type":"MostHurt"}}}}
