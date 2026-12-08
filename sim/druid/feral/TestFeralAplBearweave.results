@@ -250,6 +250,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestFeralAplBearweave-AllItems-DreamwalkerRegalia"
+ value: {
+  dps: 7362.38664
+  tps: 8127.89668
+ }
+}
+dps_results: {
  key: "TestFeralAplBearweave-AllItems-EffulgentSkyflareDiamond"
  value: {
   dps: 10621.1338
@@ -524,6 +531,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestFeralAplBearweave-AllItems-LasherweaveGarb"
+ value: {
+  dps: 7720.32557
+  tps: 8555.68636
+ }
+}
+dps_results: {
  key: "TestFeralAplBearweave-AllItems-LasherweaveRegalia"
  value: {
   dps: 8248.13685
@@ -563,6 +577,13 @@ dps_results: {
  value: {
   dps: 9203.12273
   tps: 9885.77219
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-Malfurion'sGarb"
+ value: {
+  dps: 7531.3584
+  tps: 8317.77256
  }
 }
 dps_results: {
@@ -612,6 +633,13 @@ dps_results: {
  value: {
   dps: 7451.24874
   tps: 8250.83953
+ }
+}
+dps_results: {
+ key: "TestFeralAplBearweave-AllItems-NightsongRegalia"
+ value: {
+  dps: 7478.98346
+  tps: 8184.56706
  }
 }
 dps_results: {

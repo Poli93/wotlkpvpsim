@@ -250,6 +250,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestBalance-AllItems-DreamwalkerRegalia"
+ value: {
+  dps: 6300.97858
+  tps: 6065.02232
+ }
+}
+dps_results: {
  key: "TestBalance-AllItems-EffulgentSkyflareDiamond"
  value: {
   dps: 7817.7828
@@ -523,6 +530,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestBalance-AllItems-LasherweaveGarb"
+ value: {
+  dps: 7663.25165
+  tps: 7431.45105
+ }
+}
+dps_results: {
  key: "TestBalance-AllItems-LasherweaveRegalia"
  value: {
   dps: 9224.88363
@@ -562,6 +576,13 @@ dps_results: {
  value: {
   dps: 4072.77309
   tps: 3832.93398
+ }
+}
+dps_results: {
+ key: "TestBalance-AllItems-Malfurion'sGarb"
+ value: {
+  dps: 6729.76548
+  tps: 6500.48267
  }
 }
 dps_results: {
@@ -611,6 +632,13 @@ dps_results: {
  value: {
   dps: 7114.46176
   tps: 6891.97279
+ }
+}
+dps_results: {
+ key: "TestBalance-AllItems-NightsongRegalia"
+ value: {
+  dps: 6555.02585
+  tps: 6323.85466
  }
 }
 dps_results: {

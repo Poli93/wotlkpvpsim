@@ -60,6 +60,14 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestRetribution-AllItems-AegisRegalia"
+ value: {
+  dps: 4972.84139
+  tps: 5048.883
+  dtps: 9.56591
+ }
+}
+dps_results: {
  key: "TestRetribution-AllItems-Althor'sAbacus-50359"
  value: {
   dps: 6410.81114
@@ -624,6 +632,14 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestRetribution-AllItems-LightswornGarb"
+ value: {
+  dps: 5283.45846
+  tps: 5357.40467
+  dtps: 9.92959
+ }
+}
+dps_results: {
  key: "TestRetribution-AllItems-LightswornPlate"
  value: {
   dps: 5994.98976
@@ -749,6 +765,14 @@ dps_results: {
   dps: 5319.71878
   tps: 5402.02144
   dtps: 8.90286
+ }
+}
+dps_results: {
+ key: "TestRetribution-AllItems-RedemptionRegalia"
+ value: {
+  dps: 4937.94301
+  tps: 5017.53419
+  dtps: 9.92959
  }
 }
 dps_results: {
@@ -1028,6 +1052,14 @@ dps_results: {
  value: {
   dps: 6194.38065
   tps: 6279.68429
+  dtps: 9.92959
+ }
+}
+dps_results: {
+ key: "TestRetribution-AllItems-Turalyon'sGarb"
+ value: {
+  dps: 4989.04562
+  tps: 5064.7242
   dtps: 9.92959
  }
 }

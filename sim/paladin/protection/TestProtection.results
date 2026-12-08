@@ -58,6 +58,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestProtection-AllItems-AegisRegalia"
+ value: {
+  dps: 2726.08619
+  tps: 6554.0802
+ }
+}
+dps_results: {
  key: "TestProtection-AllItems-Althor'sAbacus-50359"
  value: {
   dps: 3201.79519
@@ -531,6 +538,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestProtection-AllItems-LightswornGarb"
+ value: {
+  dps: 2926.75583
+  tps: 7011.00351
+ }
+}
+dps_results: {
  key: "TestProtection-AllItems-LightswornPlate"
  value: {
   dps: 3549.61916
@@ -633,6 +647,13 @@ dps_results: {
  value: {
   dps: 3108.83748
   tps: 7477.31855
+ }
+}
+dps_results: {
+ key: "TestProtection-AllItems-RedemptionRegalia"
+ value: {
+  dps: 2683.82102
+  tps: 6455.60388
  }
 }
 dps_results: {
@@ -871,6 +892,13 @@ dps_results: {
  value: {
   dps: 3467.89767
   tps: 8274.40501
+ }
+}
+dps_results: {
+ key: "TestProtection-AllItems-Turalyon'sGarb"
+ value: {
+  dps: 2743.16854
+  tps: 6597.68355
  }
 }
 dps_results: {

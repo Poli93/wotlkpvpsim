@@ -285,6 +285,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestEnhancement-AllItems-EarthshatterRegalia"
+ value: {
+  dps: 6089.78245
+  tps: 3580.21043
+ }
+}
+dps_results: {
  key: "TestEnhancement-AllItems-EffulgentSkyflareDiamond"
  value: {
   dps: 7460.49405
@@ -394,6 +401,13 @@ dps_results: {
  value: {
   dps: 8492.28362
   tps: 5117.58947
+ }
+}
+dps_results: {
+ key: "TestEnhancement-AllItems-FrostWitch'sGarb"
+ value: {
+  dps: 7357.04761
+  tps: 4367.87738
  }
 }
 dps_results: {
@@ -853,6 +867,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestEnhancement-AllItems-Thrall'sGarb"
+ value: {
+  dps: 6784.158
+  tps: 3996.30703
+ }
+}
+dps_results: {
  key: "TestEnhancement-AllItems-Thrall'sRegalia"
  value: {
   dps: 7007.55828
@@ -909,6 +930,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestEnhancement-AllItems-TotemofCalmingTides-47665"
+ value: {
+  dps: 7568.97708
+  tps: 4558.98526
+ }
+}
+dps_results: {
  key: "TestEnhancement-AllItems-TotemofElectrifyingWind-47666"
  value: {
   dps: 7809.92295
@@ -934,6 +962,13 @@ dps_results: {
  value: {
   dps: 7586.38706
   tps: 4565.42425
+ }
+}
+dps_results: {
+ key: "TestEnhancement-AllItems-TotemoftheSurgingSea-50464"
+ value: {
+  dps: 7568.97708
+  tps: 4558.98526
  }
 }
 dps_results: {
@@ -983,6 +1018,13 @@ dps_results: {
  value: {
   dps: 6878.86529
   tps: 4091.48838
+ }
+}
+dps_results: {
+ key: "TestEnhancement-AllItems-WorldbreakerRegalia"
+ value: {
+  dps: 6321.40905
+  tps: 3722.50923
  }
 }
 dps_results: {

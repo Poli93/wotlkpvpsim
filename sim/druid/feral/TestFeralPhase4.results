@@ -243,6 +243,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestFeralPhase4-AllItems-DreamwalkerRegalia"
+ value: {
+  dps: 8055.69839
+  tps: 5738.51895
+ }
+}
+dps_results: {
  key: "TestFeralPhase4-AllItems-EffulgentSkyflareDiamond"
  value: {
   dps: 13431.53642
@@ -517,6 +524,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestFeralPhase4-AllItems-LasherweaveGarb"
+ value: {
+  dps: 8519.24187
+  tps: 6067.7631
+ }
+}
+dps_results: {
  key: "TestFeralPhase4-AllItems-LasherweaveRegalia"
  value: {
   dps: 9066.11044
@@ -556,6 +570,13 @@ dps_results: {
  value: {
   dps: 10147.78428
   tps: 7225.57553
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4-AllItems-Malfurion'sGarb"
+ value: {
+  dps: 8265.8708
+  tps: 5887.72858
  }
 }
 dps_results: {
@@ -605,6 +626,13 @@ dps_results: {
  value: {
   dps: 8225.18703
   tps: 5858.96735
+ }
+}
+dps_results: {
+ key: "TestFeralPhase4-AllItems-NightsongRegalia"
+ value: {
+  dps: 8230.02001
+  tps: 5862.18814
  }
 }
 dps_results: {
