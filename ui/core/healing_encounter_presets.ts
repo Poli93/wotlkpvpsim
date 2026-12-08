@@ -38,23 +38,23 @@ export const HEALING_ENCOUNTER_PRESETS: Array<{ preset: Preset; name: string; to
 // Multiplies a preset's hits for a raid size, by content phase (index 0 = pre-raid). Calibrated (Dec 2026)
 // against the standard healer team (healer_roster.ts) in each phase's preset gear, 180 s fights and the
 // healer pages' default buffs: the damage is 90% of the most the team heals with at most one death a fight,
-// so healing is contested (30-55% team overheal, 45-70% in Tank Burst, whose spikes limit it) but survivable.
+// so healing is contested (30-55% team overheal, 45-75% in Tank Burst, whose spikes limit it) but survivable.
 const PRESET_SCALE: Partial<Record<Preset, Record<RaidSize, Array<number>>>> = {
 	[Preset.PresetMixed]: {
-		[RaidSize.RaidSize25]: [1.8, 1.97, 2.27, 2.54, 2.9, 3.06],
-		[RaidSize.RaidSize10]: [1.8, 1.88, 2.21, 2.43, 2.72, 2.93],
+		[RaidSize.RaidSize25]: [1.77, 1.91, 2.2, 2.5, 2.81, 3.11],
+		[RaidSize.RaidSize10]: [1.81, 1.89, 2.11, 2.36, 2.64, 2.92],
 	},
 	[Preset.PresetTankBurst]: {
-		[RaidSize.RaidSize25]: [1.45, 1.53, 1.7, 1.9, 2.16, 2.29],
-		[RaidSize.RaidSize10]: [1.37, 1.38, 1.59, 1.77, 1.94, 2.12],
+		[RaidSize.RaidSize25]: [1.29, 1.3, 1.5, 1.65, 1.82, 1.99],
+		[RaidSize.RaidSize10]: [1.28, 1.31, 1.49, 1.66, 1.82, 1.99],
 	},
 	[Preset.PresetRaidAoe]: {
-		[RaidSize.RaidSize25]: [2.11, 2.78, 3.3, 3.89, 4.82, 5.14],
-		[RaidSize.RaidSize10]: [3.33, 3.71, 4.56, 5.09, 6.05, 6.5],
+		[RaidSize.RaidSize25]: [2.13, 2.81, 3.35, 3.88, 4.93, 5.19],
+		[RaidSize.RaidSize10]: [3.34, 3.67, 4.51, 5.1, 5.99, 6.52],
 	},
 	[Preset.PresetAoePulses]: {
-		[RaidSize.RaidSize25]: [1.79, 2.1, 2.42, 2.62, 2.95, 3.14],
-		[RaidSize.RaidSize10]: [2.53, 2.59, 2.93, 3.17, 3.56, 3.74],
+		[RaidSize.RaidSize25]: [1.83, 2.2, 2.54, 2.75, 3.11, 3.21],
+		[RaidSize.RaidSize10]: [2.64, 2.75, 3.07, 3.26, 3.71, 3.8],
 	},
 };
 // Shapes a 10-man preset: its raid hits are this much of the 25-man's relative to the tank hits (then the
@@ -76,32 +76,32 @@ function presetEvents(preset: Preset): Array<DamageEvent> {
 		case Preset.PresetTankBurst:
 			return [
 				event({ label: 'Boss melee', target: Target.MainTank, pattern: Pattern.Periodic, amount: 9000, periodSeconds: 2, avoidChance: 0.3 }),
-				event({ label: 'Crushing blow', target: Target.MainTank, pattern: Pattern.Periodic, amount: 22000, periodSeconds: 20, jitterSeconds: 2, startSeconds: 8 }),
+				event({ label: 'Crushing blow', target: Target.MainTank, pattern: Pattern.Periodic, amount: 22000, periodSeconds: 20, startSeconds: 8 }),
 				event({ label: 'Add melee', target: Target.OffTank, pattern: Pattern.Periodic, amount: 4500, periodSeconds: 1.6, avoidChance: 0.3 }),
-				event({ label: 'Shadow bolt', target: Target.RandomRaid, numTargets: 1, pattern: Pattern.Periodic, amount: 4000, periodSeconds: 5, jitterSeconds: 1, school: SpellSchool.SpellSchoolShadow }),
+				event({ label: 'Shadow bolt', target: Target.RandomRaid, numTargets: 1, pattern: Pattern.Periodic, amount: 4000, periodSeconds: 5, school: SpellSchool.SpellSchoolShadow }),
 			];
 		case Preset.PresetRaidAoe:
 			return [
 				event({ label: 'Boss melee', target: Target.MainTank, pattern: Pattern.Periodic, amount: 5000, periodSeconds: 2, avoidChance: 0.3 }),
 				event({ label: 'Pulsing aura', target: Target.Raid, pattern: Pattern.Periodic, amount: 800, periodSeconds: 3, school: SpellSchool.SpellSchoolShadow }),
 				event({ label: 'Stacking blight', target: Target.Raid, pattern: Pattern.Dot, amount: 500, periodSeconds: 30, ticks: 10, tickSeconds: 3, startSeconds: 5, school: SpellSchool.SpellSchoolNature }),
-				event({ label: 'Melee cleave', target: Target.Melee, pattern: Pattern.Periodic, amount: 2500, periodSeconds: 8, jitterSeconds: 2 }),
+				event({ label: 'Melee cleave', target: Target.Melee, pattern: Pattern.Periodic, amount: 2500, periodSeconds: 8 }),
 			];
 		case Preset.PresetAoePulses:
 			return [
 				event({ label: 'Boss melee', target: Target.MainTank, pattern: Pattern.Periodic, amount: 5000, periodSeconds: 2, avoidChance: 0.3 }),
-				event({ label: 'Nova', target: Target.Raid, pattern: Pattern.Periodic, amount: 7000, periodSeconds: 15, jitterSeconds: 1, school: SpellSchool.SpellSchoolFire }),
-				event({ label: 'Lingering flames', target: Target.Raid, pattern: Pattern.Dot, amount: 600, periodSeconds: 15, jitterSeconds: 1, ticks: 3, tickSeconds: 2, school: SpellSchool.SpellSchoolFire }),
+				event({ label: 'Nova', target: Target.Raid, pattern: Pattern.Periodic, amount: 7000, periodSeconds: 15, school: SpellSchool.SpellSchoolFire }),
+				event({ label: 'Lingering flames', target: Target.Raid, pattern: Pattern.Dot, amount: 600, periodSeconds: 15, ticks: 3, tickSeconds: 2, school: SpellSchool.SpellSchoolFire }),
 			];
 		case Preset.PresetMixed:
 		default:
 			return [
 				event({ label: 'Boss melee', target: Target.MainTank, pattern: Pattern.Periodic, amount: 7000, periodSeconds: 2, avoidChance: 0.3 }),
-				event({ label: 'Heavy strike', target: Target.MainTank, pattern: Pattern.Periodic, amount: 14000, periodSeconds: 15, jitterSeconds: 2, startSeconds: 6 }),
+				event({ label: 'Heavy strike', target: Target.MainTank, pattern: Pattern.Periodic, amount: 14000, periodSeconds: 15, startSeconds: 6 }),
 				event({ label: 'Add melee', target: Target.OffTank, pattern: Pattern.Periodic, amount: 3000, periodSeconds: 2, avoidChance: 0.3 }),
-				event({ label: 'Raid AoE', target: Target.Raid, pattern: Pattern.Periodic, amount: 2500, periodSeconds: 10, jitterSeconds: 1, school: SpellSchool.SpellSchoolShadow }),
-				event({ label: 'Random bolts', target: Target.RandomRaid, numTargets: 3, pattern: Pattern.Periodic, amount: 3000, periodSeconds: 3, jitterSeconds: 0.5, school: SpellSchool.SpellSchoolFrost }),
-				event({ label: 'Melee cleave', target: Target.Melee, pattern: Pattern.Periodic, amount: 2000, periodSeconds: 6, jitterSeconds: 1 }),
+				event({ label: 'Raid AoE', target: Target.Raid, pattern: Pattern.Periodic, amount: 2500, periodSeconds: 10, school: SpellSchool.SpellSchoolShadow }),
+				event({ label: 'Random bolts', target: Target.RandomRaid, numTargets: 3, pattern: Pattern.Periodic, amount: 3000, periodSeconds: 3, school: SpellSchool.SpellSchoolFrost }),
+				event({ label: 'Melee cleave', target: Target.Melee, pattern: Pattern.Periodic, amount: 2000, periodSeconds: 6 }),
 			];
 	}
 }

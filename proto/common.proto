@@ -970,8 +970,7 @@ message DamageEvent {
 	// Each hit is amount * (1 +/- variance), uniform.
 	double variance = 5;
 	double period_seconds = 6;
-	// Each period is period_seconds +/- jitter_seconds, uniform.
-	double jitter_seconds = 7;
+	reserved 7; // jitter_seconds: removed, events fire exactly every period
 	double start_seconds = 8;
 	// 0 means the end of the fight.
 	double end_seconds = 9;

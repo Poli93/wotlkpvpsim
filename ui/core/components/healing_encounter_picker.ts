@@ -450,16 +450,6 @@ class DamageEventPicker extends Input<Raid, DamageEvent> {
 			showWhen: () => !isOnce(),
 		});
 		new NumberPicker<null>(this.rootElem, null, {
-			label: 'Jitter (s)',
-			labelTooltip: 'Each period is Every +/- Jitter seconds, uniform.',
-			float: true,
-			positive: true,
-			changedEvent: changed,
-			getValue: () => this.event.jitterSeconds,
-			setValue: this.field<number>((e, v) => (e.jitterSeconds = v)),
-			showWhen: () => !isOnce(),
-		});
-		new NumberPicker<null>(this.rootElem, null, {
 			label: 'Ticks',
 			positive: true,
 			changedEvent: changed,

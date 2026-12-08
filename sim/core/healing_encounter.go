@@ -608,11 +608,7 @@ type damageEventRunner struct {
 }
 
 func (runner *damageEventRunner) period() time.Duration {
-	period := runner.config.PeriodSeconds
-	if runner.config.JitterSeconds > 0 {
-		period += runner.config.JitterSeconds * (2*runner.enc.rand.NextFloat64() - 1)
-	}
-	return DurationFromSeconds(math.Max(period, 0.1))
+	return DurationFromSeconds(math.Max(runner.config.PeriodSeconds, 0.1))
 }
 
 func (runner *damageEventRunner) ended(sim *Simulation) bool {
