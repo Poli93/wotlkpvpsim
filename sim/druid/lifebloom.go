@@ -35,9 +35,9 @@ func (druid *Druid) registerLifebloomSpell() {
 	// T7's 2 piece: -5% cost
 	setCost := core.TernaryFloat64(druid.HasSetBonus(ItemSetDreamwalkerRegalia, 2), 0.05, 0)
 
-	// 33778, the bloom. TrinityCore's spell_dru_lifebloom casts it with the dummy's amount, 776 a stack, as base
-	// points, and the heal adds the druid's healing power once (SpellHealingBonusDone's stack is 1), at
-	// spell_bonus_data's 0.655. AzerothCore multiplies the healing power by the stacks too.
+	// 33778, the bloom: (776 + 0.516 x Empowered Rejuvenation x healing power) a stack, with Gift of Nature. Fitted
+	// from Warmane raid logs (179 blooms, 1-3 stacks): the healing power counts once a stack, as in AzerothCore, at
+	// retail's 0.516 (AzerothCore's spell_bonus_data has 0.655; TrinityCore adds the healing power once).
 	druid.LifebloomBloom = druid.RegisterSpell(Any, core.SpellConfig{
 		ActionID:    core.ActionID{SpellID: 33778},
 		SpellSchool: core.SpellSchoolNature,
@@ -50,7 +50,7 @@ func (druid *Druid) registerLifebloomSpell() {
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			stacks := druid.lifeblooms[target.UnitIndex].stacks
-			baseHealing := (float64(bloomPerStack*stacks) + 0.655*er*spell.HealingPower(target)) * druid.healingDonePct()
+			baseHealing := (float64(bloomPerStack) + 0.516*er*spell.HealingPower(target)) * float64(stacks) * druid.healingDonePct()
 			spell.CalcAndDealHealing(sim, target, baseHealing, spell.OutcomeHealingCrit)
 		},
 	})

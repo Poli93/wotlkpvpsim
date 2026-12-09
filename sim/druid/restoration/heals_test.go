@@ -86,6 +86,30 @@ func TestLifebloomBloomsWithStacks(t *testing.T) {
 	}
 }
 
+// The bloom heals a stack's worth for each stack, healing power included (Warmane raid logs).
+func TestLifebloomBloomScalesWithStacks(t *testing.T) {
+	bloom := func(stacks int) float64 {
+		sim, resto := newRestoEncounterSim(t, StandardTalents)
+		resto.LifebloomBloom.CritMultiplier = 1 // a crit would double one of the two
+		tank := healingUnit(sim, "Main Tank (#2)")
+		for i := 0; i < stacks; i++ {
+			resto.Lifebloom.SkipCastAndApplyEffects(sim, tank)
+		}
+		sim.AddPendingAction(&core.PendingAction{NextActionAt: 30 * time.Second, OnAction: func(*core.Simulation) {}})
+		for sim.CurrentTime < 20*time.Second {
+			sim.Step()
+		}
+		return healed(resto.LifebloomBloom.Spell, tank)
+	}
+	one, three := bloom(1), bloom(3)
+	if one <= 776 {
+		t.Fatalf("1-stack bloom healed %0.0f, want its base and healing power", one)
+	}
+	if got := three / one; got < 2.99 || got > 3.01 {
+		t.Errorf("3-stack bloom is %.3f x a 1-stack one, want 3", got)
+	}
+}
+
 func TestLivingSeedBloomsOnHit(t *testing.T) {
 	// the standard build with 3 points moved into Living Seed
 	sim, resto := newRestoEncounterSim(t, "05320031103--230023312131502331053313051")

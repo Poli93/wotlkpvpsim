@@ -190,7 +190,7 @@ func (druid *Druid) registerRegrowthSpell() {
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			// the heal and its crit are worked out first (the glyph sees the old Regrowth), then the hot goes on
 			done := druid.healingDonePct() * glyphBonus(target)
-			baseHealing := (sim.Roll(2257, 2517) + 0.3*er*spell.HealingPower(target)) * done
+			baseHealing := (sim.Roll(2257, 2517) + regrowthDirectCoeff*er*spell.HealingPower(target)) * done
 			result := spell.CalcHealing(sim, target, baseHealing, spell.OutcomeHealingCrit)
 			spell.Hot(target).Apply(sim)
 			druid.dealDirectHeal(sim, spell, result)
@@ -259,6 +259,10 @@ func (druid *Druid) registerRejuvenationSpell() {
 
 // rejuvenationTickBase is rank 15's tick.
 const rejuvenationTickBase = 338
+
+// regrowthDirectCoeff is Regrowth's heal coefficient on Warmane: 0.539 (raid logs, 438 casts; retail's value too).
+// AzerothCore's spell_bonus_data has 0.3.
+const regrowthDirectCoeff = 0.539
 
 func (druid *Druid) registerNourishSpell() {
 	glyph := druid.HasMajorGlyph(proto.DruidMajorGlyph_GlyphOfNourish)
