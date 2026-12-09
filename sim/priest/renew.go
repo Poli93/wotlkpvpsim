@@ -40,7 +40,7 @@ func (priest *Priest) registerRenewSpell() {
 		ActionID:    actionID,
 		SpellSchool: core.SpellSchoolHoly,
 		ProcMask:    core.ProcMaskSpellHealing,
-		Flags:       core.SpellFlagHelpful | core.SpellFlagAPL,
+		Flags:       core.SpellFlagHelpful | core.SpellFlagAPL | core.SpellFlagCasterHealingReceived,
 
 		ManaCost: core.ManaCostOptions{
 			BaseCost:   0.17,

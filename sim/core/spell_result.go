@@ -512,7 +512,10 @@ func (spell *Spell) applyTargetHealingModifiers(damage float64, attackTable *Att
 		return damage
 	}
 
-	return damage *
-		attackTable.Defender.PseudoStats.HealingTakenMultiplier *
-		attackTable.HealingDealtMultiplier
+	damage *= attackTable.Defender.PseudoStats.HealingTakenMultiplier
+	// TC/AC SpellHealingBonusTaken: aura 283 counts only its caster's heals that its class mask lists
+	if spell.Flags.Matches(SpellFlagCasterHealingReceived) {
+		damage *= attackTable.HealingDealtMultiplier
+	}
+	return damage
 }

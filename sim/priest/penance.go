@@ -23,7 +23,7 @@ func (priest *Priest) makePenanceSpell(isHeal bool) *core.Spell {
 	var procMask core.ProcMask
 	flags := core.SpellFlagChanneled | core.SpellFlagAPL
 	if isHeal {
-		flags |= core.SpellFlagHelpful
+		flags |= core.SpellFlagHelpful | core.SpellFlagCasterHealingReceived
 		procMask = core.ProcMaskSpellHealing
 	} else {
 		procMask = core.ProcMaskSpellDamage

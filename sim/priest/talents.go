@@ -122,6 +122,10 @@ func (priest *Priest) applyGrace() {
 
 	procChance := .5 * float64(priest.Talents.Grace)
 
+	// Grace (47930) is aura 283: only the heals its class mask lists take it (SpellFlagCasterHealingReceived), not
+	// the Glyph of Power Word: Shield heal, Empowered Renew or T10's 2 piece hot. It's a single target aura
+	// (AttributesEx5 0x20): on a new target it leaves the old one (raid logs: removed within 100 ms).
+	var graced *core.Aura
 	auras := make([]*core.Aura, len(priest.Env.AllUnits))
 	for _, unit := range priest.Env.AllUnits {
 		if !priest.IsOpponent(unit) {
@@ -143,12 +147,17 @@ func (priest *Priest) applyGrace() {
 		Label:    "Grace Talent",
 		Duration: core.NeverExpires,
 		OnReset: func(aura *core.Aura, sim *core.Simulation) {
+			graced = nil
 			aura.Activate(sim)
 		},
 		OnHealDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			if spell == priest.FlashHeal || spell == priest.GreaterHeal || spell == priest.PenanceHeal {
 				if sim.Proc(procChance, "Grace") {
 					aura := auras[result.Target.UnitIndex]
+					if graced != nil && graced != aura {
+						graced.Deactivate(sim)
+					}
+					graced = aura
 					aura.Activate(sim)
 					aura.AddStack(sim)
 				}

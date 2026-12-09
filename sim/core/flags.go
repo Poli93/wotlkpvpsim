@@ -217,6 +217,10 @@ const (
 	// e.g. Deep Wounds' read/write race).
 	SpellFlagNoHostileBatch
 
+	// The heal is on the list of a caster-only healing received aura (aura 283, e.g. Grace), so
+	// AttackTable.HealingDealtMultiplier applies to it. The aura's class mask in Spell.dbc decides which heals.
+	SpellFlagCasterHealingReceived
+
 	SpellFlagIgnoreModifiers = SpellFlagIgnoreAttackerModifiers | SpellFlagIgnoreTargetModifiers
 )
 

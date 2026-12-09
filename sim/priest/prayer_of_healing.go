@@ -16,7 +16,7 @@ func (priest *Priest) registerPrayerOfHealingSpell() {
 		ActionID:    core.ActionID{SpellID: 48072},
 		SpellSchool: core.SpellSchoolHoly,
 		ProcMask:    core.ProcMaskSpellHealing,
-		Flags:       core.SpellFlagHelpful | core.SpellFlagAPL,
+		Flags:       core.SpellFlagHelpful | core.SpellFlagAPL | core.SpellFlagCasterHealingReceived,
 
 		ManaCost: core.ManaCostOptions{
 			BaseCost: 0.48,

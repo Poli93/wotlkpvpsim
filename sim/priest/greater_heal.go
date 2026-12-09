@@ -13,7 +13,7 @@ func (priest *Priest) registerGreaterHealSpell() {
 		ActionID:    core.ActionID{SpellID: 48063},
 		SpellSchool: core.SpellSchoolHoly,
 		ProcMask:    core.ProcMaskSpellHealing,
-		Flags:       core.SpellFlagHelpful | core.SpellFlagAPL,
+		Flags:       core.SpellFlagHelpful | core.SpellFlagAPL | core.SpellFlagCasterHealingReceived,
 
 		ManaCost: core.ManaCostOptions{
 			BaseCost: 0.32,

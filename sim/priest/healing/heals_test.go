@@ -55,6 +55,42 @@ func TestPrayerOfMendingCharges(t *testing.T) {
 	}
 }
 
+func TestGraceListAndSingleTarget(t *testing.T) {
+	sim, priest := newPriestEncounterSim(t, "p1_disc", DiscTalents, DiscGlyphs, PlayerOptionsDisc)
+	if priest.Talents.Grace < 2 {
+		t.Skip("no 2/2 Grace in the talents")
+	}
+	units := sim.Raid.HealingTargets()
+	tank, offTank := units[1], units[2]
+	heal := func(spell *core.Spell, target *core.Unit) float64 {
+		return spell.CalcHealing(sim, target, 1000, spell.OutcomeAlwaysHit).Damage
+	}
+	glyph := priest.GetSpell(core.ActionID{ItemID: 42408})
+	if glyph == nil {
+		t.Fatal("no Glyph of Power Word: Shield heal")
+	}
+	flashBefore, glyphBefore := heal(priest.FlashHeal, tank), heal(glyph, tank)
+
+	for i := 0; i < 3; i++ {
+		priest.FlashHeal.SkipCastAndApplyEffects(sim, tank)
+	}
+	if got, want := heal(priest.FlashHeal, tank)/flashBefore, 1.09; got < want-1e-9 || got > want+1e-9 {
+		t.Errorf("Flash Heal with 3 Grace stacks: x%0.4f, want x%0.2f", got, want)
+	}
+	if got := heal(glyph, tank) / glyphBefore; got != 1 {
+		t.Errorf("Glyph of Power Word: Shield heal with Grace: x%0.4f, want x1 (not on Grace's list)", got)
+	}
+
+	// Grace is single target: on the off tank it leaves the tank
+	priest.FlashHeal.SkipCastAndApplyEffects(sim, offTank)
+	if got := heal(priest.FlashHeal, tank) / flashBefore; got != 1 {
+		t.Errorf("Flash Heal on the tank after Grace moved: x%0.4f, want x1", got)
+	}
+	if got, want := heal(priest.FlashHeal, offTank)/heal(glyph, offTank)*glyphBefore/flashBefore, 1.03; got < want-1e-9 || got > want+1e-9 {
+		t.Errorf("Flash Heal on the off tank with 1 Grace stack: x%0.4f, want x%0.2f", got, want)
+	}
+}
+
 func TestDivineAegisCap(t *testing.T) {
 	sim, priest := newPriestEncounterSim(t, "p1_disc", DiscTalents, DiscGlyphs, PlayerOptionsDisc)
 	tank := sim.Raid.HealingTargets()[1]

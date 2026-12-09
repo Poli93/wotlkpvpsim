@@ -208,7 +208,7 @@ type AttackTable struct {
 	DamageTakenMultiplier        float64 // defender debuff, applied in applyTargetModifiers()
 	NatureDamageTakenMultiplier  float64
 	HauntSEDamageTakenMultiplier float64
-	HealingDealtMultiplier       float64
+	HealingDealtMultiplier       float64 // caster-only healing received (Grace), for SpellFlagCasterHealingReceived heals
 }
 
 func NewAttackTable(attacker *Unit, defender *Unit) *AttackTable {
