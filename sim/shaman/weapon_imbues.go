@@ -361,6 +361,8 @@ func (shaman *Shaman) RegisterFrostbrandImbue(procMask core.ProcMask) {
 	shaman.ItemSwap.RegisterOnSwapItemForEffectWithPPMManager(3784, 9.0, &ppmm, aura)
 }
 
+const earthlivingTickCoeff = 0.180
+
 func (shaman *Shaman) newEarthlivingImbueSpell() *core.Spell {
 	return shaman.RegisterSpell(core.SpellConfig{
 		ActionID:    core.ActionID{SpellID: 51994},
@@ -380,8 +382,10 @@ func (shaman *Shaman) newEarthlivingImbueSpell() *core.Spell {
 			NumberOfTicks: 4,
 			TickLength:    time.Second * 3,
 			OnSnapshot: func(sim *core.Simulation, target *core.Unit, dot *core.Dot, _ bool) {
-				// rank 6's hot (52000): 163 a tick, spell_bonus_data 0.164
-				dot.SnapshotBaseDamage = 163 + 0.164*shaman.healingPower(dot.Spell, target)
+				// rank 6's hot (52000): 163 a tick. The coefficient is 0.180 a tick on Warmane
+				// (raid logs, 14 of 17 shamans, flat across 2.3k-4.2k spell power).
+				// AzerothCore's spell_bonus_data has 0.164.
+				dot.SnapshotBaseDamage = 163 + earthlivingTickCoeff*shaman.healingPower(dot.Spell, target)
 				dot.SnapshotAttackerMultiplier = dot.Spell.CasterHealingMultiplier()
 			},
 			OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
