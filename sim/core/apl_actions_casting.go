@@ -29,7 +29,20 @@ func (action *APLActionCastSpell) IsReady(sim *Simulation) bool {
 	return action.spell.CanCast(sim, action.target.Get()) && (!action.spell.Flags.Matches(SpellFlagMCD) || action.spell.Unit.GCD.IsReady(sim))
 }
 func (action *APLActionCastSpell) Execute(sim *Simulation) {
-	action.spell.Cast(sim, action.target.Get())
+	castAPLSpell(sim, action.spell, action.target.Get())
+}
+
+// Casts a spell from an APL action. Major cooldowns cast this way are taken off the
+// Autocast Other Cooldowns list, so log their use here like autocast does; the results
+// timeline draws its cooldown icons and aura bands from this log line.
+func castAPLSpell(sim *Simulation, spell *Spell, target *Unit) bool {
+	if !spell.Cast(sim, target) {
+		return false
+	}
+	if sim.Log != nil && spell.Flags.Matches(SpellFlagMCD) {
+		spell.Unit.Log(sim, "Major cooldown used: %s", spell.ActionID)
+	}
+	return true
 }
 func (action *APLActionCastSpell) String() string {
 	return fmt.Sprintf("Cast Spell(%s)", action.spell.ActionID)
@@ -79,7 +92,7 @@ func (action *APLActionChannelSpell) IsReady(sim *Simulation) bool {
 	return action.spell.CanCast(sim, action.target.Get())
 }
 func (action *APLActionChannelSpell) Execute(sim *Simulation) {
-	action.spell.Cast(sim, action.target.Get())
+	castAPLSpell(sim, action.spell, action.target.Get())
 	action.spell.Unit.Rotation.interruptChannelIf = action.interruptIf
 	action.spell.Unit.Rotation.allowChannelRecastOnInterrupt = action.allowRecast
 }
