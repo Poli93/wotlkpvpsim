@@ -237,7 +237,6 @@ func init() {
 			OnReset: func(aura *core.Aura, sim *core.Simulation) {
 				// init for swaps
 				mask := character.GetProcMaskForItem(29996)
-				// witnessed 5.8 PPM on Warmane but left at 1 PPM
 				pppm = character.AutoAttacks.NewPPMManager(1.0, mask)
 				if mask == core.ProcMaskUnknown {
 					aura.Deactivate(sim)
@@ -260,7 +259,6 @@ func init() {
 				}
 			},
 		})
-		// witnessed 5.8 PPM on Warmane but left at 1 PPM
 		character.ItemSwap.RegisterOnSwapItemForItemEffectWithPPMManager(29996, 1.0, &pppm, aura)
 	})
 
@@ -462,7 +460,6 @@ func init() {
 			OnReset: func(aura *core.Aura, sim *core.Simulation) {
 				// init for swaps
 				mask := character.GetProcMaskForItem(12590)
-				// witnessed 1.5 PPM on Warmane but left at 1 PPM
 				ppmm = character.AutoAttacks.NewPPMManager(1.0, mask)
 				if mask == core.ProcMaskUnknown {
 					aura.Deactivate(sim)
@@ -480,7 +477,6 @@ func init() {
 				}
 			},
 		})
-		// witnessed 1.5 PPM on Warmane but left at 1 PPM
 		character.ItemSwap.RegisterOnSwapItemForItemEffectWithPPMManager(12590, 1.0, &ppmm, aura)
 	})
 
