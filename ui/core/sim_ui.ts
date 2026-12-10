@@ -45,6 +45,9 @@ export abstract class SimUI extends Component {
 	// Emits when anything from the sim, raid, or encounter changes.
 	readonly changeEmitter;
 
+	// Emits true when a sim started from the page (Simulate) begins, and false when it ends: done, stopped or failed.
+	readonly simRunningEmitter = new TypedEvent<boolean>('SimRunning');
+
 	readonly resultsViewer: ResultsViewer;
 	readonly simHeader: SimHeader;
 
@@ -270,6 +273,7 @@ export abstract class SimUI extends Component {
 	// Returns the result, or null if the sim failed or was stopped.
 	async runSim(onProgress: (_?: any) => void): Promise<SimResult | null> {
 		this.resultsViewer.setPending();
+		this.simRunningEmitter.emit(TypedEvent.nextEventID(), true);
 		try {
 			return await this.sim.runRaidSim(TypedEvent.nextEventID(), onProgress);
 		} catch (e) {
@@ -281,6 +285,8 @@ export abstract class SimUI extends Component {
 			this.resultsViewer.hideAll();
 			this.handleCrash(e);
 			return null;
+		} finally {
+			this.simRunningEmitter.emit(TypedEvent.nextEventID(), false);
 		}
 	}
 

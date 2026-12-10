@@ -9,6 +9,7 @@ import { IMPORT_EXPORT_ICONS } from './components/import_export_icons';
 import * as Importers from './components/importers';
 import { BulkTab } from './components/individual_sim_ui/bulk_tab';
 import { GearTab } from './components/individual_sim_ui/gear_tab';
+import { autoOpenSimTour } from './components/onboarding/sim_tour';
 import { RotationTab } from './components/individual_sim_ui/rotation_tab';
 import { SettingsTab } from './components/individual_sim_ui/settings_tab';
 import { TalentsTab } from './components/individual_sim_ui/talents_tab';
@@ -386,6 +387,8 @@ export abstract class IndividualSimUI<SpecType extends Spec> extends SimUI {
 				if (isHealingSpec(this.player.spec)) {
 					alert(Tooltips.HEALING_SIM_DISCLAIMER);
 				}
+
+				autoOpenSimTour(this);
 			});
 		}
 

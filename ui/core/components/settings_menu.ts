@@ -7,7 +7,9 @@ import { EnumPicker } from '../components/enum_picker.js';
 import { NumberPicker } from '../components/number_picker.js';
 import { BaseModal } from './base_modal.js';
 import { Tooltip } from 'bootstrap';
-import { Player } from '../player.js'; 
+import { Player } from '../player.js';
+import type { IndividualSimUI } from '../individual_sim_ui.js';
+import { startSimTour } from './onboarding/sim_tour.js';
 
 export class SettingsMenu extends BaseModal {
 	private readonly simUI: SimUI;
@@ -36,9 +38,24 @@ export class SettingsMenu extends BaseModal {
 		`;
 		this.footer!.innerHTML = `
 			<button
+				class="restart-tour-button btn btn-outline-primary"
+			>Restart Tour</button>
+			<button
 				class="restore-defaults-button btn btn-primary"
 			>Restore Defaults</button>
 		`
+
+		// The guided tour lives on spec pages only, not the raid sim or its player editor.
+		const restartTourButton = this.rootElem.getElementsByClassName('restart-tour-button')[0] as HTMLElement;
+		if (this.simUI.isIndividualSim() && !this.simUI.isWithinRaidSim) {
+			restartTourButton.addEventListener('click', () => {
+				// Once the dialog is gone, so it does not take the focus back from the tour's card.
+				this.rootElem.addEventListener('hidden.bs.modal', () => startSimTour(this.simUI as IndividualSimUI<any>), { once: true });
+				this.close();
+			});
+		} else {
+			restartTourButton.remove();
+		}
 
 		const restoreDefaultsButton = this.rootElem.getElementsByClassName('restore-defaults-button')[0] as HTMLElement;
 		Tooltip.getOrCreateInstance(restoreDefaultsButton, {

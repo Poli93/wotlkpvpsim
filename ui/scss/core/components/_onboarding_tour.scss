@@ -1,0 +1,114 @@
+// The guided tour (ui/core/components/onboarding): above the page, its sticky header and its modals,
+// below Bootstrap's tooltips so a hover on a waiting step still shows them.
+$onboarding-tour-z-index: 1070;
+
+.onboarding-tour {
+	position: fixed;
+	inset: 0;
+	z-index: $onboarding-tour-z-index;
+	pointer-events: none;
+
+	.onboarding-tour-shield {
+		position: absolute;
+		inset: 0;
+		pointer-events: auto;
+	}
+
+	// A step that waits for the player to act on the page leaves the page its clicks.
+	&[data-waiting] .onboarding-tour-shield {
+		pointer-events: none;
+	}
+
+	.onboarding-tour-dim {
+		position: absolute;
+		inset: 0;
+		fill: rgba(0, 0, 0, 0.6);
+	}
+
+	.onboarding-tour-ring {
+		position: absolute;
+		top: 0;
+		left: 0;
+		border: 2px solid var(--bs-primary);
+		transition: transform 0.2s ease-out, width 0.2s ease-out, height 0.2s ease-out;
+
+		@media (prefers-reduced-motion: reduce) {
+			transition: none;
+		}
+	}
+}
+
+.onboarding-tour-card {
+	position: fixed;
+	top: 0;
+	left: 0;
+	z-index: $onboarding-tour-z-index + 1;
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+	width: 21.5rem;
+	max-width: calc(100vw - 1.5rem);
+	padding: 1rem;
+	background: $body-bg;
+	border: $border-default;
+	box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.6);
+	color: white;
+	outline: none;
+
+	.onboarding-tour-logo {
+		width: 4rem;
+		height: 4rem;
+		align-self: center;
+	}
+
+	.onboarding-tour-card-progress {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		font-size: 0.75rem;
+		color: rgba(255, 255, 255, 0.7);
+	}
+
+	.onboarding-tour-card-label {
+		font-weight: bold;
+		letter-spacing: 0.05em;
+		text-transform: uppercase;
+	}
+
+	.onboarding-tour-card-title {
+		margin: 0;
+		font-size: 1.125rem;
+		font-weight: bold;
+		line-height: 1.375;
+	}
+
+	.onboarding-tour-card-body {
+		font-size: 0.875rem;
+		line-height: 1.625;
+		color: rgba(255, 255, 255, 0.7);
+	}
+
+	.onboarding-tour-card-bar {
+		height: 0.25rem;
+		overflow: hidden;
+		background: $table-row-odd-bg;
+
+		div {
+			height: 100%;
+			background: var(--bs-primary);
+		}
+	}
+
+	.onboarding-tour-card-actions {
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		gap: 0.5rem;
+
+		.onboarding-tour-skip {
+			margin-right: auto;
+			padding-left: 0;
+			padding-right: 0;
+		}
+	}
+}
