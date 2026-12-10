@@ -24,6 +24,7 @@ func init() {
 	// Proc effects. Keep these in order by item ID.
 
 	core.NewItemEffect(11815, func(agent core.Agent) {
+		core.RecordProcRate(core.ProcRate{Chance: 0.013333, ICD: time.Second * 2})
 		character := agent.GetCharacter()
 		if !character.AutoAttacks.AutoSwingMelee {
 			return
@@ -68,6 +69,7 @@ func init() {
 	})
 
 	core.NewItemEffect(28830, func(agent core.Agent) {
+		core.RecordProcRate(core.ProcRate{PPM: 1, ICD: time.Second * 20})
 		character := agent.GetCharacter()
 		procAura := character.NewTemporaryStatsAura("Dragonspine Trophy Proc", core.ActionID{ItemID: 28830}, stats.Stats{stats.MeleeHaste: 325}, time.Second*10)
 
@@ -101,6 +103,7 @@ func init() {
 	})
 
 	core.NewItemEffect(30627, func(agent core.Agent) {
+		core.RecordProcRate(core.ProcRate{Chance: 0.1, ICD: time.Second * 45})
 		character := agent.GetCharacter()
 		procAura := character.NewTemporaryStatsAura("Tsunami Talisman Proc", core.ActionID{ItemID: 30627}, stats.Stats{stats.AttackPower: 340, stats.RangedAttackPower: 340}, time.Second*10)
 		const procChance = 0.1
@@ -161,6 +164,7 @@ func init() {
 	})
 
 	core.NewItemEffect(34427, func(agent core.Agent) {
+		core.RecordProcRate(core.ProcRate{Chance: 0.1, ICD: time.Second * 45})
 		character := agent.GetCharacter()
 
 		var bonusPerStack stats.Stats
@@ -214,6 +218,7 @@ func init() {
 	})
 
 	core.NewItemEffect(34472, func(agent core.Agent) {
+		core.RecordProcRate(core.ProcRate{Chance: 0.1, ICD: time.Second * 45})
 		character := agent.GetCharacter()
 		procAura := character.NewTemporaryStatsAura("Shard of Contempt Proc", core.ActionID{ItemID: 34472}, stats.Stats{stats.AttackPower: 230, stats.RangedAttackPower: 230}, time.Second*20)
 

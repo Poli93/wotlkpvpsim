@@ -243,6 +243,7 @@ func init() {
 	})
 
 	core.NewEnchantEffect(3790, func(agent core.Agent) {
+		core.RecordProcRate(core.ProcRate{Chance: 0.35, ICD: time.Second * 35})
 		character := agent.GetCharacter()
 
 		procAura := CreateBlackMagicProcAura(character)
@@ -368,6 +369,7 @@ func init() {
 	})
 
 	core.NewEnchantEffect(3722, func(agent core.Agent) {
+		core.RecordProcRate(core.ProcRate{Chance: 0.35, ICD: time.Second * 60})
 		character := agent.GetCharacter()
 
 		procAura := character.NewTemporaryStatsAura("Lightweave Embroidery Proc", core.ActionID{SpellID: 55637}, stats.Stats{stats.SpellPower: 295}, time.Second*15)
@@ -401,6 +403,7 @@ func init() {
 	})
 
 	core.NewEnchantEffect(3728, func(agent core.Agent) {
+		core.RecordProcRate(core.ProcRate{Chance: 0.35, ICD: time.Second * 45})
 		character := agent.GetCharacter()
 		if !character.HasManaBar() {
 			return
@@ -429,6 +432,7 @@ func init() {
 	})
 
 	core.NewEnchantEffect(3730, func(agent core.Agent) {
+		core.RecordProcRate(core.ProcRate{Chance: 0.2, ICD: time.Second * 55})
 		character := agent.GetCharacter()
 
 		procAura := character.NewTemporaryStatsAura("Swordguard Embroidery Proc", core.ActionID{SpellID: 55775}, stats.Stats{stats.AttackPower: 400, stats.RangedAttackPower: 400}, time.Second*15)

@@ -55,7 +55,12 @@ func ApplyProcTriggerCallback(unit *Unit, aura *Aura, config ProcTrigger) {
 
 	var ppmm PPMManager
 	if config.PPM > 0 {
-		ppmm = unit.AutoAttacks.NewPPMManager(config.PPM, config.ProcMask)
+		ppmm = unit.AutoAttacks.newPPMManager(config.PPM, config.ProcMask)
+		RecordProcRate(ProcRate{PPM: config.PPM, ICD: config.ICD})
+	} else if config.ProcChance == 0 {
+		RecordProcRate(ProcRate{Chance: 1, ICD: config.ICD})
+	} else {
+		RecordProcRate(ProcRate{Chance: config.ProcChance, ICD: config.ICD})
 	}
 
 	handler := config.Handler

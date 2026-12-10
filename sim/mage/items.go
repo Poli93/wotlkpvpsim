@@ -51,6 +51,7 @@ var ItemSetKirinTorGarb = core.NewItemSet(core.ItemSet{
 				Duration: time.Second * 45,
 			}
 			procAura.Icd = &icd
+			core.RecordProcRate(core.ProcRate{Chance: 0.25, ICD: icd.Duration})
 
 			core.MakeProcTriggerAura(&mage.Unit, core.ProcTrigger{
 				Name:       "Mage2pT8",
@@ -69,6 +70,7 @@ var ItemSetKirinTorGarb = core.NewItemSet(core.ItemSet{
 			})
 		},
 		4: func(agent core.Agent) {
+			core.RecordProcRate(core.ProcRate{Chance: T84PcProcChance})
 			//Implemented at 10% chance needs testing
 		},
 	},

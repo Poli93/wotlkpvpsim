@@ -107,6 +107,7 @@ func init() {
 	// Totem of Calming Tides: a Chain Heal cast has a 70% chance to give 234 spell power for 15 s (67388), 8 s apart.
 	// It's a cast phase proc, so the cast that rolls it already has the spell power.
 	core.NewItemEffect(47665, func(agent core.Agent) {
+		core.RecordProcRate(core.ProcRate{Chance: 0.7, ICD: time.Second * 8})
 		shaman := agent.(ShamanAgent).GetShaman()
 		procAura := shaman.NewTemporaryStatsAura("Spiritual Trance", core.ActionID{SpellID: 67388}, stats.Stats{stats.SpellPower: 234}, time.Second*15)
 		icd := core.Cooldown{

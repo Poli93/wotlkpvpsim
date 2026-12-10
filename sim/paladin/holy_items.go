@@ -284,6 +284,7 @@ func (paladin *Paladin) registerLibramProcs() {
 	case libramOfVeracity:
 		items.veracityAura = paladin.NewTemporaryStatsAura("Holy Judgement", core.ActionID{SpellID: 67364}, stats.Stats{stats.SpellPower: 234}, time.Second*15)
 		items.veracityIcd = core.Cooldown{Timer: paladin.NewTimer(), Duration: time.Second * 8}
+		core.RecordProcRate(core.ProcRate{Chance: 0.7, ICD: time.Second * 8})
 	case libramOfBlindingLight:
 		items.blessedAura = paladin.RegisterAura(core.Aura{
 			Label:     "Blessed",

@@ -13,6 +13,7 @@ func init() {
 	core.AddEffectsToTest = false
 
 	core.NewItemEffect(29305, func(agent core.Agent) {
+		core.RecordProcRate(core.ProcRate{Chance: 0.1, ICD: time.Second * 60})
 		character := agent.GetCharacter()
 		procAura := character.NewTemporaryStatsAura("Band of the Eternal Sage Proc", core.ActionID{ItemID: 29305}, stats.Stats{stats.SpellPower: 95}, time.Second*10)
 

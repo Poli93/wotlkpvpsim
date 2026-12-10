@@ -150,6 +150,7 @@ var ItemSetCrimsonAcolytesRaiment = core.NewItemSet(core.ItemSet{
 	Name: "Crimson Acolyte's Raiment",
 	Bonuses: map[int32]core.ApplyEffect{
 		2: func(agent core.Agent) {
+			core.RecordProcRate(core.ProcRate{Chance: 0.33})
 			priest := agent.(PriestAgent).GetPriest()
 
 			var curAmount float64

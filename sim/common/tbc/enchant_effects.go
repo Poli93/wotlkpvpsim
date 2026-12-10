@@ -181,6 +181,7 @@ func init() {
 
 	// https://web.archive.org/web/20100702102132/http://elitistjerks.com/f15/t27347-deathfrost_its_mechanics/p2/#post789470
 	applyDeathfrostForWeapon := func(character *core.Character, procSpell *core.Spell, isMH bool) {
+		core.RecordProcRate(core.ProcRate{Chance: 0.5, ICD: time.Second * 25, Label: "on spells"})
 		icd := core.Cooldown{
 			Timer:    character.NewTimer(),
 			Duration: time.Second * 25,

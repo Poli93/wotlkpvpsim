@@ -142,6 +142,7 @@ func init() {
 	})
 
 	core.NewItemEffect(29297, func(agent core.Agent) {
+		core.RecordProcRate(core.ProcRate{Chance: 0.03, ICD: time.Second * 60})
 		character := agent.GetCharacter()
 
 		const procChance = 0.03
@@ -174,6 +175,7 @@ func init() {
 	})
 
 	core.NewItemEffect(29301, func(agent core.Agent) {
+		core.RecordProcRate(core.ProcRate{PPM: 1, ICD: time.Second * 60})
 		character := agent.GetCharacter()
 
 		procAura := character.NewTemporaryStatsAura("Band of the Eternal Champion Proc", core.ActionID{ItemID: 29301}, stats.Stats{stats.AttackPower: 160, stats.RangedAttackPower: 160}, time.Second*10)
@@ -375,6 +377,7 @@ func init() {
 	})
 
 	core.NewItemEffect(32375, func(agent core.Agent) {
+		core.RecordProcRate(core.ProcRate{Chance: 0.02})
 		character := agent.GetCharacter()
 
 		const procChance = 0.02

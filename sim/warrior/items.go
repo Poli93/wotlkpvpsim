@@ -147,6 +147,7 @@ var ItemSetDreadnaughtBattlegear = core.NewItemSet(core.ItemSet{
 			// Increases the damage of your Slam by 10%.
 		},
 		4: func(agent core.Agent) {
+			core.RecordProcRate(core.ProcRate{Chance: 0.1})
 			// Your Bleed periodic effects have a chance to make your next ability cost 5 less rage.
 			warrior := agent.(WarriorAgent).GetWarrior()
 			rageMetrics := warrior.NewRageMetrics(core.ActionID{SpellID: 61571})
@@ -198,6 +199,7 @@ var ItemSetSiegebreakerBattlegear = core.NewItemSet(core.ItemSet{
 	Name: "Siegebreaker Battlegear",
 	Bonuses: map[int32]core.ApplyEffect{
 		2: func(agent core.Agent) {
+			core.RecordProcRate(core.ProcRate{Chance: 0.4})
 			// Heroic Strike and Slam critical strikes have a chance to grant you 150 haste rating for 5 sec.
 			warrior := agent.(WarriorAgent).GetWarrior()
 			procAura := warrior.RegisterAura(core.Aura{
@@ -257,6 +259,7 @@ var ItemSetYmirjarLordsBattlegear = core.NewItemSet(core.ItemSet{
 	Name: "Ymirjar Lord's Battlegear",
 	Bonuses: map[int32]core.ApplyEffect{
 		2: func(agent core.Agent) {
+			core.RecordProcRate(core.ProcRate{Chance: 0.03})
 			// When your Deep Wounds ability deals damage you have a 3% chance to gain 16% attack power for 10 sec.
 			warrior := agent.(WarriorAgent).GetWarrior()
 			var bonusAP float64
@@ -290,6 +293,7 @@ var ItemSetYmirjarLordsBattlegear = core.NewItemSet(core.ItemSet{
 			})
 		},
 		4: func(agent core.Agent) {
+			core.RecordProcRate(core.ProcRate{Chance: 0.2})
 			// You have a 20% chance for your Bloodsurge and Sudden Death talents to grant 2 charges of their effect instead of 1,
 			// reduce the global cooldown on Execute or Slam by 0.5 sec, and for the duration of the effect to be increased by 100%.
 

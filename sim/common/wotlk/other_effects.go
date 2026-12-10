@@ -449,6 +449,7 @@ func init() {
 				Duration: time.Second * 30,
 			}
 			procAura.Icd = &icd
+			core.RecordProcRate(core.ProcRate{Chance: 1, ICD: icd.Duration})
 
 			core.MakeProcTriggerAura(&character.Unit, core.ProcTrigger{
 				Name:     name + " Trigger",
@@ -898,6 +899,7 @@ func init() {
 				Duration: time.Second * 45,
 			}
 			procAura.Icd = &icd
+			core.RecordProcRate(core.ProcRate{Chance: 1, ICD: icd.Duration})
 
 			core.MakeProcTriggerAura(&character.Unit, core.ProcTrigger{
 				Name:     name + " Trigger",

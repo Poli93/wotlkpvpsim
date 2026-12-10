@@ -55,6 +55,7 @@ var ItemSetNightsongGarb = core.NewItemSet(core.ItemSet{
 			// Implemented in spell files.
 		},
 		4: func(agent core.Agent) {
+			core.RecordProcRate(core.ProcRate{Chance: 0.08})
 			// Each time your Insect Swarm deals damage, it has a chance to make your next Starfire cast within 10 sec instant.
 			// Implemented in spell files.
 		},
@@ -149,6 +150,7 @@ var ItemSetGladiatorsWildhide = core.NewItemSet(core.ItemSet{
 			druid.AddStat(stats.Resilience, 100)
 		},
 		4: func(agent core.Agent) {
+			core.RecordProcRate(core.ProcRate{Chance: 0.15})
 			druid := agent.(DruidAgent).GetDruid()
 			druid.AddStat(stats.SpellPower, 88)
 
@@ -203,6 +205,7 @@ var ItemSetNightsongBattlegear = core.NewItemSet(core.ItemSet{
 	Name: "Nightsong Battlegear",
 	Bonuses: map[int32]core.ApplyEffect{
 		2: func(agent core.Agent) {
+			core.RecordProcRate(core.ProcRate{Chance: 0.02, ICD: time.Second * 15})
 			druid := agent.(DruidAgent).GetDruid()
 			// The periodic damage dealt by your Rake, Rip, and Lacerate abilities
 			// has a chance to cause you to enter a Clearcasting state.
@@ -450,6 +453,8 @@ func (druid *Druid) insectSwarmIdolSpellPower() float64 {
 func init() {
 
 	core.NewItemEffect(32486, func(agent core.Agent) {
+		core.RecordProcRate(core.ProcRate{Chance: 0.25, Label: "on Starfire"})
+		core.RecordProcRate(core.ProcRate{Chance: 0.4, Label: "on Mangle"})
 		druid := agent.(DruidAgent).GetDruid()
 
 		// Not in the game yet so cant test; this logic assumes that:
@@ -502,6 +507,7 @@ func init() {
 	})
 
 	core.NewItemEffect(33510, func(agent core.Agent) {
+		core.RecordProcRate(core.ProcRate{Chance: 0.5})
 		druid := agent.(DruidAgent).GetDruid()
 
 		procAura := druid.NewTemporaryStatsAura("Idol of the Unseen Moon Proc", core.ActionID{SpellID: 43740}, stats.Stats{stats.SpellPower: 140}, time.Second*10)
@@ -576,6 +582,8 @@ func init() {
 	})
 
 	core.NewItemEffect(45509, func(agent core.Agent) {
+		core.RecordProcRate(core.ProcRate{Chance: 0.5, Label: "on Mangle (Bear)"})
+		core.RecordProcRate(core.ProcRate{Chance: 1, Label: "on Mangle (Cat)"})
 		druid := agent.(DruidAgent).GetDruid()
 		procAura := druid.NewTemporaryStatsAura("Idol of the Corruptor Proc", core.ActionID{SpellID: 64951}, stats.Stats{stats.Agility: 162}, time.Second*12)
 
@@ -608,6 +616,7 @@ func init() {
 	})
 
 	core.NewItemEffect(47668, func(agent core.Agent) {
+		core.RecordProcRate(core.ProcRate{Chance: 0.7, ICD: time.Second * 8})
 		druid := agent.(DruidAgent).GetDruid()
 		bearAura := druid.NewTemporaryStatsAura("Idol of Mutilation Bear Proc", core.ActionID{SpellID: 67354}, stats.Stats{stats.Dodge: 200.0}, time.Second*9)
 		catAura := druid.NewTemporaryStatsAura("Idol of Mutilation Cat Proc", core.ActionID{SpellID: 67355}, stats.Stats{stats.Agility: 200.0}, time.Second*16)
@@ -710,6 +719,7 @@ func init() {
 	})
 
 	core.NewItemEffect(47670, func(agent core.Agent) {
+		core.RecordProcRate(core.ProcRate{Chance: 0.7, ICD: time.Second * 6})
 		druid := agent.(DruidAgent).GetDruid()
 		procAura := druid.NewTemporaryStatsAura("Lunar Fire", core.ActionID{SpellID: 67360}, stats.Stats{stats.MeleeCrit: 200, stats.SpellCrit: 200}, time.Second*12)
 		icd := core.Cooldown{

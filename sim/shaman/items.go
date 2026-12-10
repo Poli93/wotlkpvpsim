@@ -66,6 +66,7 @@ var ItemSetSkyshatterHarness = core.NewItemSet(core.ItemSet{
 
 func init() {
 	core.NewItemEffect(33506, func(agent core.Agent) {
+		core.RecordProcRate(core.ProcRate{Chance: 0.15, ICD: time.Second * 30})
 		shaman := agent.(ShamanAgent).GetShaman()
 		procAura := shaman.NewTemporaryStatsAura("Skycall Totem Proc", core.ActionID{SpellID: 43751}, stats.Stats{stats.SpellHaste: 101}, time.Second*10)
 
@@ -93,6 +94,7 @@ func init() {
 	})
 
 	core.NewItemEffect(33507, func(agent core.Agent) {
+		core.RecordProcRate(core.ProcRate{Chance: 0.5, ICD: time.Second * 10})
 		shaman := agent.(ShamanAgent).GetShaman()
 		procAura := shaman.NewTemporaryStatsAura("Stonebreakers Totem Proc", core.ActionID{SpellID: 43749}, stats.Stats{stats.AttackPower: 110}, time.Second*10)
 

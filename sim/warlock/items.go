@@ -27,6 +27,7 @@ var ItemSetPlagueheartGarb = core.NewItemSet(core.ItemSet{
 	Name: "Plagueheart Garb",
 	Bonuses: map[int32]core.ApplyEffect{
 		2: func(agent core.Agent) {
+			core.RecordProcRate(core.ProcRate{Chance: 0.15})
 			warlock := agent.(WarlockAgent).GetWarlock()
 
 			const bonusCrit = 10 * core.CritRatingPerCritChance
@@ -135,6 +136,7 @@ var ItemSetDarkCovensRegalia = core.NewItemSet(core.ItemSet{
 			// Implemented
 		},
 		4: func(agent core.Agent) {
+			core.RecordProcRate(core.ProcRate{Chance: 0.15})
 			warlock := agent.(WarlockAgent).GetWarlock()
 
 			deviousMindsAura := warlock.RegisterAura(core.Aura{
@@ -234,6 +236,7 @@ func (warlock *Warlock) registerBlackBook() {
 
 func init() {
 	core.NewItemEffect(32493, func(agent core.Agent) {
+		core.RecordProcRate(core.ProcRate{Chance: 0.2})
 		warlock := agent.(WarlockAgent).GetWarlock()
 		procAura := warlock.NewTemporaryStatsAura("Ashtongue Talisman Proc", core.ActionID{SpellID: 40478}, stats.Stats{stats.SpellPower: 220}, time.Second*5)
 

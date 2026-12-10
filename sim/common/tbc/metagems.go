@@ -12,6 +12,7 @@ func init() {
 	// Keep these in order by item ID.
 
 	core.NewItemEffect(25893, func(agent core.Agent) {
+		core.RecordProcRate(core.ProcRate{Chance: 0.15, ICD: time.Second * 35})
 		character := agent.GetCharacter()
 		procAura := character.NewTemporaryStatsAura("Mystic Focus Proc", core.ActionID{ItemID: 25893}, stats.Stats{stats.SpellHaste: 320}, time.Second*4)
 
@@ -45,6 +46,7 @@ func init() {
 	})
 
 	core.NewItemEffect(25901, func(agent core.Agent) {
+		core.RecordProcRate(core.ProcRate{Chance: 0.04, ICD: time.Second * 15})
 		character := agent.GetCharacter()
 		icd := core.Cooldown{
 			Timer:    character.NewTimer(),
@@ -71,6 +73,7 @@ func init() {
 	})
 
 	core.NewItemEffect(32410, func(agent core.Agent) {
+		core.RecordProcRate(core.ProcRate{PPM: 1.5, ICD: time.Second * 40})
 		character := agent.GetCharacter()
 		procAura := character.NewTemporaryStatsAura("Thundering Skyfire Diamond Proc", core.ActionID{ItemID: 32410}, stats.Stats{stats.MeleeHaste: 240}, time.Second*6)
 

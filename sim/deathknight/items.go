@@ -98,6 +98,7 @@ var ItemSetThassariansBattlegear = core.NewItemSet(core.ItemSet{
 	AlternativeName: "Koltira's Battlegear",
 	Bonuses: map[int32]core.ApplyEffect{
 		2: func(agent core.Agent) {
+			core.RecordProcRate(core.ProcRate{Chance: 0.5, ICD: time.Second * 45})
 			// Your Blood Strike and Heart Strike abilities have a
 			// chance to grant you 180 additional strength for 15 sec.
 			dk := agent.(DeathKnightAgent).GetDeathKnight()
@@ -652,6 +653,7 @@ func (dk *Deathknight) registerItems() {
 	})
 
 	addItemEffect(40715, func(agent core.Agent) {
+		core.RecordProcRate(core.ProcRate{Chance: 0.15, ICD: time.Second * 45})
 		dk := agent.(DeathKnightAgent).GetDeathKnight()
 		procAura := dk.NewTemporaryStatsAura("Sigil of Haunted Dreams Proc", core.ActionID{SpellID: 60828}, stats.Stats{stats.MeleeCrit: 173.0, stats.SpellCrit: 173.0}, time.Second*10)
 
@@ -693,6 +695,7 @@ func (dk *Deathknight) registerItems() {
 	})
 
 	addItemEffect(47672, func(agent core.Agent) {
+		core.RecordProcRate(core.ProcRate{Chance: 0.8, ICD: time.Second * 10})
 		dk := agent.(DeathKnightAgent).GetDeathKnight()
 		procAura := dk.NewTemporaryStatsAura("Sigil of Insolence Proc", core.ActionID{SpellID: 67380}, stats.Stats{stats.Dodge: 200.0}, time.Second*20)
 
@@ -718,6 +721,7 @@ func (dk *Deathknight) registerItems() {
 	})
 
 	addItemEffect(47673, func(agent core.Agent) {
+		core.RecordProcRate(core.ProcRate{Chance: 0.8, ICD: time.Second * 10})
 		dk := agent.(DeathKnightAgent).GetDeathKnight()
 		procAura := CreateVirulenceProcAura(dk.GetCharacter())
 

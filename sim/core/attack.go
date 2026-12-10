@@ -986,6 +986,11 @@ func (ppmm *PPMManager) Chance(procMask ProcMask) float64 {
 }
 
 func (aa *AutoAttacks) NewPPMManager(ppm float64, procMask ProcMask) PPMManager {
+	RecordProcRate(ProcRate{PPM: ppm})
+	return aa.newPPMManager(ppm, procMask)
+}
+
+func (aa *AutoAttacks) newPPMManager(ppm float64, procMask ProcMask) PPMManager {
 	// removed so ppm calculates even for the 70 degree angle mode
 	//if !aa.AutoSwingMelee && !aa.AutoSwingRanged {
 	//	return PPMManager{}

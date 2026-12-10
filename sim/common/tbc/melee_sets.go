@@ -56,6 +56,7 @@ var ItemSetStormshroud = core.NewItemSet(core.ItemSet{
 	Name: "Stormshroud Armor",
 	Bonuses: map[int32]core.ApplyEffect{
 		2: func(a core.Agent) {
+			core.RecordProcRate(core.ProcRate{Chance: 0.05})
 			char := a.GetCharacter()
 			proc := char.RegisterSpell(core.SpellConfig{
 				ActionID:    core.ActionID{SpellID: 18980},
@@ -88,6 +89,7 @@ var ItemSetStormshroud = core.NewItemSet(core.ItemSet{
 			})
 		},
 		3: func(a core.Agent) {
+			core.RecordProcRate(core.ProcRate{Chance: 0.02})
 			char := a.GetCharacter()
 			if !char.HasEnergyBar() {
 				return
@@ -135,6 +137,7 @@ var ItemSetTwinBladesOfAzzinoth = core.NewItemSet(core.ItemSet{
 			}
 			procAura := character.NewTemporaryStatsAura("Twin Blade of Azzinoth Proc", core.ActionID{SpellID: 41435}, stats.Stats{stats.MeleeHaste: 450}, time.Second*10)
 
+			core.RecordProcRate(core.ProcRate{PPM: 1, ICD: time.Second * 45})
 			ppmm := character.AutoAttacks.NewPPMManager(1.0, core.ProcMaskMelee)
 			icd := core.Cooldown{
 				Timer:    character.NewTimer(),

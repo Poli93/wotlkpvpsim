@@ -83,6 +83,7 @@ var ItemSetFrostWitchRegalia = core.NewItemSet(core.ItemSet{
 
 func init() {
 	core.NewItemEffect(40708, func(agent core.Agent) {
+		core.RecordProcRate(core.ProcRate{Chance: 0.15, ICD: time.Second * 30})
 		shaman := agent.(ShamanAgent).GetShaman()
 		procAura := shaman.NewTemporaryStatsAura("Totem of the Elemental Plane Proc", core.ActionID{SpellID: 60771}, stats.Stats{stats.SpellHaste: 196, stats.MeleeHaste: 196}, time.Second*10)
 
@@ -110,6 +111,7 @@ func init() {
 	})
 
 	core.NewItemEffect(47666, func(agent core.Agent) {
+		core.RecordProcRate(core.ProcRate{Chance: 0.7, ICD: time.Second * 6})
 		shaman := agent.(ShamanAgent).GetShaman()
 		procAura := shaman.NewTemporaryStatsAura("ToEW - Energized", core.ActionID{SpellID: 67385}, stats.Stats{stats.SpellHaste: 200, stats.MeleeHaste: 200}, time.Second*12)
 
@@ -238,10 +240,11 @@ var ItemSetFrostWitchBattlegear = core.NewItemSet(core.ItemSet{
 	Name: "Frost Witch's Battlegear",
 	Bonuses: map[int32]core.ApplyEffect{
 		2: func(agent core.Agent) {
-			// TODO: add 12% damage buff to shamanistic rage
+			// Shamanistic Rage also adds 12% damage: implemented in shamanistic_rage.go.
 		},
 		4: func(agent core.Agent) {
-			// TODO: at 5 maelstrom stacks, 15% chance to gain +20% attack power for 10s
+			// At 5 Maelstrom Weapon stacks, 15% chance to gain 20% attack power for 10s: implemented in talents.go.
+			core.RecordProcRate(core.ProcRate{Chance: 0.15})
 		},
 	},
 })

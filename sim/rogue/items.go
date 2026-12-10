@@ -31,6 +31,7 @@ var Tier10 = core.NewItemSet(core.ItemSet{
 		4: func(agent core.Agent) {
 			// Gives your melee finishing moves a 13% chance to add 3 combo points to your target.
 			// Handled in the finishing move effect applier
+			core.RecordProcRate(core.ProcRate{Chance: 0.13})
 		},
 	},
 })
@@ -40,6 +41,7 @@ var Tier9 = core.NewItemSet(core.ItemSet{
 	AlternativeName: "Garona's Battlegear",
 	Bonuses: map[int32]core.ApplyEffect{
 		2: func(agent core.Agent) {
+			core.RecordProcRate(core.ProcRate{Chance: 0.02, ICD: time.Second * 15})
 			// Your Rupture ability has a chance each time it deals damage to reduce the cost of your next ability by 40 energy.
 			rogue := agent.(RogueAgent).GetRogue()
 			energyMetrics := rogue.NewEnergyMetrics(core.ActionID{SpellID: 67209})
@@ -148,6 +150,7 @@ var Tier6 = core.NewItemSet(core.ItemSet{
 
 func init() {
 	core.NewItemEffect(32492, func(agent core.Agent) {
+		core.RecordProcRate(core.ProcRate{Chance: 0.2, Label: "per combo point"})
 		rogue := agent.(RogueAgent).GetRogue()
 		procAura := rogue.NewTemporaryStatsAura("Ashtongue Talisman Proc", core.ActionID{ItemID: 32492}, stats.Stats{stats.MeleeCrit: 145}, time.Second*10)
 

@@ -58,6 +58,7 @@ var ItemSetLasherweaveGarb = core.NewItemSet(core.ItemSet{
 			// Wild Growth's slower decay, in wild_growth.go
 		},
 		4: func(agent core.Agent) {
+			core.RecordProcRate(core.ProcRate{Chance: 0.02})
 			// Blessing of the Eternal, in registerRejuvenationProcs
 		},
 	},
@@ -213,6 +214,7 @@ func (druid *Druid) registerRejuvenationProcs() {
 	var flaringAura *core.Aura
 	var flaringIcd core.Cooldown
 	if flaring {
+		core.RecordProcRate(core.ProcRate{Chance: 0.7, ICD: time.Second * 5})
 		// the 5 s cooldown is AzerothCore's spell_proc row; TrinityCore's wasn't checked
 		flaringIcd = core.Cooldown{Timer: druid.NewTimer(), Duration: 5 * time.Second}
 		flaringAura = druid.NewTemporaryStatsAura("Rejuvenating", core.ActionID{SpellID: 67358}, stats.Stats{stats.SpellPower: 234}, 9*time.Second)

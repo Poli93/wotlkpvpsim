@@ -12,6 +12,7 @@ var ItemSetLightbringerBattlegear = core.NewItemSet(core.ItemSet{
 	Name: "Lightbringer Battlegear",
 	Bonuses: map[int32]core.ApplyEffect{
 		2: func(agent core.Agent) {
+			core.RecordProcRate(core.ProcRate{Chance: 0.2})
 			paladin := agent.(PaladinAgent).GetPaladin()
 			manaMetrics := paladin.NewManaMetrics(core.ActionID{SpellID: 38428})
 
@@ -95,6 +96,7 @@ var ItemSetLightswornBattlegear = core.NewItemSet(core.ItemSet{
 	Name: "Lightsworn Battlegear",
 	Bonuses: map[int32]core.ApplyEffect{
 		2: func(agent core.Agent) {
+			core.RecordProcRate(core.ProcRate{Chance: 0.4})
 			paladin := agent.(PaladinAgent).GetPaladin()
 
 			procSpell := paladin.RegisterSpell(core.SpellConfig{
@@ -283,6 +285,7 @@ func init() {
 	})
 
 	core.NewItemEffect(40706, func(agent core.Agent) {
+		core.RecordProcRate(core.ProcRate{Chance: 0.15})
 		paladin := agent.(PaladinAgent).GetPaladin()
 		procAura := paladin.NewTemporaryStatsAura("Libram of Reciprocation Proc", core.ActionID{SpellID: 60819}, stats.Stats{stats.MeleeCrit: 173, stats.SpellCrit: 173}, time.Second*10)
 
@@ -443,6 +446,7 @@ func init() {
 	})
 
 	core.NewItemEffect(47661, func(agent core.Agent) {
+		core.RecordProcRate(core.ProcRate{Chance: 0.7, ICD: time.Second * 8})
 		paladin := agent.(PaladinAgent).GetPaladin()
 		procAura := paladin.NewTemporaryStatsAura("Libram Of Valiance Proc", core.ActionID{SpellID: 67365}, stats.Stats{stats.Strength: 200}, time.Second*15)
 
@@ -526,6 +530,7 @@ func init() {
 	})
 
 	core.NewItemEffect(32489, func(agent core.Agent) {
+		core.RecordProcRate(core.ProcRate{Chance: 0.5, Label: "on Judgement"})
 		paladin := agent.(PaladinAgent).GetPaladin()
 
 		// The spell effect is https://www.wowhead.com/wotlk/spell=40472/enduring-judgement, most likely
