@@ -12,6 +12,7 @@ func (hunter *Hunter) registerAspectOfTheDragonhawkSpell() {
 	var impHawkAura *core.Aura
 	const improvedHawkProcChance = 0.1
 	if hunter.Talents.ImprovedAspectOfTheHawk > 0 {
+		core.RecordProcRate(core.ProcRate{Chance: improvedHawkProcChance})
 		improvedHawkBonus := 1 +
 			0.03*float64(hunter.Talents.ImprovedAspectOfTheHawk) +
 			core.TernaryFloat64(hunter.HasMajorGlyph(proto.HunterMajorGlyph_GlyphOfTheHawk), 0.06, 0)

@@ -96,6 +96,7 @@ func (warrior *Warrior) registerBattleStanceAura() {
 }
 
 func (warrior *Warrior) registerDefensiveStanceAura() {
+	core.RecordProcRate(core.ProcRate{Chance: 0.5 * float64(warrior.Talents.ImprovedDefensiveStance)})
 	const threatMult = 2.0735
 
 	actionID := core.ActionID{SpellID: 71}

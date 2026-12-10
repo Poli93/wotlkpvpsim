@@ -121,6 +121,7 @@ func (priest *Priest) applyGrace() {
 	}
 
 	procChance := .5 * float64(priest.Talents.Grace)
+	core.RecordProcRate(core.ProcRate{Chance: procChance})
 
 	// Grace (47930) is aura 283: only the heals its class mask lists take it (SpellFlagCasterHealingReceived), not
 	// the Glyph of Power Word: Shield heal, Empowered Renew or T10's 2 piece hot. It's a single target aura
@@ -372,6 +373,7 @@ func (priest *Priest) applySurgeOfLight() {
 	})
 
 	procChance := 0.25 * float64(priest.Talents.SurgeOfLight)
+	core.RecordProcRate(core.ProcRate{Chance: procChance, ICD: time.Second * 6})
 	icd := core.Cooldown{
 		Timer:    priest.NewTimer(),
 		Duration: time.Second * 6,
@@ -458,6 +460,7 @@ func (priest *Priest) applyImprovedSpiritTap() {
 	}
 
 	increase := 1 + 0.05*float64(priest.Talents.ImprovedSpiritTap)
+	core.RecordProcRate(core.ProcRate{Chance: 0.5, Label: "on Mind Flay"})
 	statDep := priest.NewDynamicMultiplyStat(stats.Spirit, increase)
 	regen := []float64{0, 0.17, 0.33}[priest.Talents.ImprovedSpiritTap]
 

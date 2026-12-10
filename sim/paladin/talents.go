@@ -152,6 +152,7 @@ func (paladin *Paladin) applyRedoubt() {
 	}
 
 	actionID := core.ActionID{SpellID: 20132}
+	core.RecordProcRate(core.ProcRate{Chance: 0.1})
 
 	paladin.PseudoStats.BlockValueMultiplier += 0.10 * float64(paladin.Talents.Redoubt)
 
@@ -199,6 +200,7 @@ func (paladin *Paladin) applyReckoning() {
 
 	actionID := core.ActionID{SpellID: 20182}
 	procChance := 0.02 * float64(paladin.Talents.Reckoning)
+	core.RecordProcRate(core.ProcRate{Chance: procChance})
 
 	var reckoningSpell *core.Spell
 
@@ -561,6 +563,7 @@ func (paladin *Paladin) applyJudgementsOfTheWise() {
 	}
 
 	procChance := float64(paladin.Talents.JudgementsOfTheWise) / 3
+	core.RecordProcRate(core.ProcRate{Chance: procChance})
 	paladin.JowiseManaMetrics = paladin.NewManaMetrics(core.ActionID{SpellID: 31878})
 	replSrc := paladin.Env.Raid.NewReplenishmentSource(core.ActionID{SpellID: 31878})
 

@@ -14,6 +14,7 @@ func (shaman *Shaman) registerLightningShieldSpell() {
 
 	actionID := core.ActionID{SpellID: 49281}
 	procChance := 0.02*float64(shaman.Talents.StaticShock) + core.TernaryFloat64(shaman.HasSetBonus(ItemSetThrallsBattlegear, 2), 0.03, 0)
+	core.RecordProcRate(core.ProcRate{Chance: 0.02 * float64(shaman.Talents.StaticShock)}) // the talent's part, without the set bonus
 
 	procSpell := shaman.RegisterSpell(core.SpellConfig{
 		ActionID:    core.ActionID{SpellID: 49279},

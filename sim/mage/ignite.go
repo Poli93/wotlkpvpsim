@@ -87,6 +87,7 @@ func (mage *Mage) applyEmpoweredFire() {
 	}
 
 	procChance := []float64{0, .33, .67, 1}[mage.Talents.EmpoweredFire]
+	core.RecordProcRate(core.ProcRate{Chance: procChance})
 	manaMetrics := mage.NewManaMetrics(core.ActionID{SpellID: 67545})
 
 	mage.RegisterAura(core.Aura{

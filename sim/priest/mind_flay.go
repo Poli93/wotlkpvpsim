@@ -77,6 +77,7 @@ func (priest *Priest) newMindFlaySpell(numTicksIdx int32) *core.Spell {
 	tickLength := time.Second - mfReducTime
 
 	rolloverChance := float64(priest.Talents.PainAndSuffering) / 3.0
+	core.RecordProcRate(core.ProcRate{Chance: rolloverChance})
 	shadowFocus := 0.02 * float64(priest.Talents.ShadowFocus)
 	focusedMind := 0.05 * float64(priest.Talents.FocusedMind)
 	miseryCoeff := priest.getMiseryCoefficient()

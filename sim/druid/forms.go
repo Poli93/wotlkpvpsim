@@ -402,6 +402,7 @@ func (druid *Druid) registerBearFormSpell() {
 	rageMetrics.NoThreat = true
 
 	furorProcChance := []float64{0, 0.2, 0.4, 0.6, 0.8, 1}[druid.Talents.Furor]
+	core.RecordProcRate(core.ProcRate{Chance: furorProcChance})
 
 	druid.BearForm = druid.RegisterSpell(Any, core.SpellConfig{
 		ActionID: actionID,

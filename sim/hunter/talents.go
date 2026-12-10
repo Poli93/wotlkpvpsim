@@ -196,6 +196,7 @@ func (hunter *Hunter) applyInvigoration() {
 	}
 
 	procChance := 0.5 * float64(hunter.Talents.Invigoration)
+	core.RecordProcRate(core.ProcRate{Chance: procChance})
 	manaMetrics := hunter.NewManaMetrics(core.ActionID{SpellID: 53253})
 
 	hunter.pet.RegisterAura(core.Aura{
@@ -227,6 +228,7 @@ func (hunter *Hunter) applyCobraStrikes() {
 
 	actionID := core.ActionID{SpellID: 53260}
 	procChance := 0.2 * float64(hunter.Talents.CobraStrikes)
+	core.RecordProcRate(core.ProcRate{Chance: procChance})
 
 	hunter.pet.CobraStrikesAura = hunter.pet.RegisterAura(core.Aura{
 		Label:     "Cobra Strikes",
@@ -345,6 +347,7 @@ func (hunter *Hunter) applyWildQuiver() {
 
 	actionID := core.ActionID{SpellID: 53217}
 	procChance := 0.04 * float64(hunter.Talents.WildQuiver)
+	core.RecordProcRate(core.ProcRate{Chance: procChance})
 
 	wqSpell := hunter.RegisterSpell(core.SpellConfig{
 		ActionID:    actionID,
@@ -397,6 +400,7 @@ func (hunter *Hunter) applyFrenzy() {
 	}
 
 	procChance := 0.2 * float64(hunter.Talents.Frenzy)
+	core.RecordProcRate(core.ProcRate{Chance: procChance})
 
 	procAura := hunter.pet.RegisterAura(core.Aura{
 		Label:    "Frenzy Proc",
@@ -575,6 +579,7 @@ func (hunter *Hunter) applyLockAndLoad() {
 	// https://web.archive.org/web/20101108041714/http://elitistjerks.com/f74/t38137-survival_hunter_wotlk/p120
 	// unlike classic wrath in Warmane LNL has 6% proc chance
 	procChance := []float64{0, 0.02, 0.04, 0.06}[hunter.Talents.LockAndLoad]
+	core.RecordProcRate(core.ProcRate{Chance: procChance, ICD: time.Second * 22})
 
 	icd := core.Cooldown{
 		Timer:    hunter.NewTimer(),
@@ -639,6 +644,7 @@ func (hunter *Hunter) applyThrillOfTheHunt() {
 	}
 
 	procChance := float64(hunter.Talents.ThrillOfTheHunt) / 3
+	core.RecordProcRate(core.ProcRate{Chance: procChance})
 	manaMetrics := hunter.NewManaMetrics(core.ActionID{SpellID: 34499})
 
 	hunter.RegisterAura(core.Aura{
@@ -679,6 +685,7 @@ func (hunter *Hunter) applyExposeWeakness() {
 
 	actionID := core.ActionID{SpellID: 34503}
 	procChance := float64(hunter.Talents.ExposeWeakness) / 3
+	core.RecordProcRate(core.ProcRate{Chance: procChance})
 
 	apDep := hunter.NewDynamicStatDependency(stats.Agility, stats.AttackPower, .25)
 	rapDep := hunter.NewDynamicStatDependency(stats.Agility, stats.RangedAttackPower, .25)
@@ -733,6 +740,7 @@ func (hunter *Hunter) applyMasterTactician() {
 	}
 
 	procChance := 0.1
+	core.RecordProcRate(core.ProcRate{Chance: procChance})
 	critBonus := 2 * core.CritRatingPerCritChance * float64(hunter.Talents.MasterTactician)
 
 	procAura := hunter.NewTemporaryStatsAura("Master Tactician Proc", core.ActionID{SpellID: 34839}, stats.Stats{stats.MeleeCrit: critBonus}, time.Second*8)
@@ -873,6 +881,7 @@ func (hunter *Hunter) applyHuntingParty() {
 	}
 
 	procChance := float64(hunter.Talents.HuntingParty) / 3
+	core.RecordProcRate(core.ProcRate{Chance: procChance})
 	replSrc := hunter.Env.Raid.NewReplenishmentSource(core.ActionID{SpellID: 53292})
 
 	hunter.RegisterAura(core.Aura{

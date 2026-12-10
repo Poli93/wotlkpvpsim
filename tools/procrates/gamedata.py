@@ -34,7 +34,7 @@ def read_dbc(path, nfields):
 
 
 class GameData:
-    def __init__(self, dbc_dir, ac_spell_proc, item_tooltips):
+    def __init__(self, dbc_dir, ac_spell_proc, item_tooltips, spell_tooltips=None):
         rows, _ = read_dbc(f"{dbc_dir}/Spell.dbc", SPELL_FIELDS)
         # procChance (35) and each effect's aura (95..97) and trigger spell (116..118).
         self.spells = {r[0]: r for r in rows}
@@ -64,6 +64,13 @@ class GameData:
             if len(v) != 16:
                 continue
             self.ac[abs(int(v[0]))] = dict(ppm=float(v[12]), chance=float(v[13]), cooldown=int(v[14]))
+
+        self.spell_tooltips = {}
+        if spell_tooltips:
+            with open(spell_tooltips, encoding="utf-8") as f:
+                for line in f:
+                    i = line.index(",")
+                    self.spell_tooltips[int(line[:i])] = line[i + 1:]
 
         self.tooltips = {}
         with open(item_tooltips, encoding="utf-8") as f:
@@ -127,6 +134,19 @@ class GameData:
             if row:
                 out += [t for t in row[116:119] if t]
         return out
+
+    def stated_sources(self, spell_id):
+        """Chances a spell's description states ("a 20% chance"): client text, so as good as Spell.dbc.
+        Wowhead's own "(Proc chance: ...)" note after the description is left out."""
+        t = self.spell_tooltips.get(spell_id)
+        if not t:
+            return []
+        m = re.search(r'<div class="q">(.*?)</div>', json.loads(t).get("tooltip", ""), re.S)
+        if not m:
+            return []
+        ac = self.ac.get(spell_id)
+        return [dict(spell=spell_id, chance=float(c), cooldown=ac["cooldown"] if ac else 0, src="text+ac" if ac else "text")
+                for c in dict.fromkeys(re.findall(r"(\d+(?:\.\d+)?)% chance", clean(m.group(1))))]
 
     def sources(self, spell_ids):
         """Every proc rate the game data states for these spells: kind, value, cooldown in ms.

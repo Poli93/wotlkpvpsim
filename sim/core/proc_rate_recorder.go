@@ -22,11 +22,12 @@ func SetProcRateRecorder(record func(ProcRate)) {
 	procRateRecorder = record
 }
 
-// RecordProcRate reports a proc roll that gear sets up by hand, without
-// ProcTrigger or NewPPMManager, so the gear tab can show its rate. Call it
-// where the effect is set up, not where it rolls.
+// RecordProcRate reports a proc roll that gear or a talent sets up by hand,
+// without ProcTrigger or NewPPMManager, so the UI can show its rate. Call it
+// where the effect is set up, not where it rolls. A rate of 0 (a talent at
+// rank 0) is not recorded.
 func RecordProcRate(rate ProcRate) {
-	if procRateRecorder != nil {
+	if procRateRecorder != nil && (rate.PPM != 0 || rate.Chance != 0) {
 		procRateRecorder(rate)
 	}
 }

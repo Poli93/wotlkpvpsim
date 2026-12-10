@@ -60,6 +60,7 @@ func (paladin *Paladin) registerLightsGrace() {
 	}
 	lg := &paladin.lightsGrace
 	lg.chance = []float64{0, 0.33, 0.66, 1}[points]
+	core.RecordProcRate(core.ProcRate{Chance: lg.chance})
 	lg.aura = paladin.RegisterAura(core.Aura{
 		Label:    "Light's Grace",
 		ActionID: core.ActionID{SpellID: 31834},
@@ -202,6 +203,7 @@ func (paladin *Paladin) registerIllumination() {
 		return
 	}
 	paladin.illumination.chance = 0.2 * float64(points)
+	core.RecordProcRate(core.ProcRate{Chance: paladin.illumination.chance})
 	paladin.illumination.metrics = paladin.NewManaMetrics(core.ActionID{SpellID: 20272})
 }
 

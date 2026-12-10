@@ -9,6 +9,7 @@ import (
 
 func (warlock *Warlock) registerCorruptionSpell() {
 	spellCoeff := 0.2 + 0.12*float64(warlock.Talents.EmpoweredCorruption)/6 + 0.01*float64(warlock.Talents.EverlastingAffliction)
+	core.RecordProcRate(core.ProcRate{Chance: 0.2 * float64(warlock.Talents.EverlastingAffliction), Label: "to refresh Corruption"})
 	canCrit := warlock.Talents.Pandemic
 
 	warlock.Corruption = warlock.RegisterSpell(core.SpellConfig{

@@ -120,6 +120,7 @@ func (dk *Deathknight) applyRime() {
 	if dk.Talents.Rime == 0 {
 		return
 	}
+	core.RecordProcRate(core.ProcRate{Chance: dk.rimeHbChanceProc(), Label: "on Obliterate"})
 
 	dk.FreezingFogAura = dk.RegisterAura(core.Aura{
 		Label:    "Freezing Fog",
@@ -165,6 +166,7 @@ func (dk *Deathknight) applyKillingMachine() {
 	}
 
 	procChance := attackSpeed * float64(dk.Talents.KillingMachine) / 60.0
+	core.RecordProcRate(core.ProcRate{PPM: float64(dk.Talents.KillingMachine)})
 
 	dk.KillingMachineAura = dk.RegisterAura(core.Aura{
 		Label:    "Killing Machine Proc",
@@ -306,6 +308,7 @@ func (dk *Deathknight) bloodOfTheNorthCoeff() float64 {
 
 func (dk *Deathknight) applyThreatOfThassarian() {
 	dk.bonusCoeffs.threatOfThassarianChance = []float64{0.0, 0.3, 0.6, 1.0}[dk.Talents.ThreatOfThassarian]
+	core.RecordProcRate(core.ProcRate{Chance: dk.bonusCoeffs.threatOfThassarianChance})
 }
 
 func (dk *Deathknight) threatOfThassarianProcMask(isMH bool) core.ProcMask {

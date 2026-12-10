@@ -49,6 +49,8 @@ WARMANE_CONFIRMED = {
     ("set", "Frost Witch's Battlegear", 4): [{"chance": 0.15}],
     ("set", "Kirin Tor Garb", 4): [{"chance": 0.2}],
     ("set", "Ymirjar Lord's Battlegear", 4): [{"chance": 0.2}],
+    # Talents: ("talent", class, field). Omen of Clarity: the user's Warmane logs fit 3.5 PPM on white swings.
+    ("talent", "Druid", "omenOfClarity"): [{"ppm": 3.5}],
 }
 
 RATE_KEYS = ("ppm", "chance", "icdMs", "label")
@@ -66,9 +68,10 @@ def classify(rate, sources):
     # Chances the client files state; "ac" is AzerothCore's own chance in place of the client's.
     # A 100% chance on a dummy aura says nothing about a scripted chance below it.
     known = [s for s in sources if "chance" in s and s["src"] != "ac" and (s["chance"] < 100 or chance >= 1)]
-    same = [s for s in known if abs(min(s["chance"], 100) - chance * 100) < 0.05]
-    # The client files have no cooldowns: where spell_proc states one, the sim's must agree.
-    same = [s for s in same if s["src"] == "dbc" or s["cooldown"] == icd]
+    # The client stores whole percents, cut down: 33% and 66% are the sim's 1/3 and 2/3.
+    same = [s for s in known if abs(min(s["chance"], 100) - chance * 100) < 1]
+    # The client files have no cooldowns: where spell_proc states one (not 0), the sim's must agree.
+    same = [s for s in same if s["src"] in ("dbc", "text") or s["cooldown"] in (0, icd)]
     if same:
         return "confirmed"
     if not known and chance >= 1 and not icd:
@@ -108,7 +111,8 @@ def fmt_source(src):
     out = f"{src['ppm']:g} PPM" if "ppm" in src else f"{src['chance']:g}%"
     if src["cooldown"]:
         out += f", {src['cooldown'] / 1000:g} s cooldown"
-    where = {"ac": "AzerothCore", "dbc": "client", "dbc+ac": "client chance, AzerothCore cooldown"}[src["src"]]
+    where = {"ac": "AzerothCore", "dbc": "client", "dbc+ac": "client chance, AzerothCore cooldown", "text": "client description",
+             "text+ac": "client description, AzerothCore cooldown"}[src["src"]]
     return f"{out} (spell {src['spell']}, {where})"
 
 
@@ -119,12 +123,14 @@ def main():
     ap.add_argument("--rates", default=f"{ROOT}/tools/procrates/rates.json")
     ap.add_argument("--db", default=f"{ROOT}/assets/database/db.json")
     ap.add_argument("--tooltips", default=f"{ROOT}/assets/db_inputs/wowhead_item_tooltips.csv")
+    ap.add_argument("--spell-tooltips", default=f"{ROOT}/assets/db_inputs/wowhead_spell_tooltips.csv")
     ap.add_argument("--out", default=f"{ROOT}/ui/core/constants/proc_rates_auto_gen.ts")
     ap.add_argument("--report", default=f"{ROOT}/tools/procrates/report.md")
+    ap.add_argument("--trees", default=f"{ROOT}/ui/core/talents/trees")
     args = ap.parse_args()
 
     rates = json.load(open(args.rates, encoding="utf-8"))
-    game = GameData(args.dbc, args.ac_spell_proc, args.tooltips)
+    game = GameData(args.dbc, args.ac_spell_proc, args.tooltips, args.spell_tooltips)
     db = json.load(open(args.db, encoding="utf-8"))
 
     report = ["# Unconfirmed proc rates", "",
@@ -165,9 +171,6 @@ def main():
                        lambda e: f"{e['name']} ({e['id']})")
     sets = entries("Set bonuses", rates["sets"], lambda e: ("set", e["name"], e["pieces"]),
                    lambda e: game.set_bonus_spells(e["name"], e["pieces"]), lambda e: f"{e['name']} {e['pieces']}-piece")
-    if unused:
-        sys.exit(f"WARMANE_CONFIRMED entries with no sim rate: {sorted(unused)}")
-
     # Gear effects the sim has nothing for: no item effect, and no code that names the item.
     handled = set(rates["itemEffects"]) | set(rates["idsInCode"])
     missing = []
@@ -200,6 +203,60 @@ def main():
     report.extend(["## Set bonuses not implemented", ""] +
                   [f"- {name} {n}-piece: {text}" for name, b in missing_sets.items() for n, text in b.items()] + [""])
 
+    # Talent proc rates, rank by rank. A talent's ranks are one rate each: the same label, kind and
+    # cooldown, with a value per rank. Each rank is checked against that rank's own spell.
+    tree_files = {"ClassDeathknight": "deathknight", "ClassDruid": "druid", "ClassHunter": "hunter", "ClassMage": "mage",
+                  "ClassPaladin": "paladin", "ClassPriest": "priest", "ClassRogue": "rogue", "ClassShaman": "shaman",
+                  "ClassWarlock": "warlock", "ClassWarrior": "warrior"}
+    rank_spells = {}
+    for cls, file in tree_files.items():
+        for tree in json.load(open(f"{args.trees}/{file}.json", encoding="utf-8")):
+            for t in tree["talents"]:
+                rank_spells[(cls, t["fieldName"])] = t["spellIds"]
+    report.extend(["## Talents", ""])
+    talent_ts = {}
+    for t in rates["talentRates"]:
+        key = (t["class"], t["field"])
+        spells = rank_spells.get(key, [])
+        by_rate = {}
+        for rank, rank_rates in enumerate(t["ranks"]):
+            for r in rank_rates:
+                k = (r.get("label", ""), "ppm" if r.get("ppm") else "chance", r.get("icdMs", 0))
+                by_rate.setdefault(k, [0.0] * len(t["ranks"]))[rank] = r.get("ppm") or r.get("chance", 0)
+        tested = WARMANE_CONFIRMED.get(("talent", t["class"].removeprefix("Class"), t["field"]))
+        unused.discard(("talent", t["class"].removeprefix("Class"), t["field"]))
+        out_rates = []
+        for (label, kind, icd), values in sorted(by_rate.items()):
+            if kind == "chance" and min(values) >= 1 and not icd:
+                continue  # Every time, at every rank: nothing to show.
+            per_rank = [{kind: v, "icdMs": icd, "label": label or None} for v in values]
+            if tested and all(any(same_rate({k: v for k, v in r.items() if v}, x) for x in tested) for r in per_rank if r[kind]):
+                status = "confirmed"
+                counts["warmane"] += 1
+            else:
+                statuses = [classify({k: v for k, v in r.items() if v}, game.sources(spells[i:i + 1]) + game.stated_sources(spells[i]))
+                            for i, r in enumerate(per_rank) if r[kind] and i < len(spells)]
+                status = "confirmed" if statuses and all(x == "confirmed" for x in statuses) else "unconfirmed"
+                counts[status] += 1
+                if status != "confirmed":
+                    seen = "; ".join(fmt_source(x) for i in range(len(spells))
+                                     for x in game.sources(spells[i:i + 1]) + game.stated_sources(spells[i])) or "nothing"
+                    report.append(f"- {t['class'].removeprefix('Class')} {t['field']}: sim {' / '.join(f'{v:g}' for v in values)}"
+                                  f" {kind}{', ' + str(icd / 1000) + ' s cooldown' if icd else ''}{' ' + label if label else ''}. Game data: {seen}.")
+            parts = [f"{kind}: [{', '.join(f'{v:g}' for v in values)}]"]
+            if icd:
+                parts.append(f"icdMs: {icd:g}")
+            if label:
+                parts.append(f"label: {ts_str(label)}")
+            if status != "confirmed":
+                parts.append("unconfirmed: true")
+            out_rates.append("{ " + ", ".join(parts) + " }")
+        if out_rates:
+            talent_ts.setdefault(t["class"], []).append(f"\t\t{t['field']}: [{', '.join(out_rates)}],")
+    report.append("")
+    if unused:
+        sys.exit(f"WARMANE_CONFIRMED entries with no sim rate: {sorted(unused)}")
+
     # Talents the sim's code never reads. Most do nothing a sim can model (range, crowd control,
     # movement): the ones that matter get a hand-kept notice in ui/core/constants/talent_notices.ts.
     unread = [t for t in rates["talents"] if not t["read"]]
@@ -210,11 +267,22 @@ def main():
     ts = ["// Generated by tools/procrates/gen_notices.py from the sim's proc rates. Do not edit by hand.",
           "// unconfirmed: the game data does not state this rate, or states another one.",
           "",
+          "import { Class } from '../proto/common';",
+          "",
           "export interface GeneratedProcRate {",
           "\tppm?: number;",
           "\tchance?: number; // From 0 to 1.",
           "\ticdMs?: number;",
           "\tlabel?: string; // What rolls it, such as 'on Starfire'.",
+          "\tunconfirmed?: boolean;",
+          "}",
+          "",
+          "// A talent's rate at each rank: ppm[0] or chance[0] is rank 1.",
+          "export interface GeneratedTalentRate {",
+          "\tppm?: number[];",
+          "\tchance?: number[];",
+          "\ticdMs?: number;",
+          "\tlabel?: string;",
           "\tunconfirmed?: boolean;",
           "}",
           "",
@@ -235,6 +303,10 @@ def main():
     ts += ["};", "", "// Set bonuses the sim does not implement, by set name, then pieces.",
            "export const UNIMPLEMENTED_SET_BONUSES: Record<string, Record<number, string>> = {"]
     ts += [f"\t{ts_str(name)}: {{ {', '.join(f'{n}: {ts_str(t)}' for n, t in b.items())} }}," for name, b in missing_sets.items()]
+    ts += ["};", "", "// A talent's proc rates, a value per rank, by class, then the talent's field name in the talent trees.",
+           "export const TALENT_PROC_RATES: Partial<Record<Class, Record<string, GeneratedTalentRate[]>>> = {"]
+    for cls, lines in talent_ts.items():
+        ts += [f"\t[Class.{cls}]: {{"] + lines + ["\t},"]
     ts += ["};", ""]
 
     with open(args.out, "w", encoding="utf-8", newline="\n") as f:

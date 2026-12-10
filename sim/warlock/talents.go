@@ -272,6 +272,7 @@ func (warlock *Warlock) setupEradication() {
 	}
 
 	castSpeedMultiplier := []float64{1, 1.06, 1.12, 1.20}[warlock.Talents.Eradication]
+	core.RecordProcRate(core.ProcRate{Chance: 0.06})
 	warlock.EradicationAura = warlock.RegisterAura(core.Aura{
 		Label:    "Eradication",
 		ActionID: core.ActionID{SpellID: 64371},
@@ -345,6 +346,7 @@ func (warlock *Warlock) setupNightfall() {
 
 	nightfallProcChance := 0.02*float64(warlock.Talents.Nightfall) +
 		0.04*core.TernaryFloat64(warlock.HasMajorGlyph(proto.WarlockMajorGlyph_GlyphOfCorruption), 1, 0)
+	core.RecordProcRate(core.ProcRate{Chance: nightfallProcChance})
 
 	warlock.NightfallProcAura = warlock.RegisterAura(core.Aura{
 		Label:    "Nightfall Shadow Trance",
@@ -386,6 +388,7 @@ func (warlock *Warlock) setupMoltenCore() {
 	}
 
 	castReduction := 0.1 * float64(warlock.Talents.MoltenCore)
+	core.RecordProcRate(core.ProcRate{Chance: 0.04 * float64(warlock.Talents.MoltenCore)})
 	moltenCoreDamageBonus := 1 + 0.06*float64(warlock.Talents.MoltenCore)
 	moltenCoreCritBonus := 5 * float64(warlock.Talents.MoltenCore) * core.CritRatingPerCritChance
 
@@ -505,6 +508,8 @@ func (warlock *Warlock) setupImprovedSoulLeech() {
 
 	soulLeechProcChance := 0.1 * float64(warlock.Talents.SoulLeech)
 	impSoulLeechProcChance := float64(warlock.Talents.ImprovedSoulLeech) / 2.
+	core.RecordProcRate(core.ProcRate{Chance: soulLeechProcChance})
+	core.RecordProcRate(core.ProcRate{Chance: soulLeechProcChance * impSoulLeechProcChance, Label: "for Replenishment"})
 	actionID := core.ActionID{SpellID: 54118}
 	impSoulLeechManaMetric := warlock.NewManaMetrics(actionID)
 	var impSoulLeechPetManaMetric *core.ResourceMetrics
@@ -648,6 +653,7 @@ func (warlock *Warlock) applyFelSynergy() {
 	}
 
 	procChance := 0.5 * float64(warlock.Talents.FelSynergy)
+	core.RecordProcRate(core.ProcRate{Chance: procChance})
 
 	warlock.felSynergyHeal = warlock.RegisterSpell(core.SpellConfig{
 		ActionID:    core.ActionID{SpellID: 54181},

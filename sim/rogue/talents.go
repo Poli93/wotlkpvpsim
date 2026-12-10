@@ -71,6 +71,8 @@ func getRelentlessStrikesSpellID(talentPoints int32) int32 {
 func (rogue *Rogue) makeFinishingMoveEffectApplier() func(sim *core.Simulation, numPoints int32) {
 	ruthlessnessMetrics := rogue.NewComboPointMetrics(core.ActionID{SpellID: 14161})
 	relentlessStrikesMetrics := rogue.NewEnergyMetrics(core.ActionID{SpellID: getRelentlessStrikesSpellID(rogue.Talents.RelentlessStrikes)})
+	core.RecordProcRate(core.ProcRate{Chance: 0.2 * float64(rogue.Talents.Ruthlessness)})
+	core.RecordProcRate(core.ProcRate{Chance: 0.04 * float64(rogue.Talents.RelentlessStrikes), Label: "per combo point"})
 	var mayhemMetrics *core.ResourceMetrics
 	if rogue.HasSetBonus(Tier10, 4) {
 		mayhemMetrics = rogue.NewComboPointMetrics(core.ActionID{SpellID: 70802})
@@ -319,6 +321,7 @@ func (rogue *Rogue) applySealFate() {
 	}
 
 	procChance := 0.2 * float64(rogue.Talents.SealFate)
+	core.RecordProcRate(core.ProcRate{Chance: procChance, ICD: 500 * time.Millisecond})
 	cpMetrics := rogue.NewComboPointMetrics(core.ActionID{SpellID: 14195})
 
 	icd := core.Cooldown{
@@ -355,6 +358,7 @@ func (rogue *Rogue) applyInitiative() {
 	}
 
 	procChance := []float64{0, 0.33, 0.66, 1.0}[rogue.Talents.Initiative]
+	core.RecordProcRate(core.ProcRate{Chance: procChance})
 	cpMetrics := rogue.NewComboPointMetrics(core.ActionID{SpellID: 13980})
 
 	rogue.RegisterAura(core.Aura{
@@ -416,6 +420,7 @@ func (rogue *Rogue) applyCombatPotency() {
 	}
 
 	const procChance = 0.2
+	core.RecordProcRate(core.ProcRate{Chance: procChance})
 	energyBonus := 3.0 * float64(rogue.Talents.CombatPotency)
 	energyMetrics := rogue.NewEnergyMetrics(core.ActionID{SpellID: 35553})
 
@@ -444,6 +449,7 @@ func (rogue *Rogue) applyFocusedAttacks() {
 	}
 
 	procChance := []float64{0, 0.33, 0.66, 1}[rogue.Talents.FocusedAttacks]
+	core.RecordProcRate(core.ProcRate{Chance: procChance})
 	energyMetrics := rogue.NewEnergyMetrics(core.ActionID{SpellID: 51637})
 
 	rogue.RegisterAura(core.Aura{
@@ -636,6 +642,7 @@ func (rogue *Rogue) registerHonorAmongThieves() {
 	}
 
 	procChance := []float64{0, 0.33, 0.66, 1}[rogue.Talents.HonorAmongThieves]
+	core.RecordProcRate(core.ProcRate{Chance: procChance, ICD: time.Second})
 	comboMetrics := rogue.NewComboPointMetrics(core.ActionID{SpellID: 51701})
 	honorAmongThievesID := core.ActionID{SpellID: 51701}
 

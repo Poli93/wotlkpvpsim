@@ -115,6 +115,7 @@ func (druid *Druid) setupNaturesGrace() {
 	})
 
 	druid.naturesGraceProcChance = []float64{0, .33, .66, 1}[druid.Talents.NaturesGrace]
+	core.RecordProcRate(core.ProcRate{Chance: druid.naturesGraceProcChance})
 }
 
 // tryNaturesGrace procs Nature's Grace from a crit when the spell finishes casting (the crit roll), not when its
@@ -239,6 +240,7 @@ func (druid *Druid) applyPrimalFury() {
 	}
 
 	procChance := []float64{0, 0.5, 1}[druid.Talents.PrimalFury]
+	core.RecordProcRate(core.ProcRate{Chance: procChance})
 	actionID := core.ActionID{SpellID: 37117}
 	rageMetrics := druid.NewRageMetrics(actionID)
 	cpMetrics := druid.NewComboPointMetrics(actionID)
@@ -374,6 +376,9 @@ func (druid *Druid) applyOmenOfClarity() {
 	// Feral 2p needs clearcasting aura
 	if !druid.Talents.OmenOfClarity && !druid.HasSetBonus(ItemSetNightsongBattlegear, 2) {
 		return
+	}
+	if druid.Talents.OmenOfClarity {
+		core.RecordProcRate(core.ProcRate{PPM: 3.5})
 	}
 
 	// T10-2P
@@ -594,6 +599,7 @@ func (druid *Druid) applyEclipse() {
 	solarProcChance := (1.0 / 3.0) * float64(druid.Talents.Eclipse)
 	solarProcBonus := 0.4 + core.TernaryFloat64(druid.HasSetBonus(ItemSetNightsongGarb, 2), 0.07, 0)
 	druid.SolarICD.Duration = time.Millisecond * 30000
+	core.RecordProcRate(core.ProcRate{Chance: (1.0 / 3.0) * float64(druid.Talents.Eclipse), ICD: druid.SolarICD.Duration, Label: "for Solar Eclipse"})
 	druid.SolarEclipseProcAura = druid.RegisterAura(core.Aura{
 		Icd:      &druid.SolarICD,
 		Label:    "Solar Eclipse proc",
@@ -644,6 +650,7 @@ func (druid *Druid) applyEclipse() {
 	lunarProcChance := 0.2 * float64(druid.Talents.Eclipse)
 	lunarBonusCrit := (40 + core.TernaryFloat64(druid.HasSetBonus(ItemSetNightsongGarb, 2), 7, 0)) * core.CritRatingPerCritChance
 	druid.LunarICD.Duration = time.Millisecond * 30000
+	core.RecordProcRate(core.ProcRate{Chance: lunarProcChance, ICD: druid.LunarICD.Duration, Label: "for Lunar Eclipse"})
 	druid.LunarEclipseProcAura = druid.RegisterAura(core.Aura{
 		Icd:      &druid.LunarICD,
 		Label:    "Lunar Eclipse proc",
@@ -841,6 +848,7 @@ func (druid *Druid) applyPredatoryStrikes() {
 	}
 
 	procChancePerCP := []float64{0, 0.07, 0.13, 0.20}[druid.Talents.PredatoryStrikes]
+	core.RecordProcRate(core.ProcRate{Chance: procChancePerCP, Label: "per combo point"})
 
 	druid.PredatoryStrikesProcAura = druid.RegisterAura(core.Aura{
 		Label:    "Predatory Strikes Proc",

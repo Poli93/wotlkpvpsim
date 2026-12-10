@@ -10,6 +10,7 @@ import (
 func (mage *Mage) registerScorchSpell() {
 	hasImpScorch := mage.Talents.ImprovedScorch > 0
 	procChance := float64(mage.Talents.ImprovedScorch) / 3.0
+	core.RecordProcRate(core.ProcRate{Chance: procChance})
 
 	if hasImpScorch {
 		mage.ScorchAuras = mage.NewEnemyAuraArray(core.ImprovedScorchAura)

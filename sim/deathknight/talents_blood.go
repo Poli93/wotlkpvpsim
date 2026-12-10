@@ -137,6 +137,7 @@ func (dk *Deathknight) applyScentOfBlood() {
 
 	actionID := core.ActionID{SpellID: 49509}
 	procChance := 0.15
+	core.RecordProcRate(core.ProcRate{Chance: procChance})
 
 	rpMetrics := dk.NewRunicPowerMetrics(actionID)
 
@@ -314,6 +315,7 @@ func (dk *Deathknight) applySuddenDoom() {
 	})
 
 	procChance := 0.05 * float64(dk.Talents.SuddenDoom)
+	core.RecordProcRate(core.ProcRate{Chance: procChance})
 
 	core.MakePermanent(dk.RegisterAura(core.Aura{
 		Label: "Sudden Doom",
@@ -398,6 +400,7 @@ func (dk *Deathknight) applyBloodworms() {
 	}
 
 	procChance := 0.03 * float64(dk.Talents.Bloodworms)
+	core.RecordProcRate(core.ProcRate{Chance: procChance, ICD: time.Second * 20})
 	icd := core.Cooldown{
 		Timer:    dk.NewTimer(),
 		Duration: time.Second * 20,

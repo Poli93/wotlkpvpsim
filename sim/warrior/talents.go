@@ -75,6 +75,7 @@ func (warrior *Warrior) applyCriticalBlock() {
 	if warrior.Talents.CriticalBlock == 0 {
 		return
 	}
+	core.RecordProcRate(core.ProcRate{Chance: 0.2 * float64(warrior.Talents.CriticalBlock)})
 
 	dummyCriticalBlockSpell := warrior.GetOrRegisterSpell(core.SpellConfig{
 		ActionID: core.ActionID{SpellID: 47296},
@@ -154,6 +155,7 @@ func (warrior *Warrior) applyTasteForBlood() {
 	}
 
 	procChance := []float64{0, 0.33, 0.66, 1}[warrior.Talents.TasteForBlood]
+	core.RecordProcRate(core.ProcRate{Chance: procChance, ICD: time.Second * 6})
 
 	icd := core.Cooldown{
 		Timer:    warrior.NewTimer(),
@@ -235,6 +237,7 @@ func (warrior *Warrior) applyBloodsurge() {
 	}
 
 	procChance := []float64{0, 0.07, 0.13, 0.2}[warrior.Talents.Bloodsurge]
+	core.RecordProcRate(core.ProcRate{Chance: procChance})
 	ymirjar4Set := warrior.HasSetBonus(ItemSetYmirjarLordsBattlegear, 4)
 
 	warrior.BloodsurgeAura = warrior.RegisterAura(core.Aura{
@@ -485,6 +488,7 @@ func (warrior *Warrior) registerSwordSpecialization() {
 		Duration: time.Second * 6,
 	}
 	procChance := 0.02 * float64(warrior.Talents.SwordSpecialization)
+	core.RecordProcRate(core.ProcRate{Chance: procChance, ICD: time.Second * 6})
 
 	warrior.RegisterAura(core.Aura{
 		Label:    "Sword Specialization",
@@ -682,6 +686,7 @@ func (warrior *Warrior) applySuddenDeath() {
 	rageMetrics := warrior.NewRageMetrics(core.ActionID{SpellID: 29724})
 	minRageKept := []float64{0, 3, 7, 10}[warrior.Talents.SuddenDeath]
 	procChance := []float64{0, 0.03, 0.06, 0.09}[warrior.Talents.SuddenDeath]
+	core.RecordProcRate(core.ProcRate{Chance: procChance})
 	ymirjar4Set := warrior.HasSetBonus(ItemSetYmirjarLordsBattlegear, 4)
 
 	warrior.SuddenDeathAura = warrior.RegisterAura(core.Aura{
@@ -789,6 +794,7 @@ func (warrior *Warrior) applyShieldSpecialization() {
 	warrior.AddStat(stats.Block, core.BlockRatingPerBlockChance*1*float64(warrior.Talents.ShieldSpecialization))
 
 	procChance := 0.2 * float64(warrior.Talents.ShieldSpecialization)
+	core.RecordProcRate(core.ProcRate{Chance: procChance})
 	rageAdded := float64(warrior.Talents.ShieldSpecialization)
 	rageMetrics := warrior.NewRageMetrics(core.ActionID{SpellID: 12727})
 
@@ -1032,6 +1038,7 @@ func (warrior *Warrior) applySwordAndBoard() {
 	})
 
 	procChance := 0.1 * float64(warrior.Talents.SwordAndBoard)
+	core.RecordProcRate(core.ProcRate{Chance: procChance})
 	core.MakePermanent(warrior.GetOrRegisterAura(core.Aura{
 		Label: "Sword And Board Trigger",
 		OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {

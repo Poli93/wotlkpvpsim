@@ -8,6 +8,7 @@ import (
 )
 
 func (priest *Priest) registerMindBlastSpell() {
+	core.RecordProcRate(core.ProcRate{Chance: 0.2 * float64(priest.Talents.ImprovedMindBlast)})
 	spellCoeff := 0.429 * (1 + 0.05*float64(priest.Talents.Misery))
 	hasGlyphOfShadow := priest.HasGlyph(int32(proto.PriestMajorGlyph_GlyphOfShadow))
 

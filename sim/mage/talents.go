@@ -72,6 +72,7 @@ func (mage *Mage) applyHotStreak() {
 	}
 
 	procChance := float64(mage.Talents.HotStreak) / 3
+	core.RecordProcRate(core.ProcRate{Chance: procChance})
 
 	mage.HotStreakAura = mage.RegisterAura(core.Aura{
 		Label:    "HotStreak",
@@ -135,6 +136,7 @@ func (mage *Mage) applyArcaneConcentration() {
 	if mage.Talents.ArcaneConcentration == 0 {
 		return
 	}
+	core.RecordProcRate(core.ProcRate{Chance: 0.02 * float64(mage.Talents.ArcaneConcentration)})
 
 	bonusCrit := float64(mage.Talents.ArcanePotency) * 15 * core.CritRatingPerCritChance
 
@@ -245,6 +247,8 @@ func (mage *Mage) applyMissileBarrage() {
 	}
 
 	procChance := float64(mage.Talents.MissileBarrage) * .04
+	core.RecordProcRate(core.ProcRate{Chance: 2 * procChance, Label: "on Arcane Blast"})
+	core.RecordProcRate(core.ProcRate{Chance: procChance, Label: "on other spells"})
 	mage.MissileBarrageAura = mage.RegisterAura(core.Aura{
 		Label:    "Missile Barrage Proc",
 		ActionID: core.ActionID{SpellID: 44401},
@@ -701,6 +705,7 @@ func (mage *Mage) applyFingersOfFrost() {
 	})
 
 	procChance := []float64{0, .07, .15}[mage.Talents.FingersOfFrost]
+	core.RecordProcRate(core.ProcRate{Chance: procChance})
 	mage.RegisterAura(core.Aura{
 		Label:    "Fingers of Frost Talent",
 		Duration: core.NeverExpires,
@@ -755,6 +760,7 @@ func (mage *Mage) applyBrainFreeze() {
 	})
 
 	procChance := .05 * float64(mage.Talents.BrainFreeze)
+	core.RecordProcRate(core.ProcRate{Chance: procChance})
 	mage.RegisterAura(core.Aura{
 		Label:    "Brain Freeze Talent",
 		Duration: core.NeverExpires,
@@ -775,6 +781,7 @@ func (mage *Mage) applyWintersChill() {
 	}
 
 	procChance := []float64{0, 0.33, 0.66, 1}[mage.Talents.WintersChill]
+	core.RecordProcRate(core.ProcRate{Chance: procChance})
 
 	wcAuras := mage.NewEnemyAuraArray(func(target *core.Unit) *core.Aura {
 		return core.WintersChillAura(target, 0)

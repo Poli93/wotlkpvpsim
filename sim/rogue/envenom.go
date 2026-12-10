@@ -21,6 +21,7 @@ func (rogue *Rogue) registerEnvenom() {
 	})
 
 	chanceToRetainStacks := []float64{0, 0.33, 0.66, 1}[rogue.Talents.MasterPoisoner]
+	core.RecordProcRate(core.ProcRate{Chance: chanceToRetainStacks})
 
 	rogue.Envenom = rogue.RegisterSpell(core.SpellConfig{
 		ActionID:     core.ActionID{SpellID: 57993},

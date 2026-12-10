@@ -8,6 +8,7 @@ import (
 
 func (hunter *Hunter) registerSteadyShotSpell() {
 	impSSProcChance := 0.05 * float64(hunter.Talents.ImprovedSteadyShot)
+	core.RecordProcRate(core.ProcRate{Chance: impSSProcChance})
 	if hunter.Talents.ImprovedSteadyShot > 0 {
 		hunter.ImprovedSteadyShotAura = hunter.RegisterAura(core.Aura{
 			Label:    "Improved Steady Shot",

@@ -54,6 +54,7 @@ func (druid *Druid) registerLivingSeed() {
 		})
 	})
 	druid.livingSeedChance = chance
+	core.RecordProcRate(core.ProcRate{Chance: chance})
 }
 
 // plantLivingSeed rolls Living Seed for a crit of one of its heals.
@@ -80,6 +81,7 @@ func (druid *Druid) applyRevitalize() {
 		return
 	}
 	chance := 0.05 * float64(druid.Talents.Revitalize)
+	core.RecordProcRate(core.ProcRate{Chance: chance})
 	metrics := make(map[*core.Unit]*core.ResourceMetrics)
 	for _, unit := range druid.Env.Raid.AllUnits {
 		if unit.HasManaBar() {

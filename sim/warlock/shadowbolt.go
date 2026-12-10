@@ -10,6 +10,7 @@ import (
 func (warlock *Warlock) registerShadowBoltSpell() {
 	spellCoeff := 0.857 * (1 + 0.04*float64(warlock.Talents.ShadowAndFlame))
 	ISBProcChance := 0.2 * float64(warlock.Talents.ImprovedShadowBolt)
+	core.RecordProcRate(core.ProcRate{Chance: ISBProcChance})
 
 	var shadowMasteryAuras core.AuraArray
 	if ISBProcChance > 0 {

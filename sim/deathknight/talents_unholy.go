@@ -134,6 +134,7 @@ func (dk *Deathknight) applyBloodCakedBlade() {
 	}
 
 	procChance := float64(dk.Talents.BloodCakedBlade) * 0.10
+	core.RecordProcRate(core.ProcRate{Chance: procChance})
 	bloodCakedBladeHitMh := dk.bloodCakedBladeHit(true)
 	bloodCakedBladeHitOh := dk.bloodCakedBladeHit(false)
 

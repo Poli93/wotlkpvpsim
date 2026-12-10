@@ -105,6 +105,7 @@ func (shaman *Shaman) registerStormstrikeSpell() {
 
 	cooldownTime := time.Duration(core.TernaryFloat64(shaman.HasSetBonus(ItemSetGladiatorsEarthshaker, 4), 6, 8))
 	impSSChance := 0.5 * float64(shaman.Talents.ImprovedStormstrike)
+	core.RecordProcRate(core.ProcRate{Chance: impSSChance})
 
 	shaman.Stormstrike = shaman.RegisterSpell(core.SpellConfig{
 		ActionID:    StormstrikeActionID,

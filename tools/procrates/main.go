@@ -50,7 +50,7 @@ var specs = []spec{
 		return newPlayer(proto.Class_ClassRogue, proto.Race_RaceOrc, &proto.Player_Rogue{Rogue: &proto.Rogue{Options: &proto.Rogue_Options{}}})
 	}},
 	{"hunter", proto.Class_ClassHunter, func() *proto.Player {
-		return newPlayer(proto.Class_ClassHunter, proto.Race_RaceTroll, &proto.Player_Hunter{Hunter: &proto.Hunter{Options: &proto.Hunter_Options{}}})
+		return newPlayer(proto.Class_ClassHunter, proto.Race_RaceTroll, &proto.Player_Hunter{Hunter: &proto.Hunter{Options: &proto.Hunter_Options{PetType: proto.Hunter_Options_Wolf, PetUptime: 1}}})
 	}},
 	{"ret", proto.Class_ClassPaladin, func() *proto.Player {
 		return newPlayer(proto.Class_ClassPaladin, proto.Race_RaceBloodElf, &proto.Player_RetributionPaladin{RetributionPaladin: &proto.RetributionPaladin{Options: &proto.RetributionPaladin_Options{}}})
@@ -59,7 +59,7 @@ var specs = []spec{
 		return newPlayer(proto.Class_ClassDeathknight, proto.Race_RaceOrc, &proto.Player_Deathknight{Deathknight: &proto.Deathknight{Options: &proto.Deathknight_Options{}}})
 	}},
 	{"enhance", proto.Class_ClassShaman, func() *proto.Player {
-		return newPlayer(proto.Class_ClassShaman, proto.Race_RaceTroll, &proto.Player_EnhancementShaman{EnhancementShaman: &proto.EnhancementShaman{Options: &proto.EnhancementShaman_Options{}}})
+		return newPlayer(proto.Class_ClassShaman, proto.Race_RaceTroll, &proto.Player_EnhancementShaman{EnhancementShaman: &proto.EnhancementShaman{Options: &proto.EnhancementShaman_Options{Shield: proto.ShamanShield_LightningShield}}})
 	}},
 	{"feral", proto.Class_ClassDruid, func() *proto.Player {
 		return newPlayer(proto.Class_ClassDruid, proto.Race_RaceTauren, &proto.Player_FeralDruid{FeralDruid: &proto.FeralDruid{Options: &proto.FeralDruid_Options{}, Rotation: &proto.FeralDruid_Rotation{}}})
@@ -68,7 +68,7 @@ var specs = []spec{
 		return newPlayer(proto.Class_ClassMage, proto.Race_RaceTroll, &proto.Player_Mage{Mage: &proto.Mage{Options: &proto.Mage_Options{}}})
 	}},
 	{"warlock", proto.Class_ClassWarlock, func() *proto.Player {
-		return newPlayer(proto.Class_ClassWarlock, proto.Race_RaceOrc, &proto.Player_Warlock{Warlock: &proto.Warlock{Options: &proto.Warlock_Options{}}})
+		return newPlayer(proto.Class_ClassWarlock, proto.Race_RaceOrc, &proto.Player_Warlock{Warlock: &proto.Warlock{Options: &proto.Warlock_Options{Summon: proto.Warlock_Options_Felhunter}}})
 	}},
 	{"shadow", proto.Class_ClassPriest, func() *proto.Player {
 		return newPlayer(proto.Class_ClassPriest, proto.Race_RaceUndead, &proto.Player_ShadowPriest{ShadowPriest: &proto.ShadowPriest{Options: &proto.ShadowPriest_Options{}}})
@@ -133,11 +133,12 @@ type Output struct {
 	Errors   []string `json:"errors"`
 
 	// What the sim implements, for the not implemented notices.
-	ItemEffects    []int32    `json:"itemEffects"`    // Items and gems with an effect.
-	EnchantEffects []int32    `json:"enchantEffects"` // Enchant effect IDs with an effect.
-	SetBonuses     []SetBonus `json:"setBonuses"`
-	IDsInCode      []int32    `json:"idsInCode"` // Integer literals in the sim's code, for gear handled by ID.
-	Talents        []Talent   `json:"talents"`
+	ItemEffects    []int32       `json:"itemEffects"`    // Items and gems with an effect.
+	EnchantEffects []int32       `json:"enchantEffects"` // Enchant effect IDs with an effect.
+	SetBonuses     []SetBonus    `json:"setBonuses"`
+	IDsInCode      []int32       `json:"idsInCode"` // Integer literals in the sim's code, for gear handled by ID.
+	TalentRates    []TalentRates `json:"talentRates"`
+	Talents        []Talent      `json:"talents"`
 }
 
 // Talent says whether the sim's code reads a talent at all.
@@ -234,23 +235,9 @@ func specsFor(classes []proto.Class) []spec {
 // firstRates tries each spec and returns the rolls from the first spec the gear sets any up for.
 // Errors are returned only if every spec failed: gear for one class panics on the others.
 func firstRates(name string, tries []spec, equip func(*proto.Player) (with, without *proto.EquipmentSpec)) (Entry, []string) {
-	var errs []string
-	for _, s := range tries {
-		with, without := s.player(), s.player()
+	return firstRatesWith(name, tries, func(with, without *proto.Player) {
 		with.Equipment, without.Equipment = equip(with)
-		rates, err := gearRates(with, without)
-		if err != nil {
-			errs = append(errs, fmt.Sprintf("%s as %s: %v", name, s.name, err))
-			continue
-		}
-		if len(rates) > 0 {
-			return Entry{Name: name, Spec: s.name, Rates: rates}, nil
-		}
-	}
-	if len(errs) < len(tries) {
-		errs = nil
-	}
-	return Entry{Name: name}, errs
+	})
 }
 
 func spec2proto(items ...core.Item) *proto.EquipmentSpec {
@@ -499,6 +486,24 @@ func main() {
 			prev = n
 		}
 	}
+
+	// Talents that need a weapon type or a shield get one, with no effect of its own.
+	oneHandSword, _ := firstItem(func(item core.Item) bool {
+		return item.WeaponType == proto.WeaponType_WeaponTypeSword && item.HandType == proto.HandType_HandTypeOneHand && !core.HasItemEffect(item.ID)
+	})
+	shield, _ := firstItem(func(item core.Item) bool {
+		return item.WeaponType == proto.WeaponType_WeaponTypeShield && !core.HasItemEffect(item.ID)
+	})
+	talentGear = map[proto.Class]*proto.EquipmentSpec{
+		proto.Class_ClassWarrior: spec2proto(oneHandSword, shield),
+		proto.Class_ClassRogue:   spec2proto(oneHandSword, oneHandSword),
+	}
+	talentRates, errs, err := talentProcRates()
+	if err != nil {
+		log.Fatal(err)
+	}
+	out.TalentRates = talentRates
+	out.Errors = append(out.Errors, errs...)
 
 	out.ItemEffects = core.ItemEffectIDs()
 	out.EnchantEffects = core.EnchantEffectIDs()

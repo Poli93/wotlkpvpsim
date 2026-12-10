@@ -51,8 +51,8 @@ export const info = (text: string): GearNotice => ({ kind: GearNoticeKind.Info, 
 // A proc rate kept by hand, shown in place of the generated one.
 const rate = (notice: GearNotice): GearNotice => ({ ...notice, statesRate: true });
 
-const formatPercent = (chance: number) => `${Math.round(chance * 10000) / 100}%`;
-const formatSeconds = (ms: number) => `${Math.round(ms / 10) / 100} sec`;
+export const formatPercent = (chance: number) => `${Math.round(chance * 10000) / 100}%`;
+export const formatSeconds = (ms: number) => `${Math.round(ms / 10) / 100} sec`;
 
 // A generated rate: a line when the game data states it, a warning when it does not.
 const procRateNotice = ({ ppm, chance = 0, icdMs, label, unconfirmed }: GeneratedProcRate): GearNotice => {

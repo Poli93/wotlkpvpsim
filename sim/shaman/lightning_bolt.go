@@ -64,6 +64,9 @@ func (shaman *Shaman) newLightningBoltSpellConfig(isLightningOverload bool) core
 
 	canLO := !isLightningOverload && shaman.Talents.LightningOverload > 0
 	lightningOverloadChance := float64(shaman.Talents.LightningOverload) * 0.11
+	if canLO {
+		core.RecordProcRate(core.ProcRate{Chance: lightningOverloadChance, Label: "on Lightning Bolt"})
+	}
 	spellConfig.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 		baseDamage := dmgBonus + sim.Roll(719, 819) + spellCoeff*spell.SpellPower()
 		result := spell.CalcDamage(sim, target, baseDamage, spell.OutcomeMagicHitAndCrit)

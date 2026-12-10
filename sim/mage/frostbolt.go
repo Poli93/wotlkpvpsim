@@ -11,6 +11,7 @@ func (mage *Mage) registerFrostboltSpell() {
 	spellCoeff := (3.0 / 3.5) + 0.05*float64(mage.Talents.EmpoweredFrostbolt)
 
 	replProcChance := float64(mage.Talents.EnduringWinter) / 3
+	core.RecordProcRate(core.ProcRate{Chance: replProcChance})
 	var replSrc core.ReplenishmentSource
 	if replProcChance > 0 {
 		replSrc = mage.Env.Raid.NewReplenishmentSource(core.ActionID{SpellID: 44561})
