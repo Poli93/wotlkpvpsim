@@ -15,7 +15,7 @@ export const IMPORT_EXPORT_ICONS = {
 	wowhead: { image: '/wotlk/assets/img/wowhead_logo.png' },
 	// The Sixty/Seventy/Eighty Upgrades sites share this mark.
 	eightyUpgrades: { image: '/wotlk/assets/img/sixty_upgrades_logo.png' },
-	// Warmane's lion, lightened so it reads on the dark menu.
+	// Warmane's own dark lion, cut out of its white background.
 	warmane: { image: '/wotlk/assets/img/warmane_logo.png' },
 } as const satisfies Record<string, ImportExportIcon>;
 
