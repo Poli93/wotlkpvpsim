@@ -56,6 +56,11 @@ type Priest struct {
 	PrayerOfMending   *core.Spell
 	Renew             *core.Spell
 	EmpoweredRenew    *core.Spell
+	DivineHymn        *core.Spell
+	GuardianSpirit    *core.Spell
+	Lightwell         *core.Spell
+	DesperatePrayer   *core.Spell
+	HolyNova          *core.Spell
 	ShadowWordDeath   *core.Spell
 	Shadowfiend       *core.Spell
 	Smite             *core.Spell
@@ -176,6 +181,11 @@ func (priest *Priest) RegisterHealingSpells() {
 	priest.registerPrayerOfHealingSpell()
 	priest.registerPrayerOfMendingSpell()
 	priest.registerRenewSpell()
+	priest.registerDivineHymnSpell()
+	priest.registerGuardianSpiritSpell()
+	priest.registerLightwellSpell()
+	priest.registerDesperatePrayerSpell()
+	priest.registerHolyNovaSpell()
 }
 
 func (priest *Priest) AddShadowWeavingStack(sim *core.Simulation) {

@@ -473,6 +473,9 @@ message RaidBuffs {
 	bool starlight = 54;
 	bool shadow_crash = 55;
 	bool rune_of_power = 56;
+	// A Paladin with 3/3 Improved Devotion Aura and any aura: +6% healing received for the raid. Doesn't stack
+	// with Tree of Life.
+	bool improved_devotion_aura = 57;
 	
 
 	// Drums

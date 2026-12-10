@@ -44,6 +44,11 @@ export const ArmorBuff = InputHelpers.makeMultiIconInput([
 	makeBooleanRaidBuffInput({actionId: ActionId.fromItemId(43468), fieldName: 'scrollOfProtection'}),
 ], 'Armor');
 
+// A Paladin with 3/3 Improved Devotion Aura and any aura: +6% healing received. Doesn't stack with Tree of Life.
+export const HealingReceivedBuff = InputHelpers.makeMultiIconInput([
+	makeBooleanRaidBuffInput({actionId: ActionId.fromSpellId(20140), fieldName: 'improvedDevotionAura'}),
+], 'Healing Taken');
+
 export const AttackPowerBuff = InputHelpers.makeMultiIconInput([
 	makeTristateIndividualBuffInput({actionId: ActionId.fromSpellId(48934), impId: ActionId.fromSpellId(20045), fieldName: 'blessingOfMight'}),
 	makeTristateRaidBuffInput({actionId: ActionId.fromSpellId(47436), impId: ActionId.fromSpellId(12861), fieldName: 'battleShout'}),
@@ -297,6 +302,11 @@ export const RAID_BUFFS_CONFIG = [
 		config: ArmorBuff,
 		picker: MultiIconPicker,
 		stats: [Stat.StatArmor],
+	},
+	{
+		config: HealingReceivedBuff,
+		picker: MultiIconPicker,
+		stats: [Stat.StatHealth],
 	},
 	{
 		config: StaminaBuff,

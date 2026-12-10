@@ -41,6 +41,45 @@ func healed(spell *core.Spell, unit *core.Unit) float64 {
 	return m.TotalHealing + m.TotalOverheal
 }
 
+func TestTreeOfLifeAndImprovedDevotionDontStack(t *testing.T) {
+	for _, devotion := range []bool{false, true} {
+		raid := core.SinglePlayerRaidProto(&proto.Player{
+			Race: proto.Race_RaceTauren, Class: proto.Class_ClassDruid,
+			Equipment: core.GetGearSet("../../../ui/restoration_druid/gear_sets", "p1").GearSet,
+			Spec:      PlayerOptionsStandard, TalentsString: StandardTalents, Glyphs: &proto.Glyphs{},
+		}, nil, &proto.RaidBuffs{ImprovedDevotionAura: devotion}, nil)
+		raid.HealingEncounter = &proto.HealingEncounter{RaidSize: proto.HealingEncounter_RaidSize25,
+			Events: []*proto.DamageEvent{{Target: proto.DamageEvent_MainTank, Pattern: proto.DamageEvent_Once, Amount: 1, StartSeconds: 1000}}}
+		sim := core.NewSim(&proto.RaidSimRequest{
+			Raid:       raid,
+			Encounter:  &proto.Encounter{Duration: 600, Targets: []*proto.Target{core.NewDefaultTarget()}},
+			SimOptions: &proto.SimOptions{Iterations: 1, RandomSeed: 3, IsTest: true},
+		})
+		sim.Reset()
+		resto := sim.Raid.Parties[0].Players[0].(*RestorationDruid)
+		if resto.TreeOfLife == nil {
+			t.Skip("no Tree of Life in the talents")
+		}
+		tank := sim.Raid.HealingTargets()[1]
+		check := func(when string, want float64) {
+			if got := tank.PseudoStats.HealingTakenMultiplier; got < want-1e-9 || got > want+1e-9 {
+				t.Errorf("Improved Devotion Aura %v, %s: healing taken x%0.4f, want x%0.2f", devotion, when, got, want)
+			}
+		}
+		base := 1.0
+		if devotion {
+			base = 1.06
+		}
+		// the standard build starts in Tree of Life
+		resto.TreeOfLifeAura.Deactivate(sim)
+		check("before Tree of Life", base)
+		resto.TreeOfLife.SkipCastAndApplyEffects(sim, tank)
+		check("in Tree of Life", 1.06)
+		resto.TreeOfLifeAura.Deactivate(sim)
+		check("after Tree of Life", base)
+	}
+}
+
 func TestSwiftmendEatsRejuvenation(t *testing.T) {
 	sim, resto := newRestoEncounterSim(t, StandardTalents)
 	tank := healingUnit(sim, "Main Tank (#2)")

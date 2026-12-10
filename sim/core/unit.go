@@ -186,6 +186,14 @@ type Unit struct {
 
 	// Set only for players with meta gem weaving enabled (see Spell.EffectiveCritMultiplier).
 	metaGemWeave *MetaGemWeave
+
+	// Active healing received % auras (aura 118) and the multiplier the largest bonus and penalty applied (see
+	// healing_received.go).
+	healingPctAuras []float64
+	healingPctMult  float64
+
+	// Effects that keep the unit alive through a lethal hit (Guardian Spirit), checked by the healing encounter.
+	deathSaves []func(sim *Simulation) bool
 }
 
 // Units can be disabled for several reasons:

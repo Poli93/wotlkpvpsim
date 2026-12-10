@@ -435,6 +435,21 @@ func (raid *Raid) applyCharacterEffects(raidConfig *proto.Raid) *proto.RaidStats
 		raidStats.Parties = append(raidStats.Parties, partyStats)
 	}
 
+	// Improved Devotion Aura (20140) makes any of the paladin's auras add 6% healing received (63514, aura 118)
+	// to the whole raid, the healing encounter's dummies included.
+	if raidBuffs.ImprovedDevotionAura {
+		for _, unit := range raid.AllUnits {
+			unit.NewHealingPctAura(Aura{
+				Label:    "Improved Devotion Aura Healing",
+				ActionID: ActionID{SpellID: 20140},
+				Duration: NeverExpires,
+				OnReset: func(aura *Aura, sim *Simulation) {
+					aura.Activate(sim)
+				},
+			}, 0.06)
+		}
+	}
+
 	return raidStats
 }
 

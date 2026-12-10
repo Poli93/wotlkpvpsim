@@ -15,6 +15,7 @@ import {
 } from '../core/proto/apl.js';
 
 import * as HealingPriestInputs from './inputs.js';
+import * as BuffDebuffInputs from '../core/components/inputs/buffs_debuffs.js';
 import * as OtherInputs from '../core/components/other_inputs.js';
 import * as Presets from './presets.js';
 import { HealingEncounter_RaidSize } from '../core/proto/common.js';
@@ -80,6 +81,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecHealingPriest, {
 	],
 	// Buff and Debuff inputs to include/exclude, overriding the EP-based defaults.
 	includeBuffDebuffInputs: [
+		BuffDebuffInputs.HealingReceivedBuff,
 	],
 	excludeBuffDebuffInputs: [
 	],

@@ -17,7 +17,8 @@ func (druid *Druid) registerTreeOfLife() {
 
 	var raidAuras []*core.Aura
 	for _, unit := range druid.Env.Raid.AllUnits {
-		raidAuras = append(raidAuras, unit.RegisterAura(core.Aura{
+		// 34123: +6% healing received for the raid (aura 118; only the largest such bonus counts)
+		raidAuras = append(raidAuras, unit.NewHealingPctAura(core.Aura{
 			Label:    "Tree of Life " + druid.Label,
 			ActionID: core.ActionID{SpellID: 34123},
 			Duration: core.NeverExpires,
@@ -26,13 +27,7 @@ func (druid *Druid) registerTreeOfLife() {
 					aura.Activate(sim)
 				}
 			},
-			OnGain: func(aura *core.Aura, sim *core.Simulation) {
-				aura.Unit.PseudoStats.HealingTakenMultiplier *= 1.06
-			},
-			OnExpire: func(aura *core.Aura, sim *core.Simulation) {
-				aura.Unit.PseudoStats.HealingTakenMultiplier /= 1.06
-			},
-		}))
+		}, 0.06))
 	}
 
 	var spiritDep *stats.StatDependency

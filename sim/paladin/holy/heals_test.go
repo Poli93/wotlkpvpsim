@@ -56,8 +56,10 @@ func TestBeaconCopiesHealsOnOthersOnly(t *testing.T) {
 	offTank.RemoveHealth(sim, 30000)
 	holy.HolyLight.SkipCastAndApplyEffects(sim, offTank)
 	heal := spellHeal(holy.HolyLight, offTank)
-	if got := mainTank.MaxHealth() - mainTank.CurrentHealth(); math.Abs((30000-got)-heal) > 1e-6 {
-		t.Errorf("beacon target healed %0.1f, want the Holy Light's %0.1f", 30000-got, heal)
+	// the copy takes the beacon target's healing received again (TC SpellHealingBonusTaken)
+	want := heal * mainTank.PseudoStats.HealingTakenMultiplier
+	if got := mainTank.MaxHealth() - mainTank.CurrentHealth(); math.Abs((30000-got)-want) > 1e-6 {
+		t.Errorf("beacon target healed %0.1f, want the Holy Light's %0.1f x its healing received", 30000-got, want)
 	}
 
 	before := mainTank.CurrentHealth()
@@ -85,7 +87,8 @@ func TestGlyphOfHolyLightAmount(t *testing.T) {
 	holy.HolyLight.SkipCastAndApplyEffects(sim, target)
 	heal := spellHeal(holy.HolyLight, target)
 	glyph := holy.GetSpell(core.ActionID{SpellID: 54968})
-	if got, want := spellHeal(glyph, splashed), float64(int32(heal*0.1)); got != want {
+	taken := splashed.PseudoStats.HealingTakenMultiplier
+	if got, want := spellHeal(glyph, splashed), float64(int32(heal*0.1))*taken; math.Abs(got-want) > 1 {
 		t.Errorf("glyph healed %0.0f for a %0.0f heal on a unit missing 1000, want %0.0f", got, heal, want)
 	}
 	if spellHeal(glyph, target) != 0 {
@@ -102,7 +105,7 @@ func TestGlyphOfHolyLightAmount(t *testing.T) {
 	if heal < missing {
 		t.Fatalf("heal %0.0f below missing health %0.0f", heal, missing)
 	}
-	if got, want := spellHeal(glyph, splashed)-before, float64(int32(missing*0.1)); got != want {
+	if got, want := spellHeal(glyph, splashed)-before, float64(int32(missing*0.1))*taken; math.Abs(got-want) > 1 {
 		t.Errorf("glyph healed %0.0f with %0.0f missing, want %0.0f", got, missing, want)
 	}
 }

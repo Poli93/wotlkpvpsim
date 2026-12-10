@@ -85,6 +85,7 @@ export const DefaultConsumes = Consumes.create({
 });
 
 export const DefaultRaidBuffs = RaidBuffs.create({
+	improvedDevotionAura: true,
 	arcaneBrilliance: true,
 	bloodlust: true,
 	divineSpirit: true,

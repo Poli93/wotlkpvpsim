@@ -131,7 +131,12 @@ func (paladin *Paladin) AddRaidBuffs(raidBuffs *proto.RaidBuffs) {
 
 	raidBuffs.DevotionAura = max(raidBuffs.DevotionAura, core.MakeTristateValue(
 		paladin.PaladinAura == proto.PaladinAura_DevotionAura,
-		paladin.Talents.ImprovedDevotionAura == 5))
+		paladin.Talents.ImprovedDevotionAura == 3))
+
+	// Improved Devotion Aura's 6% healing received works with any of the paladin's auras
+	if paladin.Talents.ImprovedDevotionAura == 3 && paladin.PaladinAura != proto.PaladinAura_NoPaladinAura {
+		raidBuffs.ImprovedDevotionAura = true
+	}
 
 	if paladin.PaladinAura == proto.PaladinAura_RetributionAura {
 		raidBuffs.RetributionAura = true

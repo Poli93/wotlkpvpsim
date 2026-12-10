@@ -489,6 +489,16 @@ func (enc *HealingEncounter) hit(sim *Simulation, spell *Spell, target *Unit, am
 	}
 	damage -= absorbed
 
+	// Guardian Spirit takes the whole lethal hit (TC spell_pri_guardian_spirit: an unlimited absorb that only
+	// acts when the damage would kill)
+	if damage > 0 && target.HasHealthBar() && damage >= target.CurrentHealth() && target.trySaveFromDeath(sim) {
+		enc.absorbed += damage
+		if slot > 0 {
+			enc.units[slot-1].healingTaken += damage
+		}
+		damage = 0
+	}
+
 	if damage > 0 && target.HasHealthBar() {
 		if damage >= target.CurrentHealth() && slot > 0 && !enc.units[slot-1].dead {
 			enc.deaths++
