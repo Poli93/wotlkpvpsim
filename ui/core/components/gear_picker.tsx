@@ -20,6 +20,7 @@ import { formatDeltaTextElem } from '../utils';
 import { BaseModal } from './base_modal';
 import { Component } from './component';
 import { FiltersMenu } from './filters_menu';
+import { createItemNoticeIcon, renderItemNoticeIcon } from './item_notice';
 import {
 	makePhaseSelector,
 	makeShow1hWeaponsSelector,
@@ -108,6 +109,9 @@ export class ItemRenderer extends Component {
 	readonly ilvlElem: HTMLSpanElement;
 	readonly enchantElem: HTMLAnchorElement;
 	readonly socketsContainerElem: HTMLElement;
+	// Hold the notice icons beside the item name and the enchant.
+	private readonly nameNoticeElem: HTMLElement;
+	private readonly enchantNoticeElem: HTMLElement;
 
 	constructor(parent: HTMLElement, root: HTMLElement, player: Player<any>) {
 		super(parent, 'item-picker-root', root);
@@ -117,6 +121,8 @@ export class ItemRenderer extends Component {
 		const nameElem = ref<HTMLAnchorElement>();
 		const ilvlElem = ref<HTMLSpanElement>();
 		const enchantElem = ref<HTMLAnchorElement>();
+		const nameNoticeElem = ref<HTMLSpanElement>();
+		const enchantNoticeElem = ref<HTMLSpanElement>();
 		const sce = ref<HTMLDivElement>();
 		this.rootElem.appendChild(
 			<>
@@ -127,8 +133,14 @@ export class ItemRenderer extends Component {
 					</a>
 				</div>
 				<div className="item-picker-labels-container">
-					<a ref={nameElem} className="item-picker-name" href="javascript:void(0)" attributes={{ role: 'button' }}></a>
-					<a ref={enchantElem} className="item-picker-enchant" href="javascript:void(0)" attributes={{ role: 'button' }}></a>
+					<div className="item-picker-label-row">
+						<a ref={nameElem} className="item-picker-name" href="javascript:void(0)" attributes={{ role: 'button' }}></a>
+						<span ref={nameNoticeElem} className="item-notice-slot"></span>
+					</div>
+					<div className="item-picker-label-row">
+						<a ref={enchantElem} className="item-picker-enchant" href="javascript:void(0)" attributes={{ role: 'button' }}></a>
+						<span ref={enchantNoticeElem} className="item-notice-slot"></span>
+					</div>
 				</div>
 			</>,
 		);
@@ -137,6 +149,8 @@ export class ItemRenderer extends Component {
 		this.nameElem = nameElem.value!;
 		this.ilvlElem = ilvlElem.value!;
 		this.enchantElem = enchantElem.value!;
+		this.nameNoticeElem = nameNoticeElem.value!;
+		this.enchantNoticeElem = enchantNoticeElem.value!;
 		this.socketsContainerElem = sce.value!;
 	}
 
@@ -154,6 +168,8 @@ export class ItemRenderer extends Component {
 		this.socketsContainerElem.innerText = '';
 		this.nameElem.textContent = '';
 		this.ilvlElem.replaceChildren();
+		renderItemNoticeIcon(this.nameNoticeElem, this.player.spec, null);
+		renderItemNoticeIcon(this.enchantNoticeElem, this.player.spec, null);
 	}
 
 	update(newItem: EquippedItem) {
@@ -191,6 +207,9 @@ export class ItemRenderer extends Component {
 			}
 			this.enchantElem.dataset.whtticon = 'false';
 		}
+
+		renderItemNoticeIcon(this.nameNoticeElem, this.player.spec, { itemId: newItem.item.id, setName: newItem.item.setName });
+		renderItemNoticeIcon(this.enchantNoticeElem, this.player.spec, newItem.enchant ? { enchantEffectId: newItem.enchant.effectId } : null);
 
 		newItem.allSocketColors().forEach((socketColor, gemIdx) => {
 			const gemContainer = createGemContainer(socketColor, newItem.gems[gemIdx]);
@@ -1180,6 +1199,13 @@ export class ItemList<T> {
 		const nameElem = ref<HTMLLabelElement>();
 		const anchorElem = ref<HTMLAnchorElement>();
 		const iconElem = ref<HTMLImageElement>();
+		// Enchants are keyed by effect id; items and gems by item id, and only items carry a set.
+		const noticeIcon = createItemNoticeIcon(
+			this.player.spec,
+			this.label == 'Enchants'
+				? { enchantEffectId: (itemData.item as unknown as Enchant).effectId }
+				: { itemId: itemData.id, setName: this.label == 'Items' ? (itemData.item as unknown as Item).setName : undefined },
+		);
 		const listItemElem = (
 			<li className={`selector-modal-list-item ${equippedItemID == itemData.id ? 'active' : ''}`} dataset={{ idx: item.idx.toString() }}>
 				<div className="selector-modal-list-label-cell">
@@ -1190,6 +1216,7 @@ export class ItemList<T> {
 							{itemData.heroic && createHeroicLabel()}
 						</label>
 					</a>
+					{noticeIcon}
 				</div>
 			</li>
 		);

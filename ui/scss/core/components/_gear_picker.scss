@@ -158,6 +158,64 @@ $favorite-cell-width: 2rem;
 	}
 }
 
+// A label and the notice icon after it.
+.item-picker-label-row {
+	display: flex;
+	align-items: center;
+	gap: map.get($spacers, 2);
+}
+
+.item-notice-slot:empty {
+	display: none;
+}
+
+.item-notice-icon {
+	line-height: 1;
+	font-size: 0.875rem;
+	text-decoration: none;
+
+	&.item-notice-info {
+		color: $body-color;
+		opacity: 0.8;
+
+		&:hover {
+			opacity: 1;
+		}
+	}
+}
+
+.selector-modal-list-label-cell .item-notice-icon {
+	margin-left: map.get($spacers, 2);
+}
+
+.tippy-box[data-theme~='item-notice'] {
+	background-color: rgba(0, 0, 0, 0.95);
+	border: 1px solid $border-color;
+	color: #fff;
+	text-align: left;
+
+	.tippy-content {
+		padding: 0.5rem 0.75rem;
+	}
+
+	.tippy-arrow {
+		color: rgba(0, 0, 0, 0.95);
+	}
+
+	p,
+	ul {
+		margin-bottom: map.get($spacers, 2);
+
+		&:last-child {
+			margin-bottom: 0;
+		}
+	}
+
+	ul {
+		padding-left: 1.25rem;
+	}
+}
+
 @include media-breakpoint-down(xl) {
 	.gear-picker-right {
 		margin-bottom: 2 * map.get($spacers, 3);
