@@ -148,9 +148,13 @@ func init() {
 	})
 
 	// https://github.com/wowsims/wotlk/issues/3144
-	// from research on Warmane procs from any direct damage (melee white+special, ranged, and spells)
-	// requires the hit to land, no ICD. 1 PPM
-	// Contrary to old wowhead comments, spell abilities (non-weapon based) don't proc the weapon, e.g Death Coil, Icy Touch, Blood Boil, Howling Blast
+	// From research on Warmane: 1 PPM, no ICD, and the hit must land. Only the weapon's own hits proc it: auto
+	// attacks and weapon strikes from the hand holding it.
+	// Spells don't proc it, contrary to old Wowhead comments (Death Coil, Icy Touch, Blood Boil, Howling Blast),
+	// and neither do disease ticks or Necrosis.
+	// Blood-Caked Strike doesn't proc it either: the spell suppresses weapon procs, and in the logs swings with a
+	// Blood-Caked Strike got no extra bolts and no swing ever gave two.
+	// The bolt rolls spell hit and crit (x1.5) and doesn't scale with attack power.
 	// https://discord.com/channels/1458296707191406735/1458296708529127569/1532862571852337353
 	newProcDamageEffect(ProcDamageEffect{
 		ID:                 49500,
@@ -167,7 +171,7 @@ func init() {
 		MaxDmg: 1874,
 	})
 
-	// basing on same research as above, 1 PPM and direct procmask
+	// Same research as Raging Deathbringer above: 1 PPM, only from the weapon's own hits.
 	newProcDamageEffect(ProcDamageEffect{
 		ID:                 49297,
 		ProcMaskFromWeapon: true,
