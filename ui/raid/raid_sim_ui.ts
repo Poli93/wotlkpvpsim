@@ -1,5 +1,6 @@
 import { EmbeddedDetailedResults } from "../core/components/detailed_results.js";
 import { LogRunner } from "../core/components/detailed_results/log_runner.js";
+import { IMPORT_EXPORT_ICONS } from "../core/components/import_export_icons.js";
 import { addRaidSimAction, RaidSimResultsManager, ReferenceData } from "../core/components/raid_sim_action.js";
 
 import { Player } from "../core/player.js";
@@ -106,11 +107,11 @@ export class RaidSimUI extends SimUI {
 	}
 
 	private addTopbarComponents() {
-		this.simHeader.addImportLink('JSON', (parent) => new ImportExport.RaidJsonImporter(this.rootElem, this));
-		this.simHeader.addImportLink('WCL', (parent) => new ImportExport.RaidWCLImporter(this.rootElem, this));
+		this.simHeader.addImportLink('JSON', (parent) => new ImportExport.RaidJsonImporter(this.rootElem, this), false, IMPORT_EXPORT_ICONS.json);
+		this.simHeader.addImportLink('WCL', (parent) => new ImportExport.RaidWCLImporter(this.rootElem, this), false, IMPORT_EXPORT_ICONS.wcl);
 
-		this.simHeader.addExportLink('JSON', (parent) => new ImportExport.RaidJsonExporter(this.rootElem, this));
-		this.simHeader.addExportLink('CLI', (parent) => new ImportExport.RaidCLIExporter(this.rootElem, this));
+		this.simHeader.addExportLink('JSON', (parent) => new ImportExport.RaidJsonExporter(this.rootElem, this), false, IMPORT_EXPORT_ICONS.json);
+		this.simHeader.addExportLink('CLI', (parent) => new ImportExport.RaidCLIExporter(this.rootElem, this), false, IMPORT_EXPORT_ICONS.cli);
 	}
 
 	private addRaidTab() {

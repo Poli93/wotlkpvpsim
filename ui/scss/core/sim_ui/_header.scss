@@ -121,6 +121,23 @@
 		.dropdown-menu {
 			top: -2px;
 		}
+
+		// Ported from wowsims/forever: each entry is led by its format's glyph or its site's logo.
+		.import-export-item {
+			display: flex;
+			align-items: center;
+			gap: 0.5rem;
+		}
+
+		.import-export-icon {
+			width: 1rem;
+			height: 1rem;
+			flex-shrink: 0;
+			object-fit: contain;
+			font-size: 0.9rem;
+			line-height: 1rem;
+			text-align: center;
+		}
 	}
 }
 

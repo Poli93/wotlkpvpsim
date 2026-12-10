@@ -4,6 +4,7 @@ import { element } from 'tsx-vanilla';
 
 import { SimUI } from '../sim_ui';
 import { Component } from './component';
+import { ImportExportIcon, importExportIconElem } from './import_export_icons';
 import { SettingsMenu } from './settings_menu';
 import { SimTab } from './sim_tab';
 import { SocialLinks } from './social_links';
@@ -86,17 +87,18 @@ export class SimHeader extends Component {
 		this.simTabsContainer.appendChild(tab.navItem);
 	}
 
-	addImportLink(label: string, onClick: (parent: HTMLElement) => void, hideInRaidSim?: boolean) {
-		this.addImportExportLink('import-dropdown', label, onClick, hideInRaidSim);
+	addImportLink(label: string, onClick: (parent: HTMLElement) => void, hideInRaidSim?: boolean, icon?: ImportExportIcon) {
+		this.addImportExportLink('import-dropdown', label, onClick, hideInRaidSim, icon);
 	}
-	addExportLink(label: string, onClick: (parent: HTMLElement) => void, hideInRaidSim?: boolean) {
-		this.addImportExportLink('export-dropdown', label, onClick, hideInRaidSim);
+	addExportLink(label: string, onClick: (parent: HTMLElement) => void, hideInRaidSim?: boolean, icon?: ImportExportIcon) {
+		this.addImportExportLink('export-dropdown', label, onClick, hideInRaidSim, icon);
 	}
 	private addImportExportLink(
 		cssClass: string,
 		label: string,
 		onClick: (parent: HTMLElement) => void,
 		hideInRaidSim?: boolean,
+		icon?: ImportExportIcon,
 	) {
 		const dropdownElem = this.rootElem.getElementsByClassName(cssClass)[0] as HTMLElement;
 		const menuElem = dropdownElem.getElementsByClassName('dropdown-menu')[0] as HTMLElement;
@@ -105,11 +107,12 @@ export class SimHeader extends Component {
 			<li>
 				<a
 					href="javascript:void(0)"
-					className="dropdown-item"
+					className="dropdown-item import-export-item"
 					attributes={{
 						role: 'button',
 					}}>
-					{label}
+					{icon && importExportIconElem(icon)}
+					<span>{label}</span>
 				</a>
 			</li>
 		);

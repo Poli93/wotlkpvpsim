@@ -5,9 +5,11 @@ import { SimHistory } from './components/detailed_results/sim_history';
 import { EncounterPickerConfig } from './components/encounter_picker';
 import * as Exporters from './components/exporters';
 import * as IconInputs from './components/icon_inputs';
+import { IMPORT_EXPORT_ICONS } from './components/import_export_icons';
 import * as Importers from './components/importers';
 import { BulkTab } from './components/individual_sim_ui/bulk_tab';
 import { GearTab } from './components/individual_sim_ui/gear_tab';
+import { autoOpenSimTour } from './components/onboarding/sim_tour';
 import { RotationTab } from './components/individual_sim_ui/rotation_tab';
 import { SettingsTab } from './components/individual_sim_ui/settings_tab';
 import { TalentsTab } from './components/individual_sim_ui/talents_tab';
@@ -385,6 +387,8 @@ export abstract class IndividualSimUI<SpecType extends Spec> extends SimUI {
 				if (isHealingSpec(this.player.spec)) {
 					alert(Tooltips.HEALING_SIM_DISCLAIMER);
 				}
+
+				autoOpenSimTour(this);
 			});
 		}
 
@@ -518,68 +522,81 @@ export abstract class IndividualSimUI<SpecType extends Spec> extends SimUI {
 			'JSON',
 			_parent => new Importers.IndividualJsonImporter(this.rootElem, this),
 			true,
+			IMPORT_EXPORT_ICONS.json,
 		);
 		this.simHeader.addImportLink(
 			'80U',
 			_parent => new Importers.Individual80UImporter(this.rootElem, this),
 			true,
+			IMPORT_EXPORT_ICONS.eightyUpgrades,
 		);
 		this.simHeader.addImportLink(
 			'WoWHead (Gear planner)',
 			_parent => new Importers.IndividualWowheadGearPlannerImporter(this.rootElem, this),
 			false,
+			IMPORT_EXPORT_ICONS.wowhead,
 		);
 		this.simHeader.addImportLink(
 			'WoWHead (Talent calc)',
 			_parent => new Importers.IndividualWowheadTalentImporter(this.rootElem, this),
 			false,
+			IMPORT_EXPORT_ICONS.wowhead,
 		);
 		this.simHeader.addImportLink(
 			'Addon',
 			_parent => new Importers.IndividualAddonImporter(this.rootElem, this),
 			true,
+			IMPORT_EXPORT_ICONS.addon,
 		);
 		this.simHeader.addImportLink(
 			'Warmane Armory',
 			_parent => new Importers.IndividualWarmaneImporter(this.rootElem, this),
 			false,
+			IMPORT_EXPORT_ICONS.warmane,
 		);
 		// Hidden while the automatic Warmane importer covers talents and glyphs; re-enable if it breaks again.
 		// this.simHeader.addImportLink(
 		// 	'Warmane Armory (Manual)',
 		// 	_parent => new Importers.IndividualWarmaneAutoImporter(this.rootElem, this),
 		// 	false,
+		// 	IMPORT_EXPORT_ICONS.warmane,
 		// );
 
 		this.simHeader.addExportLink(
 			'Link',
 			_parent => new Exporters.IndividualLinkExporter(this.rootElem, this),
 			false,
+			IMPORT_EXPORT_ICONS.link,
 		);
 		this.simHeader.addExportLink(
 			'JSON',
 			_parent => new Exporters.IndividualJsonExporter(this.rootElem, this),
 			true,
+			IMPORT_EXPORT_ICONS.json,
 		);
 		this.simHeader.addExportLink(
 			'WoWHead',
 			_parent => new Exporters.IndividualWowheadGearPlannerExporter(this.rootElem, this),
 			false,
+			IMPORT_EXPORT_ICONS.wowhead,
 		);
 		this.simHeader.addExportLink(
 			'80U EP',
 			_parent => new Exporters.Individual80UEPExporter(this.rootElem, this),
 			false,
+			IMPORT_EXPORT_ICONS.eightyUpgrades,
 		);
 		this.simHeader.addExportLink(
 			'Pawn EP',
 			_parent => new Exporters.IndividualPawnEPExporter(this.rootElem, this),
 			false,
+			IMPORT_EXPORT_ICONS.pawn,
 		);
 		this.simHeader.addExportLink(
 			'CLI',
 			_parent => new Exporters.IndividualCLIExporter(this.rootElem, this),
 			true,
+			IMPORT_EXPORT_ICONS.cli,
 		);
 	}
 
