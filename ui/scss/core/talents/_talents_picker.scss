@@ -129,6 +129,22 @@ $talent-full-color: #ffd100;
   border-color: $talent-full-color;
 }
 
+// A talent's notice icon, on the top left corner of the talent (see talent_notices.ts).
+.talent-notice-slot {
+  align-self: start;
+  justify-self: start;
+  margin: calc($talent-icon-size / 5 - 0.45rem);
+  z-index: 2;
+  line-height: 1;
+
+  .item-notice-icon {
+    font-size: 0.8rem;
+    line-height: 1;
+    background-color: #000;
+    border-radius: 50%;
+  }
+}
+
 .talent-picker-points {
   margin: 0;
   color: $talent-partial-color;

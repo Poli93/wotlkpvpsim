@@ -1,9 +1,16 @@
 // Notes on how the sim models a piece of gear: what it leaves out, what no Warmane test backs yet, and
 // what it rolls. The gear tab shows them behind an icon beside the item or enchant, ported from the gear
-// notices of wowsims/forever. The proc rates and the procs the sim lacks are generated
-// (proc_rates_auto_gen.ts, from tools/procrates); everything else here is kept by hand.
+// notices of wowsims/forever. The proc rates, and the item effects and set bonuses the sim lacks, are
+// generated (proc_rates_auto_gen.ts, from tools/procrates); everything else here is kept by hand.
 import { Spec } from '../proto/common';
-import { ENCHANT_PROC_RATES, GeneratedProcRate, ITEM_PROC_RATES, SET_BONUS_PROC_RATES, UNIMPLEMENTED_ITEM_PROCS } from './proc_rates_auto_gen';
+import {
+	ENCHANT_PROC_RATES,
+	GeneratedProcRate,
+	ITEM_PROC_RATES,
+	SET_BONUS_PROC_RATES,
+	UNIMPLEMENTED_ITEM_EFFECTS,
+	UNIMPLEMENTED_SET_BONUSES,
+} from './proc_rates_auto_gen';
 
 export enum GearNoticeKind {
 	// The effect is not in the sim.
@@ -36,11 +43,11 @@ export interface SetBonusNotices {
 
 export const isWarning = (notice: GearNotice): boolean => notice.kind !== GearNoticeKind.Info;
 
-const notImplemented = (text: string): GearNotice => ({ kind: GearNoticeKind.NotImplemented, text });
-const partlyImplemented = (text: string): GearNotice => ({ kind: GearNoticeKind.PartlyImplemented, text });
-const untested = (text: string): GearNotice => ({ kind: GearNoticeKind.Untested, text });
-const differsFromWarmane = (text: string): GearNotice => ({ kind: GearNoticeKind.DiffersFromWarmane, text });
-const info = (text: string): GearNotice => ({ kind: GearNoticeKind.Info, text });
+export const notImplemented = (text: string): GearNotice => ({ kind: GearNoticeKind.NotImplemented, text });
+export const partlyImplemented = (text: string): GearNotice => ({ kind: GearNoticeKind.PartlyImplemented, text });
+export const untested = (text: string): GearNotice => ({ kind: GearNoticeKind.Untested, text });
+export const differsFromWarmane = (text: string): GearNotice => ({ kind: GearNoticeKind.DiffersFromWarmane, text });
+export const info = (text: string): GearNotice => ({ kind: GearNoticeKind.Info, text });
 // A proc rate kept by hand, shown in place of the generated one.
 const rate = (notice: GearNotice): GearNotice => ({ ...notice, statesRate: true });
 
@@ -88,30 +95,21 @@ export const ITEM_NOTICES = new Map<number, GearNotice[]>([
 ]);
 
 // By enchant effect id, which every enchant sharing the effect carries. Lifeward's 3 PPM shows as a
-// generated "Warmane validation needed" line, like the other unconfirmed rates.
-export const ENCHANT_NOTICES = new Map<number, GearNotice[]>([]);
+// generated "Warmane validation needed" line, like the other unconfirmed rates. Enchants have no
+// tooltip text to generate from, so the ones the sim lacks are listed here.
+export const ENCHANT_NOTICES = new Map<number, GearNotice[]>([
+	[3366, [notImplemented('Adds 2% extra weapon damage as Fire damage, or 4% against Undead targets.')]], // Rune of Lichbane
+	[3601, [notImplemented('Lets you throw a Cobalt Frag Bomb every 6 minutes.')]], // Frag Belt
+]);
 
-export const SET_BONUS_NOTICES: SetBonusNotices[] = [
-	{
-		names: ['Lightsworn Plate'],
-		bonuses: {
-			4: [notImplemented('When you activate Divine Plea, you gain 12% dodge for 10 sec.')],
-		},
-	},
-	{
-		names: ['Malefic Raiment'],
-		bonuses: {
-			2: [notImplemented('Each time one of your Corruption or Immolate spells deals periodic damage, you heal 70 health.')],
-		},
-	},
-];
+// Set bonuses the sim lacks are generated; these are notes on bonuses it has.
+export const SET_BONUS_NOTICES: SetBonusNotices[] = [];
 
 const appliesTo = (spec: Spec) => (notice: GearNotice) => !notice.specs || notice.specs.includes(spec);
 
 export const itemNotices = (itemId: number, spec: Spec): GearNotice[] => {
-	const missing = UNIMPLEMENTED_ITEM_PROCS[itemId];
-	const notices = [...(missing ? [notImplemented(missing)] : []), ...(ITEM_NOTICES.get(itemId) ?? [])];
-	return withRates(notices, ITEM_PROC_RATES[itemId]).filter(appliesTo(spec));
+	const missing = (UNIMPLEMENTED_ITEM_EFFECTS[itemId] ?? []).map(notImplemented);
+	return withRates([...missing, ...(ITEM_NOTICES.get(itemId) ?? [])], ITEM_PROC_RATES[itemId]).filter(appliesTo(spec));
 };
 
 export const enchantNotices = (effectId: number, spec: Spec): GearNotice[] =>
@@ -122,8 +120,12 @@ export const setBonusNotices = (setName: string, spec: Spec): Array<[number, Gea
 	if (!setName) return [];
 	const kept = SET_BONUS_NOTICES.find(s => s.names.includes(setName))?.bonuses ?? {};
 	const rates = SET_BONUS_PROC_RATES[setName] ?? {};
-	const pieces = [...new Set([...Object.keys(kept), ...Object.keys(rates)].map(Number))].sort((a, b) => a - b);
+	const missing = UNIMPLEMENTED_SET_BONUSES[setName] ?? {};
+	const pieces = [...new Set([...Object.keys(kept), ...Object.keys(rates), ...Object.keys(missing)].map(Number))].sort((a, b) => a - b);
 	return pieces
-		.map((n): [number, GearNotice[]] => [n, withRates(kept[n] ?? [], rates[n]).filter(appliesTo(spec))])
+		.map((n): [number, GearNotice[]] => {
+			const notices = [...(missing[n] ? [notImplemented(missing[n])] : []), ...(kept[n] ?? [])];
+			return [n, withRates(notices, rates[n]).filter(appliesTo(spec))];
+		})
 		.filter(([, notices]) => notices.length > 0);
 };

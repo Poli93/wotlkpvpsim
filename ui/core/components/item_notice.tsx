@@ -68,8 +68,14 @@ export const createItemNoticeIcon = (spec: Spec, subject: ItemNoticeSubject): HT
 	];
 	const set = subject.setName ? setBonusNotices(subject.setName, spec) : [];
 	if (!own.length && !set.length) return null;
+	return noticeIcon(noticeContent(own, set), own.some(isWarning) || set.some(([, notices]) => notices.some(isWarning)));
+};
 
-	const warns = own.some(isWarning) || set.some(([, notices]) => notices.some(isWarning));
+// The icon for a talent's notices, or null when it has none.
+export const createNoticeIcon = (notices: GearNotice[]): HTMLElement | null =>
+	notices.length ? noticeIcon(noticeContent(notices, []), notices.some(isWarning)) : null;
+
+const noticeIcon = (content: HTMLElement, warns: boolean): HTMLElement => {
 	const icon = (
 		<button
 			type="button"
@@ -79,13 +85,16 @@ export const createItemNoticeIcon = (spec: Spec, subject: ItemNoticeSubject): HT
 		</button>
 	) as HTMLButtonElement;
 	// Clicking shows the notices; it must not open the picker or select a row underneath.
-	icon.addEventListener('click', event => {
-		event.preventDefault();
-		event.stopPropagation();
-	});
+	// Nor add a talent point: the talent picker counts on mousedown and touchstart.
+	for (const type of ['click', 'mousedown', 'contextmenu', 'touchstart', 'touchend']) {
+		icon.addEventListener(type, event => {
+			event.preventDefault();
+			event.stopPropagation();
+		});
+	}
 
 	tippy(icon, {
-		content: noticeContent(own, set),
+		content,
 		interactive: true,
 		appendTo: () => document.body,
 		placement: 'top',

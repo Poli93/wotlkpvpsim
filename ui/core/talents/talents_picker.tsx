@@ -3,6 +3,8 @@ import { element, fragment, ref } from 'tsx-vanilla';
 import { Tooltip } from 'bootstrap';
 
 import { Component } from '../components/component.js';
+import { createNoticeIcon } from '../components/item_notice';
+import { talentNotices } from '../constants/talent_notices';
 import { CopyButton } from '../components/copy_button.js';
 import { Input, InputConfig } from '../components/input.js';
 import { Class, Spec } from '../proto/common.js';
@@ -223,6 +225,18 @@ class TalentTreePicker<TalentsProto> extends Component {
 		this.rootElem.style.maxWidth = `calc(${iconSize} * ${this.picker.numCols + 2})`
 
 		this.talents = config.talents.map(talent => new TalentPicker(main, talent, this));
+		// A talent's notices sit on its corner, beside the icon rather than in it, so hovering them doesn't
+		// open the talent's own tooltip.
+		config.talents.forEach(talent => {
+			const icon = createNoticeIcon(talentNotices(klass, String(talent.fieldName)));
+			if (icon) {
+				main.appendChild(
+					<div className="talent-notice-slot" style={{ gridRow: String(talent.location.rowIdx + 1), gridColumn: String(talent.location.colIdx + 1) }}>
+						{icon}
+					</div>,
+				);
+			}
+		});
 		// Process parent<->child mapping
 		this.talents.forEach(talent => {
 			if (talent.config.prereqLocation) {

@@ -261,36 +261,239 @@ export const SET_BONUS_PROC_RATES: Record<string, Record<number, GeneratedProcRa
 	"Ymirjar Lord's Battlegear": { 2: [{ chance: 0.03 }], 4: [{ chance: 0.2 }] },
 };
 
-// Procs in an item's tooltip that the sim does not implement.
-export const UNIMPLEMENTED_ITEM_PROCS: Record<number, string> = {
-	29309: 'Your healing and damage spells have a chance to increase your spell power by 93 for 10 secs.', // Band of the Eternal Restorer
-	30311: 'Chance on hit: Increases your movement speed by 50%, and your melee attack speed by 20% for 30 sec.', // Warp Slicer
-	30312: "Chance on hit: Increases magical damage taken by the target by 5%, and dispels Prince Kael'thas' Mind Control when a melee ability lands.", // Infinity Blade
-	30316: 'Chance on hit: Increases your movement speed by 50%, and your melee attack speed by 20% for 30 sec.', // Devastation
-	30318: 'Chance on hit: Increases Physical damage taken by the target by 5%.', // Netherstrand Longbow
-	32471: 'Chance on hit: Calls forth an Ember of Azzinoth to protect you in battle for a short period of time.', // Shard of Azzinoth
-	32485: 'Your Mortal Strike, Bloodthirst, and Shield Slam attacks have a 25% chance to heal you for 330 and grant 55 Strength for 12 sec.', // Ashtongue Talisman of Valor
-	32490: 'Each time your Shadow Word: Pain deals damage, it has a 10% chance to grant you 220 spell power for 10 sec and each time your Renew heals, it has a 10% chance to grant you 117 spell power for 5 sec.', // Ashtongue Talisman of Acumen
-	32491: 'Lesser Healing Wave has a 10% chance to grant 170 mana, Lightning Bolt has a 15% chance to grant up to 170 mana, and Stormstrike has a 50% chance to grant up to 275 attack power for 10 sec.', // Ashtongue Talisman of Vision
-	32496: 'Each time you cast a spell, there is chance you will gain up to 95 mana per 5 for 15 sec.', // Memento of Tyrande
-	40865: 'Melee attacks against you have a chance to invoke a Sonic Shield, absorbing 1100 damage.', // Noise Machine
-	43613: 'Chance on hit: You gain an additional 155 armor penetration rating for 10 sec.', // The Dusk Blade
-	44096: 'Chance on hit: Grants an extra attack on your next swing.', // Battleworn Thrash Blade
-	44505: 'Chance on hit: Blasts the enemy for 70 Fire damage.', // Dustbringer
-	46840: 'Each time you deal damage, you have a chance to do an additional 390 to 450 Frost damage.', // Frostwolf Insignia Rank 7
-	47664: 'Each time you use your Hammer of The Righteous ability, you have a chance to gain 200 dodge rating for 18 sec.', // Libram of Defiance
-	49296: 'Chance on hit: Delivers a fatal wound for 2000 damage.', // Singed Vis'kag the Bloodletter
-	49301: 'Chance on hit: Blasts up to 3 targets for 150 to 250 Nature damage.', // Reclaimed Thunderstrike
-	49302: 'Chance on hit: Steals 100 to 180 life from target enemy.', // Reclaimed Shadowstrike
-	49303: 'Chance on hit: Grants the wielder 100 defense rating and 1400 armor for 10 sec.', // Gleaming Quel'Serrar
-	49437: 'Chance on hit: Sends a shadowy bolt at the enemy causing 360 Shadow damage and lowering all stats by 120 for 30 sec.', // Rusted Gutgore Ripper
-	49465: 'Chance on hit: Sends a shadowy bolt at the enemy causing 390 Shadow damage and lowering all stats by 130 for 30 sec.', // Tarnished Gutgore Ripper
-	49495: 'Chance on hit: Grants the wielder 110 defense rating and 1550 armor for 10 sec.', // Burnished Quel'Serrar
-	49496: 'Chance on hit: Steals 100 to 180 life from target enemy.', // Reinforced Shadowstrike
-	49497: 'Chance on hit: Blasts up to 3 targets for 150 to 250 Nature damage.', // Reinforced Thunderstrike
-	49501: 'Chance on hit: Delivers a fatal wound for 2222 damage.', // Tempered Vis'kag the Bloodletter
-	50028: 'Each time your spells heal a target you have a chance to cause the target of your heal to heal themselves and friends within 10 yards for 217 each sec for 6 sec.', // Trauma
-	50399: 'Your helpful spells have a chance to increase your spell power by 285 for 10 sec.', // Ashen Band of Unmatched Wisdom
-	50400: 'Your helpful spells have a chance to increase your spell power by 285 for 10 sec.', // Ashen Band of Endless Wisdom
-	50685: 'Each time your spells heal a target you have a chance to cause the target of your heal to heal themselves and friends within 10 yards for 245 each sec for 6 sec.', // Trauma
+// Effects in an item's tooltip that the sim does not implement.
+export const UNIMPLEMENTED_ITEM_EFFECTS: Record<number, string[]> = {
+	8345: ['When shapeshifting into Cat form the Druid gains 20 energy, when shapeshifting into Bear form the Druid gains 5 rage.'], // Wolfshead Helm
+	15056: ['Increases your critical strike rating by 28.'], // Stormshroud Armor
+	15057: ['Increases your critical strike rating by 28.'], // Stormshroud Pants
+	15058: ['Increases your critical strike rating by 14.'], // Stormshroud Shoulders
+	18843: ['Increases your critical strike rating by 14.'], // Grand Marshal's Right Hand Blade
+	18844: ['Increases your critical strike rating by 14.'], // High Warlord's Right Claw
+	18847: ['Increases your critical strike rating by 14.'], // Grand Marshal's Left Hand Blade
+	18848: ['Increases your critical strike rating by 14.'], // High Warlord's Left Claw
+	28485: ['Use: Temporarily Increases Health by 1500 and Strength by 150 for 15 sec. (30 Min Cooldown)'], // Bulwark of the Ancient Kings
+	29309: ['Your healing and damage spells have a chance to increase your spell power by 93 for 10 secs.'], // Band of the Eternal Restorer
+	30311: ['Chance on hit: Increases your movement speed by 50%, and your melee attack speed by 20% for 30 sec.'], // Warp Slicer
+	30312: [
+		"Chance on hit: Increases magical damage taken by the target by 5%, and dispels Prince Kael'thas' Mind Control when a melee ability lands. Can be applied up to 5 times. Lasts 30 sec.",
+	], // Infinity Blade
+	30313: ['Improves spell critical strike rating by 75.', 'Increases attack power by 1459 in Cat, Bear, Dire Bear, and Moonkin forms only.'], // Staff of Disintegration
+	30316: ['Chance on hit: Increases your movement speed by 50%, and your melee attack speed by 20% for 30 sec.'], // Devastation
+	30317: ["Friendly targets of the caster's heals gain an effect that reduces the damage taken by Fire and Shadow spells by 50% for 30 sec."], // Cosmic Infuser
+	30318: [
+		'Improves ranged critical strike rating by 50.',
+		'Increases your ranged weapon critical strike damage bonus by 50%.',
+		'Chance on hit: Increases Physical damage taken by the target by 5%. Can be applied up to 5 times. Lasts 30 sec.',
+	], // Netherstrand Longbow
+	32471: ['Chance on hit: Calls forth an Ember of Azzinoth to protect you in battle for a short period of time.'], // Shard of Azzinoth
+	32485: ['Your Mortal Strike, Bloodthirst, and Shield Slam attacks have a 25% chance to heal you for 330 and grant 55 Strength for 12 sec.'], // Ashtongue Talisman of Valor
+	32488: ['Your spell critical strikes have a 50% chance to grant you 145 spell haste rating for 5 sec.'], // Ashtongue Talisman of Insight
+	32490: [
+		'Each time your Shadow Word: Pain deals damage, it has a 10% chance to grant you 220 spell power for 10 sec and each time your Renew heals, it has a 10% chance to grant you 117 spell power for 5 sec.',
+	], // Ashtongue Talisman of Acumen
+	32491: [
+		'Lesser Healing Wave has a 10% chance to grant 170 mana, Lightning Bolt has a 15% chance to grant up to 170 mana, and Stormstrike has a 50% chance to grant up to 275 attack power for 10 sec.',
+	], // Ashtongue Talisman of Vision
+	32496: ['Each time you cast a spell, there is chance you will gain up to 95 mana per 5 for 15 sec.'], // Memento of Tyrande
+	32500: ['If your target is below 50% health, your direct healing spells will cause your target to be healed for an additional 180 to 220 health.'], // Crystal Spire of Karabor
+	33504: ['Increases the spell power of your Seal of Righteousness and Judgement of Righteousness abilities by 94.'], // Libram of Divine Purpose
+	33665: ['Increases the damage done by your Multi-Shot by 5%.'], // Vengeful Gladiator's Chain Gauntlets
+	33679: ['Improves spell hit rating by 16.'], // Vengeful Gladiator's Dreadweave Mantle
+	33682: ['Improves spell critical strike rating by 17.'], // Vengeful Gladiator's Felweave Amice
+	33683: ['Improves spell critical strike rating by 22.'], // Vengeful Gladiator's Felweave Cowl
+	33684: ['Improves spell critical strike rating by 22.'], // Vengeful Gladiator's Felweave Handguards
+	33685: ['Improves spell critical strike rating by 33.'], // Vengeful Gladiator's Felweave Raiment
+	33686: ['Improves spell critical strike rating by 33.'], // Vengeful Gladiator's Felweave Trousers
+	33695: ['Improves spell critical strike rating by 38.'], // Vengeful Gladiator's Lamellar Chestpiece
+	33696: ['Improves spell critical strike rating by 29.', 'Increases the critical effect chance of your Flash of Light by 2%.'], // Vengeful Gladiator's Lamellar Gauntlets
+	33698: ['Improves spell critical strike rating by 39.'], // Vengeful Gladiator's Lamellar Legguards
+	33699: ['Improves spell critical strike rating by 28.'], // Vengeful Gladiator's Lamellar Shoulders
+	33711: ['Improves spell critical strike rating by 29.'], // Vengeful Gladiator's Mail Armor
+	33712: ['Improves spell critical strike rating by 28.'], // Vengeful Gladiator's Mail Gauntlets
+	33713: ['Improves spell critical strike rating by 26.'], // Vengeful Gladiator's Mail Helm
+	33714: ['Improves spell critical strike rating by 29.'], // Vengeful Gladiator's Mail Leggings
+	33715: ['Improves spell critical strike rating by 22.'], // Vengeful Gladiator's Mail Spaulders
+	33722: ['Improves spell critical strike rating by 36.'], // Vengeful Gladiator's Ornamented Chestguard
+	33723: ['Improves spell critical strike rating by 28.', 'Increases the critical effect chance of your Flash of Light by 2%.'], // Vengeful Gladiator's Ornamented Gloves
+	33724: ['Improves spell critical strike rating by 26.'], // Vengeful Gladiator's Ornamented Headcover
+	33725: ['Improves spell critical strike rating by 40.'], // Vengeful Gladiator's Ornamented Legplates
+	33726: ['Improves spell critical strike rating by 28.'], // Vengeful Gladiator's Ornamented Spaulders
+	33738: ['Improves spell critical strike rating by 30.'], // Vengeful Gladiator's Ringmail Armor
+	33739: ['Improves spell critical strike rating by 25.'], // Vengeful Gladiator's Ringmail Gauntlets
+	33740: ['Improves spell critical strike rating by 25.'], // Vengeful Gladiator's Ringmail Helm
+	33741: ['Improves spell critical strike rating by 29.'], // Vengeful Gladiator's Ringmail Leggings
+	33742: ['Improves spell critical strike rating by 20.'], // Vengeful Gladiator's Ringmail Spaulders
+	33750: ['Increases the damage dealt by your Crusader Strike ability by 5%.'], // Vengeful Gladiator's Scaled Gauntlets
+	33757: ['Improves spell critical strike rating by 17.'], // Vengeful Gladiator's Silk Amice
+	33758: ['Improves spell critical strike rating by 24.'], // Vengeful Gladiator's Silk Cowl
+	33759: ['Improves spell critical strike rating by 22.'], // Vengeful Gladiator's Silk Handguards
+	33760: ['Improves spell critical strike rating by 33.'], // Vengeful Gladiator's Silk Raiment
+	33761: ['Improves spell critical strike rating by 33.'], // Vengeful Gladiator's Silk Trousers
+	33767: ['Improves spell critical strike rating by 12.'], // Vengeful Gladiator's Wyrmhide Gloves
+	33768: ['Improves spell critical strike rating by 17.'], // Vengeful Gladiator's Wyrmhide Helm
+	33769: ['Improves spell critical strike rating by 22.'], // Vengeful Gladiator's Wyrmhide Legguards
+	33770: ['Improves spell critical strike rating by 8.'], // Vengeful Gladiator's Wyrmhide Spaulders
+	33771: ['Improves spell critical strike rating by 13.'], // Vengeful Gladiator's Wyrmhide Tunic
+	34428: ['Use: Increases maximum health by 2000 for 15 sec. (5 Min Cooldown)'], // Steely Naaru Sliver
+	34430: ['Use: Gain 250 mana each sec. for 8 sec. Channeled. (5 Min Cooldown)'], // Glimmering Naaru Sliver
+	34991: ['Increases the damage done by your Multi-Shot by 5%.'], // Brutal Gladiator's Chain Gauntlets
+	35028: ['Increases the critical effect chance of your Flash of Light by 2%.'], // Brutal Gladiator's Lamellar Gauntlets
+	35060: ['Increases the critical effect chance of your Flash of Light by 2%.'], // Brutal Gladiator's Ornamented Gloves
+	35089: ['Increases the damage dealt by your Crusader Strike ability by 5%.'], // Brutal Gladiator's Scaled Gauntlets
+	38360: ['Chance on Moonfire to increase your Spirit by 131.'], // Idol of Arcane Terror
+	38363: ['Your Shield of Righteousness deals an additional 96 damage.'], // Venture Co. Libram of Protection
+	38387: ['Use: Gives 10 additional stamina to party members within 30 yards. (1 Min Cooldown)'], // Grizzled Hat
+	38388: ['Use: Gives 10 additional stamina to party members within 30 yards. (1 Min Cooldown)'], // Cap of the North
+	38389: ['Use: Gives 10 additional stamina to party members within 30 yards. (1 Min Cooldown)'], // Comfy Raccoonskin Hat
+	38390: ['Use: Gives 10 additional stamina to party members within 30 yards. (1 Min Cooldown)'], // The Rugged Marksman
+	40532: ['Use: Instantly heal your current friendly target for 2710. (1 Min Cooldown)'], // Living Ice Crystals
+	40832: ['Increases the damage over time caused by your Plague Strike ability by 100.'], // Sigil of Pestilential Touch
+	40839: ['Increases the damage reduction of your Icebound Fortitude by 2%.'], // Sigil of the Glorious Mistake
+	40865: ['Melee attacks against you have a chance to invoke a Sonic Shield, absorbing 1100 damage. This effect can only occur once a minute.'], // Noise Machine
+	40918: ['Increases the critical effect chance of your Flash of Light by 2%.'], // Savage Gladiator's Ornamented Gloves
+	40925: ['Increases the critical effect chance of your Flash of Light by 2%.'], // Hateful Gladiator's Ornamented Gloves
+	40926: ['Increases the critical effect chance of your Flash of Light by 2%.'], // Deadly Gladiator's Ornamented Gloves
+	40927: ['Increases the critical effect chance of your Flash of Light by 2%.'], // Furious Gladiator's Ornamented Gloves
+	40928: ['Increases the critical effect chance of your Flash of Light by 2%.'], // Relentless Gladiator's Ornamented Gloves
+	41587: ["Use: Increases maximum health by 1750 for 15 sec. Shares cooldown with other Battlemaster's trinkets. (3 Min Cooldown)"], // Battlemaster's Celerity
+	41588: ["Use: Increases maximum health by 1750 for 15 sec. Shares cooldown with other Battlemaster's trinkets. (3 Min Cooldown)"], // Battlemaster's Aggression
+	41589: ["Use: Increases maximum health by 1750 for 15 sec. Shares cooldown with other Battlemaster's trinkets. (3 Min Cooldown)"], // Battlemaster's Resolve
+	41590: ["Use: Increases maximum health by 1750 for 15 sec. Shares cooldown with other Battlemaster's trinkets. (3 Min Cooldown)"], // Battlemaster's Courage
+	42418: ['Use: Summons a Phantom Boar to fight for you for 30 seconds. (5 Min Cooldown)'], // Figurine - Emerald Boar
+	42521: ['Increases spell penetration by 35.'], // Relentless Gladiator's Piercing Touch
+	42539: ['Increases spell penetration by 67.'], // Relentless Gladiator's Grimoire
+	42575: ['Your Moonfire spell grants 52 spell power for 6 sec.'], // Savage Gladiator's Idol of Steadfastness
+	42582: ['Your Moonfire spell grants 62 spell power for 6 sec.'], // Hateful Gladiator's Idol of Steadfastness
+	42583: ['Your Moonfire spell grants 70 spell power for 10 sec.'], // Deadly Gladiator's Idol of Steadfastness
+	42584: ['Your Moonfire spell grants 84 spell power for 10 sec.'], // Furious Gladiator's Idol of Steadfastness
+	42585: ['Your Moonfire spell grants 101 spell power for 10 sec.'], // Relentless Gladiator's Idol of Steadfastness
+	42612: ['Increases spell power of Flash of Light by 204.'], // Savage Gladiator's Libram of Justice
+	42613: ['Increases spell power of Flash of Light by 293.'], // Hateful Gladiator's Libram of Justice
+	42614: ['Increases spell power of Flash of Light by 331.'], // Deadly Gladiator's Libram of Justice
+	42615: ['Increases spell power of Flash of Light by 375.'], // Furious Gladiator's Libram of Justice
+	42616: ['Increases spell power of Flash of Light by 436.'], // Relentless Gladiator's Libram of Justice
+	42988: ['Use: Absorbs 1500 damage for 6 sec. When the shield is removed by any means, you regain 1500 mana. (5 Min Cooldown)'], // Darkmoon Card: Illusion
+	43613: ['Chance on hit: You gain an additional 155 armor penetration rating for 10 sec. This effect stacks up to 3 times.'], // The Dusk Blade
+	44096: ['Chance on hit: Grants an extra attack on your next swing.'], // Battleworn Thrash Blade
+	44505: ['Chance on hit: Blasts the enemy for 70 Fire damage.'], // Dustbringer
+	46312: ['Use: Calls forth a Vanquished Tentacle of Yogg-Saron to serve you. (2 Min Cooldown)'], // Vanquished Clutches of Yogg-Saron
+	46840: ['Each time you deal damage, you have a chance to do an additional 390 to 450 Frost damage.'], // Frostwolf Insignia Rank 7
+	47664: ['Each time you use your Hammer of The Righteous ability, you have a chance to gain 200 dodge rating for 18 sec.'], // Libram of Defiance
+	49128: ['Use: Summon Pumpkin Soldiers to burn your foes. (10 Min Cooldown)'], // The Horseman's Baleful Blade
+	49296: ['Chance on hit: Delivers a fatal wound for 2000 damage.'], // Singed Vis'kag the Bloodletter
+	49301: ['Chance on hit: Blasts up to 3 targets for 150 to 250 Nature damage. Each target after the first takes less damage.'], // Reclaimed Thunderstrike
+	49302: ['Chance on hit: Steals 100 to 180 life from target enemy.'], // Reclaimed Shadowstrike
+	49303: ['Chance on hit: Grants the wielder 100 defense rating and 1400 armor for 10 sec.'], // Gleaming Quel'Serrar
+	49308: ['Use: Summons a Skeleton that will protect you for 1 min. (15 Min Cooldown)'], // Antique Cornerstone Grimoire
+	49437: ['Chance on hit: Sends a shadowy bolt at the enemy causing 360 Shadow damage and lowering all stats by 120 for 30 sec.'], // Rusted Gutgore Ripper
+	49465: ['Chance on hit: Sends a shadowy bolt at the enemy causing 390 Shadow damage and lowering all stats by 130 for 30 sec.'], // Tarnished Gutgore Ripper
+	49490: ['Use: Summons a Skeleton that will protect you for 1 min. (15 Min Cooldown)'], // Antediluvian Cornerstone Grimoire
+	49495: ['Chance on hit: Grants the wielder 110 defense rating and 1550 armor for 10 sec.'], // Burnished Quel'Serrar
+	49496: ['Chance on hit: Steals 100 to 180 life from target enemy.'], // Reinforced Shadowstrike
+	49497: ['Chance on hit: Blasts up to 3 targets for 150 to 250 Nature damage. Each target after the first takes less damage.'], // Reinforced Thunderstrike
+	49501: ['Chance on hit: Delivers a fatal wound for 2222 damage.'], // Tempered Vis'kag the Bloodletter
+	50028: [
+		'Each time your spells heal a target you have a chance to cause the target of your heal to heal themselves and friends within 10 yards for 217 each sec for 6 sec.',
+	], // Trauma
+	50399: ['Your helpful spells have a chance to increase your spell power by 285 for 10 sec.'], // Ashen Band of Unmatched Wisdom
+	50400: ['Your helpful spells have a chance to increase your spell power by 285 for 10 sec.'], // Ashen Band of Endless Wisdom
+	50461: ['Your Shield of Righteousness ability grants 73 dodge rating for 15 sec. Stacks up to 3 times.'], // Libram of the Eternal Tower
+	50685: [
+		'Each time your spells heal a target you have a chance to cause the target of your heal to heal themselves and friends within 10 yards for 245 each sec for 6 sec.',
+	], // Trauma
+	50966: ['Use: Summons a Cadaver that will protect you for 1 min. (15 Min Cooldown)'], // Abracadaver
+	51408: ['Increases spell penetration by 79.'], // Wrathful Gladiator's Grimoire
+	51437: ['Your Moonfire spell grants 119 spell power for 10 sec.'], // Wrathful Gladiator's Idol of Steadfastness
+	51469: ['Increases the critical effect chance of your Flash of Light by 2%.'], // Wrathful Gladiator's Ornamented Gloves
+	51472: ['Increases spell power of Flash of Light by 510.'], // Wrathful Gladiator's Libram of Justice
+	51531: ['Increases spell penetration by 43.'], // Wrathful Gladiator's Piercing Touch
+	51887: ['Use: Summons a Cadaver that will protect you for 1 min. (15 Min Cooldown)'], // Abracadaver
+	211851: ['Use: Summon Pumpkin Soldiers to burn your foes. (10 Min Cooldown)'], // The Horseman's Baleful Blade
+};
+
+// Set bonuses the sim does not implement, by set name, then pieces.
+export const UNIMPLEMENTED_SET_BONUSES: Record<string, Record<number, string>> = {
+	'Blessed Battlegear of Undead Slaying': {
+		2: 'Increases your damage against undead by 1%.',
+		3: 'Increases your damage against undead by 2%.',
+		4: 'Increases your damage against undead by 3%.',
+	},
+	'Blessed Garb of the Undead Slayer': {
+		2: 'Increases your damage against undead by 1%.',
+		3: 'Increases your damage against undead by 2%.',
+		4: 'Increases your damage against undead by 3%.',
+	},
+	'Blessed Regalia of Undead Cleansing': {
+		2: 'Increases your damage against undead by 1%.',
+		3: 'Increases your damage against undead by 2%.',
+		4: 'Increases your damage against undead by 3%.',
+	},
+	'Borean Embrace': { 2: 'Increases your crit rating by 15.', 4: 'Increases your attack power by 30.' },
+	"Brutal Gladiator's Aegis": { 4: 'Reduces the cooldown of your Judgements by 1 sec.' },
+	"Brutal Gladiator's Dreadplate": { 4: '+35 Strength.' },
+	"Brutal Gladiator's Earthshaker": { 4: 'Reduces the cooldown of your Stormstrike ability by 2 sec.' },
+	"Brutal Gladiator's Investiture": { 4: 'Reduces the duration of the Weakened Soul effect caused by your Power Word: Shield by 2 sec.' },
+	"Brutal Gladiator's Pursuit": { 4: 'Reduces the cooldown of your Multi-Shot ability by 1 sec.' },
+	"Brutal Gladiator's Raiment": { 4: 'Reduces the duration of the Weakened Soul effect caused by your Power Word: Shield by 2 sec.' },
+	"Brutal Gladiator's Redemption": { 4: 'Increases the effective spell power of your Holy Shock when used as a healing spell by 10%.' },
+	"Brutal Gladiator's Refuge": { 4: 'The casting time on your Regrowth spell is reduced by 0.20 sec.' },
+	"Brutal Gladiator's Vestments": { 4: 'Increases your maximum Energy by 10.' },
+	"Brutal Gladiator's Vindication": { 4: 'Reduces the cooldown of your Judgements by 1 sec.' },
+	"Brutal Gladiator's Wildhide": { 4: 'Your Wrath casts have a chance to reduce the cast time on your next Starfire by 1.5 sec.' },
+	Duskweaver: { 2: 'Increases your spell power by 18.', 4: 'Increases your Stamina by 25.' },
+	"Eviscerator's Battlegear": { 4: '+75 Stamina.' },
+	'Frostsavage Battlegear': { 4: '+75 Stamina.' },
+	'Frostscale Binding': { 2: 'Increases your hit rating by 15.', 4: 'Increases your attack power by 30.' },
+	'Frostwoven Power': { 2: 'Increases your spell power by 18.', 4: 'Increases your Spirit by 15.' },
+	"Gladiator's Desecration": { 2: 'Increases attack power by 50.', 4: 'Increases attack power by 150.' },
+	"Gladiator's Redemption": { 2: 'Increases spell power by 29.', 4: 'Increases spell power by 88.' },
+	"Gladiator's Refuge": { 2: 'Increases spell power by 29.', 4: 'Increases spell power by 88.' },
+	"Gladiator's Thunderfist": { 2: 'Increases spell power by 29.', 4: 'Increases spell power by 88.' },
+	'Iceborne Embrace': { 3: 'Increases your spell power by 26.' },
+	"Liadrin's Garb": { 2: 'Increases the duration of your Judgements by 10 sec.' },
+	'Lightbringer Armor': {
+		2: 'Increases the mana gained from your Spiritual Attunement ability by 10%.',
+		4: 'Increases the damage dealt by your Consecration ability by 10%.',
+	},
+	'Lightbringer Raiment': {
+		2: 'Increases the spell power of your Flash of Light ability by 5%.',
+		4: 'Increases the critical strike chance of your Holy Light ability by 5%.',
+	},
+	'Lightsworn Plate': { 4: 'When you activate Divine Plea, you gain 12% dodge for 10 sec.' },
+	'Malefic Raiment': { 2: 'Each time one of your Corruption or Immolate spells deals periodic damage, you heal 70 health.' },
+	'Nerubian Hive': { 2: 'Increases your hit rating by 15.', 4: 'Increases your Stamina by 25.' },
+	'Onslaught Armor': { 2: 'Increases the health bonus from your Commanding Shout ability by 170.' },
+	'Ornate Saronite Battlegear': { 4: '+75 Stamina.' },
+	'Overcaster Battlegear': { 4: '+75 Stamina.' },
+	"Raine's Revenge": { 2: 'Increases spell power by 12.' },
+	'Savage Saronite Battlegear': { 4: '+75 Stamina.' },
+	'Siegebreaker Plate': { 4: 'Shield Block also grants you 10% reduction to magical damage taken.' },
+	'Skyshatter Raiment': { 2: 'Your Chain Heal ability costs 10% less mana.', 4: 'Increases the amount healed by your Chain Heal ability by 5%.' },
+	'Stormhide Battlegear': { 4: '+75 Stamina.' },
+	'Swiftarrow Battlegear': { 4: '+75 Stamina.' },
+	'Thunderheart Raiment': {
+		2: 'Reduces the cooldown of your Swiftmend ability by 2 sec.',
+		4: 'Increases the healing from your Healing Touch ability by 5%.',
+	},
+	"Turalyon's Garb": { 2: 'Increases the duration of your Judgements by 10 sec.' },
+	"Undead Slayer's Blessed Armor": {
+		2: 'Increases your damage against undead by 1%.',
+		3: 'Increases your damage against undead by 2%.',
+		4: 'Increases your damage against undead by 3%.',
+	},
+	"Velen's Raiment": { 4: 'Increases the shield from your Divine Aegis and the instant healing from your Empowered Renew by 10%.' },
+	"Vengeful Gladiator's Aegis": { 4: 'Reduces the cooldown of your Judgements by 1 sec.' },
+	"Vengeful Gladiator's Earthshaker": { 4: 'Reduces the cooldown of your Stormstrike ability by 2 sec.' },
+	"Vengeful Gladiator's Investiture": { 4: 'Reduces the duration of the Weakened Soul effect caused by your Power Word: Shield by 2 sec.' },
+	"Vengeful Gladiator's Pursuit": { 4: 'Reduces the cooldown of your Multi-Shot ability by 1 sec.' },
+	"Vengeful Gladiator's Raiment": { 4: 'Reduces the duration of the Weakened Soul effect caused by your Power Word: Shield by 2 sec.' },
+	"Vengeful Gladiator's Redemption": { 4: 'Increases the effective spell power of your Holy Shock when used as a healing spell by 10%.' },
+	"Vengeful Gladiator's Refuge": { 4: 'The casting time on your Regrowth spell is reduced by 0.20 sec.' },
+	"Vengeful Gladiator's Vestments": { 4: 'Increases your maximum Energy by 10.' },
+	"Vengeful Gladiator's Vindication": { 4: 'Reduces the cooldown of your Judgements by 1 sec.' },
+	"Vengeful Gladiator's Wildhide": { 4: 'Your Wrath casts have a chance to reduce the cast time on your next Starfire by 1.5 sec.' },
+	"Ymirjar Lord's Plate": {
+		4: 'Your Bloodrage ability no longer costs health to use, and now causes you to absorb damage equal to 20% of your maximum health. Lasts until cancelled.',
+	},
+	"Zabra's Raiment": { 4: 'Increases the shield from your Divine Aegis and the instant healing from your Empowered Renew by 10%.' },
 };

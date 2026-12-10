@@ -9,7 +9,8 @@ A rate is confirmed when a Warmane test backs it (WARMANE_CONFIRMED) or the clie
 it: a proc chance in Spell.dbc is datamined and holds on Warmane. PPMs live on the server, so
 only a Warmane test confirms one; AzerothCore's spell_proc is shown in the report as a lead.
 Every other rate shows as a warning.
-Gear whose tooltip has a proc the sim doesn't implement gets a not implemented warning.
+Gear effects and set bonuses the sim doesn't implement get a not implemented warning, except
+effects no sim models (IRRELEVANT): teleports, goggles, kill triggers, PvP utility and the like.
 Also writes tools/procrates/report.md: each unconfirmed rate beside what the game data says.
 """
 import argparse
@@ -23,10 +24,18 @@ from gamedata import GameData  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-# Tooltip wording of a proc. Lines a chance to hit or crit, or kills, trigger don't count.
-PROC = re.compile(r"chance to|chance on|has a chance|have a chance|% chance|chance of|Chance on hit|[Ee]ach time|When struck|[Ww]henever")
-NOT_PROC = re.compile(r"critical (strike|effect) chance|chance to (hit|critically|crit|dodge|parry|block)|chance to be (hit|critically)"
-                      r"|your chance|spell critical|hit chance|you kill|yields experience", re.I)
+# Equip lines the item's stats already carry (tools/database/wowhead_tooltips.go reads them).
+STAT = re.compile(r"^(Increases spell power by \d+\.|Improves (hit|critical strike|haste) rating by \d+\.|Increases your spell penetration by \d+\."
+                  r"|Restores \d+ mana per 5 sec\.|Increases (ranged )?attack power by \d+\.|Increases (armor penetration rating|your armor penetration) by \d+\.?"
+                  r"|Increases your expertise rating by \d+\.|Increases defense rating by \d+\.|Increases your shield block rating by \d+\."
+                  r"|Increases the block value of your shield by \d+\.|Increases your (dodge|parry) rating by \d+\.|Improves your resilience rating by \d+\.)$")
+# Effects the sim has nothing to model with: travel, vision, professions, experience, kills, cosmetics, PvP utility.
+IRRELEVANT = re.compile(r"teleport|returns you to|look far into the distance|fishing|underwater breathing|experience gained|kill(ing|s)? (a|the)? ?(target|creature|monsters)"
+                        r"|when you kill|transform into|shows the location|everyone sees|movement impairing|loss of control|pushback|range of your"
+                        r"|psychic scream|cyclone|cost of your (kick|maim|hamstring)|tranquilizing shot|chains of ice|resilience|mental combat|incapacitat"
+                        r"|fear and snare|cannot attack or use physical abilities|mental protection field|brewfest|horseman|chill flow through you"
+                        r"|summons? (a bundle|a new)|minimap|increases speed by|mount speed|swim speed|stealth|right click to summon"
+                        r"|your fear spell|polymorph|grounding totem|intercept ability|movement speed by \d+% while|only active outdoors", re.I)
 
 # Rates tested on Warmane. They show as confirmed while the sim rolls the rate that was tested;
 # if the sim's rate changes, the gear shows a warning again until it is retested.
@@ -159,19 +168,44 @@ def main():
     if unused:
         sys.exit(f"WARMANE_CONFIRMED entries with no sim rate: {sorted(unused)}")
 
-    # Procs on gear the sim has no effect for.
-    with_effect = {e["id"] for e in rates["items"]} | {int(x.split()[1]) for x in rates["noProc"] if x.startswith("item ")}
+    # Gear effects the sim has nothing for: no item effect, and no code that names the item.
+    handled = set(rates["itemEffects"]) | set(rates["idsInCode"])
     missing = []
     for item in db["items"]:
-        if item["id"] in with_effect:
+        if item["id"] in handled:
             continue
-        lines = [f"Chance on hit: {text}" if kind == "Chance on hit" else text
-                 for kind, text in re.findall(r"(Equip|Chance on hit): ([^.]*\.)", game.item_text(item["id"]))
-                 if kind == "Chance on hit" or (PROC.search(text) and not NOT_PROC.search(text))]
+        lines = [text if kind == "Equip" else f"{kind}: {text}"
+                 for kind, text in game.effect_lines(item["id"]) if not STAT.match(text) and not IRRELEVANT.search(text)]
         if lines:
-            missing.append((item["id"], item["name"], " ".join(lines)))
+            missing.append((item["id"], item["name"], lines))
     missing.sort()
-    report.extend(["## Not implemented", ""] + [f"- {name} ({iid}): {text}" for iid, name, text in missing] + [""])
+    report.extend(["## Item effects not implemented", ""] + [f"- {name} ({iid}): {' '.join(t)}" for iid, name, t in missing] + [""])
+
+    # Set bonuses: by name, implemented if any registration of the set implements those pieces.
+    registered = {}
+    for b in rates["setBonuses"]:
+        for name in filter(None, (b["name"], b.get("altName"))):
+            pieces = registered.setdefault(name, {})
+            pieces[b["pieces"]] = pieces.get(b["pieces"], False) or b["implemented"]
+    set_items = {}
+    for item in db["items"]:
+        if item.get("setName"):
+            set_items.setdefault(item["setName"], []).append(item["id"])
+    missing_sets = {}
+    for name, ids in sorted(set_items.items()):
+        bonuses = next((b for b in map(game.set_bonus_lines, ids) if b), {})
+        for pieces, text in sorted(bonuses.items()):
+            if not registered.get(name, {}).get(pieces) and not IRRELEVANT.search(text):
+                missing_sets.setdefault(name, {})[pieces] = text
+    report.extend(["## Set bonuses not implemented", ""] +
+                  [f"- {name} {n}-piece: {text}" for name, b in missing_sets.items() for n, text in b.items()] + [""])
+
+    # Talents the sim's code never reads. Most do nothing a sim can model (range, crowd control,
+    # movement): the ones that matter get a hand-kept notice in ui/core/constants/talent_notices.ts.
+    unread = [t for t in rates["talents"] if not t["read"]]
+    report.extend(["## Talents the sim never reads", "",
+                   "Leads for ui/core/constants/talent_notices.ts: most of these change nothing a sim models.", ""] +
+                  [f"- {t['class'].removesuffix('Talents')}: {t['field']}" for t in unread] + [""])
 
     ts = ["// Generated by tools/procrates/gen_notices.py from the sim's proc rates. Do not edit by hand.",
           "// unconfirmed: the game data does not state this rate, or states another one.",
@@ -195,9 +229,12 @@ def main():
         for name in filter(None, (e["name"], e.get("altName"))):
             by_set.setdefault(name, []).append(f"{e['pieces']}: [{', '.join(r)}]")
     ts += [f"\t{ts_str(name)}: {{ {', '.join(v)} }}," for name, v in sorted(by_set.items())]
-    ts += ["};", "", "// Procs in an item's tooltip that the sim does not implement.",
-           "export const UNIMPLEMENTED_ITEM_PROCS: Record<number, string> = {"]
-    ts += [f"\t{iid}: {ts_str(text)}, // {name}" for iid, name, text in missing]
+    ts += ["};", "", "// Effects in an item's tooltip that the sim does not implement.",
+           "export const UNIMPLEMENTED_ITEM_EFFECTS: Record<number, string[]> = {"]
+    ts += [f"\t{iid}: [{', '.join(map(ts_str, lines))}], // {name}" for iid, name, lines in missing]
+    ts += ["};", "", "// Set bonuses the sim does not implement, by set name, then pieces.",
+           "export const UNIMPLEMENTED_SET_BONUSES: Record<string, Record<number, string>> = {"]
+    ts += [f"\t{ts_str(name)}: {{ {', '.join(f'{n}: {ts_str(t)}' for n, t in b.items())} }}," for name, b in missing_sets.items()]
     ts += ["};", ""]
 
     with open(args.out, "w", encoding="utf-8", newline="\n") as f:
@@ -205,7 +242,7 @@ def main():
     with open(args.report, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(report))
     print(f"{counts['warmane']} tested on Warmane, {counts['confirmed']} confirmed by game data, {counts['unconfirmed']} unconfirmed rates; "
-          f"{len(missing)} unimplemented item procs")
+          f"{len(missing)} items and {sum(map(len, missing_sets.values()))} set bonuses with effects not implemented")
 
 
 if __name__ == "__main__":

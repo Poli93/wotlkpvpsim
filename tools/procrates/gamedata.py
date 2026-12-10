@@ -13,6 +13,13 @@ import struct
 SPELL_FIELDS = 234
 
 
+def clean(fragment):
+    """Tooltip HTML as plain text, without Wowhead's own proc rate note."""
+    text = html.unescape(re.sub(r"<[^>]+>", "", fragment))
+    text = re.sub(r"\s*\(Proc (chance|rate)[^)]*\)", "", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
 def read_dbc(path, nfields):
     d = open(path, "rb").read()
     magic, nrec, nfld, rsz, _ = struct.unpack_from("<4s4I", d, 0)
@@ -80,6 +87,20 @@ class GameData:
                 if len(name) > 12 and name in text:
                     ids += self.enchant_spells(effect_id)
         return ids
+
+    def tooltip(self, item_id):
+        t = self.tooltips.get(item_id)
+        return json.loads(t)["tooltip"] if t else ""
+
+    def effect_lines(self, item_id):
+        """An item's Equip, Use and Chance on hit lines, as (kind, text)."""
+        return [(m.group(1), clean(m.group(2)))
+                for m in re.finditer(r"(Equip|Use|Chance on hit): (.*?)</span>", self.tooltip(item_id), re.S)]
+
+    def set_bonus_lines(self, item_id):
+        """The set bonuses an item's tooltip lists, by pieces."""
+        return {int(m.group(1)): clean(m.group(2))
+                for m in re.finditer(r"\((\d)\) Set ?: (.*?)</span>", self.tooltip(item_id), re.S)}
 
     def item_text(self, item_id):
         t = self.tooltips.get(item_id)

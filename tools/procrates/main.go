@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"google.golang.org/protobuf/encoding/protojson"
+	"google.golang.org/protobuf/reflect/protoreflect"
 
 	"github.com/wowsims/wotlk/sim"
 	"github.com/wowsims/wotlk/sim/core"
@@ -28,6 +29,7 @@ import (
 
 var dbPath = flag.String("db", "assets/database/db.json", "UI database, for class restrictions and enchant slots")
 var outPath = flag.String("out", "tools/procrates/rates.json", "Where to write the rates")
+var simDir = flag.String("sim", "sim", "The sim's Go code, read for set bonuses implemented in spells")
 
 type spec struct {
 	name   string
@@ -129,6 +131,26 @@ type Output struct {
 	Sets     []Entry  `json:"sets"`
 	NoProc   []string `json:"noProc"`
 	Errors   []string `json:"errors"`
+
+	// What the sim implements, for the not implemented notices.
+	ItemEffects    []int32    `json:"itemEffects"`    // Items and gems with an effect.
+	EnchantEffects []int32    `json:"enchantEffects"` // Enchant effect IDs with an effect.
+	SetBonuses     []SetBonus `json:"setBonuses"`
+	IDsInCode      []int32    `json:"idsInCode"` // Integer literals in the sim's code, for gear handled by ID.
+	Talents        []Talent   `json:"talents"`
+}
+
+// Talent says whether the sim's code reads a talent at all.
+type Talent struct {
+	Class string `json:"class"` // The talents message, such as "WarriorTalents".
+	Field string `json:"field"` // As the UI's talent trees name it, such as "improvedHeroicStrike".
+	Read  bool   `json:"read"`
+}
+
+var talentMessages = []protoreflect.ProtoMessage{
+	&proto.DeathknightTalents{}, &proto.DruidTalents{}, &proto.HunterTalents{}, &proto.HunterPetTalents{}, &proto.MageTalents{},
+	&proto.PaladinTalents{}, &proto.PriestTalents{}, &proto.RogueTalents{}, &proto.ShamanTalents{}, &proto.WarlockTalents{},
+	&proto.WarriorTalents{},
 }
 
 var recorded []core.ProcRate
@@ -475,6 +497,22 @@ func main() {
 				out.Sets = append(out.Sets, entry)
 			}
 			prev = n
+		}
+	}
+
+	out.ItemEffects = core.ItemEffectIDs()
+	out.EnchantEffects = core.EnchantEffectIDs()
+	var selectors map[string]bool
+	if out.SetBonuses, out.IDsInCode, selectors, err = scanSim(*simDir); err != nil {
+		log.Fatal(err)
+	}
+	for _, msg := range talentMessages {
+		desc := msg.ProtoReflect().Descriptor()
+		fields := desc.Fields()
+		for i := 0; i < fields.Len(); i++ {
+			field := fields.Get(i).JSONName()
+			goName := strings.ToUpper(field[:1]) + field[1:]
+			out.Talents = append(out.Talents, Talent{Class: string(desc.Name()), Field: field, Read: selectors[goName]})
 		}
 	}
 
