@@ -128,17 +128,25 @@
 			align-items: center;
 			gap: 0.5rem;
 		}
-
-		.import-export-icon {
-			width: 1rem;
-			height: 1rem;
-			flex-shrink: 0;
-			object-fit: contain;
-			font-size: 0.9rem;
-			line-height: 1rem;
-			text-align: center;
-		}
 	}
+}
+
+// The menu entries' icons, also leading their popups' titles (the popups live outside .sim-header).
+// Every glyph and logo fills the same square, so a column of them lines up.
+.import-export-icon {
+	width: 1rem;
+	height: 1rem;
+	flex-shrink: 0;
+	object-fit: contain;
+	font-size: 0.9rem;
+	line-height: 1rem;
+	text-align: center;
+}
+
+.modal-title.import-export-title {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
 }
 
 @include media-breakpoint-down(lg) {

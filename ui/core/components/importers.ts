@@ -23,6 +23,7 @@ import { GlyphConfig } from '../talents/glyphs_picker';
 import { TypedEvent } from '../typed_event';
 import { buf2hex, getEnumValues } from '../utils';
 import { BaseModal } from './base_modal';
+import { addImportExportTitleIcon, IMPORT_EXPORT_ICONS, ImportExportIcon } from './import_export_icons';
 import { WARMANE_GEM_MAP } from '../constants/warmane_gems.js';
 
 export abstract class Importer extends BaseModal {
@@ -31,8 +32,9 @@ export abstract class Importer extends BaseModal {
 	protected readonly importButton: HTMLButtonElement;
 	private readonly includeFile: boolean;
 
-	constructor(parent: HTMLElement, simUI: SimUI, title: string, includeFile: boolean) {
+	constructor(parent: HTMLElement, simUI: SimUI, title: string, includeFile: boolean, icon?: ImportExportIcon) {
 		super(parent, 'importer', { title: title, footer: true });
+		if (icon) addImportExportTitleIcon(this.header, icon);
 		this.includeFile = includeFile;
 		const uploadInputId = 'upload-input-' + title.toLowerCase().replaceAll(' ', '-');
 
@@ -206,7 +208,7 @@ export class IndividualLinkImporter {
 export class IndividualJsonImporter<SpecType extends Spec> extends Importer {
 	private readonly simUI: IndividualSimUI<SpecType>;
 	constructor(parent: HTMLElement, simUI: IndividualSimUI<SpecType>) {
-		super(parent, simUI, 'JSON Import', true);
+		super(parent, simUI, 'JSON Import', true, IMPORT_EXPORT_ICONS.json);
 		this.simUI = simUI;
 
 		this.descriptionElem.innerHTML = `
@@ -234,7 +236,7 @@ export class IndividualJsonImporter<SpecType extends Spec> extends Importer {
 export class Individual80UImporter<SpecType extends Spec> extends Importer {
 	private readonly simUI: IndividualSimUI<SpecType>;
 	constructor(parent: HTMLElement, simUI: IndividualSimUI<SpecType>) {
-		super(parent, simUI, '80 Upgrades Import', true);
+		super(parent, simUI, '80 Upgrades Import', true, IMPORT_EXPORT_ICONS.eightyUpgrades);
 		this.simUI = simUI;
 
 		this.descriptionElem.innerHTML = `
@@ -300,7 +302,7 @@ export class Individual80UImporter<SpecType extends Spec> extends Importer {
 export class IndividualWowheadGearPlannerImporter<SpecType extends Spec> extends Importer {
 	private readonly simUI: IndividualSimUI<SpecType>;
 	constructor(parent: HTMLElement, simUI: IndividualSimUI<SpecType>) {
-		super(parent, simUI, 'Wowhead Import', true);
+		super(parent, simUI, 'Wowhead Import', true, IMPORT_EXPORT_ICONS.wowhead);
 		this.simUI = simUI;
 
 		this.descriptionElem.innerHTML = `
@@ -491,7 +493,7 @@ export class IndividualWowheadGearPlannerImporter<SpecType extends Spec> extends
 export class IndividualAddonImporter<SpecType extends Spec> extends Importer {
 	private readonly simUI: IndividualSimUI<SpecType>;
 	constructor(parent: HTMLElement, simUI: IndividualSimUI<SpecType>) {
-		super(parent, simUI, 'Addon Import', true);
+		super(parent, simUI, 'Addon Import', true, IMPORT_EXPORT_ICONS.addon);
 		this.simUI = simUI;
 
 		this.descriptionElem.innerHTML = `
@@ -566,7 +568,7 @@ export class IndividualWowheadTalentImporter<SpecType extends Spec> extends Impo
 	private readonly simUI: IndividualSimUI<SpecType>;
 
 	constructor(parent: HTMLElement, simUI: IndividualSimUI<SpecType>) {
-		super(parent, simUI, 'Wowhead Talent Import', false);
+		super(parent, simUI, 'Wowhead Talent Import', false, IMPORT_EXPORT_ICONS.wowhead);
 		this.simUI = simUI;
 
 		this.descriptionElem.innerHTML = `
@@ -681,7 +683,7 @@ export class IndividualWarmaneImporter<SpecType extends Spec> extends Importer {
 
 	constructor(parent: HTMLElement, simUI: IndividualSimUI<SpecType>) {
 		// includeFile=false: we replace the textarea/upload UI with our own form.
-		super(parent, simUI, 'Warmane Armory Import', false);
+		super(parent, simUI, 'Warmane Armory Import', false, IMPORT_EXPORT_ICONS.warmane);
 		this.simUI = simUI;
 
 		const servers = ['Onyxia', 'Icecrown', 'Lordaeron', 'Blackrock']; 
@@ -1372,7 +1374,7 @@ export class IndividualWarmaneAutoImporter<SpecType extends Spec> extends Import
 	private talentsInput: HTMLTextAreaElement | null = null;
 
 	constructor(parent: HTMLElement, simUI: IndividualSimUI<SpecType>) {
-		super(parent, simUI, 'Warmane Character Import', false);
+		super(parent, simUI, 'Warmane Character Import', false, IMPORT_EXPORT_ICONS.warmane);
 		this.simUI = simUI;
 
 		const servers = ['Onyxia', 'Icecrown', 'Lordaeron', 'Blackrock']; 

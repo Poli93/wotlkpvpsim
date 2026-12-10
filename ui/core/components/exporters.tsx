@@ -17,12 +17,14 @@ import { arrayEquals, downloadString, getEnumValues, jsonStringifyWithFlattenedP
 import { BaseModal } from './base_modal';
 import { BooleanPicker } from './boolean_picker';
 import { CopyButton } from './copy_button';
+import { addImportExportTitleIcon, IMPORT_EXPORT_ICONS, ImportExportIcon } from './import_export_icons';
 import { IndividualLinkImporter, IndividualWowheadGearPlannerImporter } from './importers';
 
 interface ExporterOptions {
 	title: string;
 	header?: boolean;
 	allowDownload?: boolean;
+	icon?: ImportExportIcon;
 }
 
 export abstract class Exporter extends BaseModal {
@@ -31,6 +33,7 @@ export abstract class Exporter extends BaseModal {
 
 	constructor(parent: HTMLElement, simUI: SimUI, options: ExporterOptions) {
 		super(parent, 'exporter', { title: options.title, header: options.header, footer: true });
+		if (options.icon) addImportExportTitleIcon(this.header, options.icon);
 
 		this.body.innerHTML = `
 			<textarea spellCheck="false" class="exporter-textarea form-control"></textarea>
@@ -123,7 +126,7 @@ export class IndividualLinkExporter<SpecType extends Spec> extends Exporter {
 	private readonly exportCategories: Record<SimSettingCategories, boolean>;
 
 	constructor(parent: HTMLElement, simUI: IndividualSimUI<SpecType>) {
-		super(parent, simUI, { title: 'Sharable Link', header: true });
+		super(parent, simUI, { title: 'Sharable Link', header: true, icon: IMPORT_EXPORT_ICONS.link });
 		this.simUI = simUI;
 
 		const exportCategories: Partial<Record<SimSettingCategories, boolean>> = {};
@@ -193,7 +196,7 @@ export class IndividualJsonExporter<SpecType extends Spec> extends Exporter {
 	private readonly simUI: IndividualSimUI<SpecType>;
 
 	constructor(parent: HTMLElement, simUI: IndividualSimUI<SpecType>) {
-		super(parent, simUI, { title: 'JSON Export', allowDownload: true });
+		super(parent, simUI, { title: 'JSON Export', allowDownload: true, icon: IMPORT_EXPORT_ICONS.json });
 		this.simUI = simUI;
 		this.init();
 	}
@@ -221,7 +224,7 @@ export class IndividualWowheadGearPlannerExporter<SpecType extends Spec> extends
 	private readonly simUI: IndividualSimUI<SpecType>;
 
 	constructor(parent: HTMLElement, simUI: IndividualSimUI<SpecType>) {
-		super(parent, simUI, { title: 'Wowhead Export', allowDownload: true });
+		super(parent, simUI, { title: 'Wowhead Export', allowDownload: true, icon: IMPORT_EXPORT_ICONS.wowhead });
 		this.simUI = simUI;
 		this.init();
 	}
@@ -327,7 +330,7 @@ export class Individual80UEPExporter<SpecType extends Spec> extends Exporter {
 	private readonly simUI: IndividualSimUI<SpecType>;
 
 	constructor(parent: HTMLElement, simUI: IndividualSimUI<SpecType>) {
-		super(parent, simUI, { title: '80Upgrades EP Export', allowDownload: true });
+		super(parent, simUI, { title: '80Upgrades EP Export', allowDownload: true, icon: IMPORT_EXPORT_ICONS.eightyUpgrades });
 		this.simUI = simUI;
 		this.init();
 	}
@@ -421,7 +424,7 @@ export class IndividualPawnEPExporter<SpecType extends Spec> extends Exporter {
 	private readonly simUI: IndividualSimUI<SpecType>;
 
 	constructor(parent: HTMLElement, simUI: IndividualSimUI<SpecType>) {
-		super(parent, simUI, { title: 'Pawn EP Export', allowDownload: true });
+		super(parent, simUI, { title: 'Pawn EP Export', allowDownload: true, icon: IMPORT_EXPORT_ICONS.pawn });
 		this.simUI = simUI;
 		this.init();
 	}
@@ -516,7 +519,7 @@ export class IndividualCLIExporter<SpecType extends Spec> extends Exporter {
 	private readonly simUI: IndividualSimUI<SpecType>;
 
 	constructor(parent: HTMLElement, simUI: IndividualSimUI<SpecType>) {
-		super(parent, simUI, { title: 'CLI Export', allowDownload: true });
+		super(parent, simUI, { title: 'CLI Export', allowDownload: true, icon: IMPORT_EXPORT_ICONS.cli });
 		this.simUI = simUI;
 		this.init();
 	}

@@ -26,3 +26,11 @@ export const importExportIconElem = (icon: ImportExportIcon): HTMLElement =>
 	) : (
 		<i className={`import-export-icon ${icon.fa}`}></i>
 	)) as HTMLElement;
+
+// Leads an import or export popup's title with the icon its menu entry shows, at the same size.
+export const addImportExportTitleIcon = (header: HTMLElement | undefined, icon: ImportExportIcon) => {
+	const titleElem = header?.querySelector('.modal-title');
+	if (!titleElem) return;
+	titleElem.classList.add('import-export-title');
+	titleElem.prepend(importExportIconElem(icon));
+};

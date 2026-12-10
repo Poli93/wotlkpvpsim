@@ -1,4 +1,5 @@
 import { Exporter } from '../core/components/exporters';
+import { IMPORT_EXPORT_ICONS } from '../core/components/import_export_icons';
 import { Importer } from '../core/components/importers';
 import { Encounter } from '../core/encounter';
 import { RaidPlayerPreset } from './presets';
@@ -41,7 +42,7 @@ import { RaidSimUI } from './raid_sim_ui';
 export class RaidJsonImporter extends Importer {
 	private readonly simUI: RaidSimUI;
 	constructor(parent: HTMLElement, simUI: RaidSimUI) {
-		super(parent, simUI, 'JSON Import', true);
+		super(parent, simUI, 'JSON Import', true, IMPORT_EXPORT_ICONS.json);
 		this.simUI = simUI;
 
 		this.descriptionElem.innerHTML = `
@@ -65,7 +66,7 @@ export class RaidJsonExporter extends Exporter {
 	private readonly simUI: RaidSimUI;
 
 	constructor(parent: HTMLElement, simUI: RaidSimUI) {
-		super(parent, simUI, { title: 'JSON Export', allowDownload: true });
+		super(parent, simUI, { title: 'JSON Export', allowDownload: true, icon: IMPORT_EXPORT_ICONS.json });
 		this.simUI = simUI;
 		this.init();
 	}
@@ -81,7 +82,7 @@ export class RaidCLIExporter extends Exporter {
 	private readonly simUI: RaidSimUI;
 
 	constructor(parent: HTMLElement, simUI: RaidSimUI) {
-		super(parent, simUI, { title: 'CLI Export', allowDownload: true });
+		super(parent, simUI, { title: 'CLI Export', allowDownload: true, icon: IMPORT_EXPORT_ICONS.cli });
 		this.simUI = simUI;
 		this.init();
 	}
@@ -98,7 +99,7 @@ export class RaidWCLImporter extends Importer {
 
 	private readonly simUI: RaidSimUI;
 	constructor(parent: HTMLElement, simUI: RaidSimUI) {
-		super(parent, simUI, 'WCL Import', false);
+		super(parent, simUI, 'WCL Import', false, IMPORT_EXPORT_ICONS.wcl);
 		this.simUI = simUI;
 		this.textElem.classList.add('small-textarea');
 		this.descriptionElem.innerHTML = `
