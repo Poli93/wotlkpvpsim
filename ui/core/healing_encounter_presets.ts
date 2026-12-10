@@ -41,19 +41,19 @@ export const HEALING_ENCOUNTER_PRESETS: Array<{ preset: Preset; name: string; to
 // so healing is contested (20-50% team overheal, 35-75% in Tank Burst, whose spikes limit it) but survivable.
 const PRESET_SCALE: Partial<Record<Preset, Record<RaidSize, Array<number>>>> = {
 	[Preset.PresetMixed]: {
-		[RaidSize.RaidSize25]: [1.86, 1.92, 2.22, 2.47, 2.86, 2.98],
+		[RaidSize.RaidSize25]: [1.73, 1.9, 2.18, 2.48, 2.72, 3.01],
 		[RaidSize.RaidSize10]: [1.84, 1.88, 2.13, 2.4, 2.7, 2.91],
 	},
 	[Preset.PresetTankBurst]: {
-		[RaidSize.RaidSize25]: [1.27, 1.28, 1.45, 1.61, 1.8, 1.98],
+		[RaidSize.RaidSize25]: [1.28, 1.28, 1.47, 1.63, 1.82, 1.97],
 		[RaidSize.RaidSize10]: [1.28, 1.29, 1.47, 1.63, 1.79, 1.97],
 	},
 	[Preset.PresetRaidAoe]: {
-		[RaidSize.RaidSize25]: [2.25, 2.78, 3.65, 4.22, 5.2, 5.55],
+		[RaidSize.RaidSize25]: [1.93, 2.42, 3.28, 3.79, 4.56, 4.91],
 		[RaidSize.RaidSize10]: [3.59, 3.99, 4.76, 5.28, 6.16, 6.67],
 	},
 	[Preset.PresetAoePulses]: {
-		[RaidSize.RaidSize25]: [1.76, 2.0, 2.43, 2.76, 3.16, 3.22],
+		[RaidSize.RaidSize25]: [1.59, 1.85, 2.26, 2.66, 3.11, 3.21],
 		[RaidSize.RaidSize10]: [2.63, 2.74, 3.08, 3.25, 3.7, 3.79],
 	},
 };

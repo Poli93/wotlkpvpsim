@@ -133,8 +133,8 @@ func runHealerTeam(t *testing.T, size proto.HealingEncounter_RaidSize, player *p
 func TestHealerTeam25(t *testing.T) {
 	player := teamHealer("Player", proto.Spec_SpecHolyPaladin)
 	coHealers := []*proto.Player{
-		teamHealer("Shaman 1", proto.Spec_SpecRestorationShaman),
-		teamHealer("Shaman 2", proto.Spec_SpecRestorationShaman),
+		teamHealer("Paladin 2", proto.Spec_SpecHolyPaladin),
+		teamHealer("Shaman", proto.Spec_SpecRestorationShaman),
 		teamHealer("Disc", proto.Spec_SpecHealingPriest),
 		teamHealer("Druid", proto.Spec_SpecRestorationDruid),
 	}
@@ -144,7 +144,7 @@ func TestHealerTeam25(t *testing.T) {
 	if len(parties) != 5 {
 		t.Fatalf("parties = %d, want 5", len(parties))
 	}
-	want := []string{"Player", "Shaman 1", "Shaman 2", "Disc", "Druid"}
+	want := []string{"Player", "Paladin 2", "Shaman", "Disc", "Druid"}
 	for i, name := range want {
 		healer := parties[i].Players[0]
 		if healer.Name != name {

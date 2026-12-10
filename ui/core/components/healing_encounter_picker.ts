@@ -87,7 +87,7 @@ function presetTooltip(preset: Preset): string {
 	return HEALING_ENCOUNTER_PRESETS.find(p => p.preset == preset)?.tooltip || CUSTOM_PRESET_TOOLTIP;
 }
 
-// "You, Holy Paladin, Resto Shaman x2, ..." for the team an encounter asks for.
+// "You, Holy Paladin x2, Resto Shaman, ..." for the team an encounter asks for.
 function teamSummary(encounter: HealingEncounter, playerSpec: Spec): string {
 	const team = encounterCoHealers(encounter, playerSpec);
 	const parts = ['You'];
@@ -163,7 +163,7 @@ function healerTeamPicker(parent: HTMLElement, raid: Raid, playerSpec: Spec) {
 	new EnumPicker<Raid>(parent, raid, {
 		label: 'Healers',
 		labelTooltip: `<p>Who heals beside you. Co-healers are real sim players, so heals are contested like in a raid.</p>
-			<p><b>Standard team:</b> 25-man Holy Paladin, 2 Restoration Shamans, Discipline Priest and Restoration Druid; 10-man Holy Paladin,
+			<p><b>Standard team:</b> 25-man 2 Holy Paladins, Restoration Shaman, Discipline Priest and Restoration Druid; 10-man Holy Paladin,
 			Restoration Shaman and Discipline Priest. You take your spec's place (a 10-man Restoration Druid takes the Shaman's).</p>
 			<p><b>Solo:</b> only you.</p>
 			<p><b>Custom team:</b> pick the co-healers in Raid Setup.</p>

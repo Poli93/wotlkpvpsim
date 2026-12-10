@@ -18,11 +18,11 @@ export function coHealerName(coHealer: CoHealer): string {
 }
 
 // The standard teams, the player included:
-//   25-man: Holy Paladin, Restoration Shaman x2, Discipline Priest, Restoration Druid.
+//   25-man: Holy Paladin x2, Restoration Shaman, Discipline Priest, Restoration Druid.
 //   10-man: Holy Paladin, Restoration Shaman, Discipline Priest.
 const TEAM_25: Array<CoHealer> = [
 	CoHealer.CoHealerHolyPaladin,
-	CoHealer.CoHealerRestoShaman,
+	CoHealer.CoHealerHolyPaladin,
 	CoHealer.CoHealerRestoShaman,
 	CoHealer.CoHealerDiscPriest,
 	CoHealer.CoHealerRestoDruid,

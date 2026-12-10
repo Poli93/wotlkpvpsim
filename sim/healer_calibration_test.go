@@ -29,8 +29,8 @@ func calibrationTeam(size proto.HealingEncounter_RaidSize, phase int) (*proto.Pl
 		}
 	} else {
 		co = []*proto.Player{
-			teamHealerAt("Sham1", proto.Spec_SpecRestorationShaman, phase),
-			teamHealerAt("Sham2", proto.Spec_SpecRestorationShaman, phase),
+			teamHealerAt("Pala2", proto.Spec_SpecHolyPaladin, phase),
+			teamHealerAt("Sham", proto.Spec_SpecRestorationShaman, phase),
 			teamHealerAt("Disc", proto.Spec_SpecHealingPriest, phase),
 			teamHealerAt("Druid", proto.Spec_SpecRestorationDruid, phase),
 		}

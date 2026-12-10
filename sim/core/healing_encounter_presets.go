@@ -15,19 +15,19 @@ import (
 // healing is contested (20-50% team overheal, 35-75% in Tank Burst, whose spikes limit it) but the raid survives.
 var healingEncounterScale = map[proto.HealingEncounter_Preset]map[proto.HealingEncounter_RaidSize][]float64{
 	proto.HealingEncounter_PresetMixed: {
-		proto.HealingEncounter_RaidSize25: {1.86, 1.92, 2.22, 2.47, 2.86, 2.98},
+		proto.HealingEncounter_RaidSize25: {1.73, 1.9, 2.18, 2.48, 2.72, 3.01},
 		proto.HealingEncounter_RaidSize10: {1.84, 1.88, 2.13, 2.4, 2.7, 2.91},
 	},
 	proto.HealingEncounter_PresetTankBurst: {
-		proto.HealingEncounter_RaidSize25: {1.27, 1.28, 1.45, 1.61, 1.8, 1.98},
+		proto.HealingEncounter_RaidSize25: {1.28, 1.28, 1.47, 1.63, 1.82, 1.97},
 		proto.HealingEncounter_RaidSize10: {1.28, 1.29, 1.47, 1.63, 1.79, 1.97},
 	},
 	proto.HealingEncounter_PresetRaidAoe: {
-		proto.HealingEncounter_RaidSize25: {2.25, 2.78, 3.65, 4.22, 5.2, 5.55},
+		proto.HealingEncounter_RaidSize25: {1.93, 2.42, 3.28, 3.79, 4.56, 4.91},
 		proto.HealingEncounter_RaidSize10: {3.59, 3.99, 4.76, 5.28, 6.16, 6.67},
 	},
 	proto.HealingEncounter_PresetAoePulses: {
-		proto.HealingEncounter_RaidSize25: {1.76, 2.0, 2.43, 2.76, 3.16, 3.22},
+		proto.HealingEncounter_RaidSize25: {1.59, 1.85, 2.26, 2.66, 3.11, 3.21},
 		proto.HealingEncounter_RaidSize10: {2.63, 2.74, 3.08, 3.25, 3.7, 3.79},
 	},
 }
