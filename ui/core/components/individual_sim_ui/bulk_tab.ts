@@ -648,8 +648,10 @@ export class BulkTab extends SimTab {
 					if (item.heroic) {
 						const htxt = document.createElement('span');
 						htxt.style.color = 'green';
+						htxt.style.marginRight = '0.25rem';
 						htxt.innerText = '[H]';
-						itemElement.appendChild(htxt);
+						// In front of the name: long names wrap and push a trailing tag out of view.
+						itemElement.prepend(htxt);
 					}
 					if (item.factionRestriction == UIItem_FactionRestriction.HORDE_ONLY) {
 						const ftxt = document.createElement('span');
