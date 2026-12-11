@@ -2,6 +2,7 @@ package core
 
 import (
 	"fmt"
+	"time"
 
 	"github.com/wowsims/wotlk/sim/core/proto"
 )
@@ -166,6 +167,63 @@ func (value *APLValueCurrentEnergy) GetFloat(sim *Simulation) float64 {
 }
 func (value *APLValueCurrentEnergy) String() string {
 	return "Current Energy"
+}
+
+type APLValueMaxEnergy struct {
+	DefaultAPLValueImpl
+	unit *Unit
+}
+
+func (rot *APLRotation) newValueMaxEnergy(config *proto.APLValueMaxEnergy) APLValue {
+	unit := rot.unit
+	if !unit.HasEnergyBar() {
+		rot.ValidationWarning("%s does not use Energy", unit.Label)
+		return nil
+	}
+	return &APLValueMaxEnergy{
+		unit: unit,
+	}
+}
+func (value *APLValueMaxEnergy) Type() proto.APLValueType {
+	return proto.APLValueType_ValueTypeFloat
+}
+func (value *APLValueMaxEnergy) GetFloat(sim *Simulation) float64 {
+	return value.unit.MaxEnergy()
+}
+func (value *APLValueMaxEnergy) String() string {
+	return "Max Energy"
+}
+
+// Expected time until energy caps: missing energy divided by the current tick regen
+// plus the expected rate of energy procs (Combat Potency).
+type APLValueTimeToMaxEnergy struct {
+	DefaultAPLValueImpl
+	unit *Unit
+}
+
+func (rot *APLRotation) newValueTimeToMaxEnergy(config *proto.APLValueTimeToMaxEnergy) APLValue {
+	unit := rot.unit
+	if !unit.HasEnergyBar() {
+		rot.ValidationWarning("%s does not use Energy", unit.Label)
+		return nil
+	}
+	return &APLValueTimeToMaxEnergy{
+		unit: unit,
+	}
+}
+func (value *APLValueTimeToMaxEnergy) Type() proto.APLValueType {
+	return proto.APLValueType_ValueTypeDuration
+}
+
+// Compared against times rather than energy amounts, so the APL has to be re-run on
+// every energy tick instead of only at energy thresholds.
+func (value *APLValueTimeToMaxEnergy) NeedsEveryEnergyTick() bool { return true }
+
+func (value *APLValueTimeToMaxEnergy) GetDuration(sim *Simulation) time.Duration {
+	return value.unit.TimeToMaxEnergy(sim)
+}
+func (value *APLValueTimeToMaxEnergy) String() string {
+	return "Time to Max Energy"
 }
 
 type APLValueCurrentComboPoints struct {

@@ -35,6 +35,10 @@ type energyBar struct {
 	// Multiplies energy regen from ticks.
 	EnergyTickMultiplier float64
 
+	// Optional: expected energy per second from procs (not ticks), used by the
+	// Time to Max Energy APL value.
+	ExpectedEnergyProcRate func(sim *Simulation) float64
+
 	regenMetrics        *ResourceMetrics
 	EnergyRefundMetrics *ResourceMetrics
 }
@@ -136,8 +140,35 @@ func (eb *energyBar) CurrentEnergy() float64 {
 	return eb.currentEnergy
 }
 
+func (eb *energyBar) MaxEnergy() float64 {
+	return eb.maxEnergy
+}
+
 func (eb *energyBar) NextEnergyTickAt() time.Duration {
 	return eb.nextEnergyTick
+}
+
+// Expected energy per second from the energy ticks plus any proc source the class
+// registered in ExpectedEnergyProcRate (e.g. Combat Potency).
+func (eb *energyBar) ExpectedEnergyPerSecond(sim *Simulation) float64 {
+	rate := EnergyPerTick * eb.EnergyTickMultiplier * float64(time.Second/EnergyTickDuration)
+	if eb.ExpectedEnergyProcRate != nil {
+		rate += eb.ExpectedEnergyProcRate(sim)
+	}
+	return rate
+}
+
+// Expected time until the bar is full at the current regen rate; 0 when it already is.
+func (eb *energyBar) TimeToMaxEnergy(sim *Simulation) time.Duration {
+	missing := eb.maxEnergy - eb.currentEnergy
+	if missing <= 0 {
+		return 0
+	}
+	rate := eb.ExpectedEnergyPerSecond(sim)
+	if rate <= 0 {
+		return NeverExpires
+	}
+	return DurationFromSeconds(missing / rate)
 }
 
 func (eb *energyBar) onEnergyGain(sim *Simulation, crossedThreshold bool) {

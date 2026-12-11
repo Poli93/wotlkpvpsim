@@ -132,6 +132,8 @@ message APLValue {
         APLValueCurrentManaPercent current_mana_percent = 12;
         APLValueCurrentRage current_rage = 14;
         APLValueCurrentEnergy current_energy = 15;
+        APLValueMaxEnergy max_energy = 73;
+        APLValueTimeToMaxEnergy time_to_max_energy = 74;
         APLValueCurrentComboPoints current_combo_points = 16;
         APLValueCurrentRunicPower current_runic_power = 25;
 
@@ -487,6 +489,8 @@ message APLValueCurrentManaPercent {
 }
 message APLValueCurrentRage {}
 message APLValueCurrentEnergy {}
+message APLValueMaxEnergy {}
+message APLValueTimeToMaxEnergy {}
 message APLValueCurrentComboPoints {}
 message APLValueCurrentRunicPower {}
 

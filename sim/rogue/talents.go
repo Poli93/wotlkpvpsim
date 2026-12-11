@@ -441,6 +441,35 @@ func (rogue *Rogue) applyCombatPotency() {
 			}
 		},
 	})
+
+	// Expected Combat Potency energy per second, for the Time to Max Energy APL value:
+	// off-hand swings per second x chance the swing lands x 20% x energy per proc.
+	rogue.ExpectedEnergyProcRate = func(sim *core.Simulation) float64 {
+		if !rogue.AutoAttacks.IsDualWielding || rogue.CurrentTarget == nil {
+			return 0
+		}
+		swing := rogue.AutoAttacks.OffhandSwingSpeed()
+		if swing <= 0 {
+			return 0
+		}
+		return energyBonus * procChance * rogue.ohAutoLandChance() / swing.Seconds()
+	}
+}
+
+// Chance an off-hand auto attack lands on the current target, from the same white
+// attack table the sim rolls (miss with the dual-wield penalty, dodge, parry if in front).
+func (rogue *Rogue) ohAutoLandChance() float64 {
+	ohAuto := rogue.AutoAttacks.OHAuto()
+	attackTable := rogue.AttackTables[rogue.CurrentTarget.UnitIndex]
+	miss := attackTable.BaseMissChance - ohAuto.PhysicalHitChance(attackTable)
+	if !rogue.PseudoStats.DisableDWMissPenalty {
+		miss += 0.19
+	}
+	avoid := max(0, miss) + max(0, attackTable.BaseDodgeChance-ohAuto.ExpertisePercentage()-rogue.PseudoStats.DodgeReduction)
+	if rogue.PseudoStats.InFrontOfTarget {
+		avoid += max(0, attackTable.BaseParryChance-ohAuto.ExpertisePercentage())
+	}
+	return max(0, 1-avoid)
 }
 
 func (rogue *Rogue) applyFocusedAttacks() {
