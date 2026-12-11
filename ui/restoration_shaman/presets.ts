@@ -8,8 +8,13 @@ import {
 import { SavedTalents } from '../core/proto/ui.js';
 
 import {
+	AirTotem,
+	EarthTotem,
+	FireTotem,
 	RestorationShaman_Options as RestorationShamanOptions,
 	ShamanShield,
+	ShamanTotems,
+	WaterTotem,
 	ShamanMajorGlyph,
 	ShamanMinorGlyph,
 } from '../core/proto/shaman.js';
@@ -72,6 +77,12 @@ export const RaidHealingTalents = {
 export const DefaultOptions = RestorationShamanOptions.create({
 	shield: ShamanShield.WaterShield,
 	earthShieldPPM: 0,
+	totems: ShamanTotems.create({
+		earth: EarthTotem.StrengthOfEarthTotem,
+		air: AirTotem.WrathOfAirTotem,
+		fire: FireTotem.FlametongueTotem,
+		water: WaterTotem.HealingStreamTotem,
+	}),
 });
 
 export const DefaultConsumes = Consumes.create({
