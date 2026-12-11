@@ -241,7 +241,7 @@ const SIM_TOUR_STEPS: ReadonlyArray<TourStep<SimTourContext>> = [
 	{
 		id: 'suggest_gems',
 		title: 'Suggest gems',
-		body: 'Fills your sockets with gems picked from your stat weights.',
+		body: 'Tries different gem setups on your gear and sims each one with your current settings, then keeps the one that does the most DPS, so it takes a little while. Press it again to stop and keep your old gems.',
 		target: '.sim-sidebar-actions .suggest-gems-action',
 		optional: true,
 	},
@@ -256,7 +256,7 @@ const SIM_TOUR_STEPS: ReadonlyArray<TourStep<SimTourContext>> = [
 	{
 		id: 'finish',
 		title: "You're set",
-		body: `There is more to find on the page as you go. If you have a question or something looks wrong, ask on <a href="${DISCORD_URL}" target="_blank">Discord</a>.`,
+		body: `There is more to find on the page as you go. If you have a question or something looks wrong, ask on the <a href="${DISCORD_URL}" target="_blank">Backport Discord</a>.`,
 	},
 ];
 
