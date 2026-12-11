@@ -638,7 +638,7 @@ func (dk *Deathknight) registerItems() {
 
 	addItemEffect(40714, func(agent core.Agent) {
 		dk := agent.(DeathKnightAgent).GetDeathKnight()
-		procAura := dk.NewTemporaryStatsAura("Sigil of the Unfaltering Knight Proc", core.ActionID{SpellID: 62146}, stats.Stats{stats.Defense: 53.0 / core.DefenseRatingPerDefense}, time.Second*30)
+		procAura := dk.NewTemporaryStatsAura("Sigil of the Unfaltering Knight Proc", core.ActionID{SpellID: 62146}, stats.Stats{stats.Defense: 53.0}, time.Second*30) // 62146: +53 defense rating
 
 		dk.registerSigilEffect(40714, dk.GetOrRegisterAura(core.Aura{
 			Label: "Sigil of the Unfaltering Knight",
