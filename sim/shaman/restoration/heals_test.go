@@ -1,10 +1,12 @@
 package restoration
 
 import (
+	"math"
 	"testing"
 
 	"github.com/wowsims/wotlk/sim/core"
 	"github.com/wowsims/wotlk/sim/core/proto"
+	"github.com/wowsims/wotlk/sim/core/stats"
 )
 
 // newRestoEncounterSim builds a 25-man healer raid with the shaman and no damage events, reset and ready for spells
@@ -34,6 +36,30 @@ func healingUnit(sim *core.Simulation, name string) *core.Unit {
 		}
 	}
 	return nil
+}
+
+// Healing Stream Totem's tick is (25 + 0.0827 x healing power) x (1 + Restorative Totems + glyph), the percents added
+// (in-game: 655 spell power ticks 79-80 bare and 130-131 with 3/3 and the glyph).
+func TestHealingStreamTotemTick(t *testing.T) {
+	sim, resto := newRestoEncounterSim(t)
+	tick := resto.GetSpell(core.ActionID{SpellID: 52042})
+	if tick == nil {
+		t.Fatal("no Healing Stream Totem heal")
+	}
+	unit := healingUnit(sim, "Ranged 1 (#12)")
+	unit.RemoveHealth(sim, 10000)
+	tick.Cast(sim, unit)
+	got := tick.SpellMetrics[unit.UnitIndex].TotalHealing
+
+	power := tick.HealingPower(unit) + 0.05*float64(resto.Talents.NaturesBlessing)*resto.GetStat(stats.Intellect)
+	bonus := 1 + 0.15*float64(resto.Talents.RestorativeTotems)
+	if resto.HasMajorGlyph(proto.ShamanMajorGlyph_GlyphOfHealingStreamTotem) {
+		bonus += 0.2
+	}
+	want := (25 + 0.0827*power) * bonus * tick.DamageMultiplier * unit.PseudoStats.HealingTakenMultiplier
+	if math.Abs(got-want) > 1 {
+		t.Errorf("Healing Stream Totem ticked %0.1f, want %0.1f (healing power %0.0f, talent and glyph x%0.2f)", got, want, power, bonus)
+	}
 }
 
 func TestChainHealJumpsToTheMostHurt(t *testing.T) {
