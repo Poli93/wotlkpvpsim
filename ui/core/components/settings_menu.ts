@@ -9,6 +9,7 @@ import { BaseModal } from './base_modal.js';
 import { Tooltip } from 'bootstrap';
 import { Player } from '../player.js';
 import type { IndividualSimUI } from '../individual_sim_ui.js';
+import { startAdvancedTour } from './onboarding/advanced_tour.js';
 import { startSimTour } from './onboarding/sim_tour.js';
 
 export class SettingsMenu extends BaseModal {
@@ -41,21 +42,30 @@ export class SettingsMenu extends BaseModal {
 				class="restart-tour-button btn btn-outline-primary"
 			>Restart Tour</button>
 			<button
+				class="advanced-tour-button btn btn-outline-primary"
+			>Advanced Tour</button>
+			<button
 				class="restore-defaults-button btn btn-primary"
 			>Restore Defaults</button>
 		`
 
-		// The guided tour lives on spec pages only, not the raid sim or its player editor.
-		const restartTourButton = this.rootElem.getElementsByClassName('restart-tour-button')[0] as HTMLElement;
-		if (this.simUI.isIndividualSim() && !this.simUI.isWithinRaidSim) {
-			restartTourButton.addEventListener('click', () => {
+		// The guided tours live on spec pages only, not the raid sim or its player editor.
+		const tourButtons: Array<[string, (simUI: IndividualSimUI<any>) => void]> = [
+			['restart-tour-button', startSimTour],
+			['advanced-tour-button', startAdvancedTour],
+		];
+		tourButtons.forEach(([cssClass, start]) => {
+			const button = this.rootElem.getElementsByClassName(cssClass)[0] as HTMLElement;
+			if (!this.simUI.isIndividualSim() || this.simUI.isWithinRaidSim) {
+				button.remove();
+				return;
+			}
+			button.addEventListener('click', () => {
 				// Once the dialog is gone, so it does not take the focus back from the tour's card.
-				this.rootElem.addEventListener('hidden.bs.modal', () => startSimTour(this.simUI as IndividualSimUI<any>), { once: true });
+				this.rootElem.addEventListener('hidden.bs.modal', () => start(this.simUI as IndividualSimUI<any>), { once: true });
 				this.close();
 			});
-		} else {
-			restartTourButton.remove();
-		}
+		});
 
 		const restoreDefaultsButton = this.rootElem.getElementsByClassName('restore-defaults-button')[0] as HTMLElement;
 		Tooltip.getOrCreateInstance(restoreDefaultsButton, {

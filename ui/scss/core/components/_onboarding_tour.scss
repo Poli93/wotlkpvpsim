@@ -19,6 +19,11 @@ $onboarding-tour-z-index: 1070;
 		pointer-events: none;
 	}
 
+	// The player works in menus that open outside the ring: the page stays lit, only the ring shows.
+	&[data-undimmed] .onboarding-tour-dim {
+		display: none;
+	}
+
 	.onboarding-tour-dim {
 		position: absolute;
 		inset: 0;

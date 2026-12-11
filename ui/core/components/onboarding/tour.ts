@@ -13,18 +13,41 @@ export interface TourStep<Context = unknown> {
 	title: string;
 	/** HTML: the tour's own text, never user input. */
 	body: string;
-	/** A CSS selector for the part of the page the card explains. A selector list rings the first match the page shows. */
-	target?: string;
+	/**
+	 * The part of the page the card explains: a CSS selector (a selector list rings the first match the page
+	 * shows), or a function that finds it, for a part only the page's data can pick (the first APL action with
+	 * a condition).
+	 */
+	target?: string | (() => Element | null);
 	/** The tab to open before the target is looked for. */
 	tab?: string;
 	/** A control the tour presses once the page shows it, before it looks for the target: a sub-tab only the page can open. */
 	press?: string;
 	/** The page may not have this step's part at all (a setting only some specs have): passed over after a short look. */
 	optional?: boolean;
-	/** The card waits for a simulation to finish, then moves on by itself. */
-	waitFor?: 'simulation';
+	/** Done by the tour as the step opens, from either direction, before its target is looked for. */
+	enter?: () => void;
+	/** Undoes `enter` when the player goes back from this step. */
+	leave?: () => void;
+	/**
+	 * The card waits for the player to act on the page, which keeps its clicks, then moves on by itself: once a
+	 * simulation it saw start is done, or once the condition holds (checked a few times a second).
+	 */
+	waitFor?: 'simulation' | (() => boolean);
+	/** No dim over the page: the player works in menus that open outside the ring. */
+	undimmed?: boolean;
+	/** Buttons that end the tour in place of Done, each then doing its own thing (start the next tour). */
+	choices?: ReadonlyArray<TourChoice>;
 	/** False leaves the step out of the tour and its count. */
 	applies?: (context: Context) => boolean;
+}
+
+export interface TourChoice {
+	label: string;
+	/** Drawn as the primary button; the others are outlined. */
+	primary?: boolean;
+	/** Runs once the tour has ended and cleaned up. */
+	then?: () => void;
 }
 
 export const applicableSteps = <Context>(steps: ReadonlyArray<TourStep<Context>>, context: Context): Array<TourStep<Context>> =>
@@ -113,7 +136,10 @@ const dimPath = (hole: Box | null, viewport: Size): string => {
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max));
 
-/** The card beside the ring: right of it, else left, below or above; in the middle when no side has room. */
+/**
+ * The card beside the ring: right of it, else left, below or above. When no side has room (a chart taller and
+ * wider than the window), in the bottom-right corner, over the part of the ring read last.
+ */
 const placeCard = (card: Size, ring: Box | null, viewport: Size): { left: number; top: number } => {
 	const centred = { left: (viewport.width - card.width) / 2, top: (viewport.height - card.height) / 2 };
 	if (!ring) return centred;
@@ -125,7 +151,10 @@ const placeCard = (card: Size, ring: Box | null, viewport: Size): { left: number
 	if (ring.left - CARD_GAP - card.width >= VIEWPORT_MARGIN) return { left: ring.left - CARD_GAP - card.width, top: alignTop };
 	if (bottom + CARD_GAP + card.height <= viewport.height - VIEWPORT_MARGIN) return { left: alignLeft, top: bottom + CARD_GAP };
 	if (ring.top - CARD_GAP - card.height >= VIEWPORT_MARGIN) return { left: alignLeft, top: ring.top - CARD_GAP - card.height };
-	return centred;
+	return {
+		left: Math.max(viewport.width - card.width - VIEWPORT_MARGIN, VIEWPORT_MARGIN),
+		top: Math.max(viewport.height - card.height - VIEWPORT_MARGIN, VIEWPORT_MARGIN),
+	};
 };
 
 const isShown = (element: Element): boolean => {
@@ -139,12 +168,21 @@ const inViewport = (element: Element): boolean => {
 };
 
 // A hidden element still matches its selector, with an empty box. A selector list rings the first of its matches the page shows.
-const findTarget = (selector: string): Element | null => [...document.querySelectorAll(selector)].find(isShown) ?? null;
+const findTarget = (target: string | (() => Element | null)): Element | null => {
+	if (typeof target === 'function') {
+		const element = target();
+		return element && isShown(element) ? element : null;
+	}
+	return [...document.querySelectorAll(target)].find(isShown) ?? null;
+};
 
 const missingHere = (candidate: TourStep<any>, from: TourStep<any>): boolean => {
 	if (!candidate.optional || !candidate.target || candidate.tab !== from.tab) return false;
 	return !findTarget(candidate.press ?? candidate.target);
 };
+
+/** How often a step that waits on a condition checks it. */
+const CONDITION_POLL_MS = 250;
 
 const viewport = (): Size => ({ width: window.innerWidth, height: window.innerHeight });
 
@@ -202,10 +240,10 @@ const LABELS = {
 };
 
 /**
- * The page cannot be clicked while a card explains it, except on a step that waits for the player to run a
- * simulation. A step whose part the page does not show is passed over in the direction of travel. The right
- * and left arrows move on and back, and Escape leaves. On a step that waits, the page keeps the focus and
- * the clicks, and the card's primary button passes the step over.
+ * The page cannot be clicked while a card explains it, except on a step that waits for the player to act (run
+ * a simulation, change something). A step whose part the page does not show is passed over in the direction
+ * of travel. The right and left arrows move on and back, and Escape leaves. On a step that waits, the page
+ * keeps the focus and the clicks, and the card's primary button passes the step over.
  */
 export class OnboardingTour<Context> {
 	private readonly config: OnboardingTourConfig<Context>;
@@ -225,6 +263,7 @@ export class OnboardingTour<Context> {
 	private readonly card: HTMLElement;
 
 	private lookTimer = 0;
+	private conditionTimer = 0;
 	private frame = 0;
 	private lastRing = '';
 	private lastCard = '';
@@ -271,7 +310,7 @@ export class OnboardingTour<Context> {
 	}
 
 	private get waiting(): boolean {
-		return this.step.waitFor === 'simulation';
+		return !!this.step.waitFor;
 	}
 
 	private get target(): Element | null {
@@ -292,7 +331,7 @@ export class OnboardingTour<Context> {
 
 	/** For a step that waits for a simulation: it moves on once one it saw running is done. */
 	setSimulation(state: SimulationState) {
-		if (this.ended || !this.waiting) return;
+		if (this.ended || this.step.waitFor !== 'simulation') return;
 		if (state === 'running') this.sawRun = this.step.id;
 		else if (state === 'done' && this.sawRun === this.step.id) this.go(1);
 	}
@@ -302,6 +341,7 @@ export class OnboardingTour<Context> {
 		if (this.ended) return;
 		this.ended = true;
 		clearTimeout(this.lookTimer);
+		clearInterval(this.conditionTimer);
 		cancelAnimationFrame(this.frame);
 		document.removeEventListener('keydown', this.onKeyDown);
 		this.overlay.remove();
@@ -322,11 +362,17 @@ export class OnboardingTour<Context> {
 		this.finish(cardKindAt(this.steps, this.index) === 'finish' ? 'done' : 'skipped');
 	}
 
+	private choose(choice: TourChoice) {
+		this.finish('done');
+		choice.then?.();
+	}
+
 	private go(delta: 1 | -1) {
 		// An optional step on the tab already open is passed over at once when the page lacks its part: a run of
 		// them would otherwise each wait out its short look.
 		const index = this.index;
 		const from = this.step;
+		if (delta === -1) from.leave?.();
 		let to = index + delta;
 		while (this.steps[to] && missingHere(this.steps[to], from)) {
 			this.passed.add(this.steps[to].id);
@@ -350,10 +396,20 @@ export class OnboardingTour<Context> {
 	// Opens what the step needs and finds the part of the page it rings.
 	private enterStep() {
 		clearTimeout(this.lookTimer);
+		clearInterval(this.conditionTimer);
 		const step = this.step;
 		this.overlay.toggleAttribute('data-waiting', this.waiting);
+		this.overlay.toggleAttribute('data-undimmed', !!step.undimmed);
 		this.config.prepare?.(step);
+		step.enter?.();
 		this.renderCard();
+
+		const condition = step.waitFor;
+		if (typeof condition === 'function') {
+			this.conditionTimer = window.setInterval(() => {
+				if (!this.ended && this.step === step && condition()) this.go(1);
+			}, CONDITION_POLL_MS);
+		}
 		if (!step.target) return;
 
 		const selector = step.target;
@@ -415,7 +471,7 @@ export class OnboardingTour<Context> {
 			<div class="onboarding-tour-card-actions">
 				${kind !== 'finish' ? `<button type="button" class="btn btn-link onboarding-tour-skip">${LABELS.skip}</button>` : ''}
 				${index > 0 ? `<button type="button" class="btn btn-outline-primary btn-sm onboarding-tour-previous">${LABELS.previous}</button>` : ''}
-				<button type="button" class="btn btn-primary btn-sm onboarding-tour-next">${primary}</button>
+				${step.choices ? '' : `<button type="button" class="btn btn-primary btn-sm onboarding-tour-next">${primary}</button>`}
 			</div>
 		`;
 		(this.card.querySelector('.onboarding-tour-card-title') as HTMLElement).textContent = step.title;
@@ -425,6 +481,15 @@ export class OnboardingTour<Context> {
 		this.card.querySelector('.onboarding-tour-skip')?.addEventListener('click', () => this.leave());
 		this.card.querySelector('.onboarding-tour-previous')?.addEventListener('click', () => this.go(-1));
 		this.card.querySelector('.onboarding-tour-next')?.addEventListener('click', () => (kind === 'finish' ? this.leave() : this.go(1)));
+		const actions = this.card.querySelector('.onboarding-tour-card-actions') as HTMLElement;
+		step.choices?.forEach(choice => {
+			const button = document.createElement('button');
+			button.type = 'button';
+			button.className = `btn btn-sm onboarding-tour-choice ${choice.primary ? 'btn-primary' : 'btn-outline-primary'}`;
+			button.textContent = choice.label;
+			button.addEventListener('click', () => this.choose(choice));
+			actions.appendChild(button);
+		});
 
 		this.track();
 		// The card takes the focus, not its primary button: a script focus on a button shows its keyboard ring
