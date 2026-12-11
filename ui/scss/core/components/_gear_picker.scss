@@ -44,6 +44,18 @@ $favorite-cell-width: 2rem;
 	}
 
 	.gear-picker-right {
+		.gear-score-summary {
+			margin-top: map.get($spacers, 5);
+			text-align: right;
+			// Same look as the character stats table: default font, bold values.
+			font-size: $content-font-size;
+
+			.gear-score-value,
+			.gear-score-ilvl {
+				font-weight: bold;
+			}
+		}
+
 		.item-picker-root {
 			flex-direction: row-reverse;
 

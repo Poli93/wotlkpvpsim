@@ -11,6 +11,7 @@ import { ActionId } from '../proto_utils/action_id';
 import { getEnchantDescription, getUniqueEnchantString } from '../proto_utils/enchants';
 import { EquippedItem } from '../proto_utils/equipped_item';
 import { gemMatchesSocket, getEmptyGemSocketIconUrl } from '../proto_utils/gems';
+import { getGearScore, getGearScoreColor } from '../proto_utils/gearscore';
 import { difficultyNames, professionNames, REP_FACTION_NAMES, REP_LEVEL_NAMES, slotNames } from '../proto_utils/names.js';
 import { Stats } from '../proto_utils/stats';
 import { Sim } from '../sim.js';
@@ -98,6 +99,24 @@ export class GearPicker extends Component {
 		].map(slot => new ItemPicker(rightSide, simUI, player, slot));
 
 		this.itemPickers = leftItemPickers.concat(rightItemPickers).sort((a, b) => a.slot - b.slot);
+
+		// GearScore and average item level, as the GearScoreLite addon shows them.
+		const gearScoreElem = ref<HTMLSpanElement>();
+		const itemLevelElem = ref<HTMLSpanElement>();
+		rightSide.appendChild(
+			<div className="gear-score-summary">
+				<span ref={gearScoreElem} className="gear-score-value"></span> GearScore / <span ref={itemLevelElem} className="gear-score-ilvl"></span> ItemLevel
+			</div>,
+		);
+		const updateGearScore = () => {
+			const { gearScore, averageItemLevel } = getGearScore(player.getGear(), player.getClass());
+			gearScoreElem.value!.textContent = String(gearScore);
+			gearScoreElem.value!.style.color = gearScore > 0 ? getGearScoreColor(gearScore) : '';
+			itemLevelElem.value!.textContent = String(averageItemLevel);
+		};
+		updateGearScore();
+		const gearListener = player.gearChangeEmitter.on(updateGearScore);
+		this.addOnDisposeCallback(() => gearListener.dispose());
 	}
 }
 
