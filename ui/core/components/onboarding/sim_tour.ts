@@ -1,5 +1,6 @@
 import type { IndividualSimUI } from '../../individual_sim_ui';
 import { startAdvancedTour } from './advanced_tour';
+import { resumeAplLesson } from './apl_lesson';
 import { readTourOutcome, TourStep, writeTourOutcome } from './tour';
 import {
 	BULK_TAB,
@@ -272,6 +273,8 @@ export const startSimTour = (simUI: IndividualSimUI<any>) => {
 
 /** Opens the tour by itself the first time a player opens any spec page, once the page has loaded. */
 export const autoOpenSimTour = (simUI: IndividualSimUI<any>) => {
+	// A lesson the player started on another spec's page opens here instead.
+	if (resumeAplLesson(simUI)) return;
 	if (simUI.isWithinRaidSim || readTourOutcome(ONBOARDING_STORAGE_KEY) !== null) return;
 	setTimeout(() => {
 		if (!isTourRunning() && readTourOutcome(ONBOARDING_STORAGE_KEY) === null) startSimTour(simUI);

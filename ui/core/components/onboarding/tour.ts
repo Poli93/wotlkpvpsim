@@ -36,6 +36,11 @@ export interface TourStep<Context = unknown> {
 	waitFor?: 'simulation' | (() => boolean);
 	/** No dim over the page: the player works in menus that open outside the ring. */
 	undimmed?: boolean;
+	/**
+	 * On a step that waits for the player to change something: does it for them, in place of skipping the step,
+	 * for anyone stuck in the page's menus. The wait then moves on as usual.
+	 */
+	assist?: { label: string; run: () => void };
 	/** Buttons that end the tour in place of Done, each then doing its own thing (start the next tour). */
 	choices?: ReadonlyArray<TourChoice>;
 	/** False leaves the step out of the tour and its count. */
@@ -336,7 +341,12 @@ export class OnboardingTour<Context> {
 		else if (state === 'done' && this.sawRun === this.step.id) this.go(1);
 	}
 
-	/** Leaves without recording how: the tour is being replaced. */
+	/** Ends the tour as skipped, as if the player had left it: it puts back what it changed. */
+	cancel() {
+		this.finish('skipped');
+	}
+
+	/** Takes the tour off the page without ending it: nothing it changed is put back. */
 	dispose() {
 		if (this.ended) return;
 		this.ended = true;
@@ -453,7 +463,8 @@ export class OnboardingTour<Context> {
 
 		const counted = this.steps.filter(entry => entry === step || !this.passed.has(entry.id));
 		const { position, total } = stepCount(counted, counted.indexOf(step));
-		const primary = kind === 'welcome' ? LABELS.start : kind === 'finish' ? LABELS.finish : this.waiting ? LABELS.skipStep : LABELS.next;
+		const assist = this.waiting ? step.assist : undefined;
+		const primary = kind === 'welcome' ? LABELS.start : kind === 'finish' ? LABELS.finish : assist ? assist.label : this.waiting ? LABELS.skipStep : LABELS.next;
 
 		this.card.setAttribute('data-step', step.id);
 		this.card.innerHTML = `
@@ -469,7 +480,7 @@ export class OnboardingTour<Context> {
 				<div class="onboarding-tour-card-bar" aria-hidden="true"><div style="width: ${(position / total) * 100}%"></div></div>
 			` : ''}
 			<div class="onboarding-tour-card-actions">
-				${kind !== 'finish' ? `<button type="button" class="btn btn-link onboarding-tour-skip">${LABELS.skip}</button>` : ''}
+				${kind !== 'finish' && !step.choices ? `<button type="button" class="btn btn-link onboarding-tour-skip">${LABELS.skip}</button>` : ''}
 				${index > 0 ? `<button type="button" class="btn btn-outline-primary btn-sm onboarding-tour-previous">${LABELS.previous}</button>` : ''}
 				${step.choices ? '' : `<button type="button" class="btn btn-primary btn-sm onboarding-tour-next">${primary}</button>`}
 			</div>
@@ -480,7 +491,11 @@ export class OnboardingTour<Context> {
 
 		this.card.querySelector('.onboarding-tour-skip')?.addEventListener('click', () => this.leave());
 		this.card.querySelector('.onboarding-tour-previous')?.addEventListener('click', () => this.go(-1));
-		this.card.querySelector('.onboarding-tour-next')?.addEventListener('click', () => (kind === 'finish' ? this.leave() : this.go(1)));
+		this.card.querySelector('.onboarding-tour-next')?.addEventListener('click', () => {
+			if (kind === 'finish') this.leave();
+			else if (assist) assist.run();
+			else this.go(1);
+		});
 		const actions = this.card.querySelector('.onboarding-tour-card-actions') as HTMLElement;
 		step.choices?.forEach(choice => {
 			const button = document.createElement('button');
@@ -527,6 +542,10 @@ export class OnboardingTour<Context> {
 			this.lastCard = '';
 		}
 
+		// On a step where the player works in the page's menus, the card steps aside while one is open: the page
+		// sits in a stacking layer of its own, so its menus cannot be lifted over the card.
+		this.card.classList.toggle('menu-open', !!step.undimmed && !!this.config.container.querySelector('.dropdown-menu.show'));
+
 		if (this.card.classList.contains('hide')) return;
 		const card = { width: this.card.offsetWidth, height: this.card.offsetHeight };
 		const cardKey = `${ringKey},${card.width},${card.height}`;
@@ -539,8 +558,9 @@ export class OnboardingTour<Context> {
 	private readonly onKeyDown = (event: KeyboardEvent) => {
 		if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
 		const inCard = event.target instanceof Element && this.card.contains(event.target);
-		// A dialog the page opened over the tour (a modal) keeps its own keys.
-		if (!inCard && document.querySelector('.modal.show')) return;
+		// A dialog the page opened over the tour (a modal) keeps its own keys, and so does an open menu: Escape
+		// closes it, the arrows move in it.
+		if (!inCard && document.querySelector('.modal.show, .dropdown-menu.show')) return;
 
 		if (event.key === 'Tab' && !this.waiting) {
 			this.trapFocus(event);

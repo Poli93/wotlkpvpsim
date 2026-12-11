@@ -55,12 +55,15 @@ let activeTour: { tour: OnboardingTour<SimTourContext>; stop: () => void } | nul
 
 export const isTourRunning = () => activeTour != null;
 
-/** Starts a tour from its first card. A tour already running is replaced. */
+/**
+ * Ends the tour on the page, if any, so it puts back what it changed. A tour that saves the player's settings
+ * calls this first, or it would save what the other tour had changed.
+ */
+export const endActiveTour = () => activeTour?.tour.cancel();
+
+/** Starts a tour from its first card. A tour already running is ended first. */
 export const runSimTour = (simUI: IndividualSimUI<any>, run: SimTourRun) => {
-	if (activeTour) {
-		activeTour.tour.dispose();
-		activeTour.stop();
-	}
+	endActiveTour();
 
 	// The tour opens tabs as it goes. The player gets back the one they were on.
 	const startTab = openTab();

@@ -10,6 +10,7 @@ import { Tooltip } from 'bootstrap';
 import { Player } from '../player.js';
 import type { IndividualSimUI } from '../individual_sim_ui.js';
 import { startAdvancedTour } from './onboarding/advanced_tour.js';
+import { startAplLesson } from './onboarding/apl_lesson.js';
 import { startSimTour } from './onboarding/sim_tour.js';
 
 export class SettingsMenu extends BaseModal {
@@ -45,6 +46,9 @@ export class SettingsMenu extends BaseModal {
 				class="advanced-tour-button btn btn-outline-primary"
 			>Advanced Tour</button>
 			<button
+				class="apl-lesson-button btn btn-outline-primary"
+			>APL Course</button>
+			<button
 				class="restore-defaults-button btn btn-primary"
 			>Restore Defaults</button>
 		`
@@ -53,6 +57,7 @@ export class SettingsMenu extends BaseModal {
 		const tourButtons: Array<[string, (simUI: IndividualSimUI<any>) => void]> = [
 			['restart-tour-button', startSimTour],
 			['advanced-tour-button', startAdvancedTour],
+			['apl-lesson-button', startAplLesson],
 		];
 		tourButtons.forEach(([cssClass, start]) => {
 			const button = this.rootElem.getElementsByClassName(cssClass)[0] as HTMLElement;

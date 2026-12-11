@@ -1,8 +1,10 @@
 import type { IndividualSimUI } from '../../individual_sim_ui';
 import { APLRotation, APLRotation_Type as APLRotationType } from '../../proto/apl';
+import { Spec } from '../../proto/common';
 import { TypedEvent } from '../../typed_event';
+import { startAplLesson } from './apl_lesson';
 import { TourStep } from './tour';
-import { hasResult, RESULTS_TAB, resultsTabLinkSelector, ROTATION_TAB, runSimTour, SimTourContext, tabLinkSelector } from './tour_runner';
+import { endActiveTour, hasResult, RESULTS_TAB, resultsTabLinkSelector, ROTATION_TAB, runSimTour, SimTourContext, tabLinkSelector } from './tour_runner';
 
 // The advanced tour: reading one fight on the Timeline, then the rotation as an APL and what one line of it is
 // worth. It never opens by itself: the basic tour's last card and Sim Options offer it.
@@ -27,6 +29,7 @@ const setTimelineChart = (chart: 'rotation' | 'dps') => {
 
 const advancedTourSteps = (simUI: IndividualSimUI<any>, state: AdvancedTourState): Array<TourStep<SimTourContext>> => {
 	const player = simUI.player;
+	const onMagePage = player.spec === Spec.SpecMage;
 	const hiddenActions = () => player.aplRotation.priorityList.filter(item => item.hide).length;
 	// The first action the player can see with a condition, to take apart.
 	const conditionalAction = (): Element | null => {
@@ -197,7 +200,11 @@ const advancedTourSteps = (simUI: IndividualSimUI<any>, state: AdvancedTourState
 		{
 			id: 'advanced_finish',
 			title: "That's the advanced tour",
-			body: 'Your rotation is back as it was. To write your own, load a preset from Saved Rotations and edit it from there.',
+			body: `Your rotation is back as it was. Next, the APL Course builds a whole rotation with you, step by step.${onMagePage ? '' : ' It runs on the Mage sim for now, so this page will switch to Mage.'}`,
+			choices: [
+				{ label: 'Done' },
+				{ label: 'APL Course', primary: true, then: () => startAplLesson(simUI, { confirmed: true }) },
+			],
 		},
 	];
 };
@@ -211,6 +218,8 @@ interface AdvancedTourState {
 
 /** Starts the advanced tour from its first card. A tour already running is replaced. */
 export const startAdvancedTour = (simUI: IndividualSimUI<any>) => {
+	// Before taking the snapshot: a tour still running puts its own changes back first.
+	endActiveTour();
 	const player = simUI.player;
 	const original = APLRotation.clone(player.aplRotation);
 	const state: AdvancedTourState = {

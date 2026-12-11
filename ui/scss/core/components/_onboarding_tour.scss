@@ -59,6 +59,13 @@ $onboarding-tour-z-index: 1070;
 	box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.6);
 	color: white;
 	outline: none;
+	transition: opacity 0.1s;
+
+	// A menu the player opened on the page shows through: the card comes back when it closes.
+	&.menu-open {
+		opacity: 0;
+		pointer-events: none;
+	}
 
 	.onboarding-tour-logo {
 		width: 4rem;
