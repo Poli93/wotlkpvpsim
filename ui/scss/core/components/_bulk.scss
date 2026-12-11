@@ -163,6 +163,8 @@
   .batch-search-results {
     list-style: none;
     background: rgba(0, 0, 0, 0.3);
+    max-height: 24rem;
+    overflow-y: auto;
 
     li {
       cursor: pointer;
@@ -170,6 +172,16 @@
 
       &:hover {
         background: rgba(255, 255, 255, 0.3);
+      }
+
+      &.batch-search-more {
+        cursor: default;
+        font-style: italic;
+        opacity: 0.6;
+
+        &:hover {
+          background: transparent;
+        }
       }
     }
   }

@@ -621,56 +621,57 @@ export class BulkTab extends SimTab {
 			if (searchString.length == 0) {
 				return;
 			}
-			const pieces = searchString.split(' ');
+			const pieces = searchString
+				.toLowerCase()
+				.split(' ')
+				.filter(piece => piece.length > 0);
 
-			let displayCount = 0;
-			allItems.every(item => {
-				let matched = true;
+			const matches = allItems.filter(item => {
 				const lcName = item.name.toLowerCase();
 				const lcSetName = item.setName.toLowerCase();
-
-				pieces.forEach(piece => {
-					const lcPiece = piece.toLowerCase();
-					if (!lcName.includes(lcPiece) && !lcSetName.includes(lcPiece)) {
-						matched = false;
-						return false;
-					}
-					return true;
-				});
-
-				if (matched) {
-					const itemElement = document.createElement('li');
-					itemElement.innerHTML = `<span>${item.name}</span>`;
-					itemElement.setAttribute('data-item-id', item.id.toString());
-					itemElement.addEventListener('click', ev => {
-						this.addItems(Array<ItemSpec>(ItemSpec.create({ id: item.id })));
-					});
-					if (item.heroic) {
-						const htxt = document.createElement('span');
-						htxt.style.color = 'green';
-						htxt.style.marginRight = '0.25rem';
-						htxt.innerText = '[H]';
-						// In front of the name: long names wrap and push a trailing tag out of view.
-						itemElement.prepend(htxt);
-					}
-					if (item.factionRestriction == UIItem_FactionRestriction.HORDE_ONLY) {
-						const ftxt = document.createElement('span');
-						ftxt.style.color = 'red';
-						ftxt.innerText = '(H)';
-						itemElement.appendChild(ftxt);
-					}
-					if (item.factionRestriction == UIItem_FactionRestriction.ALLIANCE_ONLY) {
-						const ftxt = document.createElement('span');
-						ftxt.style.color = 'blue';
-						ftxt.innerText = '(A)';
-						itemElement.appendChild(ftxt);
-					}
-					searchResults.append(itemElement);
-					displayCount++;
-				}
-
-				return displayCount < 10;
+				return pieces.every(piece => lcName.includes(piece) || lcSetName.includes(piece));
 			});
+			// Sort by name so each heroic version sits right under its normal version,
+			// instead of the heroics landing past the cut-off further down the database.
+			matches.sort((a, b) => a.name.localeCompare(b.name) || Number(a.heroic) - Number(b.heroic) || a.ilvl - b.ilvl);
+
+			const maxResults = 40;
+			matches.slice(0, maxResults).forEach(item => {
+				const itemElement = document.createElement('li');
+				itemElement.innerHTML = `<span>${item.name}</span>`;
+				itemElement.setAttribute('data-item-id', item.id.toString());
+				itemElement.addEventListener('click', ev => {
+					this.addItems(Array<ItemSpec>(ItemSpec.create({ id: item.id })));
+				});
+				if (item.heroic) {
+					const htxt = document.createElement('span');
+					htxt.style.color = 'green';
+					htxt.style.marginRight = '0.25rem';
+					htxt.innerText = '[H]';
+					// In front of the name: long names wrap and push a trailing tag out of view.
+					itemElement.prepend(htxt);
+				}
+				if (item.factionRestriction == UIItem_FactionRestriction.HORDE_ONLY) {
+					const ftxt = document.createElement('span');
+					ftxt.style.color = 'red';
+					ftxt.innerText = '(H)';
+					itemElement.appendChild(ftxt);
+				}
+				if (item.factionRestriction == UIItem_FactionRestriction.ALLIANCE_ONLY) {
+					const ftxt = document.createElement('span');
+					ftxt.style.color = 'blue';
+					ftxt.innerText = '(A)';
+					itemElement.appendChild(ftxt);
+				}
+				searchResults.append(itemElement);
+			});
+			if (matches.length > maxResults) {
+				// No data-item-id, so Enter (add all listed) skips this line.
+				const moreElement = document.createElement('li');
+				moreElement.classList.add('batch-search-more');
+				moreElement.innerText = `${matches.length - maxResults} more, keep typing to narrow down`;
+				searchResults.append(moreElement);
+			}
 		});
 
 		searchButton.classList.add('btn', 'btn-secondary', 'w-100', 'bulk-settings-button');
