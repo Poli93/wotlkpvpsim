@@ -15,7 +15,7 @@ export const HASTE_RATING_PER_HASTE_PERCENT = 32.79;
 // Shamans, Paladins, Druids, Deathknights get more haste than everyone else, for melee.
 export const SPECIAL_MELEE_HASTE_RATING_PER_HASTE_PERCENT = 25.22;
 
-export const DEFENSE_RATING_PER_DEFENSE = 4.92;
+export const DEFENSE_RATING_PER_DEFENSE = 4.918498; // same as the sim (base_stats_auto_gen.go)
 export const MISS_DODGE_PARRY_BLOCK_CRIT_CHANCE_PER_DEFENSE = 0.04;
 export const BLOCK_RATING_PER_BLOCK_CHANCE = 16.39;
 export const DODGE_RATING_PER_DODGE_CHANCE = 45.25;

@@ -21,6 +21,7 @@ export class CharacterStats extends Component {
 	readonly valueElems: Array<HTMLTableCellElement>;
 	readonly meleeCritCapValueElem: HTMLTableCellElement | undefined;
 	readonly avoidanceCapValueElem: HTMLTableCellElement | undefined;
+	readonly critImmunityValueElem: HTMLTableCellElement | undefined;
 	readonly damageModValueElem: HTMLTableCellElement | undefined; 
 	
 	private readonly player: Player<any>;
@@ -89,7 +90,21 @@ export class CharacterStats extends Component {
 		} else {
 			this.avoidanceCapValueElem = undefined;
 		}
-		
+
+		if (this.shouldShowAvoidanceCap(player)) {
+			const row = (
+				<tr className='character-stats-table-row'>
+					<td className="character-stats-table-label">Crit Immunity</td>
+					<td className="character-stats-table-value"></td>
+				</tr>
+			);
+
+			table.appendChild(row);
+			this.critImmunityValueElem = row.getElementsByClassName('character-stats-table-value')[0] as HTMLTableCellElement;
+		} else {
+			this.critImmunityValueElem = undefined;
+		}
+
 		const dmgModRow = (
 			<tr className='character-stats-table-row'>
 				<td className="character-stats-table-label">Damage Multiplier</td>
@@ -326,6 +341,83 @@ export class CharacterStats extends Component {
 			});
 		}
 		
+		if (this.critImmunityValueElem) {
+			const critInfo = player.getCritImmunityInfo();
+			const delta = critInfo.critImmunityDelta;
+
+			const valueElem = (
+				<a href="javascript:void(0)" className="stat-value-link" attributes={{role:"button"}}>
+					{`${delta == 0 ? 'Exact' : (delta > 0 ? 'Over by ' : 'Under by ') + Math.abs(delta).toFixed(2) + '%'} `}
+				</a>
+			);
+			valueElem.classList.add(delta >= 0 ? 'text-success' : 'text-danger');
+
+			this.critImmunityValueElem.querySelector('.stat-value-link')?.remove();
+			this.critImmunityValueElem.prepend(valueElem);
+
+			const tooltipContent = (
+				<div>
+					<div className="character-stats-tooltip-row">
+						<span>Boss Crit Chance:</span>
+						<span>{`${critInfo.bossCrit.toFixed(2)}%`}</span>
+					</div>
+					<div className="character-stats-tooltip-row">
+						<span>{`Defense (+${critInfo.defenseSkill}):`}</span>
+						<span>{`-${critInfo.defense.toFixed(2)}%`}</span>
+					</div>
+					{critInfo.hasUnfalteringKnight &&
+					<div className="character-stats-tooltip-row">
+						<span>Incl. Unfaltering Knight:</span>
+						<span>{`-${critInfo.sigil.toFixed(2)}%`}</span>
+					</div>
+					}
+					<div className="character-stats-tooltip-row">
+						<span>Resilience:</span>
+						<span>{`-${critInfo.resilience.toFixed(2)}%`}</span>
+					</div>
+					{critInfo.talents != 0 &&
+					<div className="character-stats-tooltip-row">
+						<span>Talents:</span>
+						<span>{`-${critInfo.talents.toFixed(2)}%`}</span>
+					</div>
+					}
+					<div className="character-stats-tooltip-row">
+						<span>Chance to be Crit:</span>
+						<span>{`${Math.max(0, -delta).toFixed(2)}%`}</span>
+					</div>
+					<hr/>
+					{delta >= 0 ?
+					<div>
+						<div className="character-stats-tooltip-row">
+							<span>Spare Defense Rating:</span>
+							<span>{`${critInfo.defenseRatingSpare}`}</span>
+						</div>
+						<div className="character-stats-tooltip-row">
+							<span>or Spare Resilience:</span>
+							<span>{`${critInfo.resilienceRatingSpare}`}</span>
+						</div>
+					</div>
+					:
+					<div>
+						<div className="character-stats-tooltip-row">
+							<span>Defense Rating Needed:</span>
+							<span>{`+${critInfo.defenseRatingNeeded}`}</span>
+						</div>
+						<div className="character-stats-tooltip-row">
+							<span>or Resilience Needed:</span>
+							<span>{`+${critInfo.resilienceRatingNeeded}`}</span>
+						</div>
+					</div>
+					}
+				</div>
+			);
+
+			Tooltip.getOrCreateInstance(valueElem, {
+				title: tooltipContent,
+				html: true,
+			});
+		}
+
 		if (this.damageModValueElem) {
 			const dmgStatEnum = PseudoStat.PseudoStatDamageDealtMultiplier;
 			

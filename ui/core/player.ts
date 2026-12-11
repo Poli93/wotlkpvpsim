@@ -220,6 +220,22 @@ export interface AvoidanceCapInfo {
 	playerAvoidanceCapDelta: number
 }
 
+export interface CritImmunityInfo {
+	bossCrit: number,          // % chance the primary target crits a player with 0 defense/resilience
+	defenseSkill: number,      // whole defense skill above level*5, incl. runeforges and the sigil proc
+	defense: number,           // % crit reduction from defense skill
+	resilience: number,        // % crit reduction from resilience
+	talents: number,           // % crit reduction from talents (Survival of the Fittest)
+	hasUnfalteringKnight: boolean,
+	sigil: number,             // % of `defense` that comes from the Sigil of the Unfaltering Knight proc
+	totalReduction: number,
+	defenseRatingNeeded: number,    // extra defense rating needed with nothing else changed
+	resilienceRatingNeeded: number, // extra resilience needed with nothing else changed
+	defenseRatingSpare: number,     // defense rating that can be dropped while staying immune
+	resilienceRatingSpare: number,  // resilience that can be dropped while staying immune
+	critImmunityDelta: number,      // totalReduction - bossCrit: >= 0 means crit immune
+}
+
 export type AutoRotationGenerator<SpecType extends Spec> = (player: Player<SpecType>) => APLRotation;
 export type SimpleRotationGenerator<SpecType extends Spec> = (player: Player<SpecType>, simpleRotation: SpecRotation<SpecType>, cooldowns: Cooldowns) => APLRotation;
 
@@ -840,6 +856,66 @@ export class Player<SpecType extends Spec> {
 	
 	getAvoidanceCap() {
 		return this.getAvoidanceCapInfo().playerAvoidanceCapDelta
+	}
+
+	// Melee crit immunity vs the primary target. The game floors defense skill to whole points, each worth
+	// 0.04%; resilience is continuous. Runeforges (Nerubian Carapace +13, Stoneskin Gargoyle +25 skill) are
+	// already in the sim's defense rating as exact skill multiples, so flooring the total stays exact.
+	getCritImmunityInfo(): CritImmunityInfo {
+		const finalStats = this.currentStats.finalStats;
+		const ratingPerDefense = Mechanics.DEFENSE_RATING_PER_DEFENSE;
+		const critPerDefense = Mechanics.MISS_DODGE_PARRY_BLOCK_CRIT_CHANCE_PER_DEFENSE;
+		const eps = 1e-6;
+
+		// Same default as the sim (target.go): 5% + 0.2% per level above the player, unless the target has its own crit.
+		const target = this.sim.encounter.primaryTarget;
+		const customCrit = target.stats[Stat.StatMeleeCrit] || 0;
+		const levelDiff = Math.min(3, Math.max(0, (target.level || Mechanics.BOSS_LEVEL) - Mechanics.CHARACTER_LEVEL));
+		const bossCrit = customCrit > 0 ? customCrit / Mechanics.MELEE_CRIT_RATING_PER_CRIT_CHANCE : 5 + 0.2 * levelDiff;
+
+		// Sigil of the Unfaltering Knight: every Icy Touch grants +53 defense rating for 30s (spell 62146).
+		const hasUnfalteringKnight = this.getClass() == Class.ClassDeathknight &&
+			this.getGear().getEquippedItem(ItemSlot.ItemSlotRanged)?.item.id == 40714;
+		const sigilRating = hasUnfalteringKnight ? 53 : 0;
+
+		const defenseRating = (finalStats?.stats[Stat.StatDefense] || 0) + sigilRating;
+		const defenseSkill = Math.floor(defenseRating / ratingPerDefense + eps);
+		const defense = defenseSkill * critPerDefense;
+		const sigil = defense - Math.floor((defenseRating - sigilRating) / ratingPerDefense + eps) * critPerDefense;
+
+		const resilienceRating = finalStats?.stats[Stat.StatResilience] || 0;
+		const resilience = resilienceRating / Mechanics.RESILIENCE_RATING_PER_CRIT_REDUCTION_CHANCE;
+
+		let talents = 0;
+		if (this.getClass() == Class.ClassDruid) {
+			talents = 2 * ((this as unknown as Player<Spec.SpecFeralTankDruid>).getTalents().survivalOfTheFittest || 0);
+		}
+
+		const totalReduction = defense + resilience + talents;
+
+		// Smallest whole-point defense skill that closes the gap, then the rating that reaches it.
+		const skillNeeded = Math.max(0, Math.ceil((bossCrit - resilience - talents) / critPerDefense - eps));
+		const defenseRatingNeeded = Math.max(0, Math.ceil(skillNeeded * ratingPerDefense - defenseRating - eps));
+		const resilienceRatingNeeded = Math.max(0, Math.ceil((bossCrit - defense - talents) * Mechanics.RESILIENCE_RATING_PER_CRIT_REDUCTION_CHANCE - resilienceRating - eps));
+		const defenseRatingSpare = Math.max(0, Math.floor(defenseRating - sigilRating - Math.max(0, skillNeeded * ratingPerDefense - sigilRating) + eps));
+		const resilienceRatingSpare = Math.max(0, Math.floor(resilienceRating - Math.max(0, (bossCrit - defense - talents) * Mechanics.RESILIENCE_RATING_PER_CRIT_REDUCTION_CHANCE) + eps));
+
+		return {
+			bossCrit,
+			defenseSkill,
+			defense,
+			resilience,
+			talents,
+			hasUnfalteringKnight,
+			sigil,
+			totalReduction,
+			defenseRatingNeeded,
+			resilienceRatingNeeded,
+			defenseRatingSpare,
+			resilienceRatingSpare,
+			// rounded so 140 skill vs 5.6% reads as exactly 0 instead of a float hair under
+			critImmunityDelta: Math.round((totalReduction - bossCrit) * 1e6) / 1e6,
+		};
 	}
 
 	getMeleeCritCapInfo(): MeleeCritCapInfo {
