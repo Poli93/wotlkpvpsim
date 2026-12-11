@@ -78,6 +78,7 @@ type Rogue struct {
 	ShadowDance       *core.Spell
 	ColdBlood         *core.Spell
 	Vanish            *core.Spell
+	Stealth           *core.Spell
 
 	Envenom      *core.Spell
 	Eviscerate   *core.Spell
@@ -189,6 +190,7 @@ func (rogue *Rogue) Initialize() {
 	rogue.registerAmbushSpell()
 	rogue.registerEnvenom()
 	rogue.registerVanishSpell()
+	rogue.registerStealthSpell()
 
 	rogue.finishingMoveEffectApplier = rogue.makeFinishingMoveEffectApplier()
 }

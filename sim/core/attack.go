@@ -410,6 +410,9 @@ type AutoAttacks struct {
 
 	enabled bool
 
+	// Set by HoldAtPull: the pull starts without auto attacks (see HoldAtPull).
+	holdAtPull bool
+
 	// Called when the melee attack is stopped and restarted (RestartMeleeAttack), so a queued
 	// on-next-swing ability can be dropped the way the server drops it.
 	onMeleeAttackStop func(sim *Simulation)
@@ -574,6 +577,7 @@ func (aa *AutoAttacks) reset(sim *Simulation) {
 	}
 
 	aa.enabled = false
+	aa.holdAtPull = false
 	// sim.weaponAttacks is cleared on reset, so nothing is scheduled anymore.
 	aa.mh.enabled = false
 	aa.oh.enabled = false
@@ -618,7 +622,7 @@ func (aa *AutoAttacks) startPull(sim *Simulation) {
 		return
 	}
 
-	if aa.enabled {
+	if aa.enabled || aa.holdAtPull {
 		return
 	}
 
@@ -643,6 +647,13 @@ func (aa *AutoAttacks) SetTarget(target *Unit) {
 	aa.mh.target = target
 	aa.oh.target = target
 	aa.ranged.target = target
+}
+
+// Keeps auto attacks off when the pull starts, for a unit that enters combat without swinging (a
+// rogue still in Stealth). The class turns them on later with EnableAutoSwing. Call it before the
+// pull; it lasts for the current iteration.
+func (aa *AutoAttacks) HoldAtPull() {
+	aa.holdAtPull = true
 }
 
 func (aa *AutoAttacks) IsEnabled() bool {
