@@ -952,8 +952,8 @@ message HealingEncounter {
 	bool full_damage = 11;
 	// Yards between neighbours on the ranged arc (healing_encounter_positions.go placeUnits); 0 means 8.
 	double ranged_spacing = 12;
-	// Leaves out the raid's pets (healing_encounter_pets.go): 2 hunter pets, an Imp, a Felhunter and a Ghoul in
-	// 25-man, a hunter pet and a Felhunter in 10-man.
+	// Leaves out the raid's pets (healing_encounter_pets.go): 2 hunter pets, a Felhunter, a Felguard and a Ghoul
+	// in 25-man, a hunter pet and a Felhunter in 10-man.
 	bool no_pets = 13;
 }
 

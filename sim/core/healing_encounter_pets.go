@@ -35,12 +35,12 @@ type healerRaidPetConfig struct {
 // (Fortitude, Mark of the Wild, Kings) plus a share of its owner's. Against the owner's raid-buffed stamina and
 // health in the sim's P1 to P5 presets the pet's share of its owner's health hardly moves:
 //   - hunter pet (SV/MM, no Wild Hunt): 5161 + 10 x (... + 0.45 owner stamina) = 0.68 (P1) to 0.62 (P5);
-//   - Imp (Fel Vitality): 3867 + 8.4 x (... + 0.75 owner stamina) = 0.68 to 0.67;
-//   - Felhunter: 4787 + 9.5 x (... + 0.75 owner stamina) = 0.85 to 0.82;
+//   - Felhunter (Affliction): 4787 + 9.5 x (... + 0.75 owner stamina) = 0.85 to 0.82;
+//   - Felguard (Demonology, Fel Vitality): 5428 + 11 x (... + 0.75 owner stamina) = 0.98 to 0.95;
 //   - Ghoul (Ravenous Dead, Glyph of the Ghoul): 4665 + 10 x (... + 0.88 owner stamina) = 0.92 to 0.91.
 var healerRaidPets25 = []healerRaidPetConfig{
 	{name: "Hunter Pet", ownerRole: HealerRoleRanged, ownerNumber: 1, health: 0.64, melee: true},
-	{name: "Imp", ownerRole: HealerRoleRanged, ownerNumber: 2, health: 0.67},
+	{name: "Felguard", ownerRole: HealerRoleRanged, ownerNumber: 2, health: 0.96, melee: true},
 	{name: "Hunter Pet", ownerRole: HealerRoleRanged, ownerNumber: 5, health: 0.64, melee: true},
 	{name: "Felhunter", ownerRole: HealerRoleRanged, ownerNumber: 9, health: 0.83, melee: true},
 	{name: "Ghoul", ownerRole: HealerRoleMelee, ownerNumber: 3, health: 0.91, melee: true},
