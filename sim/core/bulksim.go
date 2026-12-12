@@ -54,7 +54,11 @@ func BulkSim(ctx context.Context, request *proto.BulkSimRequest, progress chan *
 type singleBulkSim struct {
 	req *proto.RaidSimRequest
 	cl  *raidSimRequestChangeLog
-	eq  *equipmentSubstitution
+	// The equipped gear with the current talents.
+	base bool
+	// Combinations with the same gear set are versions of one set of items, gemmed differently
+	// (BulkSimCandidate.gear_set).
+	gearSet int
 }
 
 func (b *bulkSimRunner) Run(pctx context.Context, progress chan *proto.ProgressMetrics) (result *proto.BulkSimResult, resultErr error) {
@@ -119,7 +123,8 @@ func BulkSimCandidates(request *proto.BulkSimRequest) (result *proto.BulkSimCand
 			Equipment:      player.Equipment,
 			ItemsAdded:     combo.cl.AddedItems,
 			TalentLoadout:  combo.cl.TalentLoadout,
-			IsEquippedGear: !combo.eq.HasItemReplacements() && combo.cl.TalentLoadout == nil,
+			IsEquippedGear: combo.base,
+			GearSet:        int32(combo.gearSet),
 		}
 		if combo.cl.TalentLoadout != nil {
 			candidate.TalentsString = player.TalentsString
@@ -188,6 +193,51 @@ func (b *bulkSimRunner) plan(ctx context.Context) (*bulkSimPlan, error) {
 		simOptions.RandomSeed = time.Now().UnixNano()
 	}
 
+	var validCombos []singleBulkSim
+	if candidates := b.Request.GetCandidates(); len(candidates) > 0 {
+		validCombos = bulkSimCombosFromCandidates(b.Request.BaseSettings, candidates)
+	} else {
+		var err error
+		if validCombos, err = b.generateCombos(ctx, player, canDualWield2H); err != nil {
+			return nil, err
+		}
+	}
+
+	// TODO(Riotdog-GehennasEU): Make this configurable?
+	maxResults := 30
+
+	// Keep the equipped gear's combo so it can be re-simmed after it's culled.
+	var baseCombo *singleBulkSim
+	for i := range validCombos {
+		if validCombos[i].base {
+			combo := validCombos[i]
+			baseCombo = &combo
+			break
+		}
+	}
+	if baseCombo == nil {
+		return nil, fmt.Errorf("no base result for equipped gear found in bulk sim")
+	}
+
+	// The int32 progress counters must hold every stage's iterations.
+	if int64(len(validCombos))*int64(max(iterations, 1000)) > math.MaxInt32 {
+		return nil, fmt.Errorf("too many combinations (%d) to sim", len(validCombos))
+	}
+
+	return &bulkSimPlan{
+		combos:     validCombos,
+		baseCombo:  *baseCombo,
+		iterations: int64(iterations),
+		fastMode:   b.Request.BulkSettings.FastMode,
+		rankByHps:  bulkSimRanksByHps(player),
+		maxResults: maxResults,
+	}, nil
+}
+
+// generateCombos builds every valid combination of the batch's items with the equipped gear (and
+// with each talent loadout to sim).
+func (b *bulkSimRunner) generateCombos(ctx context.Context, player *proto.Player, canDualWield2H bool) ([]singleBulkSim, error) {
+	var validCombos []singleBulkSim
 	items := b.Request.GetBulkSettings().GetItems()
 	// numItems := len(items)
 	// if b.Request.BulkSettings.Combinations && numItems > maxItemCount {
@@ -216,7 +266,6 @@ func (b *bulkSimRunner) plan(ctx context.Context) (*bulkSimPlan, error) {
 
 	allCombos := generateAllEquipmentSubstitutions(ctx, baseItems, b.Request.BulkSettings.Combinations, distinctItemSlotCombos, canDualWield2H)
 
-	var validCombos []singleBulkSim
 	count := 0
 	for sub := range allCombos {
 		count++
@@ -226,7 +275,7 @@ func (b *bulkSimRunner) plan(ctx context.Context) (*bulkSimPlan, error) {
 		substitutedRequest, changeLog := createNewRequestWithSubstitution(b.Request.BaseSettings, sub, b.Request.BulkSettings, canDualWield2H)
 		if isValidEquipment(substitutedRequest.Raid.Parties[0].Players[0].Equipment, canDualWield2H) {
 			// Need to sim base dps of gear loudout
-			validCombos = append(validCombos, singleBulkSim{req: substitutedRequest, cl: changeLog, eq: sub})
+			validCombos = append(validCombos, singleBulkSim{req: substitutedRequest, cl: changeLog, base: !sub.HasItemReplacements(), gearSet: len(validCombos)})
 			// Todo(Netzone-GehennasEU): Make this its own step?
 			if !b.Request.BulkSettings.SimTalents {
 
@@ -248,42 +297,35 @@ func (b *bulkSimRunner) plan(ctx context.Context) (*bulkSimPlan, error) {
 							continue
 						}
 						cl.TalentLoadout = talent
-						validCombos = append(validCombos, singleBulkSim{req: sr, cl: &cl, eq: sub})
+						validCombos = append(validCombos, singleBulkSim{req: sr, cl: &cl, gearSet: len(validCombos)})
 					}
 				}
 			}
 		}
 	}
+	return validCombos, nil
+}
 
-	// TODO(Riotdog-GehennasEU): Make this configurable?
-	maxResults := 30
-
-	// Keep the equipped gear's combo so it can be re-simmed after it's culled.
-	var baseCombo *singleBulkSim
-	for i := range validCombos {
-		if !validCombos[i].eq.HasItemReplacements() && validCombos[i].cl.TalentLoadout == nil {
-			combo := validCombos[i]
-			baseCombo = &combo
-			break
+// bulkSimCombosFromCandidates turns gear sets the page prepared (BulkSimRequest.candidates) into
+// combinations.
+func bulkSimCombosFromCandidates(baseSettings *proto.RaidSimRequest, candidates []*proto.BulkSimCandidate) []singleBulkSim {
+	combos := make([]singleBulkSim, 0, len(candidates))
+	for _, candidate := range candidates {
+		req := goproto.Clone(baseSettings).(*proto.RaidSimRequest)
+		player := req.Raid.Parties[0].Players[0]
+		player.Equipment = candidate.Equipment
+		if candidate.TalentLoadout != nil {
+			player.TalentsString = candidate.TalentsString
+			player.Glyphs = candidate.Glyphs
 		}
+		combos = append(combos, singleBulkSim{
+			req:     req,
+			cl:      &raidSimRequestChangeLog{AddedItems: candidate.ItemsAdded, TalentLoadout: candidate.TalentLoadout},
+			base:    candidate.IsEquippedGear,
+			gearSet: int(candidate.GearSet),
+		})
 	}
-	if baseCombo == nil {
-		return nil, fmt.Errorf("no base result for equipped gear found in bulk sim")
-	}
-
-	// The int32 progress counters must hold every stage's iterations.
-	if int64(len(validCombos))*int64(max(iterations, 1000)) > math.MaxInt32 {
-		return nil, fmt.Errorf("too many combinations (%d) to sim", len(validCombos))
-	}
-
-	return &bulkSimPlan{
-		combos:     validCombos,
-		baseCombo:  *baseCombo,
-		iterations: int64(iterations),
-		fastMode:   b.Request.BulkSettings.FastMode,
-		rankByHps:  bulkSimRanksByHps(player),
-		maxResults: maxResults,
-	}, nil
+	return combos
 }
 
 // runPlan sims a plan's stages on this machine (all CPU cores natively, one at a time in a wasm
@@ -308,7 +350,7 @@ func bulkSimRanksByHps(player *proto.Player) bool {
 
 // isBase is true for the equipped gear with the current talents.
 func (s singleBulkSim) isBase() bool {
-	return !s.eq.HasItemReplacements() && s.cl.TalentLoadout == nil
+	return s.base
 }
 
 // equipmentSubstitution specifies all items to be used as replacements for the equipped gear.

@@ -580,12 +580,18 @@ enum BulkSimStage {
 	BulkSimStageMedium = 2;
 	BulkSimStageHigh = 3;
 	BulkSimStageFinalist = 4;
+	// Re-gemming every gear set for its own caps, in the page, before the stages.
+	BulkSimStageGems = 5;
 }
 
 // RPC: BulkSim
 message BulkSimRequest {
     RaidSimRequest base_settings = 1;
     BulkSettings bulk_settings = 2;
+    // The gear sets to sim, already prepared by the page (enchant checks, re-gemming, see
+    // ui/core/bulk_gem_pass.ts). When set, the batch sims exactly these instead of building the
+    // combinations from bulk_settings, so the local app sims what the browser would.
+    repeated BulkSimCandidate candidates = 3;
 }
 
 message TalentLoadout {
@@ -619,6 +625,9 @@ message BulkSettings {
 	// Should sim talents as well
 	bool sim_talents = 12;
 	repeated TalentLoadout talents_to_sim = 13;
+	// Re-gem every gear set for its own caps with the spec's Suggest Gems rules (in the page, see
+	// ui/core/bulk_gem_pass.ts).
+	bool optimize_gems = 14;
 }
 
 message BulkSimResult {
@@ -656,6 +665,10 @@ message BulkSimCandidate {
 	TalentLoadout talent_loadout = 5;
 	// The equipped gear with the current talents; exactly one candidate has this set.
 	bool is_equipped_gear = 6;
+	// Candidates with the same gear_set are versions of one gear set (the same items, gemmed
+	// differently): the batch drops a version statistically behind the set's best one, and shows
+	// each gear set once, with its best version.
+	int32 gear_set = 7;
 }
 
 message BulkSimCandidatesResult {

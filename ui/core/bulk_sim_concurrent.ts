@@ -6,14 +6,12 @@ import {
 	BulkSimResult,
 	BulkSimStage,
 	DistributionMetrics,
-	Player,
 	ProgressMetrics,
 	RaidSimRequest,
 	RaidSimResult,
 	RaidSimResultCombinationRequest,
 	UnitMetrics,
 } from './proto/api.js';
-import { EquipmentSpec, ItemSlot } from './proto/common.js';
 import { runConcurrentSim } from './sim_concurrent.js';
 import { SimCancelledError, WorkerPool } from './worker_pool.js';
 
@@ -83,9 +81,9 @@ function entryAvg(entry: BulkSimEntry): number {
 // Sims each entry iterations[i] more, continuing its seed sequence, and merges that into its result.
 type BulkSimExtend = (stage: BulkSimStage, entries: Array<BulkSimEntry>, iterations: Array<number>) => Promise<void>;
 
-// Prepares a combination's gear for its sim (see Sim.prepareBatchGear); changedSlots are the slots
-// the combination swaps items into.
-export type BulkSimGearPreparer = (equipment: EquipmentSpec, player: Player, changedSlots: Array<ItemSlot>) => EquipmentSpec;
+// Prepares the batch's gear sets before they're simmed (Sim.prepareBatchPlan): enchant checks, the gem
+// pass. It may change, add or drop candidates.
+export type BulkSimPlanPreparer = (plan: BulkSimCandidatesResult) => Promise<void>;
 
 // signal cancels the batch: workerPool is terminated (stopping its sims mid-run, the only way to
 // interrupt wasm), so it must be a pool only this batch uses. A cancelled batch returns an empty
@@ -95,7 +93,7 @@ export async function runConcurrentBulkSim(
 	workerPool: WorkerPool,
 	onProgress: (progress: ProgressMetrics) => void,
 	signal?: AbortSignal,
-	prepareGear?: BulkSimGearPreparer,
+	prepare?: BulkSimPlanPreparer,
 ): Promise<BulkSimResult> {
 	const onAbort = () => workerPool.terminate();
 	signal?.addEventListener('abort', onAbort);
@@ -105,7 +103,7 @@ export async function runConcurrentBulkSim(
 		if (signal?.aborted) {
 			throw new SimCancelledError();
 		}
-		result = await runBatch(request, workerPool, onProgress, signal, prepareGear);
+		result = await runBatch(request, workerPool, onProgress, signal, prepare);
 	} catch (e) {
 		if (signal?.aborted) {
 			result = BulkSimResult.create();
@@ -127,25 +125,14 @@ async function runBatch(
 	workerPool: WorkerPool,
 	onProgress: (progress: ProgressMetrics) => void,
 	signal?: AbortSignal,
-	prepareGear?: BulkSimGearPreparer,
+	prepare?: BulkSimPlanPreparer,
 ): Promise<BulkSimResult> {
 	const plan = await workerPool.bulkSimCandidates(request);
 	if (plan.errorResult) {
 		throw new Error(plan.errorResult);
 	}
-	if (prepareGear) {
-		const player = plan.baseRequest!.raid!.parties[0].players[0];
-		for (const candidate of plan.candidates) {
-			candidate.equipment = prepareGear(
-				candidate.equipment!,
-				player,
-				candidate.itemsAdded.map(added => added.slot),
-			);
-			// The results show, and Equip puts on, exactly what was simmed.
-			for (const added of candidate.itemsAdded) {
-				added.item = candidate.equipment.items[added.slot];
-			}
-		}
+	if (prepare) {
+		await prepare(plan);
 	}
 
 	const extend: BulkSimExtend = (stage, entries, iterations) => runExtend(plan, stage, entries, iterations, workerPool, onProgress, signal);
@@ -186,6 +173,20 @@ async function runBulkSimStages(
 
 	const userIterations = plan.iterations;
 	const originalCount = candidates.length;
+
+	// Versions of a gear set (the gem pass) are settled first, whatever the batch's size or Fast Mode,
+	// with the low and medium stages' precision: they share the seeds, so the worse ones fall behind
+	// fast. Versions still tied after that are within about 0.1% of each other, so only each set's best
+	// goes on: simming every version to full precision would multiply the batch's cost.
+	for (const config of BULK_SIM_STAGE_CONFIGS.slice(0, 2)) {
+		if (bulkSimGearSetCount(candidates) == candidates.length) {
+			break;
+		}
+		const iterations = await runBulkSimStage(config, userIterations, baseline, candidates, extend);
+		candidates = cullBulkSimVersions(candidates, iterations, config.cullingCoefficient * bulkSimCombinationErrorMultiplier(originalCount));
+	}
+	candidates = bulkSimBestPerGearSet(candidates);
+
 	const legacy = !fastMode || bulkSimShouldUseLegacy(userIterations, candidates.length);
 	for (const config of BULK_SIM_STAGE_CONFIGS) {
 		if (legacy && config.stage != BulkSimStage.BulkSimStageHigh) {
@@ -234,7 +235,8 @@ async function runBulkSimStage(
 }
 
 async function runBulkSimFinalistStage(baseline: BulkSimEntry, results: Array<BulkSimEntry>, extend: BulkSimExtend) {
-	let finalists = topBulkSimEntries(results, BULK_SIM_FINALISTS);
+	// One version per gear set: the results show each set once.
+	let finalists = topBulkSimEntries(bulkSimBestPerGearSet(results), BULK_SIM_FINALISTS);
 	if (finalists.length < 2) {
 		return;
 	}
@@ -385,7 +387,10 @@ function selectBulkSimSurvivors(
 	config: BulkSimStageConfig,
 	originalCount: number,
 ): Array<BulkSimEntry> {
-	const maxSurvivors = bulkSimStageMaxSurvivors(config, results.length);
+	const intervalMultiplier = config.cullingCoefficient * bulkSimCombinationErrorMultiplier(originalCount);
+	// Big batches keep more, counted in gear sets: versions of one set don't make a batch bigger.
+	const maxSurvivors = bulkSimStageMaxSurvivors(config, bulkSimGearSetCount(results));
+	results = cullBulkSimVersions(results, iterations, intervalMultiplier);
 	if (maxSurvivors == 0 || results.length <= maxSurvivors) {
 		return results;
 	}
@@ -396,7 +401,6 @@ function selectBulkSimSurvivors(
 			best = result;
 		}
 	}
-	const intervalMultiplier = config.cullingCoefficient * bulkSimCombinationErrorMultiplier(originalCount);
 	const bestLowerBound = entryAvg(best) - bulkSimDpsError(entryScore(best), iterations) * intervalMultiplier;
 
 	let survivors = topBulkSimEntries(results, config.minSurvivors);
@@ -417,6 +421,42 @@ function selectBulkSimSurvivors(
 		survivors = topBulkSimEntries(survivors, softCap);
 	}
 	return survivors;
+}
+
+// Versions of one gear set (its items gemmed differently, see BulkSimCandidate.gearSet) share the
+// seeds, so the set's best version pulls ahead of worse ones quickly. Those statistically behind it
+// are dropped, by the same test as the cull, so they don't take the places of other gear sets.
+function cullBulkSimVersions(results: Array<BulkSimEntry>, iterations: number, intervalMultiplier: number): Array<BulkSimEntry> {
+	const best = bestEntryByGearSet(results);
+	if (best.size == results.length) {
+		return results;
+	}
+	return results.filter(result => {
+		const b = best.get(result.candidate.gearSet)!;
+		const bLowerBound = entryAvg(b) - bulkSimDpsError(entryScore(b), iterations) * intervalMultiplier;
+		return result == b || !bulkSimIsCulled(result, b, bLowerBound, iterations, intervalMultiplier);
+	});
+}
+
+function bestEntryByGearSet(entries: Array<BulkSimEntry>): Map<number, BulkSimEntry> {
+	const best = new Map<number, BulkSimEntry>();
+	for (const entry of entries) {
+		const b = best.get(entry.candidate.gearSet);
+		if (!b || entryAvg(entry) > entryAvg(b)) {
+			best.set(entry.candidate.gearSet, entry);
+		}
+	}
+	return best;
+}
+
+// The best version of each gear set, in the entries' order.
+function bulkSimBestPerGearSet(entries: Array<BulkSimEntry>): Array<BulkSimEntry> {
+	const best = bestEntryByGearSet(entries);
+	return entries.filter(entry => best.get(entry.candidate.gearSet) == entry);
+}
+
+function bulkSimGearSetCount(entries: Array<BulkSimEntry>): number {
+	return new Set(entries.map(entry => entry.candidate.gearSet)).size;
 }
 
 function bulkSimIsCulled(result: BulkSimEntry, best: BulkSimEntry, bestLowerBound: number, iterations: number, intervalMultiplier: number): boolean {
@@ -460,8 +500,9 @@ function topBulkSimEntries(entries: Array<BulkSimEntry>, limit: number): Array<B
 		.slice(0, limit);
 }
 
+// Each gear set shows once, with its best version.
 function bulkSimResultFromStages(baseline: BulkSimEntry, results: Array<BulkSimEntry>, maxResults: number): BulkSimResult {
-	const rows = topBulkSimEntries([...results, baseline], maxResults);
+	const rows = topBulkSimEntries([...bulkSimBestPerGearSet(results), baseline], maxResults);
 	return BulkSimResult.create({
 		equippedGearResult: bulkSimComboResult(baseline),
 		rankByHps: baseline.rankByHps,

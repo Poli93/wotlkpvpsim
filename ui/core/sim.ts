@@ -11,7 +11,7 @@ import {
 	UnitReference,
 	UnitReference_Type as UnitType,
 } from './proto/common.js';
-import { BulkSimRequest, BulkSimResult, BulkSettings, Player as PlayerProto, ProgressMetrics, Raid as RaidProto } from './proto/api.js';
+import { BulkSimCandidatesResult, BulkSimRequest, BulkSimResult, BulkSettings, Player as PlayerProto, ProgressMetrics, Raid as RaidProto } from './proto/api.js';
 import { ComputeStatsRequest, ComputeStatsResult } from './proto/api.js';
 import { RaidSimRequest, RaidSimResult } from './proto/api.js';
 import { SimOptions } from './proto/api.js';
@@ -33,6 +33,7 @@ import { EventID, TypedEvent } from './typed_event.js';
 import { getEnumValues } from './utils.js';
 import { SimCancelledError, WorkerPool } from './worker_pool.js';
 import { runConcurrentBulkSim } from './bulk_sim_concurrent.js';
+import type { BulkGemPass } from './bulk_gem_pass.js';
 import { runConcurrentSim, runConcurrentStatWeights } from './sim_concurrent.js';
 
 import * as OtherConstants from './constants/other.js';
@@ -295,7 +296,8 @@ export class Sim {
 		});
 	}
 
-	async runBulkSim(bulkSettings: BulkSettings, bulkItemsDb: SimDatabase, onProgress: Function): Promise<BulkSimResult> {
+	// gemPass: the batch's gem pass (bulk_gem_pass.ts), when Optimize Gems is on.
+	async runBulkSim(bulkSettings: BulkSettings, bulkItemsDb: SimDatabase, onProgress: Function, gemPass?: BulkGemPass): Promise<BulkSimResult> {
 		if (this.raid.isEmpty()) {
 			throw new Error('Raid is empty! Try adding some players first.');
 		} else if (this.encounter.targets.length < 1) {
@@ -339,8 +341,8 @@ export class Sim {
 			const abort = new AbortController();
 			this.bulkSimAbort = abort;
 			try {
-				result = await runConcurrentBulkSim(request, batchPool, progress => onProgress(progress), abort.signal, (equipment, player, changedSlots) =>
-					this.prepareBatchGear(equipment, [player.profession1, player.profession2].includes(Profession.Blacksmithing), changedSlots),
+				result = await runConcurrentBulkSim(request, batchPool, progress => onProgress(progress), abort.signal, plan =>
+					this.prepareBatchPlan(plan, batchPool, progress => onProgress(progress), abort.signal, gemPass),
 				);
 			} finally {
 				batchPool.terminate();
@@ -353,17 +355,28 @@ export class Sim {
 				return result;
 			}
 		} else {
-			// The local app's sim server runs the whole batch natively on every core. Cancelling
-			// has the server stop it.
+			// The local app's sim server runs the whole batch natively on every core, on the gear sets
+			// prepared here exactly as the browser's are. Cancelling has the server stop it.
 			const abort = new AbortController();
 			this.bulkSimAbort = abort;
 			try {
+				const plan = await this.workerPool.bulkSimCandidates(request);
+				if (plan.errorResult) {
+					throw new SimError(plan.errorResult);
+				}
+				await this.prepareBatchPlan(plan, this.workerPool, progress => onProgress(progress), abort.signal, gemPass);
+				request.candidates = plan.candidates;
+				// With the gems the gem pass added.
+				request.baseSettings!.raid!.parties[0].players[0].database = plan.baseRequest!.raid!.parties[0].players[0].database;
 				result = await this.workerPool.bulkSimAsync(request, onProgress, abort.signal);
 			} catch (e) {
+				// The batch tab resets on the final result, so it's always sent.
 				if (!(e instanceof SimCancelledError)) {
+					result = BulkSimResult.create({ errorResult: e instanceof Error ? e.message : String(e) });
+					onProgress(ProgressMetrics.create({ finalBulkResult: result }));
 					throw e;
 				}
-				// Cancelled: no results and no error. The batch tab resets on the final result.
+				// Cancelled: no results and no error.
 				result = BulkSimResult.create();
 				onProgress(ProgressMetrics.create({ finalBulkResult: result }));
 				return result;
@@ -379,6 +392,32 @@ export class Sim {
 
 		this.bulkSimResultEmitter.emit(TypedEvent.nextEventID(), result);
 		return result;
+	}
+
+	// Prepares the batch's gear sets, in the browser and for the local app alike: each one's gear like
+	// the equipped gear (prepareBatchGear), then the gem pass. Stopped by signal between steps.
+	private async prepareBatchPlan(
+		plan: BulkSimCandidatesResult,
+		workerPool: WorkerPool,
+		onProgress: (progress: ProgressMetrics) => void,
+		signal: AbortSignal,
+		gemPass?: BulkGemPass,
+	) {
+		const player = plan.baseRequest!.raid!.parties[0].players[0];
+		const isBlacksmith = [player.profession1, player.profession2].includes(Profession.Blacksmithing);
+		for (const candidate of plan.candidates) {
+			candidate.equipment = this.prepareBatchGear(candidate.equipment!, isBlacksmith, candidate.itemsAdded.map(added => added.slot));
+			// The results show, and Equip puts on, exactly what was simmed.
+			for (const added of candidate.itemsAdded) {
+				added.item = candidate.equipment.items[added.slot];
+			}
+		}
+		if (gemPass) {
+			await gemPass(plan, workerPool, onProgress, signal);
+		}
+		if (signal.aborted) {
+			throw new SimCancelledError();
+		}
 	}
 
 	// Prepares a batch combination's gear like the equipped gear is prepared for a sim

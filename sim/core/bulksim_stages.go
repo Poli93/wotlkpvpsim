@@ -137,6 +137,23 @@ func runBulkSimStages(ctx context.Context, plan *bulkSimPlan, extend bulkSimExte
 	// Culling intervals are corrected for how many combinations the run started with, not how many
 	// are left: the survivors were picked by the same noisy numbers (MoP).
 	originalCount := len(candidates)
+
+	// Versions of a gear set (the page's gem pass) are settled first, whatever the batch's size or Fast
+	// Mode, with the low and medium stages' precision: they share the seeds, so the worse ones fall
+	// behind fast. Versions still tied after that are within about 0.1% of each other, so only each
+	// set's best goes on: simming every version to full precision would multiply the batch's cost.
+	for _, config := range bulkSimStageConfigs[:2] {
+		if bulkSimGearSetCount(candidates) == len(candidates) {
+			break
+		}
+		iterations, err := runBulkSimStage(ctx, config, plan.iterations, baseline, candidates, extend)
+		if err != nil {
+			return nil, nil, err
+		}
+		candidates = cullBulkSimVersions(candidates, iterations, config.cullingCoefficient*bulkSimCombinationErrorMultiplier(originalCount))
+	}
+	candidates = bulkSimBestPerGearSet(candidates)
+
 	legacy := !plan.fastMode || bulkSimShouldUseLegacy(plan.iterations, len(candidates))
 	for _, config := range bulkSimStageConfigs {
 		if legacy && config.stage != proto.BulkSimStage_BulkSimStageHigh {
@@ -197,7 +214,8 @@ func runBulkSimStage(ctx context.Context, config bulkSimStageConfig, userIterati
 // more iterations, doubling each round, until every neighbor in their order is statistically
 // separated or bulkSimFinalistMaxExtraIterationMultiplier times their iterations were added.
 func runBulkSimFinalistStage(ctx context.Context, baseline *bulkSimEntry, results []*bulkSimEntry, extend bulkSimExtend) error {
-	finalists := topBulkSimEntries(results, bulkSimFinalists)
+	// One version per gear set: the results show each set once.
+	finalists := topBulkSimEntries(bulkSimBestPerGearSet(results), bulkSimFinalists)
 	if len(finalists) < 2 {
 		return nil
 	}
@@ -358,7 +376,10 @@ func bulkSimPairedDiff(a *bulkSimEntry, b *bulkSimEntry) (diff float64, stdErr f
 // gear) than the culling interval. A soft cap keeps a stage from passing on everything when many
 // results are tied (MoP).
 func selectBulkSimSurvivors(results []*bulkSimEntry, baseline *bulkSimEntry, iterations int64, config bulkSimStageConfig, originalCount int) []*bulkSimEntry {
-	maxSurvivors := bulkSimStageMaxSurvivors(config, len(results))
+	intervalMultiplier := config.cullingCoefficient * bulkSimCombinationErrorMultiplier(originalCount)
+	// Big batches keep more, counted in gear sets: versions of one set don't make a batch bigger.
+	maxSurvivors := bulkSimStageMaxSurvivors(config, bulkSimGearSetCount(results))
+	results = cullBulkSimVersions(results, iterations, intervalMultiplier)
 	if maxSurvivors == 0 || len(results) <= maxSurvivors {
 		return results
 	}
@@ -369,7 +390,6 @@ func selectBulkSimSurvivors(results []*bulkSimEntry, baseline *bulkSimEntry, ite
 			best = result
 		}
 	}
-	intervalMultiplier := config.cullingCoefficient * bulkSimCombinationErrorMultiplier(originalCount)
 	bestLowerBound := best.avg() - bulkSimDpsError(best.score(), iterations)*intervalMultiplier
 
 	survivors := topBulkSimEntries(results, config.minSurvivors)
@@ -387,6 +407,56 @@ func selectBulkSimSurvivors(results []*bulkSimEntry, baseline *bulkSimEntry, ite
 		survivors = topBulkSimEntries(survivors, softCap)
 	}
 	return survivors
+}
+
+// Versions of one gear set (its items gemmed differently, see BulkSimCandidate.gear_set) share the
+// seeds, so the set's best version pulls ahead of worse ones quickly. Those statistically behind it
+// are dropped, by the same test as the cull, so they don't take the places of other gear sets.
+func cullBulkSimVersions(results []*bulkSimEntry, iterations int64, intervalMultiplier float64) []*bulkSimEntry {
+	best := map[int]*bulkSimEntry{}
+	for _, result := range results {
+		if b, ok := best[result.combo.gearSet]; !ok || result.avg() > b.avg() {
+			best[result.combo.gearSet] = result
+		}
+	}
+	if len(best) == len(results) {
+		return results
+	}
+	kept := make([]*bulkSimEntry, 0, len(best))
+	for _, result := range results {
+		b := best[result.combo.gearSet]
+		bLowerBound := b.avg() - bulkSimDpsError(b.score(), iterations)*intervalMultiplier
+		if result != b && bulkSimIsCulled(result, b, bLowerBound, iterations, intervalMultiplier) {
+			continue
+		}
+		kept = append(kept, result)
+	}
+	return kept
+}
+
+// The best version of each gear set, in the entries' order.
+func bulkSimBestPerGearSet(entries []*bulkSimEntry) []*bulkSimEntry {
+	best := map[int]*bulkSimEntry{}
+	for _, entry := range entries {
+		if b, ok := best[entry.combo.gearSet]; !ok || entry.avg() > b.avg() {
+			best[entry.combo.gearSet] = entry
+		}
+	}
+	bestOnly := make([]*bulkSimEntry, 0, len(best))
+	for _, entry := range entries {
+		if best[entry.combo.gearSet] == entry {
+			bestOnly = append(bestOnly, entry)
+		}
+	}
+	return bestOnly
+}
+
+func bulkSimGearSetCount(entries []*bulkSimEntry) int {
+	gearSets := map[int]struct{}{}
+	for _, entry := range entries {
+		gearSets[entry.combo.gearSet] = struct{}{}
+	}
+	return len(gearSets)
 }
 
 // Whether a combination is far enough behind the leader to drop. Paired over the shared seeds when
@@ -442,9 +512,10 @@ func topBulkSimEntries(entries []*bulkSimEntry, limit int) []*bulkSimEntry {
 }
 
 // bulkSimResultFromStages builds what the batch tab shows: the results and the equipped gear, best
-// first, at most maxResults rows, each with its precision and its statistical ties.
+// first, at most maxResults rows, each with its precision and its statistical ties. Each gear set
+// shows once, with its best version.
 func bulkSimResultFromStages(baseline *bulkSimEntry, results []*bulkSimEntry, maxResults int) *proto.BulkSimResult {
-	rows := topBulkSimEntries(append(slices.Clone(results), baseline), maxResults)
+	rows := topBulkSimEntries(append(bulkSimBestPerGearSet(results), baseline), maxResults)
 
 	result := &proto.BulkSimResult{
 		EquippedGearResult: bulkSimComboResult(baseline),

@@ -228,3 +228,23 @@
     margin-right: map-get($spacers, 3);
   }
 }
+// The gem pass notice and Refine (bulk_tab.ts buildRefineNotice).
+.bulk-refine-notice {
+  margin-bottom: 1rem;
+  padding: 0.75rem;
+  border: 1px solid var(--bs-border-color, rgba(255, 255, 255, 0.15));
+  border-radius: 0.25rem;
+
+  p {
+    margin-bottom: 0.5rem;
+  }
+}
+
+.bulk-refine-status {
+  margin-left: 0.75rem;
+  opacity: 0.75;
+}
+
+.bulk-refine-header {
+  font-weight: bold;
+}

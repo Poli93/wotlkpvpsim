@@ -8,6 +8,7 @@ import * as IconInputs from './components/icon_inputs';
 import { IMPORT_EXPORT_ICONS } from './components/import_export_icons';
 import * as Importers from './components/importers';
 import { BulkTab } from './components/individual_sim_ui/bulk_tab';
+import type { BatchGemOptimizer } from './components/suggest_gems_action';
 import { GearTab } from './components/individual_sim_ui/gear_tab';
 import { autoOpenSimTour } from './components/onboarding/sim_tour';
 import { RotationTab } from './components/individual_sim_ui/rotation_tab';
@@ -260,6 +261,8 @@ export abstract class IndividualSimUI<SpecType extends Spec> extends SimUI {
 	tankRefStat?: Stat;
 
 	readonly bt: BulkTab;
+	// The spec's Suggest Gems, if it has one: the batch sim re-gems its gear sets with its rules.
+	gemOptimizer: BatchGemOptimizer | null = null;
 
 	constructor(
 		parentElem: HTMLElement,

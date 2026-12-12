@@ -101,6 +101,11 @@ var handlers = map[string]apiHandler{
 	"/computeStats": {msg: func() googleProto.Message { return &proto.ComputeStatsRequest{} }, handle: func(msg googleProto.Message) googleProto.Message {
 		return core.ComputeStats(msg.(*proto.ComputeStatsRequest))
 	}},
+	// The page builds the batch's gear sets from this, prepares them (re-gemming them), then sends
+	// them back with /bulkSimAsync (BulkSimRequest.candidates).
+	"/bulkSimCandidates": {msg: func() googleProto.Message { return &proto.BulkSimRequest{} }, handle: func(msg googleProto.Message) googleProto.Message {
+		return core.BulkSimCandidates(msg.(*proto.BulkSimRequest))
+	}},
 }
 
 // ctx is cancelled by /abortAsync (the Simulate button's Stop, the batch sim's Cancel).

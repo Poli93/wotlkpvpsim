@@ -1,13 +1,16 @@
+import { makeBulkGemPass } from '../../bulk_gem_pass';
 import { IndividualSimUI } from '../../individual_sim_ui';
-import { BulkComboResult, BulkSettings, BulkSimStage, ItemSpecWithSlot, ProgressMetrics, TalentLoadout } from '../../proto/api';
+import { BulkComboResult, BulkSettings, BulkSimResult, BulkSimStage, DistributionMetrics, ItemSpecWithSlot, ProgressMetrics, TalentLoadout, UnitMetrics } from '../../proto/api';
 import { EquipmentSpec, GemColor, ItemSlot, ItemSpec, SimDatabase, SimEnchant, SimGem, SimItem, Spec } from '../../proto/common';
 import { SavedTalents, UIEnchant, UIGem, UIItem, UIItem_FactionRestriction } from '../../proto/ui';
 import { ActionId } from '../../proto_utils/action_id';
 import { Database } from '../../proto_utils/database';
 import { EquippedItem } from '../../proto_utils/equipped_item';
+import { Gear } from '../../proto_utils/gear';
 import { getEmptyGemSocketIconUrl } from '../../proto_utils/gems';
 import { canEquipItem, getEligibleItemSlots } from '../../proto_utils/utils';
 import { TypedEvent } from '../../typed_event';
+import { SimCancelledError } from '../../worker_pool';
 import { EventID } from '../../typed_event.js';
 import { BaseModal } from '../base_modal';
 import { BooleanPicker } from '../boolean_picker';
@@ -135,7 +138,9 @@ class BulkSimResultRenderer {
 
 				const p = document.createElement('a');
 				p.classList.add('bulk-result-item-slot');
-				p.textContent = this.itemSlotName(is);
+				// The same item as the one you wear: only its gems change (the batch's gem pass, Refine).
+				const gemsOnly = simUI.player.getGear().getEquippedItem(is.slot)?.id == is.item!.id;
+				p.textContent = this.itemSlotName(is) + (gemsOnly ? ' (gems)' : '');
 				renderer.nameElem.appendChild(p);
 			}
 		} else if (!result.talentLoadout || typeof result.talentLoadout !== 'object') {
@@ -157,6 +162,19 @@ class BulkSimResultRenderer {
 	private itemSlotName(is: ItemSpecWithSlot): string {
 		return JSON.parse(ItemSpecWithSlot.toJsonString(is, { emitDefaultValues: true }))['slot'].replace('ItemSlot', '');
 	}
+}
+
+// The slots where gear differs from equipped: what a result shows and Equip puts on.
+function changedItems(gear: Gear, equipped: Gear): Array<ItemSpecWithSlot> {
+	const changed = new Array<ItemSpecWithSlot>();
+	for (const slot of gear.getItemSlots()) {
+		const item = gear.getEquippedItem(slot);
+		const equippedItem = equipped.getEquippedItem(slot);
+		if (item && !(equippedItem && item.equals(equippedItem))) {
+			changed.push(ItemSpecWithSlot.create({ item: item.asSpec(), slot: slot }));
+		}
+	}
+	return changed;
 }
 
 export class BulkItemPicker extends Component {
@@ -267,6 +285,10 @@ export class BulkTab extends SimTab {
 	private doCombos: boolean;
 	private fastMode: boolean;
 	private autoGem: boolean;
+	// Re-gem every gear set for its own caps (bulk_gem_pass.ts). Only for specs with Suggest Gems.
+	private optimizeGems: boolean = true;
+	// Whether the last batch ran the gem pass, for the results' notice.
+	private lastBatchOptimizedGems: boolean = false;
 	private simTalents: boolean;
 	private autoEnchant: boolean;
 	private defaultGems: SimGem[];
@@ -336,6 +358,10 @@ export class BulkTab extends SimTab {
 			this.autoEnchant = settings.autoEnchant;
 			this.savedTalents = settings.talentsToSim;
 			this.autoGem = settings.autoGem;
+			// On unless turned off: settings stored before it existed don't have it.
+			if (storedSettings.includes('"optimizeGems"')) {
+				this.optimizeGems = settings.optimizeGems;
+			}
 			this.simTalents = settings.simTalents;
 			this.defaultGems = new Array<SimGem>(
 				SimGem.create({ id: settings.defaultRedGem }),
@@ -356,7 +382,7 @@ export class BulkTab extends SimTab {
 
 	private storeSettings() {
 		const settings = this.createBulkSettings();
-		const setStr = BulkSettings.toJsonString(settings, { enumAsInteger: true });
+		const setStr = BulkSettings.toJsonString(settings, { enumAsInteger: true, emitDefaultValues: true });
 		window.localStorage.setItem(this.getSettingsKey(), setStr);
 	}
 
@@ -369,6 +395,7 @@ export class BulkTab extends SimTab {
 			fastMode: this.fastMode,
 			autoEnchant: this.autoEnchant,
 			autoGem: this.autoGem,
+			optimizeGems: this.optimizeGems,
 			simTalents: this.simTalents,
 			talentsToSim: this.savedTalents,
 			defaultRedGem: this.defaultGems[0].id,
@@ -449,7 +476,10 @@ export class BulkTab extends SimTab {
 		this.pendingResults.setPending();
 
 		try {
-			await this.simUI.sim.runBulkSim(this.createBulkSettings(), this.createBulkItemsDatabase(), onProgress);
+			const gemOptimizer = this.simUI.gemOptimizer;
+			const gemPass = this.optimizeGems && gemOptimizer ? makeBulkGemPass(gemOptimizer, this.simUI.sim.db) : undefined;
+			this.lastBatchOptimizedGems = gemPass != undefined;
+			await this.simUI.sim.runBulkSim(this.createBulkSettings(), this.createBulkItemsDatabase(), onProgress, gemPass);
 		} catch (e) {
 			this.simUI.handleCrash(e);
 		}
@@ -508,6 +538,9 @@ export class BulkTab extends SimTab {
 		this.simUI.sim.bulkSimResultEmitter.on((_, bulkSimResult) => {
 			resultsBlock.rootElem.hidden = bulkSimResult.results.length == 0;
 			resultsBlock.bodyElement.innerHTML = '';
+			if (this.lastBatchOptimizedGems && bulkSimResult.results.length > 0) {
+				this.buildRefineNotice(resultsBlock.bodyElement, bulkSimResult);
+			}
 
 			for (const r of bulkSimResult.results) {
 				const resultBlock = new ContentBlock(resultsBlock.bodyElement, 'bulk-result', {
@@ -893,6 +926,22 @@ export class BulkTab extends SimTab {
 			},
 		});
 
+		const optimizeGemsPicker = new BooleanPicker<BulkTab>(settingsBlock.bodyElement, this, {
+			label: 'Optimize Gems',
+			labelTooltip:
+				"Re-gems every gear set for its own hit, expertise and ArP caps with Suggest Gems' rules, so a swap that moves you under or over a cap isn't simmed as worse than it is. Each gear set is simmed with your gems moved over and with the re-picked gems (for ArP, aimed at the cap and one and two gems past it), and shows once, with its best. A set's gems can change on items you didn't swap. The rules don't sim, so finish with Refine on the top results.",
+			changedEvent: (obj: BulkTab) => this.itemsChangedEmitter,
+			getValue: obj => this.optimizeGems,
+			setValue: (id: EventID, obj: BulkTab, value: boolean) => {
+				obj.optimizeGems = value;
+			},
+		});
+		// The spec's Suggest Gems is set up after this tab.
+		optimizeGemsPicker.rootElem.hidden = true;
+		this.simUI.sim.waitForInit().then(() => {
+			optimizeGemsPicker.rootElem.hidden = this.simUI.gemOptimizer == null;
+		});
+
 		new BooleanPicker<BulkTab>(settingsBlock.bodyElement, this, {
 			label: 'Sim Talents',
 			labelTooltip: 'When checked bulk simulator will sim chosen talent setups. Warning, it might cause the bulk sim to run for a lot longer',
@@ -912,6 +961,119 @@ export class BulkTab extends SimTab {
 		settingsBlock.bodyElement.appendChild(talentsToSimDiv);
 	}
 
+	// The top results that Refine runs Suggest Gems on.
+	private static readonly refineCount = 3;
+
+	/*
+	 * The gem pass picks gems by the rules alone, without sims. Refine finishes the job for the top
+	 * results: it equips each, runs Suggest Gems on it (which settles its gem choices with sims),
+	 * then sims them all and your gear on the same seed, and puts your gear back.
+	 */
+	private buildRefineNotice(parent: HTMLElement, bulkSimResult: BulkSimResult) {
+		const rows = bulkSimResult.results.filter(row => row.itemsAdded.length > 0 && !row.talentLoadout).slice(0, BulkTab.refineCount);
+
+		const notice = document.createElement('div');
+		notice.classList.add('bulk-refine-notice');
+		notice.innerHTML = `
+			<p>Every gear set was also simmed with gems picked for its own hit, expertise and ArP caps, and shows with its best gems. Those gems come from rules, without sims.</p>
+			<p>Before you settle on a set, <b>Refine</b> the top ${rows.length}: Suggest Gems tunes each one's gems with sims, then they're compared with your gear on the same dice rolls.</p>
+		`;
+		const button = document.createElement('button');
+		button.classList.add('btn', 'btn-primary', 'bulk-refine-button');
+		button.textContent = `Refine the top ${rows.length} with Suggest Gems`;
+		const status = document.createElement('span');
+		status.classList.add('bulk-refine-status');
+		const output = document.createElement('div');
+		output.classList.add('bulk-refine-results');
+		notice.append(button, status);
+		parent.append(notice, output);
+
+		let running: AbortController | null = null;
+		button.addEventListener('click', async () => {
+			if (running) {
+				button.disabled = true;
+				button.textContent = 'Stopping...';
+				this.simUI.sim.cancelSims(running);
+				return;
+			}
+			running = new AbortController();
+			const label = button.textContent;
+			button.classList.replace('btn-primary', 'btn-danger');
+			button.textContent = 'Stop';
+			try {
+				await this.refineTopResults(rows, running.signal, text => (status.textContent = text), output);
+				status.textContent = '';
+			} catch (e) {
+				status.textContent = e instanceof SimCancelledError ? 'Stopped.' : '';
+				if (!(e instanceof SimCancelledError)) {
+					this.simUI.handleCrash(e);
+				}
+			} finally {
+				running = null;
+				button.disabled = false;
+				button.classList.replace('btn-danger', 'btn-primary');
+				button.textContent = label;
+			}
+		});
+	}
+
+	private async refineTopResults(rows: Array<BulkComboResult>, signal: AbortSignal, setStatus: (text: string) => void, output: HTMLElement) {
+		const optimizer = this.simUI.gemOptimizer!;
+		const player = this.simUI.player;
+		const sim = this.simUI.sim;
+		const startingGear = player.getGear();
+		// Suggest Gems and Simulate would change or read the gear while it changes here.
+		this.simUI.setActionsDisabled(true);
+		const results = new Array<{ gear: Gear; dps: number }>();
+		let equippedDps = 0;
+		let iterations = 0;
+		try {
+			const refined = new Array<Gear>();
+			for (const [i, row] of rows.entries()) {
+				let gear = startingGear;
+				for (const added of row.itemsAdded) {
+					gear = gear.withEquippedItem(added.slot, sim.db.lookupItemSpec(added.item!), true);
+				}
+				setStatus(`Suggest Gems on result ${i + 1} of ${rows.length}...`);
+				refined.push(
+					await optimizer.refineGems(gear, signal, (numTested, numToTest) =>
+						setStatus(`Suggest Gems on result ${i + 1} of ${rows.length}: ${numTested}/${numToTest}`),
+					),
+				);
+			}
+
+			setStatus('Comparing them on the same dice rolls...');
+			iterations = Math.max(sim.getIterations(), 5000);
+			const seed = sim.nextRngSeed();
+			const dpsOf = async (gear: Gear) => {
+				player.setGear(TypedEvent.nextEventID(), gear);
+				return await sim.computeTrialDps(iterations, seed, signal);
+			};
+			equippedDps = await dpsOf(startingGear);
+			for (const gear of refined) {
+				results.push({ gear: gear, dps: await dpsOf(gear) });
+			}
+			results.sort((a, b) => b.dps - a.dps);
+		} finally {
+			player.setGear(TypedEvent.nextEventID(), startingGear);
+			this.simUI.setActionsDisabled(false);
+			await sim.updateCharacterStats(TypedEvent.nextEventID());
+		}
+
+		// With your gear back on: the rows mark gem-only changes against it.
+		output.innerHTML = '';
+		const header = document.createElement('p');
+		header.classList.add('bulk-refine-header');
+		header.textContent = `Refined with Suggest Gems, all on the same ${iterations} dice rolls (your gear: ${equippedDps.toFixed(2)} DPS):`;
+		output.appendChild(header);
+		const asResult = (dps: number, itemsAdded: Array<ItemSpecWithSlot>) =>
+			BulkComboResult.create({ itemsAdded: itemsAdded, unitMetrics: UnitMetrics.create({ dps: DistributionMetrics.create({ avg: dps }) }) });
+		for (const result of results) {
+			const block = new ContentBlock(output, 'bulk-result', { header: { title: '' }, bodyClasses: ['bulk-results-body'] });
+			new BulkSimResultRenderer(block.bodyElement, this.simUI, asResult(result.dps, changedItems(result.gear, startingGear)), asResult(equippedDps, []), false);
+		}
+	}
+
 	private setSimProgress(progress: ProgressMetrics, iterPerSecond: number) {
 		// Each step restarts the count, so there's no speed to estimate from right after one starts.
 		const secondsLeft = (progress.totalIterations - progress.completedIterations) / iterPerSecond;
@@ -924,6 +1086,16 @@ export class BulkTab extends SimTab {
 			[BulkSimStage.BulkSimStageHigh]: 'Final precision for the remaining gear sets',
 			[BulkSimStage.BulkSimStageFinalist]: `Tie-break: extra iterations for the top results`,
 		};
+
+		if (progress.bulkStage == BulkSimStage.BulkSimStageGems) {
+			this.pendingResults.setContent(`
+      <div class="results-sim">
+        <div class="">Picking gems for every gear set: its own hit, expertise and ArP caps</div>
+        <div class=""> ${progress.completedSims} / ${progress.totalSims}<br>gear sets gemmed</div>
+      </div>
+    `);
+			return;
+		}
 
 		this.pendingResults.setContent(`
       <div class="results-sim">

@@ -33,7 +33,18 @@ function makeGemChoice<T>(values: Array<T>, apply: (value: T) => void): GemChoic
 	return { options: values.map(value => () => apply(value)) };
 }
 
-abstract class GemOptimizer {
+// What the batch sim uses of a spec's Suggest Gems (IndividualSimUI.gemOptimizer).
+export interface BatchGemOptimizer {
+	// A copy to gem the batch's gear sets with, so it can't disturb Suggest Gems.
+	forBatch(): BatchGemOptimizer;
+	// The gem sets the rules pick for gear (all its sockets), with no sims: one per version (see
+	// getBatchVersions), duplicates dropped. evaluate gives the stats of a gear set.
+	batchGemSets(gear: Gear, evaluate: (gear: Gear) => Stats): Promise<Array<Gear>>;
+	// Runs Suggest Gems, sims included, on gear (equipped for it) and returns the gems it settles on.
+	refineGems(gear: Gear, signal: AbortSignal, onProgress: (numTested: number, numToTest: number) => void): Promise<Gear>;
+}
+
+abstract class GemOptimizer implements BatchGemOptimizer {
 	protected readonly player: Player<Spec>;
 	protected readonly sim: Sim;
 	protected readonly gemPriorityByColor: Record<GemColor, Array<GemCapsData>>; 
@@ -53,6 +64,8 @@ abstract class GemOptimizer {
 	onProgress: (numTested: number, numToTest: number) => void = () => { };
 	// Aborted by the Stop button.
 	signal: AbortSignal | null = null;
+	// Batch copies (forBatch) read a gear set's stats from this instead of setting it on the player.
+	private statsEvaluator: ((gear: Gear) => Stats) | null = null;
 
 	static jcUpgradesById: Record<number, number> = {
 		40118: 42154,
@@ -68,6 +81,7 @@ abstract class GemOptimizer {
 	constructor(simUI: IndividualSimUI<any>) {
 		this.player = simUI.player;
 		this.sim = simUI.sim;
+		simUI.gemOptimizer = this;
 
 		// Initialize empty arrays of gem priorities for each socket color
 		this.gemPriorityByColor = {} as Record<GemColor, Array<GemCapsData>>;
@@ -230,9 +244,55 @@ abstract class GemOptimizer {
 		return [];
 	}
 
-	async buildGemSet() {
+	/*
+	 * The batch sim's versions of a gear set's gems: each applies one setting on top of the default
+	 * options, and the batch sims every resulting gem set and keeps the best. The rules alone can't
+	 * tell which is best where the sim settles it (Suggest Gems' choices), like ArP past its cap.
+	 */
+	getBatchVersions(): Array<() => void> {
+		return [() => { }];
+	}
+
+	forBatch(): BatchGemOptimizer {
+		const copy = Object.assign(Object.create(Object.getPrototypeOf(this)), this) as GemOptimizer;
+		// The priority lists are filled in per gear set, so the copy needs its own.
+		(copy as any).gemPriorityByColor = { ...this.gemPriorityByColor };
+		copy.signal = null;
+		return copy;
+	}
+
+	async batchGemSets(gear: Gear, evaluate: (gear: Gear) => Stats): Promise<Array<Gear>> {
+		this.statsEvaluator = evaluate;
+		this.useJcGems = this.player.hasProfession(Profession.Jewelcrafting);
+		const gemSets = new Array<Gear>();
+		for (const version of this.getBatchVersions()) {
+			this.getGemChoices().forEach(choice => choice.options[0]());
+			version();
+			const gemSet = await this.buildGemSet(gear);
+			if (!gemSets.some(other => other.equals(gemSet))) {
+				gemSets.push(gemSet);
+			}
+		}
+		return gemSets;
+	}
+
+	async refineGems(gear: Gear, signal: AbortSignal, onProgress: (numTested: number, numToTest: number) => void): Promise<Gear> {
+		this.signal = signal;
+		this.onProgress = onProgress;
+		try {
+			this.player.setGear(TypedEvent.nextEventID(), gear);
+			await this.optimizeGems();
+			return this.player.getGear();
+		} finally {
+			this.signal = null;
+			this.onProgress = () => { };
+		}
+	}
+
+	// Gems startGear (the equipped gear by default) from scratch, and returns the gem set.
+	async buildGemSet(startGear: Gear = this.player.getGear()): Promise<Gear> {
 		// First, clear all existing gems
-		let optimizedGear = this.player.getGear().withoutGems();
+		let optimizedGear = startGear.withoutGems();
 		this.numSocketedJcGems = 0;
 
 		// Store relevant player attributes for use in optimizations
@@ -263,10 +323,15 @@ abstract class GemOptimizer {
 				}
 			}
 		}
+
+		return optimizedGear;
 	}
 	
 	async updateGear(gear: Gear): Promise<Stats> {
 		this.throwIfStopped();
+		if (this.statsEvaluator) {
+			return this.statsEvaluator(gear);
+		}
 		this.player.setGear(TypedEvent.nextEventID(), gear);
 		const playerStats = await this.sim.computePlayerStats(this.player);
 		this.throwIfStopped();
@@ -543,6 +608,9 @@ export class PhysicalDPSGemOptimizer extends GemOptimizer {
 	useStrGems: boolean;
 	arpGemsDisabled: boolean = false;
 	expGemsDisabled: boolean = false;
+	// The batch's ArP versions aim this far past the ArP target (getBatchVersions).
+	arpTargetOffset: number = 0;
+	static arpPerGem: number = 20; // Fractured Cardinal Ruby
 	jcQuickGems: boolean = false;
 	agiRedGemId: number = 40112; // Delicate Cardinal Ruby
 	agiHitGemId: number = 40148; // Glinting Ametrine
@@ -595,6 +663,23 @@ export class PhysicalDPSGemOptimizer extends GemOptimizer {
 		return choices;
 	}
 
+	/*
+	 * The default options gem no ArP (Suggest Gems settles ArP with sims), so the versions add ArP
+	 * aimed at its target, and one and two gems past it: with ArP procs, past the cap can pay off.
+	 */
+	getBatchVersions(): Array<() => void> {
+		const withArp = (offset: number) => () => {
+			this.arpGemsDisabled = false;
+			this.arpTargetOffset = offset;
+		};
+		return [
+			() => this.arpTargetOffset = 0,
+			withArp(0),
+			withArp(PhysicalDPSGemOptimizer.arpPerGem),
+			withArp(2 * PhysicalDPSGemOptimizer.arpPerGem),
+		];
+	}
+
 	shouldGemArp(): boolean {
 		return this.useArpGems && !this.arpGemsDisabled;
 	}
@@ -605,7 +690,7 @@ export class PhysicalDPSGemOptimizer extends GemOptimizer {
 
 	updateGemPriority(ungemmedGear: Gear, passiveStats: Stats) {
 		// First calculate any gear-dependent stat caps.
-		this.arpTarget = this.calcArpTarget(ungemmedGear);
+		this.arpTarget = this.calcArpTarget(ungemmedGear) + this.arpTargetOffset;
 		const critCap = this.calcCritCap(ungemmedGear);
 		const expCap = new Stats().withStat(Stat.StatExpertise, this.calcExpTarget() + this.expSlop);
 		this.passiveHit = passiveStats.getStat(Stat.StatMeleeHit);
