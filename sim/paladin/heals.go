@@ -275,11 +275,14 @@ func (paladin *Paladin) registerDivineIlluminationSpell() {
 	})
 }
 
-// lowestHealthUnits fills targets with up to count units with a health bar from units but skip, lowest health
-// percent first (a stable sort keeps raid order among equals, as TrinityCore's HealthPctOrderPred).
-func lowestHealthUnits(targets []*core.Unit, units []*core.Unit, skip *core.Unit, count int) []*core.Unit {
-	for _, unit := range units {
+// lowestHealthUnits fills targets with up to count raid units with a health bar within yards of skip (its center,
+// left out itself; everyone without a healing encounter), lowest health percent first (a stable sort keeps raid order among equals, as TrinityCore's HealthPctOrderPred).
+func lowestHealthUnits(targets []*core.Unit, raid *core.Raid, skip *core.Unit, yards float64, count int) []*core.Unit {
+	for _, unit := range raid.AllUnits {
 		if unit == skip || !unit.HasHealthBar() || unit.CurrentHealth() <= 0 {
+			continue
+		}
+		if !raid.WithinYards(skip, unit, yards) {
 			continue
 		}
 		targets = append(targets, unit)

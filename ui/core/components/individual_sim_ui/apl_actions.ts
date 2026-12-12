@@ -504,8 +504,9 @@ const actionKindFactories: {[f in NonNullable<APLActionKind>]: ActionKindConfig<
 			AplHelpers.actionIdFieldConfig('spellId', 'shield_spells', ''),
 			AplHelpers.numberFieldConfig('maxShields', false, {
 				label: 'Max Shields',
-				labelTooltip: 'Maximum number of Shields to simultaneously apply.',
+				labelTooltip: 'Maximum number of Shields to simultaneously apply. In healer sims 0 means no cap.',
 			}),
+			AplHelpers.multihotScopeFieldConfig('scope'),
 			AplValues.valueFieldConfig('maxOverlap', {
 				label: 'Overlap',
 				labelTooltip: 'Maximum amount of time before a Shield expires when it may be refreshed.',

@@ -181,6 +181,7 @@ type APLActionMultishield struct {
 	spell      *Spell
 	maxShields int32
 	maxOverlap APLValue
+	scope      proto.UnitReference_Type // healer sims: the raid members it shields
 
 	nextTarget *Unit
 }
@@ -199,6 +200,15 @@ func (rot *APLRotation) newActionMultishield(config *proto.APLActionMultishield)
 	}
 
 	maxShields := config.MaxShields
+	if unit.Env.Raid.healingEncounter != nil {
+		// Healer sims pick from the encounter's raid; max shields only caps how many hold one.
+		return &APLActionMultishield{
+			spell:      spell,
+			maxShields: maxShields,
+			maxOverlap: maxOverlap,
+			scope:      multihotScopes[config.Scope],
+		}
+	}
 	numTargets := int32(len(unit.Env.Raid.AllPlayerUnits))
 	if numTargets < maxShields {
 		rot.ValidationWarning("Encounter only has %d targets. Using that for Max Shields instead of %d", numTargets, maxShields)
@@ -219,6 +229,32 @@ func (action *APLActionMultishield) Reset(*Simulation) {
 }
 func (action *APLActionMultishield) IsReady(sim *Simulation) bool {
 	maxOverlap := action.maxOverlap.GetDuration(sim)
+
+	if enc := sim.Raid.healingEncounter; enc != nil {
+		// The unit lowest in predicted health without the shield (or with less than max overlap left of it), full
+		// health ones included: shields go up before the damage.
+		var best *Unit
+		bestPercent := 0.0
+		active := int32(0)
+		for _, target := range enc.ScopeUnits(action.scope) {
+			shield := action.spell.Shield(target)
+			if shield.IsActive() {
+				active++
+				if shield.RemainingDuration(sim) >= maxOverlap {
+					continue
+				}
+			}
+			percent := target.PredictedHealthPercent()
+			if (best == nil || percent < bestPercent) && action.spell.CanCast(sim, target) {
+				best, bestPercent = target, percent
+			}
+		}
+		if action.maxShields > 0 && active >= action.maxShields {
+			best = nil
+		}
+		action.nextTarget = best
+		return best != nil
+	}
 
 	for i := int32(0); i < action.maxShields; i++ {
 		target := sim.Raid.AllPlayerUnits[i]

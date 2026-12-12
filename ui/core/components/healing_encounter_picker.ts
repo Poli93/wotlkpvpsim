@@ -70,6 +70,7 @@ function presetKeepingSettings(encounter: HealingEncounter, preset: Preset, raid
 	newEncounter.coHealerTeam = encounter.coHealerTeam.slice();
 	newEncounter.damageMultiplier = encounter.damageMultiplier;
 	newEncounter.fullDamage = encounter.fullDamage;
+	newEncounter.rangedSpacing = encounter.rangedSpacing;
 	return newEncounter;
 }
 
@@ -141,7 +142,7 @@ export class HealingEncounterPicker {
 function raidSizePicker(parent: HTMLElement, simUI: SimUI) {
 	new EnumPicker<Raid>(parent, simUI.sim.raid, {
 		label: 'Raid Size',
-		labelTooltip: 'The raid you heal: 2 tanks, DPS and the healers. 25-man has 5 healer slots, 10-man 3.',
+		labelTooltip: 'The raid you heal: 2 tanks, DPS and the healers. 25-man has 5 healer slots, 10-man 2 (a tank healer and a raid healer).',
 		values: [
 			{ name: '25-man', value: RaidSize.RaidSize25 },
 			{ name: '10-man', value: RaidSize.RaidSize10 },
@@ -163,8 +164,9 @@ function healerTeamPicker(parent: HTMLElement, raid: Raid, playerSpec: Spec) {
 	new EnumPicker<Raid>(parent, raid, {
 		label: 'Healers',
 		labelTooltip: `<p>Who heals beside you. Co-healers are real sim players, so heals are contested like in a raid.</p>
-			<p><b>Standard team:</b> 25-man 2 Holy Paladins, Restoration Shaman, Discipline Priest and Restoration Druid; 10-man Holy Paladin,
-			Restoration Shaman and Discipline Priest. You take your spec's place (a 10-man Restoration Druid takes the Shaman's).</p>
+			<p><b>Standard team:</b> 25-man 2 Holy Paladins, Restoration Shaman, Discipline Priest and Restoration Druid; 10-man a tank healer
+			and a raid healer, Holy Paladin and Discipline Priest. You take your spec's place (in 10-man a Restoration Shaman takes the
+			Paladin's, a Restoration Druid the Priest's).</p>
 			<p><b>Solo:</b> only you.</p>
 			<p><b>Custom team:</b> pick the co-healers in Raid Setup.</p>
 			<p>Co-healers use their spec's default build, APL and preset gear for the selected phase. With fewer healers than healer slots
@@ -326,6 +328,17 @@ class RaidSetupModal extends BaseModal {
 			changedEvent: changed,
 			getValue: raid => currentEncounter(raid).dpsHealth,
 			setValue: (eventID, raid, newValue) => editEncounter(eventID, raid, e => (e.dpsHealth = newValue), true),
+		});
+		new NumberPicker<Raid>(damageRow, raid, {
+			label: 'Ranged Spacing (yd)',
+			labelTooltip: `<p>How far apart the ranged DPS and healers stand on their arc behind the boss. Smart heals only reach units near their
+				target: Chain Heal jumps 12.5 yd, Wild Growth and Circle of Healing 15 yd, Prayer of Mending 20 yd, Glyph of Holy Light 8 yd.</p>
+				<p>The melee stand in a pack with the main tank (within the glyph's 8 yd); the off tank holds an add 18 yd away.</p>`,
+			float: true,
+			positive: true,
+			changedEvent: changed,
+			getValue: raid => currentEncounter(raid).rangedSpacing || 8,
+			setValue: (eventID, raid, newValue) => editEncounter(eventID, raid, e => (e.rangedSpacing = newValue), true),
 		});
 		new BooleanPicker<Raid>(damage, raid, {
 			label: 'Full raid damage with fewer healers',

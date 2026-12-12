@@ -62,16 +62,43 @@ func TestHealingStreamTotemTick(t *testing.T) {
 	}
 }
 
+// Chain Heal walks down the ranged arc: each jump reaches 12.5 yd from the unit it last healed, to the biggest
+// deficit there, so it never reaches a melee standing out of jump range of all of them.
 func TestChainHealJumpsToTheMostHurt(t *testing.T) {
 	sim, resto := newRestoEncounterSim(t)
 	target := healingUnit(sim, "Ranged 1 (#12)")
-	mostHurt := healingUnit(sim, "Ranged 5 (#17)")
-	lessHurt := healingUnit(sim, "Melee 1 (#4)")
+	melee := healingUnit(sim, "Melee 1 (#4)")
+	// near stands within a jump of the target; far within a jump of near but not of the target
+	var near, far *core.Unit
+	units := sim.Raid.HealingTargets()
+	for _, a := range units {
+		if a == target || sim.Raid.Yards(target, a) > 12.5 || far != nil {
+			continue
+		}
+		for _, b := range units {
+			if b != target && b != a && sim.Raid.Yards(target, b) > 12.5 && sim.Raid.Yards(a, b) <= 12.5 {
+				near, far = a, b
+				break
+			}
+		}
+	}
+	if near == nil {
+		t.Fatal("no ranged within two jumps of Ranged 1")
+	}
+	for _, unit := range []*core.Unit{target, near, far} {
+		if d := sim.Raid.Yards(unit, melee); d <= 12.5 {
+			t.Fatalf("%s stands %0.1f yd from %s, within a jump", unit.Label, d, melee.Label)
+		}
+	}
 	target.RemoveHealth(sim, 15000)
-	mostHurt.RemoveHealth(sim, 12000)
-	lessHurt.RemoveHealth(sim, 3000)
+	far.RemoveHealth(sim, 12000)
+	near.RemoveHealth(sim, 3000)
+	melee.RemoveHealth(sim, 14000)
 	resto.ChainHeal.SkipCastAndApplyEffects(sim, target)
-	for _, unit := range []*core.Unit{target, mostHurt, lessHurt} {
+	if m := resto.ChainHeal.SpellMetrics[melee.UnitIndex]; m.TotalHealing+m.TotalOverheal > 0 {
+		t.Errorf("Chain Heal reached %s, out of reach of the ranged", melee.Label)
+	}
+	for _, unit := range []*core.Unit{target, near, far} {
 		m := resto.ChainHeal.SpellMetrics[unit.UnitIndex]
 		if m.TotalHealing+m.TotalOverheal <= 0 {
 			t.Errorf("Chain Heal didn't reach %s", unit.Label)

@@ -41,7 +41,7 @@ func (priest *Priest) registerPrayerOfMendingSpell() {
 			return
 		}
 
-		if newTarget := prayerOfMendingJump(priest.Env.Raid.AllUnits, target); newTarget != nil {
+		if newTarget := prayerOfMendingJump(priest.Env.Raid, target); newTarget != nil {
 			pomAuras[newTarget.UnitIndex].Activate(sim)
 			curTarget = newTarget
 			remainingJumps--
@@ -115,13 +115,16 @@ func (priest *Priest) makePrayerOfMendingAura(target *core.Unit) *core.Aura {
 	})
 }
 
-// prayerOfMendingJump is the living raid member missing the most health, other than the holder. Everyone is in
-// range; a tie keeps raid order. A unit without a health bar misses none.
-func prayerOfMendingJump(units []*core.Unit, holder *core.Unit) *core.Unit {
+// prayerOfMendingJump is the living raid member within the aura's 20 yd of the holder missing the most health,
+// other than the holder (TC MostHPMissingGroupInRange). A tie keeps raid order. A unit with a health bar must miss
+// some health, so with nobody hurt in range the mending's charges are lost (AC jumps to a random raid member
+// instead). A unit without a health bar misses none and can always be picked. Without a healing encounter everyone
+// is in range.
+func prayerOfMendingJump(raid *core.Raid, holder *core.Unit) *core.Unit {
 	var next *core.Unit
 	mostMissing := -1.0
-	for _, unit := range units {
-		if unit == holder {
+	for _, unit := range raid.AllUnits {
+		if unit == holder || !raid.WithinYards(holder, unit, 20) {
 			continue
 		}
 		missing := 0.0
@@ -129,7 +132,10 @@ func prayerOfMendingJump(units []*core.Unit, holder *core.Unit) *core.Unit {
 			if unit.CurrentHealth() <= 0 {
 				continue
 			}
-			missing = max(0, unit.MaxHealth()-unit.CurrentHealth())
+			missing = unit.MaxHealth() - unit.CurrentHealth()
+			if missing <= 0 {
+				continue
+			}
 		}
 		if missing > mostMissing {
 			next, mostMissing = unit, missing

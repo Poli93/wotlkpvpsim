@@ -1,15 +1,17 @@
 {
-      "type": "TypeAPL",
-      "priorityList": [
-        {"action":{"autocastOtherCooldowns":{}}},
-        {"action":{"condition":{"cmp":{"op":"OpLt","lhs":{"auraNumStacks":{"sourceUnit":{"type":"MainTank"},"auraId":{"spellId":48451}}},"rhs":{"const":{"val":"3"}}}},"castSpell":{"spellId":{"spellId":48451},"target":{"type":"MainTank"}}}},
-        {"action":{"condition":{"cmp":{"op":"OpLt","lhs":{"currentHealthPercent":{"sourceUnit":{"type":"MostHurt"}}},"rhs":{"const":{"val":"35%"}}}},"castSpell":{"spellId":{"spellId":18562},"target":{"type":"MostHurt"}}}},
-        {"action":{"condition":{"cmp":{"op":"OpLt","lhs":{"currentHealthPercent":{"sourceUnit":{"type":"MostHurt"}}},"rhs":{"const":{"val":"35%"}}}},"castSpell":{"spellId":{"spellId":50464},"target":{"type":"MostHurt"}}}},
-        {"action":{"condition":{"cmp":{"op":"OpGt","lhs":{"missingHealth":{"sourceUnit":{"type":"MostHurt"}}},"rhs":{"const":{"val":"3500"}}}},"castSpell":{"spellId":{"spellId":53251},"target":{"type":"MostHurt"}}}},
-        {"action":{"condition":{"cmp":{"op":"OpGt","lhs":{"missingHealth":{"sourceUnit":{"type":"MostHurt"}}},"rhs":{"const":{"val":"4500"}}}},"castSpell":{"spellId":{"spellId":18562},"target":{"type":"MostHurt"}}}},
-        {"action":{"condition":{"and":{"vals":[{"auraIsActive":{"auraId":{"spellId":16870}}},{"cmp":{"op":"OpGt","lhs":{"missingHealth":{"sourceUnit":{"type":"MostHurt"}}},"rhs":{"const":{"val":"5000"}}}}]}},"castSpell":{"spellId":{"spellId":48378},"target":{"type":"MostHurt"}}}},
-        {"action":{"multihot":{"spellId":{"spellId":48441},"minMissingHealth":{"const":{"val":"2000"}}}}},
-        {"action":{"condition":{"cmp":{"op":"OpGt","lhs":{"missingHealth":{"sourceUnit":{"type":"MostHurt"}}},"rhs":{"const":{"val":"6000"}}}},"castSpell":{"spellId":{"spellId":48443},"target":{"type":"MostHurt"}}}},
-        {"action":{"condition":{"cmp":{"op":"OpGt","lhs":{"missingHealth":{"sourceUnit":{"type":"MostHurt"}}},"rhs":{"const":{"val":"2500"}}}},"castSpell":{"spellId":{"spellId":50464},"target":{"type":"MostHurt"}}}}
-      ]
-    }
+	"type": "TypeAPL",
+	"priorityList": [
+		{"action":{"autocastOtherCooldowns":{}}},
+		{"action":{"condition":{"cmp":{"op":"OpLt","lhs":{"auraNumStacks":{"sourceUnit":{"type":"MainTank"},"auraId":{"spellId":48451}}},"rhs":{"const":{"val":"3"}}}},"castSpell":{"spellId":{"spellId":48451},"target":{"type":"MainTank"}}}},
+		{"action":{"condition":{"cmp":{"op":"OpLt","lhs":{"currentHealthPercent":{"sourceUnit":{"type":"MostHurt"}}},"rhs":{"const":{"val":"35%"}}}},"castSpell":{"spellId":{"spellId":18562},"target":{"type":"MostHurt"}}}},
+		{"action":{"condition":{"cmp":{"op":"OpLt","lhs":{"currentHealthPercent":{"sourceUnit":{"type":"MostHurt"}}},"rhs":{"const":{"val":"35%"}}}},"castSpell":{"spellId":{"spellId":50464},"target":{"type":"MostHurt"}}}},
+		{"action":{"condition":{"cmp":{"op":"OpGe","lhs":{"nearbyHurtCount":{"sourceUnit":{"type":"MostHurtCluster"},"radiusYards":15}},"rhs":{"const":{"val":"2"}}}},"castSpell":{"spellId":{"spellId":53251},"target":{"type":"MostHurtCluster"}}}},
+		{"action":{"condition":{"cmp":{"op":"OpLe","lhs":{"timeToNextDamage":{"group":"RaidWide"}},"rhs":{"const":{"val":"2s"}}}},"castSpell":{"spellId":{"spellId":53251},"target":{"type":"MostHurtMelee"}}}},
+		{"action":{"condition":{"cmp":{"op":"OpGt","lhs":{"missingHealth":{"sourceUnit":{"type":"MostHurt"}}},"rhs":{"const":{"val":"4500"}}}},"castSpell":{"spellId":{"spellId":18562},"target":{"type":"MostHurt"}}}},
+		{"action":{"condition":{"and":{"vals":[{"auraIsActive":{"auraId":{"spellId":16870}}},{"cmp":{"op":"OpGt","lhs":{"missingHealth":{"sourceUnit":{"type":"MostHurt"}}},"rhs":{"const":{"val":"5000"}}}}]}},"castSpell":{"spellId":{"spellId":48378},"target":{"type":"MostHurt"}}}},
+		{"action":{"condition":{"cmp":{"op":"OpGt","lhs":{"currentManaPercent":{}},"rhs":{"const":{"val":"40%"}}}},"multihot":{"spellId":{"spellId":48441},"scope":"Ranged","maxOverlap":{"const":{"val":"0ms"}},"minMissingHealth":{"const":{"val":"0"}}}}},
+		{"action":{"multihot":{"spellId":{"spellId":48441},"scope":"All","maxOverlap":{"const":{"val":"0ms"}},"minMissingHealth":{"const":{"val":"2000"}}}}},
+		{"action":{"condition":{"cmp":{"op":"OpGt","lhs":{"missingHealth":{"sourceUnit":{"type":"MostHurt"}}},"rhs":{"const":{"val":"6000"}}}},"castSpell":{"spellId":{"spellId":48443},"target":{"type":"MostHurt"}}}},
+		{"action":{"condition":{"cmp":{"op":"OpGt","lhs":{"missingHealth":{"sourceUnit":{"type":"MostHurt"}}},"rhs":{"const":{"val":"2500"}}}},"castSpell":{"spellId":{"spellId":50464},"target":{"type":"MostHurt"}}}}
+	]
+}

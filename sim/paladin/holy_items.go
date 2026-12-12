@@ -206,7 +206,7 @@ func (paladin *Paladin) glyphOfHolyLight(sim *core.Simulation, target *core.Unit
 		amount = effective
 	}
 	items.glyphHealAmount = float64(int32(amount * 0.1))
-	items.glyphTargets = lowestHealthUnits(items.glyphTargets[:0], paladin.Env.Raid.AllUnits, target, int(paladin.GlyphOfHolyLightTargets))
+	items.glyphTargets = lowestHealthUnits(items.glyphTargets[:0], paladin.Env.Raid, target, 8, int(paladin.GlyphOfHolyLightTargets))
 	for _, unit := range items.glyphTargets {
 		items.glyphHeal.Cast(sim, unit)
 	}

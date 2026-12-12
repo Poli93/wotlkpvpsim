@@ -2,23 +2,19 @@
 	"type": "TypeAPL",
 	"prepullActions": [
 		{"action":{"castSpell":{"spellId":{"spellId":20166}}},"doAtValue":{"const":{"val":"-3s"}}},
-		{"action":{"castSpell":{"spellId":{"spellId":53563},"target":{"type":"MainTank"}}},"doAtValue":{"const":{"val":"-1.5s"}}}
+		{"action":{"castSpell":{"spellId":{"spellId":53563},"target":{"type":"OffTank"}}},"doAtValue":{"const":{"val":"-1.5s"}}}
 	],
 	"priorityList": [
 		{"action":{"autocastOtherCooldowns":{}}},
 		{"action":{"castSpell":{"spellId":{"spellId":31842}}}},
 		{"action":{"castSpell":{"spellId":{"spellId":20216}}}},
-		{"action":{"condition":{"cmp":{"op":"OpLe","lhs":{"auraRemainingTime":{"sourceUnit":{"type":"MainTank"},"auraId":{"spellId":53563}}},"rhs":{"const":{"val":"2500ms"}}}},"castSpell":{"spellId":{"spellId":53563},"target":{"type":"MainTank"}}}},
-		{"action":{"condition":{"not":{"val":{"auraIsActive":{"auraId":{"spellId":53601},"sourceUnit":{"type":"OffTank"}}}}},"castSpell":{"spellId":{"spellId":53601},"target":{"type":"OffTank"}}}},
+		{"action":{"condition":{"cmp":{"op":"OpLe","lhs":{"auraRemainingTime":{"sourceUnit":{"type":"OffTank"},"auraId":{"spellId":53563}}},"rhs":{"const":{"val":"2500ms"}}}},"castSpell":{"spellId":{"spellId":53563},"target":{"type":"OffTank"}}}},
+		{"action":{"condition":{"not":{"val":{"auraIsActive":{"auraId":{"spellId":53601},"sourceUnit":{"type":"MainTank"}}}}},"castSpell":{"spellId":{"spellId":53601},"target":{"type":"MainTank"}}}},
 		{"action":{"condition":{"cmp":{"op":"OpLe","lhs":{"currentManaPercent":{}},"rhs":{"const":{"val":"60%"}}}},"castSpell":{"spellId":{"spellId":54428}}}},
 		{"action":{"condition":{"auraIsActive":{"auraId":{"spellId":54428}}},"castSpell":{"spellId":{"spellId":54758}}}},
 		{"action":{"condition":{"not":{"val":{"auraIsActive":{"auraId":{"spellId":54155}}}}},"castSpell":{"spellId":{"spellId":53408},"target":{"type":"Target"}}}},
-		{"action":{"condition":{"cmp":{"op":"OpLt","lhs":{"currentHealthPercent":{"sourceUnit":{"type":"MostHurtTank"}}},"rhs":{"const":{"val":"35%"}}}},"castSpell":{"spellId":{"spellId":48825},"target":{"type":"MostHurtTank"}}}},
-		{"action":{"condition":{"cmp":{"op":"OpLt","lhs":{"currentHealthPercent":{"sourceUnit":{"type":"MostHurtTank"}}},"rhs":{"const":{"val":"35%"}}}},"castSpell":{"spellId":{"spellId":48785},"target":{"type":"MostHurtTank"}}}},
-		{"action":{"condition":{"cmp":{"op":"OpLt","lhs":{"currentHealthPercent":{"sourceUnit":{"type":"MostHurt"}}},"rhs":{"const":{"val":"35%"}}}},"castSpell":{"spellId":{"spellId":48825},"target":{"type":"MostHurt"}}}},
-		{"action":{"condition":{"cmp":{"op":"OpGt","lhs":{"missingHealth":{"sourceUnit":{"type":"MostHurtTank"}}},"rhs":{"const":{"val":"3500"}}}},"castSpell":{"spellId":{"spellId":48825},"target":{"type":"MostHurtTank"}}}},
-		{"action":{"condition":{"cmp":{"op":"OpGt","lhs":{"missingHealth":{"sourceUnit":{"type":"MostHurtTank"}}},"rhs":{"const":{"val":"7000"}}}},"castSpell":{"spellId":{"spellId":48782},"target":{"type":"MostHurtTank"}}}},
-		{"action":{"condition":{"cmp":{"op":"OpGt","lhs":{"missingHealth":{"sourceUnit":{"type":"MostHurtTank"}}},"rhs":{"const":{"val":"2500"}}}},"castSpell":{"spellId":{"spellId":48785},"target":{"type":"MostHurtTank"}}}},
-		{"action":{"condition":{"cmp":{"op":"OpGt","lhs":{"missingHealth":{"sourceUnit":{"type":"MostHurtNonTank"}}},"rhs":{"const":{"val":"5000"}}}},"castSpell":{"spellId":{"spellId":48785},"target":{"type":"MostHurtNonTank"}}}}
+		{"action":{"condition":{"cmp":{"op":"OpLt","lhs":{"currentHealthPercent":{"sourceUnit":{"type":"MostHurt"}}},"rhs":{"const":{"val":"25%"}}}},"castSpell":{"spellId":{"spellId":48825},"target":{"type":"MostHurt"}}}},
+		{"action":{"condition":{"and":{"vals":[{"cmp":{"op":"OpLt","lhs":{"currentHealthPercent":{"sourceUnit":{"type":"MostHurtNonTank"}}},"rhs":{"const":{"val":"50%"}}}},{"cmp":{"op":"OpGt","lhs":{"missingHealth":{"sourceUnit":{"type":"MostHurtNonTank"}}},"rhs":{"const":{"val":"6000"}}}}]}},"castSpell":{"spellId":{"spellId":48782},"target":{"type":"MostHurtNonTank"}}}},
+		{"action":{"castSpell":{"spellId":{"spellId":48782},"target":{"type":"MainTank"}}}}
 	]
 }

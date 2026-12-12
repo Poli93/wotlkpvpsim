@@ -115,6 +115,10 @@ func (rot *APLRotation) newAPLValue(config *proto.APLValue) APLValue {
 		return rot.newValueMissingHealth(config.GetMissingHealth())
 	case *proto.APLValue_HurtUnitCount:
 		return rot.newValueHurtUnitCount(config.GetHurtUnitCount())
+	case *proto.APLValue_NearbyHurtCount:
+		return rot.newValueNearbyHurtCount(config.GetNearbyHurtCount())
+	case *proto.APLValue_TimeToNextDamage:
+		return rot.newValueTimeToNextDamage(config.GetTimeToNextDamage())
 	case *proto.APLValue_CurrentMana:
 		return rot.newValueCurrentMana(config.GetCurrentMana())
 	case *proto.APLValue_CurrentManaPercent:

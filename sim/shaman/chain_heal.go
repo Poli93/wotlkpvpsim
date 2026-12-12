@@ -8,15 +8,24 @@ import (
 	"github.com/wowsims/wotlk/sim/core/proto"
 )
 
-// chainHealJumps is Spell::SearchChainTargets for a chain heal: each jump goes to the unit with the largest health
-// deficit the chain hasn't healed yet, and the chain stops when nobody else is hurt. The sim has no positions, so
-// everyone is in jump range.
+// chainHealJumpYards is SearchChainTargets' jump radius for a chain heal (12.5 yd since 3.2).
+const chainHealJumpYards = 12.5
+
+// chainHealJumps is Spell::SearchChainTargets for a chain heal: each jump goes from the last unit healed to the
+// unit within 12.5 yd of it with the largest health deficit the chain hasn't healed yet, all within 12.5 yd per
+// jump of the first target, and the chain stops when nobody in reach is hurt. Without a healing encounter there
+// are no positions and everyone is in reach.
 func (shaman *Shaman) chainHealJumps(sim *core.Simulation, target *core.Unit, jumps []*core.Unit, maxJumps int) []*core.Unit {
+	searchYards := chainHealJumpYards * float64(maxJumps)
+	from := target
 	for len(jumps) < maxJumps {
 		var next *core.Unit
 		maxDeficit := 0.0
 		for _, unit := range sim.Raid.AllUnits {
 			if unit == target || !unit.HasHealthBar() || slices.Contains(jumps, unit) {
+				continue
+			}
+			if !sim.Raid.WithinYards(from, unit, chainHealJumpYards) || !sim.Raid.WithinYards(target, unit, searchYards) {
 				continue
 			}
 			cur, most := unit.CurrentHealth(), unit.MaxHealth()
@@ -32,6 +41,7 @@ func (shaman *Shaman) chainHealJumps(sim *core.Simulation, target *core.Unit, ju
 			break
 		}
 		jumps = append(jumps, next)
+		from = next
 	}
 	return jumps
 }

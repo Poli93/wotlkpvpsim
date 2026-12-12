@@ -10,25 +10,26 @@ import (
 // preset calibration. Keep the two in step.
 
 // healingEncounterScale multiplies a preset's hits for a raid size, by content phase (index 0 = pre-raid). Calibrated
-// (Dec 2026) against the standard healer team (healer_roster.ts) in each phase's preset gear, 180 s fights, the
-// healer pages' default buffs: the damage is 90% of the most the team heals with at most one death a fight, so
-// healing is contested (20-50% team overheal, 35-75% in Tank Burst, whose spikes limit it) but the raid survives.
+// (Dec 2026) against the standard healer teams (healer_team.ts: 2 Holy Paladins, Resto Shaman, Disc and Resto Druid
+// in 25-man; Holy Paladin and Disc in 10-man) in each phase's preset gear, 180 s fights, the healer pages' default
+// buffs: the damage is 90% of the most the team heals with at most one death a fight, so healing is contested (50-70%
+// team overheal, as the paladins pre-heal the tank; 60-90% in Tank Burst, whose spikes limit it) but the raid survives.
 var healingEncounterScale = map[proto.HealingEncounter_Preset]map[proto.HealingEncounter_RaidSize][]float64{
 	proto.HealingEncounter_PresetMixed: {
-		proto.HealingEncounter_RaidSize25: {1.73, 1.9, 2.18, 2.48, 2.72, 3.01},
-		proto.HealingEncounter_RaidSize10: {1.84, 1.88, 2.13, 2.4, 2.7, 2.91},
+		proto.HealingEncounter_RaidSize25: {1.6, 1.83, 2.17, 2.44, 2.58, 2.86},
+		proto.HealingEncounter_RaidSize10: {1.09, 1.28, 1.48, 1.71, 2.26, 2.5},
 	},
 	proto.HealingEncounter_PresetTankBurst: {
-		proto.HealingEncounter_RaidSize25: {1.28, 1.28, 1.47, 1.63, 1.82, 1.97},
-		proto.HealingEncounter_RaidSize10: {1.28, 1.29, 1.47, 1.63, 1.79, 1.97},
+		proto.HealingEncounter_RaidSize25: {1.17, 1.19, 1.43, 1.56, 1.63, 1.78},
+		proto.HealingEncounter_RaidSize10: {1.17, 1.16, 1.37, 1.51, 1.61, 1.74},
 	},
 	proto.HealingEncounter_PresetRaidAoe: {
-		proto.HealingEncounter_RaidSize25: {1.93, 2.42, 3.28, 3.79, 4.56, 4.91},
-		proto.HealingEncounter_RaidSize10: {3.59, 3.99, 4.76, 5.28, 6.16, 6.67},
+		proto.HealingEncounter_RaidSize25: {1.76, 2.46, 2.96, 3.75, 4.87, 5.12},
+		proto.HealingEncounter_RaidSize10: {1.78, 2.03, 2.33, 2.79, 3.78, 4.05},
 	},
 	proto.HealingEncounter_PresetAoePulses: {
-		proto.HealingEncounter_RaidSize25: {1.59, 1.85, 2.26, 2.66, 3.11, 3.21},
-		proto.HealingEncounter_RaidSize10: {2.63, 2.74, 3.08, 3.25, 3.7, 3.79},
+		proto.HealingEncounter_RaidSize25: {1.46, 1.67, 2.16, 2.47, 3.14, 3.22},
+		proto.HealingEncounter_RaidSize10: {1.46, 1.65, 1.93, 2.19, 3.1, 3.33},
 	},
 }
 

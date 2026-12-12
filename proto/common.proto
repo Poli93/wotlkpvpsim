@@ -808,6 +808,10 @@ message UnitReference {
 		MostHurtMelee = 12;
 		MostHurtRanged = 13; // ranged DPS and healers
 		MostHurtNonTank = 14;
+		// The unit with the most missing health (heals being cast counted) within 15 yd around it, itself
+		// included: where an AoE heal does the most. While nobody is hurt, the unit with the most raid members
+		// around it.
+		MostHurtCluster = 15;
 	}
 
 	// The type of unit being referenced.
@@ -946,6 +950,8 @@ message HealingEncounter {
 	double damage_multiplier = 10;
 	// Damage isn't scaled down for empty healer slots: the healers present take the whole raid's damage.
 	bool full_damage = 11;
+	// Yards between neighbours on the ranged arc (healing_encounter_positions.go placeUnits); 0 means 8.
+	double ranged_spacing = 12;
 }
 
 // One source of raid damage in a HealingEncounter. Amounts are what lands after armor and

@@ -1,5 +1,5 @@
 import { Player, UnitMetadata } from '../../player.js';
-import { APLActionMultihot_Scope, APLValueAutoTimeToNext_AutoType, APLValueRuneSlot, APLValueRuneType } from '../../proto/apl.js';
+import { APLActionMultihot_Scope, APLValueTimeToNextDamage_Group, APLValueAutoTimeToNext_AutoType, APLValueRuneSlot, APLValueRuneType } from '../../proto/apl.js';
 import { ActionID, OtherAction, UnitReference, UnitReference_Type as UnitType } from '../../proto/common.js';
 import { FeralDruid_Rotation_AplType } from '../../proto/druid.js';
 import { ActionId, defaultTargetIcon, getPetIconFromName } from '../../proto_utils/action_id.js';
@@ -296,6 +296,7 @@ const MOST_HURT_TEXT: Partial<Record<UnitType, string>> = {
 	[UnitType.MostHurtMelee]: 'Most Hurt Melee',
 	[UnitType.MostHurtRanged]: 'Most Hurt Ranged',
 	[UnitType.MostHurtNonTank]: 'Most Hurt Non-Tank',
+	[UnitType.MostHurtCluster]: 'Best AoE Target',
 };
 
 export type UNIT_SET = 'aura_sources' | 'aura_sources_targets_first' | 'targets';
@@ -309,6 +310,7 @@ const healingUnits = (player: Player<any>): Array<UnitReference> =>
 				UnitReference.create({ type: UnitType.MostHurtMelee }),
 				UnitReference.create({ type: UnitType.MostHurtRanged }),
 				UnitReference.create({ type: UnitType.MostHurtNonTank }),
+				UnitReference.create({ type: UnitType.MostHurtCluster }),
 				UnitReference.create({ type: UnitType.MainTank }),
 				UnitReference.create({ type: UnitType.OffTank }),
 		  ]
@@ -745,6 +747,27 @@ export function multihotScopeFieldConfig(field: string): APLPickerBuilderFieldCo
 					{ value: APLActionMultihot_Scope.Melee, label: 'Melee' },
 					{ value: APLActionMultihot_Scope.Ranged, label: 'Ranged + Healers' },
 					{ value: APLActionMultihot_Scope.NonTanks, label: 'Non-Tanks' },
+				],
+			}),
+	};
+}
+
+export function timeToNextDamageGroupFieldConfig(field: string): APLPickerBuilderFieldConfig<any, any> {
+	return {
+		field: field,
+		label: 'Group',
+		labelTooltip: 'Which part of the raid the damage hits.',
+		newValue: () => APLValueTimeToNextDamage_Group.RaidWide,
+		factory: (parent, player, config) =>
+			new TextDropdownPicker(parent, player, {
+				...config,
+				defaultLabel: 'Raid-Wide',
+				equals: (a, b) => a == b,
+				values: [
+					{ value: APLValueTimeToNextDamage_Group.RaidWide, label: 'Raid-Wide' },
+					{ value: APLValueTimeToNextDamage_Group.Tanks, label: 'Tanks' },
+					{ value: APLValueTimeToNextDamage_Group.Melee, label: 'Melee' },
+					{ value: APLValueTimeToNextDamage_Group.Ranged, label: 'Ranged + Healers' },
 				],
 			}),
 	};

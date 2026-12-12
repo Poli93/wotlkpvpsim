@@ -44,6 +44,10 @@ func (priest *Priest) registerPrayerOfHealingSpell() {
 
 			for _, partyAgent := range party.PlayersAndPets {
 				partyTarget := &partyAgent.GetCharacter().Unit
+				// the spell's 30 yd around its target (healing encounters place the raid)
+				if !sim.Raid.WithinYards(target, partyTarget, 30) {
+					continue
+				}
 				baseHealing := sim.Roll(2109, 2228) + 0.526*spell.HealingPower(partyTarget)
 				result := spell.CalcHealing(sim, partyTarget, baseHealing, spell.OutcomeHealingCrit)
 				heal := result.Damage

@@ -10,9 +10,11 @@
 		{"action":{"condition":{"cmp":{"op":"OpLe","lhs":{"currentManaPercent":{}},"rhs":{"const":{"val":"30%"}}}},"castSpell":{"spellId":{"spellId":16190}}}},
 		{"action":{"condition":{"cmp":{"op":"OpLt","lhs":{"currentHealthPercent":{"sourceUnit":{"type":"MostHurt"}}},"rhs":{"const":{"val":"35%"}}}},"castSpell":{"spellId":{"spellId":61301},"target":{"type":"MostHurt"}}}},
 		{"action":{"condition":{"cmp":{"op":"OpLt","lhs":{"currentHealthPercent":{"sourceUnit":{"type":"MostHurt"}}},"rhs":{"const":{"val":"35%"}}}},"castSpell":{"spellId":{"spellId":49276},"target":{"type":"MostHurt"}}}},
-		{"action":{"condition":{"cmp":{"op":"OpGt","lhs":{"missingHealth":{"sourceUnit":{"type":"MostHurtNonTank"}}},"rhs":{"const":{"val":"4000"}}}},"castSpell":{"spellId":{"spellId":55198}}}},
-		{"action":{"multihot":{"spellId":{"spellId":61301},"scope":"NonTanks","minMissingHealth":{"const":{"val":"1500"}}}}},
-		{"action":{"condition":{"cmp":{"op":"OpGt","lhs":{"missingHealth":{"sourceUnit":{"type":"MostHurtNonTank"}}},"rhs":{"const":{"val":"2000"}}}},"castSpell":{"spellId":{"spellId":55459},"target":{"type":"MostHurtNonTank"}}}},
+		{"action":{"condition":{"cmp":{"op":"OpGe","lhs":{"nearbyHurtCount":{"sourceUnit":{"type":"MostHurtCluster"},"radiusYards":12.5,"healthPercent":70}},"rhs":{"const":{"val":"3"}}}},"castSpell":{"spellId":{"spellId":55198}}}},
+		{"action":{"multihot":{"spellId":{"spellId":61301},"scope":"Ranged","maxOverlap":{"const":{"val":"0ms"}},"minMissingHealth":{"const":{"val":"1500"}}}}},
+		{"action":{"condition":{"cmp":{"op":"OpLe","lhs":{"timeToNextDamage":{"group":"RaidWide"}},"rhs":{"const":{"val":"1200ms"}}}},"castSpell":{"spellId":{"spellId":55459},"target":{"type":"MostHurtCluster"}}}},
+		{"action":{"condition":{"cmp":{"op":"OpGe","lhs":{"nearbyHurtCount":{"sourceUnit":{"type":"MostHurtCluster"},"radiusYards":12.5}},"rhs":{"const":{"val":"2"}}}},"castSpell":{"spellId":{"spellId":55459},"target":{"type":"MostHurtCluster"}}}},
+		{"action":{"multihot":{"spellId":{"spellId":61301},"scope":"NonTanks","maxOverlap":{"const":{"val":"0ms"}},"minMissingHealth":{"const":{"val":"2500"}}}}},
 		{"action":{"condition":{"cmp":{"op":"OpGt","lhs":{"missingHealth":{"sourceUnit":{"type":"MostHurtNonTank"}}},"rhs":{"const":{"val":"2500"}}}},"castSpell":{"spellId":{"spellId":49276},"target":{"type":"MostHurtNonTank"}}}}
 	]
 }

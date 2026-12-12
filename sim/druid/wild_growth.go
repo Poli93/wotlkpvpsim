@@ -71,8 +71,8 @@ func (druid *Druid) registerWildGrowthSpell() {
 			},
 		},
 
-		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
-			targets = wildGrowthPick(targets[:0], druid.Env.Raid.AllUnits, maxTargets)
+		ApplyEffects: func(sim *core.Simulation, center *core.Unit, spell *core.Spell) {
+			targets = wildGrowthPick(targets[:0], druid.Env.Raid, center, maxTargets)
 			for _, target := range targets {
 				spell.Hot(target).Apply(sim)
 				druid.landHot(sim, spell, target)
@@ -81,11 +81,15 @@ func (druid *Druid) registerWildGrowthSpell() {
 	})
 }
 
-// wildGrowthPick is the script's pick: the living raid members (the 15 yd area is everyone here) and, past
-// maxTargets, the ones lowest in health percent, a tie keeping raid order. A unit without a health bar counts as full.
-func wildGrowthPick(targets []*core.Unit, units []*core.Unit, maxTargets int) []*core.Unit {
-	for _, unit := range units {
+// wildGrowthPick is the script's pick: the living raid members within the spell's 15 yd of the target and, past
+// maxTargets, the ones lowest in health percent, a tie keeping raid order. A unit without a health bar counts as
+// full. Without a healing encounter everyone is in range.
+func wildGrowthPick(targets []*core.Unit, raid *core.Raid, center *core.Unit, maxTargets int) []*core.Unit {
+	for _, unit := range raid.AllUnits {
 		if unit.HasHealthBar() && unit.CurrentHealth() <= 0 {
+			continue
+		}
+		if !raid.WithinYards(center, unit, 15) {
 			continue
 		}
 		targets = append(targets, unit)

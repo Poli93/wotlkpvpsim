@@ -31,7 +31,7 @@ func TestHealingEncounterLayout(t *testing.T) {
 		scale                         float64
 	}{
 		{proto.HealingEncounter_RaidSize25, 2, 6, 12, 5, 1.0 / 5},
-		{proto.HealingEncounter_RaidSize10, 2, 2, 3, 2, 1.0 / 3},
+		{proto.HealingEncounter_RaidSize10, 2, 2, 4, 2, 1.0 / 2},
 	} {
 		sim := NewSim(healingEncounterRequest(tc.size))
 		enc := sim.Raid.HealingEncounter()
@@ -99,13 +99,13 @@ func TestHealingEncounterDamageAndDeaths(t *testing.T) {
 	if metrics == nil {
 		t.Fatal("no healing encounter metrics")
 	}
-	if len(metrics.Units) != 7 {
-		t.Fatalf("%d units, want 7 dummies", len(metrics.Units))
+	if len(metrics.Units) != 8 {
+		t.Fatalf("%d units, want 8 dummies", len(metrics.Units))
 	}
 	// The one-shot kills everyone once. Nobody heals the main tank back up, so its swings at 1 health
 	// after that don't count again.
-	if got := metrics.Deaths.Avg; got != 7 {
-		t.Errorf("deaths %f, want 7", got)
+	if got := metrics.Deaths.Avg; got != 8 {
+		t.Errorf("deaths %f, want 8", got)
 	}
 	for _, u := range metrics.Units {
 		if u.Deaths != 1 {
@@ -258,5 +258,116 @@ func TestHealingEncounterDeathRearmsAndMostHurt(t *testing.T) {
 	enc.hit(sim, spell, tank, 1e6)
 	if got := enc.deaths; got != 2 {
 		t.Errorf("deaths %d after a heal to full, want 2", got)
+	}
+}
+
+// Where the raid stands: the melee pack within 8 yd of the main tank (Glyph of Holy Light), the off tank away from
+// it, the ranged spread out on their arc.
+func TestHealingEncounterPositions(t *testing.T) {
+	sim := NewSim(healingEncounterRequest(proto.HealingEncounter_RaidSize25))
+	enc := sim.Raid.HealingEncounter()
+	raid := sim.Raid
+
+	for _, melee := range enc.melee {
+		if d := raid.Yards(enc.mainTank, melee); d > 8 {
+			t.Errorf("%s stands %.1f yd from the main tank, want within 8", melee.Label, d)
+		}
+		if d := raid.Yards(enc.offTank, melee); d <= 15 {
+			t.Errorf("%s stands %.1f yd from the off tank, want beyond 15", melee.Label, d)
+		}
+	}
+	for i := 1; i < len(enc.ranged); i++ {
+		if d := raid.Yards(enc.ranged[i-1], enc.ranged[i]); math.Abs(d-8) > 0.1 {
+			t.Errorf("ranged %d and %d stand %.2f yd apart, want 8", i-1, i, d)
+		}
+	}
+	if d := raid.Yards(enc.ranged[0], enc.melee[0]); d <= 15 {
+		t.Errorf("the ranged stand %.1f yd from the melee, want beyond 15", d)
+	}
+
+	request := healingEncounterRequest(proto.HealingEncounter_RaidSize25)
+	request.Raid.HealingEncounter.RangedSpacing = 3
+	wide := NewSim(request).Raid
+	if d := wide.Yards(wide.HealingEncounter().ranged[0], wide.HealingEncounter().ranged[1]); math.Abs(d-3) > 0.1 {
+		t.Errorf("ranged spacing 3: neighbours %.2f yd apart", d)
+	}
+
+	// No healing encounter: no positions, everyone in range.
+	if !(&Raid{}).WithinYards(enc.mainTank, enc.ranged[0], 0) {
+		t.Error("without a healing encounter everyone should be in range")
+	}
+}
+
+// MostHurtCluster and NearbyHurtCount see who stands together: three hurt melee beat one ranged missing more alone.
+func TestHealingEncounterClusters(t *testing.T) {
+	request := healingEncounterRequest(proto.HealingEncounter_RaidSize25,
+		&proto.DamageEvent{Target: proto.DamageEvent_MainTank, Pattern: proto.DamageEvent_Once, Amount: 1, StartSeconds: 1000},
+	)
+	sim := NewSim(request)
+	sim.reset()
+	enc := sim.Raid.HealingEncounter()
+	spell := enc.spells[proto.SpellSchool_SpellSchoolPhysical]
+	caster := enc.ranged[5]
+
+	// Nobody hurt: the most crowded spot, the melee pack.
+	if got := caster.MostHurtCluster(); enc.units[got.healthBar.encounterSlot-1].role == HealerRoleRanged || got == enc.offTank {
+		t.Errorf("cluster with nobody hurt is %s, want someone in the melee pack", got.Label)
+	}
+
+	for _, melee := range enc.melee[:3] {
+		enc.hit(sim, spell, melee, 6000)
+	}
+	lone := enc.ranged[len(enc.ranged)-1]
+	enc.hit(sim, spell, lone, 10000)
+
+	got := caster.MostHurtCluster()
+	if enc.units[got.healthBar.encounterSlot-1].role != HealerRoleMelee && got != enc.mainTank {
+		t.Errorf("cluster is %s, want the hurt melee pack", got.Label)
+	}
+	if n := enc.melee[0].NearbyHurtCount(HealerClusterRadius, 1); n != 3 {
+		t.Errorf("hurt around the melee: %d, want 3", n)
+	}
+	if n := lone.NearbyHurtCount(HealerClusterRadius, 1); n != 1 {
+		t.Errorf("hurt around the lone ranged: %d, want 1 (only itself)", n)
+	}
+	if n := enc.melee[0].NearbyHurtCount(HealerClusterRadius, 0.5); n != 0 {
+		t.Errorf("melee below 50%%: %d, want 0", n)
+	}
+	if ref := NewUnitReference(&proto.UnitReference{Type: proto.UnitReference_MostHurtCluster}, caster).Get(); ref != got {
+		t.Errorf("MostHurtCluster reference: %s, want %s", ref.Label, got.Label)
+	}
+}
+
+// TimeToNextDamage counts down to the next scheduled hit on each group; random hits don't count.
+func TestHealingEncounterTimeToNextDamage(t *testing.T) {
+	request := healingEncounterRequest(proto.HealingEncounter_RaidSize25,
+		&proto.DamageEvent{Target: proto.DamageEvent_Raid, Amount: 100, PeriodSeconds: 10},
+		&proto.DamageEvent{Target: proto.DamageEvent_MainTank, Amount: 100, PeriodSeconds: 2},
+		&proto.DamageEvent{Target: proto.DamageEvent_Melee, Pattern: proto.DamageEvent_Once, Amount: 100, StartSeconds: 4},
+		&proto.DamageEvent{Target: proto.DamageEvent_RandomRaid, NumTargets: 3, Amount: 100, PeriodSeconds: 1},
+	)
+	sim := NewSim(request)
+	sim.reset()
+	enc := sim.Raid.HealingEncounter()
+
+	for _, tc := range []struct {
+		group proto.APLValueTimeToNextDamage_Group
+		want  time.Duration
+	}{
+		{proto.APLValueTimeToNextDamage_RaidWide, 10 * time.Second},
+		{proto.APLValueTimeToNextDamage_Tanks, 2 * time.Second},
+		{proto.APLValueTimeToNextDamage_Melee, 4 * time.Second},
+		{proto.APLValueTimeToNextDamage_Ranged, 10 * time.Second},
+	} {
+		if got := enc.TimeToNextDamage(sim, tc.group); got != tc.want {
+			t.Errorf("%v at the pull: %s, want %s", tc.group, got, tc.want)
+		}
+	}
+
+	// Run the fight to 5 s: the melee hit at 4 s is done; the raid AoE is at 10 s.
+	for sim.CurrentTime < 5*time.Second && !sim.Step() {
+	}
+	if got := enc.TimeToNextDamage(sim, proto.APLValueTimeToNextDamage_Melee); got != 5*time.Second {
+		t.Errorf("melee after its one-off hit: %s, want the raid AoE's 5s", got)
 	}
 }

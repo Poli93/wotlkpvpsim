@@ -65,9 +65,11 @@ var healerRaidLayout25 = [5][5]HealerRole{
 	{HealerRoleHealer, HealerRoleRanged, HealerRoleRanged, HealerRoleRanged, HealerRoleRanged},
 	{HealerRoleHealer, HealerRoleRanged, HealerRoleRanged, HealerRoleRanged, HealerRoleRanged},
 }
+
+// 10-man: 2 tanks, a tank healer and a raid healer, 2 melee and 4 ranged.
 var healerRaidLayout10 = [2][5]HealerRole{
 	{HealerRoleHealer, HealerRoleTank, HealerRoleTank, HealerRoleMelee, HealerRoleMelee},
-	{HealerRoleHealer, HealerRoleHealer, HealerRoleRanged, HealerRoleRanged, HealerRoleRanged},
+	{HealerRoleHealer, HealerRoleRanged, HealerRoleRanged, HealerRoleRanged, HealerRoleRanged},
 }
 
 func healerRaidLayout(size proto.HealingEncounter_RaidSize) [][5]HealerRole {
@@ -80,6 +82,7 @@ func healerRaidLayout(size proto.HealingEncounter_RaidSize) [][5]HealerRole {
 type healingEncounterUnit struct {
 	unit *Unit
 	role HealerRole
+	pos  healerPosition // healing_encounter_positions.go
 
 	// this iteration
 	damageTaken  float64
@@ -98,12 +101,19 @@ type healingEncounterUnit struct {
 
 type HealingEncounter struct {
 	config *proto.HealingEncounter
+	raid   *Raid
 
 	units    []*healingEncounterUnit // raid order
 	mainTank *Unit
 	offTank  *Unit
 
 	tanks, melee, ranged, healers, nonTanks, all []*Unit
+
+	// Positions (healing_encounter_positions.go): the distance between two units by enc.units index, and the
+	// units within HealerClusterRadius of each (itself included, raid order).
+	yards          [][]float64
+	clusterUnits   [][]int
+	clusterMissing []float64 // MostHurtCluster's scratch
 
 	// Damage is scaled by present healers / healer slots, so a healer without co-healers heals their share
 	// (unless the encounter asks for full damage), then by the encounter's damage multiplier.
@@ -203,6 +213,7 @@ func newHealingEncounter(raid *Raid, raidConfig *proto.Raid) *HealingEncounter {
 
 	enc := &HealingEncounter{
 		config:             config,
+		raid:               raid,
 		spells:             make(map[proto.SpellSchool]*Spell),
 		rand:               NewSplitMix(0),
 		damageTakenMetrics: NewDistributionMetrics(),
@@ -336,6 +347,7 @@ func (enc *HealingEncounter) construct(env *Environment) {
 		enc.mainTank = enc.tanks[0]
 		enc.offTank = enc.tanks[len(enc.tanks)-1]
 	}
+	enc.placeUnits()
 
 	if len(env.Encounter.TargetUnits) == 0 {
 		return
@@ -619,18 +631,22 @@ func (enc *HealingEncounter) ScopeUnits(scope proto.UnitReference_Type) []*Unit 
 func IsMostHurtReference(t proto.UnitReference_Type) bool {
 	switch t {
 	case proto.UnitReference_MostHurt, proto.UnitReference_MostHurtTank, proto.UnitReference_MostHurtMelee,
-		proto.UnitReference_MostHurtRanged, proto.UnitReference_MostHurtNonTank:
+		proto.UnitReference_MostHurtRanged, proto.UnitReference_MostHurtNonTank, proto.UnitReference_MostHurtCluster:
 		return true
 	}
 	return false
 }
 
 // MostHurtUnitIn is MostHurtUnit within a role (scope is a MostHurt reference type). While nobody there is hurt
-// it's the main tank for the whole raid or the tanks, else the role's first unit.
+// it's the main tank for the whole raid or the tanks, else the role's first unit. MostHurtCluster picks the best
+// AoE heal target instead (healing_encounter_positions.go).
 func (unit *Unit) MostHurtUnitIn(scope proto.UnitReference_Type) *Unit {
 	enc := unit.Env.Raid.healingEncounter
 	if enc == nil {
 		return unit.CurrentTarget
+	}
+	if scope == proto.UnitReference_MostHurtCluster {
+		return unit.MostHurtCluster()
 	}
 	var best *Unit
 	bestPercent := 0.0
@@ -681,6 +697,8 @@ type damageEventRunner struct {
 	enc    *HealingEncounter
 	config *proto.DamageEvent
 	spell  *Spell
+
+	nextAt time.Duration // when it next fires (TimeToNextDamage); in the past once it's done
 }
 
 func (runner *damageEventRunner) period() time.Duration {
@@ -694,8 +712,10 @@ func (runner *damageEventRunner) ended(sim *Simulation) bool {
 func (runner *damageEventRunner) reset(sim *Simulation) {
 	config := runner.config
 	start := DurationFromSeconds(config.StartSeconds)
+	runner.nextAt = -1
 	switch config.Pattern {
 	case proto.DamageEvent_Once:
+		runner.nextAt = start
 		sim.AddPendingAction(&PendingAction{
 			NextActionAt: start,
 			OnAction:     runner.fire,
@@ -705,12 +725,18 @@ func (runner *damageEventRunner) reset(sim *Simulation) {
 			return
 		}
 		pa := &PendingAction{NextActionAt: start + runner.period()}
+		runner.nextAt = pa.NextActionAt
 		pa.OnAction = func(sim *Simulation) {
 			if runner.ended(sim) {
+				runner.nextAt = -1
 				return
 			}
 			runner.fire(sim)
 			pa.NextActionAt = sim.CurrentTime + runner.period()
+			runner.nextAt = pa.NextActionAt
+			if end := runner.config.EndSeconds; end > 0 && pa.NextActionAt > DurationFromSeconds(end) {
+				runner.nextAt = -1
+			}
 			sim.AddPendingAction(pa)
 		}
 		sim.AddPendingAction(pa)

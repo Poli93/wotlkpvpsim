@@ -134,6 +134,8 @@ message APLValue {
         APLValueCurrentEnergy current_energy = 15;
         APLValueMaxEnergy max_energy = 73;
         APLValueTimeToMaxEnergy time_to_max_energy = 74;
+        APLValueNearbyHurtCount nearby_hurt_count = 75;
+        APLValueTimeToNextDamage time_to_next_damage = 76;
         APLValueCurrentComboPoints current_combo_points = 16;
         APLValueCurrentRunicPower current_runic_power = 25;
 
@@ -231,6 +233,9 @@ message APLActionMultishield {
     ActionID spell_id = 1;
     int32 max_shields = 2;
     APLValue max_overlap = 3;
+    // Healer sims: which raid members it shields, lowest health first; max_shields caps how many of them
+    // hold the shield at once (0: no cap).
+    APLActionMultihot.Scope scope = 4;
 }
 
 // Healer sims: casts a heal over time on the most hurt raid unit that is missing at least
@@ -480,6 +485,24 @@ message APLValueMissingHealth {
 message APLValueHurtUnitCount {
     double health_percent = 1;
     bool party_only = 2;
+}
+// Healer sims: how many raid units within radius_yards of a unit (itself included) are below
+// health_percent health, heals being cast at them counted. Picks an AoE heal over a single-target one.
+message APLValueNearbyHurtCount {
+    UnitReference source_unit = 1;
+    double radius_yards = 2; // 0 means 15
+    double health_percent = 3; // 0 means any missing health
+}
+// Healer sims: time until the next scheduled damage event hits a part of the raid, like a boss timer, to
+// start a heal or shield so it lands as the damage does. Random-target events don't count (nobody knows who).
+message APLValueTimeToNextDamage {
+    enum Group {
+        RaidWide = 0; // events hitting the whole raid
+        Tanks = 1;
+        Melee = 2;
+        Ranged = 3; // ranged DPS and healers
+    }
+    Group group = 1;
 }
 message APLValueCurrentMana {
     UnitReference source_unit = 1;

@@ -51,6 +51,10 @@ func TestPrayerOfMendingCharges(t *testing.T) {
 	// the gear has T7's 2 piece (Regalia of Faith): one more jump
 	sim, priest := newPriestEncounterSim(t, "preraid_holy", HolyTalents, HolyGlyphs, PlayerOptionsHoly)
 	units := sim.Raid.HealingTargets()
+	// everyone is already hurt, so each jump finds someone missing health
+	for _, unit := range units {
+		unit.RemoveHealth(sim, 5000)
+	}
 	priest.PrayerOfMending.SkipCastAndApplyEffects(sim, units[1])
 	for i := 0; i < 20; i++ {
 		sim.CurrentTime += time.Second
@@ -65,6 +69,26 @@ func TestPrayerOfMendingCharges(t *testing.T) {
 	}
 	if heals != 6 {
 		t.Errorf("Prayer of Mending healed %d times, want 6 (5 charges, 4 jumps, +1 from T7)", heals)
+	}
+}
+
+// Prayer of Mending jumps only to someone hurt within 20 yd (TC MostHPMissingGroupInRange): with the whole raid
+// at full health its charges are lost after the first heal.
+func TestPrayerOfMendingNeedsSomeoneHurt(t *testing.T) {
+	sim, priest := newPriestEncounterSim(t, "preraid_holy", HolyTalents, HolyGlyphs, PlayerOptionsHoly)
+	units := sim.Raid.HealingTargets()
+	priest.PrayerOfMending.SkipCastAndApplyEffects(sim, units[1])
+	for i := 0; i < 20; i++ {
+		sim.CurrentTime += time.Second
+		hitWith(sim, units[1], 2000)
+	}
+	heals := int32(0)
+	for _, unit := range units {
+		m := priest.PrayerOfMending.SpellMetrics[unit.UnitIndex]
+		heals += m.Hits + m.Crits
+	}
+	if heals != 1 {
+		t.Errorf("Prayer of Mending healed %d times with nobody else hurt, want 1", heals)
 	}
 }
 

@@ -24,7 +24,6 @@ func calibrationTeam(size proto.HealingEncounter_RaidSize, phase int) (*proto.Pl
 	var co []*proto.Player
 	if size == proto.HealingEncounter_RaidSize10 {
 		co = []*proto.Player{
-			teamHealerAt("Sham", proto.Spec_SpecRestorationShaman, phase),
 			teamHealerAt("Disc", proto.Spec_SpecHealingPriest, phase),
 		}
 	} else {
@@ -141,13 +140,14 @@ func TestHealerPresetCheck(t *testing.T) {
 	}
 }
 
-// The default preset stays where the calibration put it: contested (the team overheals a fair share) but survivable.
+// The default preset stays where the calibration put it: contested (the team overheals a fair share, more so as the
+// paladins keep Holy Light going on the tank) but survivable.
 func TestHealerPresetMixedContested(t *testing.T) {
 	for _, size := range []proto.HealingEncounter_RaidSize{proto.HealingEncounter_RaidSize25, proto.HealingEncounter_RaidSize10} {
 		r := calibrationRun(t, proto.HealingEncounter_PresetMixed, size, 4, 1)
 		overheal := 1 - r.teamHps/r.teamRaw
-		if r.deaths > 1 || overheal < 0.3 || overheal > 0.65 {
-			t.Errorf("%s Mixed P4: %.2f deaths a fight, %.0f%% team overheal; want at most 1 and 30-65%% (re-run TestHealerPresetCalibration)",
+		if r.deaths > 1 || overheal < 0.4 || overheal > 0.75 {
+			t.Errorf("%s Mixed P4: %.2f deaths a fight, %.0f%% team overheal; want at most 1 and 40-75%% (re-run TestHealerPresetCalibration)",
 				size, r.deaths, 100*overheal)
 		}
 	}

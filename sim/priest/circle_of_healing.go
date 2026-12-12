@@ -46,7 +46,7 @@ func (priest *Priest) registerCircleOfHealingSpell() {
 		ThreatMultiplier: 0.5 - []float64{0, .07, .14, .20}[priest.Talents.SilentResolve],
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			targets = circleOfHealingTargets(targets[:0], priest.Env.Raid.AllUnits, numTargets)
+			targets = circleOfHealingTargets(targets[:0], priest.Env.Raid, target, numTargets)
 			healFromSP := 0.4029 * spell.HealingPower(target)
 			for _, aoeTarget := range targets {
 				baseHealing := sim.Roll(958, 1058) + healFromSP
@@ -56,11 +56,15 @@ func (priest *Priest) registerCircleOfHealingSpell() {
 	})
 }
 
-// circleOfHealingTargets is spell_pri_circle_of_healing's pick: past n living raid
-// members, the n lowest in health percent, a tie keeping raid order. The area is everyone with no positions.
-func circleOfHealingTargets(targets []*core.Unit, units []*core.Unit, n int) []*core.Unit {
-	for _, unit := range units {
+// circleOfHealingTargets is spell_pri_circle_of_healing's pick: the living raid members within the spell's 15 yd
+// of the target and, past n of them, the n lowest in health percent, a tie keeping raid order. Without a healing
+// encounter everyone is in range.
+func circleOfHealingTargets(targets []*core.Unit, raid *core.Raid, center *core.Unit, n int) []*core.Unit {
+	for _, unit := range raid.AllUnits {
 		if unit.HasHealthBar() && unit.CurrentHealth() <= 0 {
+			continue
+		}
+		if !raid.WithinYards(center, unit, 15) {
 			continue
 		}
 		targets = append(targets, unit)

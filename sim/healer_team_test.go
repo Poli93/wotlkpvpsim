@@ -34,6 +34,12 @@ func teamHealerAt(name string, spec proto.Spec, phase int) *proto.Player {
 		player.Class, player.Race = proto.Class_ClassPaladin, proto.Race_RaceBloodElf
 		player.Equipment = gear("holy_paladin", "")
 		player.TalentsString = "50350151020013053100515221-50023131203"
+		// the Holy Paladin page's default glyphs
+		player.Glyphs = &proto.Glyphs{
+			Major1: int32(proto.PaladinMajorGlyph_GlyphOfHolyLight),
+			Major2: int32(proto.PaladinMajorGlyph_GlyphOfSealOfWisdom),
+			Major3: int32(proto.PaladinMajorGlyph_GlyphOfBeaconOfLight),
+		}
 		player.Spec = &proto.Player_HolyPaladin{HolyPaladin: &proto.HolyPaladin{Options: &proto.HolyPaladin_Options{
 			Aura: proto.PaladinAura_DevotionAura,
 		}}}
@@ -165,10 +171,10 @@ func TestHealerTeam25(t *testing.T) {
 
 // 10-man: a druid player takes the shaman's place; the co-healers fill the second party's healer slots.
 func TestHealerTeam10(t *testing.T) {
+	// 10-man is a tank healer and a raid healer: a druid player raid heals beside the paladin.
 	player := teamHealer("Player", proto.Spec_SpecRestorationDruid)
 	coHealers := []*proto.Player{
 		teamHealer("Paladin", proto.Spec_SpecHolyPaladin),
-		teamHealer("Disc", proto.Spec_SpecHealingPriest),
 	}
 	result := runHealerTeam(t, proto.HealingEncounter_RaidSize10, player, coHealers)
 
@@ -176,8 +182,8 @@ func TestHealerTeam10(t *testing.T) {
 	if len(parties) != 2 {
 		t.Fatalf("parties = %d, want 2", len(parties))
 	}
-	got := []string{parties[0].Players[0].Name, parties[1].Players[0].Name, parties[1].Players[1].Name}
-	want := []string{"Player", "Paladin", "Disc"}
+	got := []string{parties[0].Players[0].Name, parties[1].Players[0].Name}
+	want := []string{"Player", "Paladin"}
 	for i := range want {
 		if got[i] != want[i] {
 			t.Errorf("healer %d = %q, want %q", i+1, got[i], want[i])
@@ -190,18 +196,22 @@ func TestHealerTeam10(t *testing.T) {
 	}
 }
 
-// Without the full team the damage scales down to the healers present, with it nothing is scaled: the
-// player's share of the healing drops as the co-healers join.
+// Without the full team the damage scales down to the healers present (half for one of a 10-man's two healers),
+// with it nothing is scaled, and the co-healer takes a share of the healing.
 func TestHealerTeamSharesHealing(t *testing.T) {
 	alone := runHealerTeam(t, proto.HealingEncounter_RaidSize10, teamHealer("Player", proto.Spec_SpecHolyPaladin), nil)
 	team := runHealerTeam(t, proto.HealingEncounter_RaidSize10, teamHealer("Player", proto.Spec_SpecHolyPaladin), []*proto.Player{
-		teamHealer("Shaman", proto.Spec_SpecRestorationShaman),
 		teamHealer("Disc", proto.Spec_SpecHealingPriest),
 	})
 	aloneHps := alone.RaidMetrics.Parties[0].Players[0].Hps.Avg
 	teamHps := team.RaidMetrics.Parties[0].Players[0].Hps.Avg
-	if teamHps >= aloneHps {
-		t.Errorf("player HPS with co-healers = %.0f, alone = %.0f: the team should take a share", teamHps, aloneHps)
+	aloneDtps := alone.HealingEncounterMetrics.DamageTaken.Avg
+	teamDtps := team.HealingEncounterMetrics.DamageTaken.Avg
+	if r := teamDtps / aloneDtps; r < 1.9 || r > 2.1 {
+		t.Errorf("raid DTPS with the team = %.0f, alone = %.0f: want twice as much (x%.2f)", teamDtps, aloneDtps, r)
+	}
+	if coHps := team.RaidMetrics.Parties[1].Players[0].Hps.Avg; coHps <= 0 {
+		t.Errorf("co-healer HPS = %.0f, want a share of the healing", coHps)
 	}
 	t.Logf("player HPS alone %.0f, with the team %.0f; deaths alone %.2f, with the team %.2f",
 		aloneHps, teamHps, alone.HealingEncounterMetrics.Deaths.Avg, team.HealingEncounterMetrics.Deaths.Avg)

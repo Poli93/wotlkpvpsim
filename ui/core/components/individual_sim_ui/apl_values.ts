@@ -29,6 +29,8 @@ import {
 	APLValueCurrentHealthPercent,
 	APLValueMissingHealth,
 	APLValueHurtUnitCount,
+	APLValueNearbyHurtCount,
+	APLValueTimeToNextDamage,
 	APLValueCurrentMana,
 	APLValueCurrentManaPercent,
 	APLValueCurrentRage,
@@ -649,6 +651,32 @@ const valueKindFactories: {[f in NonNullable<APLValueKind>]: ValueKindConfig<APL
 				labelTooltip: 'Only count your own party (Prayer of Healing, Chain Heal on your group, ...).',
 			}),
 		],
+	}),
+	'nearbyHurtCount': inputBuilder({
+		label: 'Nearby Hurt',
+		submenu: ['Resources'],
+		shortDescription: 'How many raid members stand within a radius of a unit (itself included) and are hurt (healer sims): an AoE heal on a lone target is wasted, use a single-target heal then.',
+		includeIf: (player: Player<any>, _isPrepull: boolean) => isHealingSpec(player.spec),
+		newValue: () => APLValueNearbyHurtCount.create({ radiusYards: 15 }),
+		fields: [
+			AplHelpers.unitFieldConfig('sourceUnit', 'aura_sources'),
+			AplHelpers.numberFieldConfig('radiusYards', true, {
+				label: 'Radius (yd)',
+				labelTooltip: 'Chain Heal jumps 12.5 yd; Wild Growth and Circle of Healing reach 15 yd. 0 means 15.',
+			}),
+			AplHelpers.numberFieldConfig('healthPercent', true, {
+				label: 'Below %',
+				labelTooltip: 'Only count raid members below this health percent. 0 counts any missing health.',
+			}),
+		],
+	}),
+	'timeToNextDamage': inputBuilder({
+		label: 'Time to Next Damage',
+		submenu: ['Encounter'],
+		shortDescription: 'Time until the next scheduled damage hits a part of the raid, like a boss timer (healer sims): start a heal or shield so it lands as the damage does. Random-target hits don\'t count.',
+		includeIf: (player: Player<any>, _isPrepull: boolean) => isHealingSpec(player.spec),
+		newValue: APLValueTimeToNextDamage.create,
+		fields: [AplHelpers.timeToNextDamageGroupFieldConfig('group')],
 	}),
 	'currentMana': inputBuilder({
 		label: 'Mana',

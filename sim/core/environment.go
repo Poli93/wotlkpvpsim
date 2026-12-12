@@ -327,7 +327,8 @@ func (env *Environment) GetUnit(ref *proto.UnitReference, contextUnit *Unit) *Un
 		}
 		return contextUnit.CurrentTarget
 	case proto.UnitReference_MainTank, proto.UnitReference_OffTank, proto.UnitReference_MostHurt, proto.UnitReference_MostHurtTank,
-		proto.UnitReference_MostHurtMelee, proto.UnitReference_MostHurtRanged, proto.UnitReference_MostHurtNonTank:
+		proto.UnitReference_MostHurtMelee, proto.UnitReference_MostHurtRanged, proto.UnitReference_MostHurtNonTank,
+		proto.UnitReference_MostHurtCluster:
 		enc := env.Raid.healingEncounter
 		if enc == nil {
 			if contextUnit == nil {
