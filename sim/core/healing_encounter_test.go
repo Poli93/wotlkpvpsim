@@ -91,6 +91,7 @@ func TestHealingEncounterDamageAndDeaths(t *testing.T) {
 		&proto.DamageEvent{Target: proto.DamageEvent_MainTank, Pattern: proto.DamageEvent_Periodic, Amount: 3000, PeriodSeconds: 2},
 		&proto.DamageEvent{Target: proto.DamageEvent_Raid, Pattern: proto.DamageEvent_Once, Amount: 300000, StartSeconds: 5},
 	)
+	request.Raid.HealingEncounter.NoPets = true // TestHealingEncounterPets
 	result := RunRaidSim(request)
 	if result.ErrorResult != "" {
 		t.Fatal(result.ErrorResult)
@@ -369,5 +370,97 @@ func TestHealingEncounterTimeToNextDamage(t *testing.T) {
 	}
 	if got := enc.TimeToNextDamage(sim, proto.APLValueTimeToNextDamage_Melee); got != 5*time.Second {
 		t.Errorf("melee after its one-off hit: %s, want the raid AoE's 5s", got)
+	}
+}
+
+// The raid's pets: 5 in 25-man and 2 in 10-man (none with no_pets), with their share of a DPS dummy's health, in
+// their owner's party, standing in the melee pack (within the Glyph of Holy Light's 8 yd of the main tank) or next
+// to their owner. They take a tenth of the raid and group events, none of the random ones, and healers' unit
+// references and AoE judgements leave them out.
+func TestHealingEncounterPets(t *testing.T) {
+	for _, tc := range []struct {
+		size proto.HealingEncounter_RaidSize
+		pets int
+	}{
+		{proto.HealingEncounter_RaidSize25, 5},
+		{proto.HealingEncounter_RaidSize10, 2},
+	} {
+		request := healingEncounterRequest(tc.size,
+			&proto.DamageEvent{Target: proto.DamageEvent_MainTank, Pattern: proto.DamageEvent_Once, Amount: 1, StartSeconds: 1000})
+		sim := NewSim(request)
+		sim.reset()
+		enc := sim.Raid.HealingEncounter()
+		if len(enc.pets) != tc.pets || len(enc.allWithPets) != len(enc.all)+tc.pets {
+			t.Fatalf("%v: %d pets, want %d", tc.size, len(enc.pets), tc.pets)
+		}
+		for i, u := range enc.units[:len(enc.all)] {
+			if u.unit != enc.all[i] {
+				t.Fatalf("%v: enc.units[%d] isn't enc.all[%d]: the pets must come after the players", tc.size, i, i)
+			}
+		}
+		for _, pet := range enc.pets {
+			config, owner := enc.petConfigs[pet], &enc.petOwners[pet].Unit
+			if want := math.Round(config.health * DefaultDummyDPSHealth); pet.MaxHealth() != want {
+				t.Errorf("%v %s: max health %.0f, want %.0f", tc.size, pet.Label, pet.MaxHealth(), want)
+			}
+			if pet.PartyIndexOf() != owner.PartyIndexOf() {
+				t.Errorf("%v %s: party %d, want its owner's %d", tc.size, pet.Label, pet.PartyIndexOf(), owner.PartyIndexOf())
+			}
+			if !pet.IsHealerRaidPet() || owner.IsHealerRaidPet() {
+				t.Errorf("%v %s: IsHealerRaidPet wrong", tc.size, pet.Label)
+			}
+			if config.melee && !sim.Raid.WithinYards(enc.mainTank, pet, 8) {
+				t.Errorf("%v %s: %.1f yd from the main tank, want the melee pack", tc.size, pet.Label, sim.Raid.Yards(enc.mainTank, pet))
+			}
+			if !config.melee && sim.Raid.Yards(owner, pet) > 2.01 {
+				t.Errorf("%v %s: %.1f yd from its owner, want 2", tc.size, pet.Label, sim.Raid.Yards(owner, pet))
+			}
+		}
+
+		// A hurt pet isn't a healer's pick.
+		pet := enc.pets[0]
+		pet.RemoveHealth(sim, pet.MaxHealth()*0.9)
+		caster := enc.ranged[0]
+		if got := caster.MostHurtUnit(); got != enc.mainTank {
+			t.Errorf("%v: most hurt with only a pet hurt is %s, want the main tank", tc.size, got.Label)
+		}
+		if got := caster.HurtUnitCount(1, false); got != 0 {
+			t.Errorf("%v: hurt count %d with only a pet hurt, want 0", tc.size, got)
+		}
+		if got := enc.mainTank.NearbyHurtCount(HealerClusterRadius, 1); got != 0 {
+			t.Errorf("%v: nearby hurt count %d with only a pet hurt, want 0", tc.size, got)
+		}
+
+		sim = NewSim(healingEncounterRequest(tc.size))
+		if got := len(sim.Raid.HealingEncounter().pets); got != tc.pets {
+			t.Errorf("%v: %d pets without events", tc.size, got)
+		}
+		noPets := healingEncounterRequest(tc.size)
+		noPets.Raid.HealingEncounter.NoPets = true
+		if got := len(NewSim(noPets).Raid.HealingEncounter().pets); got != 0 {
+			t.Errorf("%v: %d pets with no_pets", tc.size, got)
+		}
+	}
+
+	request := healingEncounterRequest(proto.HealingEncounter_RaidSize25,
+		&proto.DamageEvent{Target: proto.DamageEvent_Raid, Pattern: proto.DamageEvent_Periodic, Amount: 1000, PeriodSeconds: 1},
+		&proto.DamageEvent{Target: proto.DamageEvent_RandomRaid, NumTargets: 5, Pattern: proto.DamageEvent_Periodic, Amount: 500, PeriodSeconds: 1},
+	)
+	result := RunRaidSim(request)
+	if result.ErrorResult != "" {
+		t.Fatal(result.ErrorResult)
+	}
+	var tank, pet float64
+	for _, u := range result.HealingEncounterMetrics.Units {
+		switch u.Role {
+		case "Tank":
+			tank = u.DamageTakenPerSecond
+		case "Pet":
+			pet = u.DamageTakenPerSecond
+		}
+	}
+	// Tanks only take the raid event; a pet takes a tenth of it.
+	if tank <= 0 || math.Abs(pet-tank*0.1) > 1e-6*tank {
+		t.Errorf("pet took %f/s, want a tenth of the tank's raid event damage %f/s", pet, tank)
 	}
 }

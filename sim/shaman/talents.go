@@ -481,8 +481,8 @@ func (shaman *Shaman) registerManaTideTotemCD() {
 
 			// If healing stream is active, cancel it while mana tide is up.
 			if shaman.HealingStreamTotem.Hot(&shaman.Unit).IsActive() {
-				for _, agent := range shaman.Party.Players {
-					shaman.HealingStreamTotem.Hot(&agent.GetCharacter().Unit).Cancel(sim)
+				for _, unit := range shaman.healingStreamTargets() {
+					shaman.HealingStreamTotem.Hot(unit).Cancel(sim)
 				}
 			}
 

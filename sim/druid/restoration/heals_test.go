@@ -170,3 +170,46 @@ func TestLivingSeedBloomsOnHit(t *testing.T) {
 		t.Errorf("seed still up %v, bloomed for %0.0f", seed.IsActive(), healed(resto.LivingSeedHeal.Spell, tank))
 	}
 }
+
+// Wild Growth heals a raid member's pet when it's lower in health percent than the players around its target
+// (TC spell_dru_wild_growth: RaidCheck takes pets, then HealthPctOrderPred), and leaves a full one alone.
+func TestWildGrowthPicksAHurtPet(t *testing.T) {
+	sim, resto := newRestoEncounterSim(t, StandardTalents)
+	var ghoul *core.Unit
+	for _, unit := range sim.Raid.SmartHealTargets() {
+		if unit.IsHealerRaidPet() && unit.Label == "Melee 3 (#7) - Ghoul" {
+			ghoul = unit
+		}
+	}
+	if ghoul == nil {
+		t.Fatal("no Ghoul in the 25-man raid")
+	}
+	melee := healingUnit(sim, "Melee 1 (#4)")
+	hurtMelee := func() {
+		for _, unit := range sim.Raid.HealingTargets() {
+			if len(unit.Label) > 5 && unit.Label[:5] == "Melee" {
+				unit.RemoveHealth(sim, unit.MaxHealth()*0.10)
+			}
+		}
+	}
+
+	hurtMelee()
+	resto.WildGrowth.SkipCastAndApplyEffects(sim, melee)
+	if resto.WildGrowth.Hot(ghoul).IsActive() {
+		t.Error("Wild Growth picked the full-health Ghoul over hurt melee")
+	}
+
+	sim, resto = newRestoEncounterSim(t, StandardTalents)
+	melee = healingUnit(sim, "Melee 1 (#4)")
+	for _, unit := range sim.Raid.SmartHealTargets() {
+		if unit.Label == "Melee 3 (#7) - Ghoul" {
+			ghoul = unit
+		}
+	}
+	hurtMelee()
+	ghoul.RemoveHealth(sim, ghoul.MaxHealth()*0.15)
+	resto.WildGrowth.SkipCastAndApplyEffects(sim, melee)
+	if !resto.WildGrowth.Hot(ghoul).IsActive() {
+		t.Error("Wild Growth skipped the Ghoul at 85% for melee at 90%")
+	}
+}

@@ -16,6 +16,15 @@ func (priest *Priest) raidHealTargets() []*core.Unit {
 	return priest.Env.Raid.AllPlayerUnits
 }
 
+// raidSmartHealTargets are raidHealTargets with the healing encounter's pets (spell_pri_divine_hymn's RaidCheck
+// takes a raid member's pet).
+func (priest *Priest) raidSmartHealTargets() []*core.Unit {
+	if units := priest.Env.Raid.SmartHealTargets(); units != nil {
+		return units
+	}
+	return priest.Env.Raid.AllPlayerUnits
+}
+
 // lowestHealthUnits returns the n units with the lowest health percent (TC Trinity::HealthPctOrderPred), in raid
 // order on ties.
 func lowestHealthUnits(units []*core.Unit, n int) []*core.Unit {
@@ -95,7 +104,7 @@ func (priest *Priest) registerDivineHymnSpell() {
 			TickLength:          time.Second * 2,
 			AffectedByCastSpeed: true,
 			OnTick: func(sim *core.Simulation, _ *core.Unit, dot *core.Dot) {
-				for _, unit := range lowestHealthUnits(priest.raidHealTargets(), 3) {
+				for _, unit := range lowestHealthUnits(priest.raidSmartHealTargets(), 3) {
 					heal.Cast(sim, unit)
 				}
 			},

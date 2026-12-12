@@ -22,6 +22,7 @@ const (
 	HealerRoleMelee
 	HealerRoleRanged
 	HealerRoleHealer
+	HealerRolePet // healing_encounter_pets.go
 )
 
 func (role HealerRole) String() string {
@@ -32,6 +33,8 @@ func (role HealerRole) String() string {
 		return "Melee"
 	case HealerRoleRanged:
 		return "Ranged"
+	case HealerRolePet:
+		return "Pet"
 	default:
 		return "Healer"
 	}
@@ -80,9 +83,10 @@ func healerRaidLayout(size proto.HealingEncounter_RaidSize) [][5]HealerRole {
 }
 
 type healingEncounterUnit struct {
-	unit *Unit
-	role HealerRole
-	pos  healerPosition // healing_encounter_positions.go
+	unit  *Unit
+	role  HealerRole
+	pos   healerPosition // healing_encounter_positions.go
+	party int32          // raid group; a pet's is its owner's
 
 	// this iteration
 	damageTaken  float64
@@ -108,6 +112,12 @@ type HealingEncounter struct {
 	offTank  *Unit
 
 	tanks, melee, ranged, healers, nonTanks, all []*Unit
+
+	// The raid's pets (healing_encounter_pets.go), after the players in enc.units; allWithPets is all and pets.
+	pets, meleePets, rangedPets, allWithPets []*Unit
+	petConfigs                               map[*Unit]healerRaidPetConfig
+	petOwners                                map[*Unit]*TargetDummy
+	dpsHealth                                float64
 
 	// Positions (healing_encounter_positions.go): the distance between two units by enc.units index, and the
 	// units within HealerClusterRadius of each (itself included, raid order).
@@ -218,6 +228,7 @@ func newHealingEncounter(raid *Raid, raidConfig *proto.Raid) *HealingEncounter {
 		rand:               NewSplitMix(0),
 		damageTakenMetrics: NewDistributionMetrics(),
 		deathsMetrics:      NewDistributionMetrics(),
+		dpsHealth:          float64(dpsHealth),
 	}
 
 	type slot struct {
@@ -244,20 +255,16 @@ func newHealingEncounter(raid *Raid, raidConfig *proto.Raid) *HealingEncounter {
 	}
 
 	counts := map[HealerRole]int{}
+	dummies := map[string]*TargetDummy{}
 	addDummy := func(s slot, role HealerRole) {
 		counts[role]++
-		var name string
+		name := healerDummyName(role, counts[role])
 		health := dpsHealth
-		switch role {
-		case HealerRoleTank:
+		if role == HealerRoleTank {
 			health = tankHealth
-			name = []string{"Main Tank", "Off Tank"}[min(counts[role]-1, 1)]
-		case HealerRoleMelee:
-			name = fmt.Sprintf("Melee %d", counts[role])
-		default:
-			name = fmt.Sprintf("Ranged %d", counts[role])
 		}
 		dummy := NewTargetDummy(len(raid.encounterDummies), s.party, s.index)
+		dummies[name] = dummy
 		dummy.Name = name
 		dummy.Label = fmt.Sprintf("%s (#%d)", name, dummy.Index+1)
 		dummy.baseStats[stats.Health] = float64(health)
@@ -297,6 +304,14 @@ func newHealingEncounter(raid *Raid, raidConfig *proto.Raid) *HealingEncounter {
 		})
 	}
 
+	if !config.NoPets {
+		if config.RaidSize == proto.HealingEncounter_RaidSize10 {
+			addHealerRaidPets(healerRaidPets10, dummies)
+		} else {
+			addHealerRaidPets(healerRaidPets25, dummies)
+		}
+	}
+
 	enc.damageScale = 1
 	if healerSlots > 0 && presentHealers < healerSlots && !enc.config.FullDamage {
 		enc.damageScale = float64(max(presentHealers, 1)) / float64(healerSlots)
@@ -305,6 +320,17 @@ func newHealingEncounter(raid *Raid, raidConfig *proto.Raid) *HealingEncounter {
 		enc.damageScale *= enc.config.DamageMultiplier
 	}
 	return enc
+}
+
+// healerDummyName is the name of the number-th dummy of a role: Main Tank and Off Tank, Melee 1, Ranged 1, ...
+func healerDummyName(role HealerRole, number int) string {
+	switch role {
+	case HealerRoleTank:
+		return []string{"Main Tank", "Off Tank"}[min(number-1, 1)]
+	case HealerRoleMelee:
+		return fmt.Sprintf("Melee %d", number)
+	}
+	return fmt.Sprintf("Ranged %d", number)
 }
 
 // construct runs once the raid's units have their indexes: it lists the units by role, gives everyone a
@@ -324,7 +350,7 @@ func (enc *HealingEncounter) construct(env *Environment) {
 				unit.EnableHealthBar()
 			}
 			unit.healthBar.encounterSlot = len(enc.units) + 1
-			enc.units = append(enc.units, &healingEncounterUnit{unit: unit, role: role, belowSince: -1})
+			enc.units = append(enc.units, &healingEncounterUnit{unit: unit, role: role, party: int32(party.Index), belowSince: -1})
 
 			enc.all = append(enc.all, unit)
 			switch role {
@@ -347,6 +373,35 @@ func (enc *HealingEncounter) construct(env *Environment) {
 		enc.mainTank = enc.tanks[0]
 		enc.offTank = enc.tanks[len(enc.tanks)-1]
 	}
+
+	// The pets come after every player, so a player's index in enc.units is its index in enc.all.
+	enc.petConfigs = map[*Unit]healerRaidPetConfig{}
+	enc.petOwners = map[*Unit]*TargetDummy{}
+	for _, party := range env.Raid.Parties {
+		for _, petAgent := range party.Pets {
+			pet, ok := petAgent.(*healerRaidPet)
+			if !ok {
+				continue
+			}
+			unit := &pet.Unit
+			// A pet starts at 20-10x20 = -180 health (Character.addUniversalStatDependencies; it has no stamina).
+			unit.AddStats(stats.Stats{stats.Health: math.Round(pet.config.health*enc.dpsHealth) - unit.GetStat(stats.Health)})
+			if !unit.HasHealthBar() {
+				unit.EnableHealthBar()
+			}
+			unit.healthBar.encounterSlot = len(enc.units) + 1
+			enc.units = append(enc.units, &healingEncounterUnit{unit: unit, role: HealerRolePet, party: int32(party.Index), belowSince: -1})
+			enc.pets = append(enc.pets, unit)
+			if pet.config.melee {
+				enc.meleePets = append(enc.meleePets, unit)
+			} else {
+				enc.rangedPets = append(enc.rangedPets, unit)
+			}
+			enc.petConfigs[unit] = pet.config
+			enc.petOwners[unit] = pet.owner
+		}
+	}
+	enc.allWithPets = append(slices.Clone(enc.all), enc.pets...)
 	enc.placeUnits()
 
 	if len(env.Encounter.TargetUnits) == 0 {
@@ -413,7 +468,9 @@ func (enc *HealingEncounter) doneIteration(sim *Simulation) {
 		}
 		// Damage nobody healed or absorbed, the part lost past the 1 health floor included.
 		unhealed += max(0, u.damageTaken-u.healingTaken)
-		secondsBelow += u.secondsBelow
+		if u.role != HealerRolePet {
+			secondsBelow += u.secondsBelow
+		}
 
 		u.damageTakenSum += u.damageTaken
 		u.healingTakenSum += u.healingTaken
@@ -513,7 +570,9 @@ func (enc *HealingEncounter) hit(sim *Simulation, spell *Spell, target *Unit, am
 
 	if damage > 0 && target.HasHealthBar() {
 		if damage >= target.CurrentHealth() && slot > 0 && !enc.units[slot-1].dead {
-			enc.deaths++
+			if enc.units[slot-1].role != HealerRolePet {
+				enc.deaths++
+			}
 			enc.units[slot-1].deaths++
 			enc.units[slot-1].dead = true
 			if sim.Log != nil {
@@ -546,10 +605,13 @@ func (enc *HealingEncounter) targets(config *proto.DamageEvent) []*Unit {
 		enc.picks = append(enc.picks, enc.tanks...)
 	case proto.DamageEvent_Raid:
 		enc.picks = append(enc.picks, enc.all...)
+		enc.picks = append(enc.picks, enc.pets...)
 	case proto.DamageEvent_Melee:
 		enc.picks = append(enc.picks, enc.melee...)
+		enc.picks = append(enc.picks, enc.meleePets...)
 	case proto.DamageEvent_Ranged:
 		enc.picks = append(enc.picks, enc.ranged...)
+		enc.picks = append(enc.picks, enc.rangedPets...)
 	case proto.DamageEvent_Healers:
 		enc.picks = append(enc.picks, enc.healers...)
 	case proto.DamageEvent_RandomRaid:
@@ -564,10 +626,14 @@ func (enc *HealingEncounter) targets(config *proto.DamageEvent) []*Unit {
 	return enc.picks
 }
 
-func (enc *HealingEncounter) rollAmount(config *proto.DamageEvent) float64 {
+// rollAmount is one hit of an event on target: a pet takes a tenth (Avoidance, healing_encounter_pets.go).
+func (enc *HealingEncounter) rollAmount(config *proto.DamageEvent, target *Unit) float64 {
 	amount := config.Amount * enc.damageScale
 	if config.Variance > 0 {
 		amount *= 1 + config.Variance*(2*enc.rand.NextFloat64()-1)
+	}
+	if slot := enc.slotOf(target); slot >= 0 && enc.units[slot].role == HealerRolePet {
+		amount *= healerPetAoeDamageTaken
 	}
 	return math.Max(0, amount)
 }
@@ -688,8 +754,13 @@ func (raid *Raid) HealingTargets() []*Unit {
 	return raid.healingEncounter.all
 }
 
-// PartyIndexOf is the unit's raid group (Index / 5).
+// PartyIndexOf is the unit's raid group (Index / 5); a healing encounter pet's is its owner's.
 func (unit *Unit) PartyIndexOf() int32 {
+	if enc := unit.Env.Raid.healingEncounter; enc != nil {
+		if slot := enc.slotOf(unit); slot >= 0 {
+			return enc.units[slot].party
+		}
+	}
 	return unit.Index / 5
 }
 
@@ -758,7 +829,7 @@ func (runner *damageEventRunner) fire(sim *Simulation) {
 			NumTicks: int(config.Ticks),
 			OnAction: func(sim *Simulation) {
 				for _, target := range dotTargets {
-					enc.hit(sim, runner.spell, target, enc.rollAmount(config))
+					enc.hit(sim, runner.spell, target, enc.rollAmount(config, target))
 				}
 			},
 		})
@@ -772,6 +843,6 @@ func (runner *damageEventRunner) fire(sim *Simulation) {
 			}
 			continue
 		}
-		enc.hit(sim, runner.spell, target, enc.rollAmount(config))
+		enc.hit(sim, runner.spell, target, enc.rollAmount(config, target))
 	}
 }

@@ -68,21 +68,24 @@ func (enc *HealingEncounter) placeUnits() {
 		place(unit, radius*math.Cos(angle), radius*math.Sin(angle))
 	}
 
-	// Nobody moves, so the distances are worked out once: the APL asks for them on every evaluation.
+	enc.placePets()
+
+	// Nobody moves, so the distances are worked out once: the APL asks for them on every evaluation. The
+	// clusters only hold players: healers don't count the pets.
 	enc.yards = make([][]float64, len(enc.units))
-	enc.clusterUnits = make([][]int, len(enc.units))
+	enc.clusterUnits = make([][]int, len(enc.all))
 	for i, a := range enc.units {
 		enc.yards[i] = make([]float64, len(enc.units))
 		for j, b := range enc.units {
 			enc.yards[i][j] = math.Hypot(a.pos.x-b.pos.x, a.pos.y-b.pos.y)
-			if i == j || enc.yards[i][j] <= HealerClusterRadius {
+			if i < len(enc.all) && j < len(enc.all) && (i == j || enc.yards[i][j] <= HealerClusterRadius) {
 				enc.clusterUnits[i] = append(enc.clusterUnits[i], j)
 			}
 		}
 	}
 }
 
-// slotOf is a unit's index in enc.units (and enc.all), or -1 for a unit the encounter doesn't place.
+// slotOf is a unit's index in enc.units (and enc.allWithPets), or -1 for a unit the encounter doesn't place.
 func (enc *HealingEncounter) slotOf(unit *Unit) int {
 	if unit == nil || !unit.HasHealthBar() || unit.healthBar.encounterSlot <= 0 {
 		return -1
@@ -105,7 +108,7 @@ func (raid *Raid) Yards(a, b *Unit) float64 {
 }
 
 // WithinYards reports whether b stands within yards of a. Without a healing encounter there are no positions
-// and everyone is in range; in one, a unit it doesn't place (a pet) is out of reach of everyone else.
+// and everyone is in range; in one, a unit it doesn't place (a healer's own pet) is out of reach of everyone else.
 func (raid *Raid) WithinYards(a, b *Unit, yards float64) bool {
 	enc := raid.healingEncounter
 	if enc == nil || a == b {

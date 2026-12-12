@@ -80,11 +80,26 @@ func (shaman *Shaman) registerHealingStreamTotemSpell() {
 	}
 	config.ApplyEffects = func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
 		shaman.TotemExpirations[WaterTotem] = sim.CurrentTime + time.Second*300
-		for _, agent := range shaman.Party.Players {
-			spell.Hot(&agent.GetCharacter().Unit).Activate(sim)
+		for _, unit := range shaman.healingStreamTargets() {
+			spell.Hot(unit).Activate(sim)
 		}
 	}
 	shaman.HealingStreamTotem = shaman.RegisterSpell(config)
+}
+
+// healingStreamTargets are the totem's party: the shaman's party members and, in a healing encounter, their pets
+// (TC TARGET_CHECK_PARTY takes a member's pet).
+func (shaman *Shaman) healingStreamTargets() []*core.Unit {
+	var units []*core.Unit
+	for _, agent := range shaman.Party.Players {
+		units = append(units, &agent.GetCharacter().Unit)
+	}
+	for _, pet := range shaman.Party.Pets {
+		if unit := &pet.GetPet().Unit; unit.IsHealerRaidPet() {
+			units = append(units, unit)
+		}
+	}
+	return units
 }
 
 func (shaman *Shaman) registerTotemOfWrathSpell() {

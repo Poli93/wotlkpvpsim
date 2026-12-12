@@ -71,6 +71,7 @@ function presetKeepingSettings(encounter: HealingEncounter, preset: Preset, raid
 	newEncounter.damageMultiplier = encounter.damageMultiplier;
 	newEncounter.fullDamage = encounter.fullDamage;
 	newEncounter.rangedSpacing = encounter.rangedSpacing;
+	newEncounter.noPets = encounter.noPets;
 	return newEncounter;
 }
 
@@ -339,6 +340,18 @@ class RaidSetupModal extends BaseModal {
 			changedEvent: changed,
 			getValue: raid => currentEncounter(raid).rangedSpacing || 8,
 			setValue: (eventID, raid, newValue) => editEncounter(eventID, raid, e => (e.rangedSpacing = newValue), true),
+		});
+		new BooleanPicker<Raid>(damage, raid, {
+			label: 'Raid pets',
+			labelTooltip: `<p>The DPS bring pets: 2 hunter pets, a Felhunter and a Ghoul in the melee pack and an Imp with the ranged (25-man; a hunter
+				pet and a Felhunter in 10-man). Like on 3.3.5, Wild Growth, Circle of Healing, Chain Heal, Prayer of Mending, Prayer of Healing and the
+				Glyph of Holy Light heal a pet when it's lower than the players around it.</p>
+				<p>Pets take 10% of the raid and group damage (Avoidance: -90% from creature AoE) and none of the targeted hits. Healers don't target them
+				on purpose.</p>`,
+			inline: true,
+			changedEvent: changed,
+			getValue: raid => !currentEncounter(raid).noPets,
+			setValue: (eventID, raid, newValue) => editEncounter(eventID, raid, e => (e.noPets = !newValue), true),
 		});
 		new BooleanPicker<Raid>(damage, raid, {
 			label: 'Full raid damage with fewer healers',
