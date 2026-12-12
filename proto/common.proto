@@ -946,10 +946,10 @@ message HealingEncounter {
 	bool custom_co_healers = 8;
 	repeated CoHealer co_healer_team = 9;
 
-	// Multiplies every event's damage; 0 means 1.
+	// Multiplies every event's damage; 0 means 1. The healers present always take the whole raid's damage, however
+	// many healer slots are empty (field 11 was full_damage, when empty slots scaled the damage down).
 	double damage_multiplier = 10;
-	// Damage isn't scaled down for empty healer slots: the healers present take the whole raid's damage.
-	bool full_damage = 11;
+	reserved 11;
 	// Yards between neighbours on the ranged arc (healing_encounter_positions.go placeUnits); 0 means 8.
 	double ranged_spacing = 12;
 	// Leaves out the raid's pets (healing_encounter_pets.go): 2 hunter pets, a Felhunter, a Felguard and a Ghoul

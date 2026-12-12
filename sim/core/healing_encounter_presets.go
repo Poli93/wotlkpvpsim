@@ -113,3 +113,18 @@ func HealingEncounterPresetScale(preset proto.HealingEncounter_Preset, size prot
 func MixedHealingEncounter(size proto.HealingEncounter_RaidSize, phase int32) *proto.HealingEncounter {
 	return HealingEncounterPreset(proto.HealingEncounter_PresetMixed, size, phase, 1)
 }
+
+// HealerShareHealingEncounter cuts an encounter's damage to one healer's share of a full healer team (1/5 in
+// 25-man, 1/2 in 10-man), for the healer test suites, which heal the raid alone at the load a team would split.
+func HealerShareHealingEncounter(encounter *proto.HealingEncounter) *proto.HealingEncounter {
+	slots := 0
+	for _, party := range healerRaidLayout(encounter.RaidSize) {
+		for _, role := range party {
+			if role == HealerRoleHealer {
+				slots++
+			}
+		}
+	}
+	encounter.DamageMultiplier = float64(1) / float64(slots)
+	return encounter
+}

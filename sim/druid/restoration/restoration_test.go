@@ -26,7 +26,7 @@ func TestRestoration(t *testing.T) {
 		OtherRotations: []core.RotationCombo{core.GetAplRotation("../../../ui/restoration_druid/apls", "default")},
 
 		IsHealer:         true,
-		HealingEncounter: core.MixedHealingEncounter(proto.HealingEncounter_RaidSize25, 1),
+		HealingEncounter: core.HealerShareHealingEncounter(core.MixedHealingEncounter(proto.HealingEncounter_RaidSize25, 1)),
 
 		ItemFilter: core.ItemFilter{
 			WeaponTypes: []proto.WeaponType{

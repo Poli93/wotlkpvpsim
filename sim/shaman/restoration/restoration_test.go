@@ -26,7 +26,7 @@ func TestRestoration(t *testing.T) {
 		OtherRotations: []core.RotationCombo{core.GetAplRotation("../../../ui/restoration_shaman/apls", "default")},
 
 		IsHealer:         true,
-		HealingEncounter: core.MixedHealingEncounter(proto.HealingEncounter_RaidSize25, 1),
+		HealingEncounter: core.HealerShareHealingEncounter(core.MixedHealingEncounter(proto.HealingEncounter_RaidSize25, 1)),
 
 		ItemFilter: core.ItemFilter{
 			WeaponTypes: []proto.WeaponType{
@@ -62,7 +62,7 @@ func TestRestorationPhase2(t *testing.T) {
 		OtherRotations: []core.RotationCombo{core.GetAplRotation("../../../ui/restoration_shaman/apls", "default")},
 
 		IsHealer:         true,
-		HealingEncounter: core.MixedHealingEncounter(proto.HealingEncounter_RaidSize25, 2),
+		HealingEncounter: core.HealerShareHealingEncounter(core.MixedHealingEncounter(proto.HealingEncounter_RaidSize25, 2)),
 
 		ItemFilter: core.ItemFilter{
 			WeaponTypes: []proto.WeaponType{
@@ -96,7 +96,7 @@ func TestRestorationPhase3(t *testing.T) {
 		OtherRotations: []core.RotationCombo{core.GetAplRotation("../../../ui/restoration_shaman/apls", "default")},
 
 		IsHealer:         true,
-		HealingEncounter: core.MixedHealingEncounter(proto.HealingEncounter_RaidSize25, 3),
+		HealingEncounter: core.HealerShareHealingEncounter(core.MixedHealingEncounter(proto.HealingEncounter_RaidSize25, 3)),
 
 		ItemFilter: core.ItemFilter{
 			WeaponTypes: []proto.WeaponType{
@@ -130,7 +130,7 @@ func TestRestorationPhase4(t *testing.T) {
 		OtherRotations: []core.RotationCombo{core.GetAplRotation("../../../ui/restoration_shaman/apls", "default")},
 
 		IsHealer:         true,
-		HealingEncounter: core.MixedHealingEncounter(proto.HealingEncounter_RaidSize25, 4),
+		HealingEncounter: core.HealerShareHealingEncounter(core.MixedHealingEncounter(proto.HealingEncounter_RaidSize25, 4)),
 
 		ItemFilter: core.ItemFilter{
 			WeaponTypes: []proto.WeaponType{

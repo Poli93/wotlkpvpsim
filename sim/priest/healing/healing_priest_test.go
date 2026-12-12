@@ -17,7 +17,7 @@ func TestDisc(t *testing.T) {
 		Class:            proto.Class_ClassPriest,
 		Race:             proto.Race_RaceUndead,
 		IsHealer:         true,
-		HealingEncounter: core.MixedHealingEncounter(proto.HealingEncounter_RaidSize25, 1),
+		HealingEncounter: core.HealerShareHealingEncounter(core.MixedHealingEncounter(proto.HealingEncounter_RaidSize25, 1)),
 
 		GearSet:        core.GetGearSet("../../../ui/healing_priest/gear_sets", "p1_disc"),
 		Talents:        DiscTalents,
@@ -55,7 +55,7 @@ func TestHoly(t *testing.T) {
 		Class:            proto.Class_ClassPriest,
 		Race:             proto.Race_RaceUndead,
 		IsHealer:         true,
-		HealingEncounter: core.MixedHealingEncounter(proto.HealingEncounter_RaidSize25, 1),
+		HealingEncounter: core.HealerShareHealingEncounter(core.MixedHealingEncounter(proto.HealingEncounter_RaidSize25, 1)),
 
 		GearSet:        core.GetGearSet("../../../ui/healing_priest/gear_sets", "p1_holy"),
 		Talents:        HolyTalents,
@@ -85,7 +85,7 @@ func TestDiscPhase4(t *testing.T) {
 		Class:            proto.Class_ClassPriest,
 		Race:             proto.Race_RaceUndead,
 		IsHealer:         true,
-		HealingEncounter: core.MixedHealingEncounter(proto.HealingEncounter_RaidSize25, 4),
+		HealingEncounter: core.HealerShareHealingEncounter(core.MixedHealingEncounter(proto.HealingEncounter_RaidSize25, 4)),
 
 		GearSet:        core.GetGearSet("../../../ui/healing_priest/gear_sets", "p4_disc"),
 		Talents:        DiscTalents,
@@ -115,7 +115,7 @@ func TestHolyPhase4(t *testing.T) {
 		Class:            proto.Class_ClassPriest,
 		Race:             proto.Race_RaceUndead,
 		IsHealer:         true,
-		HealingEncounter: core.MixedHealingEncounter(proto.HealingEncounter_RaidSize25, 4),
+		HealingEncounter: core.HealerShareHealingEncounter(core.MixedHealingEncounter(proto.HealingEncounter_RaidSize25, 4)),
 
 		GearSet:        core.GetGearSet("../../../ui/healing_priest/gear_sets", "p4_holy"),
 		Talents:        HolyTalents,

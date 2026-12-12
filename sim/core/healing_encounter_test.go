@@ -30,8 +30,8 @@ func TestHealingEncounterLayout(t *testing.T) {
 		tanks, melee, ranged, parties int
 		scale                         float64
 	}{
-		{proto.HealingEncounter_RaidSize25, 2, 6, 12, 5, 1.0 / 5},
-		{proto.HealingEncounter_RaidSize10, 2, 2, 4, 2, 1.0 / 2},
+		{proto.HealingEncounter_RaidSize25, 2, 6, 12, 5, 1},
+		{proto.HealingEncounter_RaidSize10, 2, 2, 4, 2, 1},
 	} {
 		sim := NewSim(healingEncounterRequest(tc.size))
 		enc := sim.Raid.HealingEncounter()
@@ -64,21 +64,23 @@ func TestHealingEncounterLayout(t *testing.T) {
 	}
 }
 
+// A healer alone heals the whole raid's damage: empty healer slots don't scale it down. Only the damage multiplier
+// does, and HealerShareHealingEncounter sets it to one healer's share.
 func TestHealingEncounterDamageScaleOptions(t *testing.T) {
 	for _, tc := range []struct {
 		name       string
+		size       proto.HealingEncounter_RaidSize
 		multiplier float64
-		fullDamage bool
 		scale      float64
 	}{
-		{"default", 0, false, 1.0 / 5},
-		{"multiplier", 1.5, false, 1.5 / 5},
-		{"full damage", 0, true, 1},
-		{"full damage and multiplier", 0.5, true, 0.5},
+		{"solo 25-man", proto.HealingEncounter_RaidSize25, 0, 1},
+		{"solo 10-man", proto.HealingEncounter_RaidSize10, 0, 1},
+		{"multiplier", proto.HealingEncounter_RaidSize25, 1.5, 1.5},
+		{"healer share 25-man", proto.HealingEncounter_RaidSize25, HealerShareHealingEncounter(&proto.HealingEncounter{}).DamageMultiplier, 1.0 / 5},
+		{"healer share 10-man", proto.HealingEncounter_RaidSize10, HealerShareHealingEncounter(&proto.HealingEncounter{RaidSize: proto.HealingEncounter_RaidSize10}).DamageMultiplier, 1.0 / 2},
 	} {
-		request := healingEncounterRequest(proto.HealingEncounter_RaidSize25)
+		request := healingEncounterRequest(tc.size)
 		request.Raid.HealingEncounter.DamageMultiplier = tc.multiplier
-		request.Raid.HealingEncounter.FullDamage = tc.fullDamage
 		enc := NewSim(request).Raid.HealingEncounter()
 		if math.Abs(enc.damageScale-tc.scale) > 1e-9 {
 			t.Errorf("%s: damage scale %f, want %f", tc.name, enc.damageScale, tc.scale)
@@ -129,8 +131,8 @@ func TestHealingEncounterRandomTargets(t *testing.T) {
 	request.SimOptions.Iterations = 20
 	result := RunRaidSim(request)
 	metrics := result.HealingEncounterMetrics
-	// 59 or 60 hits a fight on 3 random non-tanks, scaled to 1 of 5 healers.
-	perSecond := 3 * 500.0 / 5
+	// 59 or 60 hits a fight on 3 random non-tanks.
+	perSecond := 3 * 500.0
 	if got := metrics.DamageTaken.Avg; got < perSecond*0.95 || got > perSecond*1.01 {
 		t.Errorf("damage taken %f/s, want about %f/s", got, perSecond)
 	}

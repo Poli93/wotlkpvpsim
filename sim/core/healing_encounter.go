@@ -60,7 +60,7 @@ func DummyHealthForPhase(phase int32) (tank int32, dps int32) {
 }
 
 // Party slot layouts. Healer slots hold the player and the co-healers (real players the request puts there);
-// a healer slot nobody holds stays empty and scales the damage down (HealingEncounter.damageScale).
+// a healer slot nobody holds stays empty, and the healers present heal the whole raid's damage.
 var healerRaidLayout25 = [5][5]HealerRole{
 	{HealerRoleHealer, HealerRoleTank, HealerRoleTank, HealerRoleMelee, HealerRoleMelee},
 	{HealerRoleHealer, HealerRoleMelee, HealerRoleMelee, HealerRoleMelee, HealerRoleMelee},
@@ -125,8 +125,7 @@ type HealingEncounter struct {
 	clusterUnits   [][]int
 	clusterMissing []float64 // MostHurtCluster's scratch
 
-	// Damage is scaled by present healers / healer slots, so a healer without co-healers heals their share
-	// (unless the encounter asks for full damage), then by the encounter's damage multiplier.
+	// The encounter's damage multiplier (1 when unset).
 	damageScale float64
 
 	spells  map[proto.SpellSchool]*Spell
@@ -236,22 +235,16 @@ func newHealingEncounter(raid *Raid, raidConfig *proto.Raid) *HealingEncounter {
 		index int
 	}
 	var free []slot
-	healerSlots, presentHealers := 0, 0
 	isTaken := func(party *Party, index int) bool {
 		return slices.ContainsFunc(party.Players, func(agent Agent) bool { return agent.GetCharacter().PartyIndex == index })
 	}
 	for partyIndex, roles := range layout {
 		party := raid.Parties[partyIndex]
-		for index, role := range roles {
-			if role == HealerRoleHealer {
-				healerSlots++
-			}
+		for index := range roles {
 			if !isTaken(party, index) {
 				free = append(free, slot{party, index})
 			}
 		}
-		// Before the dummies go in, every unit in a party is a healer (the player or a co-healer).
-		presentHealers += len(party.Players)
 	}
 
 	counts := map[HealerRole]int{}
@@ -313,11 +306,8 @@ func newHealingEncounter(raid *Raid, raidConfig *proto.Raid) *HealingEncounter {
 	}
 
 	enc.damageScale = 1
-	if healerSlots > 0 && presentHealers < healerSlots && !enc.config.FullDamage {
-		enc.damageScale = float64(max(presentHealers, 1)) / float64(healerSlots)
-	}
 	if enc.config.DamageMultiplier > 0 {
-		enc.damageScale *= enc.config.DamageMultiplier
+		enc.damageScale = enc.config.DamageMultiplier
 	}
 	return enc
 }

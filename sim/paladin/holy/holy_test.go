@@ -28,7 +28,7 @@ func TestHoly(t *testing.T) {
 		OtherRotations: []core.RotationCombo{core.GetAplRotation("../../../ui/holy_paladin/apls", "default")},
 
 		IsHealer:         true,
-		HealingEncounter: core.MixedHealingEncounter(proto.HealingEncounter_RaidSize25, 1),
+		HealingEncounter: core.HealerShareHealingEncounter(core.MixedHealingEncounter(proto.HealingEncounter_RaidSize25, 1)),
 		InFrontOfTarget:  true,
 
 		ItemFilter: core.ItemFilter{
@@ -62,7 +62,7 @@ func TestHolyPhase4(t *testing.T) {
 		OtherRotations: []core.RotationCombo{core.GetAplRotation("../../../ui/holy_paladin/apls", "default")},
 
 		IsHealer:         true,
-		HealingEncounter: core.MixedHealingEncounter(proto.HealingEncounter_RaidSize25, 4),
+		HealingEncounter: core.HealerShareHealingEncounter(core.MixedHealingEncounter(proto.HealingEncounter_RaidSize25, 4)),
 		InFrontOfTarget:  true,
 
 		ItemFilter: core.ItemFilter{

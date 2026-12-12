@@ -69,7 +69,6 @@ function presetKeepingSettings(encounter: HealingEncounter, preset: Preset, raid
 	newEncounter.customCoHealers = encounter.customCoHealers;
 	newEncounter.coHealerTeam = encounter.coHealerTeam.slice();
 	newEncounter.damageMultiplier = encounter.damageMultiplier;
-	newEncounter.fullDamage = encounter.fullDamage;
 	newEncounter.rangedSpacing = encounter.rangedSpacing;
 	newEncounter.noPets = encounter.noPets;
 	return newEncounter;
@@ -100,17 +99,6 @@ function teamSummary(encounter: HealingEncounter, playerSpec: Spec): string {
 		}
 	});
 	return parts.join(', ');
-}
-
-function scalingNote(encounter: HealingEncounter, playerSpec: Spec): string {
-	const present = encounterCoHealers(encounter, playerSpec).length + 1;
-	const slots = healerSlots(encounter.raidSize);
-	if (present >= slots) {
-		return '';
-	}
-	return encounter.fullDamage
-		? `${present > 1 ? `The ${present} healers take` : 'You take'} the full raid's damage (${slots} healer slots).`
-		: `Damage is scaled to ${present} of ${slots} healer slots (x${(present / slots).toFixed(2)}).`;
 }
 
 // The healer sims' raid settings. The Encounter panel has the quick ones; Raid Setup has them all.
@@ -168,10 +156,10 @@ function healerTeamPicker(parent: HTMLElement, raid: Raid, playerSpec: Spec) {
 			<p><b>Standard team:</b> 25-man 2 Holy Paladins, Restoration Shaman, Discipline Priest and Restoration Druid; 10-man a tank healer
 			and a raid healer, Holy Paladin and Discipline Priest. You take your spec's place (in 10-man a Restoration Shaman takes the
 			Paladin's, a Restoration Druid the Priest's).</p>
-			<p><b>Solo:</b> only you.</p>
-			<p><b>Custom team:</b> pick the co-healers in Raid Setup.</p>
-			<p>Co-healers use their spec's default build, APL and preset gear for the selected phase. With fewer healers than healer slots
-			the damage is scaled down to the healers present, unless Raid Setup asks for full damage.</p>`,
+			<p><b>Solo:</b> only you, healing the whole raid's damage. The damage presets are tuned for a full healer team, so expect deaths and
+			running out of mana; lower Damage % for a lighter fight.</p>
+			<p><b>Custom team:</b> pick the co-healers in Raid Setup. Fewer healers than healer slots still take the whole raid's damage.</p>
+			<p>Co-healers use their spec's default build, APL and preset gear for the selected phase.</p>`,
 		values: [
 			{ name: 'Standard team', value: HealerTeamMode.Standard },
 			{ name: 'Solo', value: HealerTeamMode.Solo },
@@ -353,19 +341,9 @@ class RaidSetupModal extends BaseModal {
 			getValue: raid => !currentEncounter(raid).noPets,
 			setValue: (eventID, raid, newValue) => editEncounter(eventID, raid, e => (e.noPets = !newValue), true),
 		});
-		new BooleanPicker<Raid>(damage, raid, {
-			label: 'Full raid damage with fewer healers',
-			labelTooltip:
-				'By default a raid with empty healer slots (solo, or a small custom team) takes damage scaled to the healers present. Tick this to have them heal the whole raid\'s damage.',
-			inline: true,
-			changedEvent: changed,
-			getValue: raid => currentEncounter(raid).fullDamage,
-			setValue: (eventID, raid, newValue) => editEncounter(eventID, raid, e => (e.fullDamage = newValue), true),
-		});
 		liveText(damage, this, raid, () => {
 			const encounter = currentEncounter(raid);
-			const note = scalingNote(encounter, playerSpec);
-			return `<b>${HEALING_ENCOUNTER_PRESETS.find(p => p.preset == encounter.preset)?.name || 'Custom'}:</b> ${presetTooltip(encounter.preset)}${note ? ` ${note}` : ''}`;
+			return `<b>${HEALING_ENCOUNTER_PRESETS.find(p => p.preset == encounter.preset)?.name || 'Custom'}:</b> ${presetTooltip(encounter.preset)}`;
 		});
 
 		// Events.

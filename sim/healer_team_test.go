@@ -196,8 +196,8 @@ func TestHealerTeam10(t *testing.T) {
 	}
 }
 
-// Without the full team the damage scales down to the healers present (half for one of a 10-man's two healers),
-// with it nothing is scaled, and the co-healer takes a share of the healing.
+// The raid takes the same damage alone or with the team (empty healer slots don't scale it), the co-healer takes a
+// share of the healing, and two healers lose fewer raid members than one.
 func TestHealerTeamSharesHealing(t *testing.T) {
 	alone := runHealerTeam(t, proto.HealingEncounter_RaidSize10, teamHealer("Player", proto.Spec_SpecHolyPaladin), nil)
 	team := runHealerTeam(t, proto.HealingEncounter_RaidSize10, teamHealer("Player", proto.Spec_SpecHolyPaladin), []*proto.Player{
@@ -207,11 +207,14 @@ func TestHealerTeamSharesHealing(t *testing.T) {
 	teamHps := team.RaidMetrics.Parties[0].Players[0].Hps.Avg
 	aloneDtps := alone.HealingEncounterMetrics.DamageTaken.Avg
 	teamDtps := team.HealingEncounterMetrics.DamageTaken.Avg
-	if r := teamDtps / aloneDtps; r < 1.9 || r > 2.1 {
-		t.Errorf("raid DTPS with the team = %.0f, alone = %.0f: want twice as much (x%.2f)", teamDtps, aloneDtps, r)
+	if r := teamDtps / aloneDtps; r < 0.95 || r > 1.05 {
+		t.Errorf("raid DTPS with the team = %.0f, alone = %.0f: want the same raid damage (x%.2f)", teamDtps, aloneDtps, r)
 	}
 	if coHps := team.RaidMetrics.Parties[1].Players[0].Hps.Avg; coHps <= 0 {
 		t.Errorf("co-healer HPS = %.0f, want a share of the healing", coHps)
+	}
+	if aloneDeaths, teamDeaths := alone.HealingEncounterMetrics.Deaths.Avg, team.HealingEncounterMetrics.Deaths.Avg; teamDeaths >= aloneDeaths {
+		t.Errorf("deaths with the team %.2f, alone %.2f: want fewer with two healers", teamDeaths, aloneDeaths)
 	}
 	t.Logf("player HPS alone %.0f, with the team %.0f; deaths alone %.2f, with the team %.2f",
 		aloneHps, teamHps, alone.HealingEncounterMetrics.Deaths.Avg, team.HealingEncounterMetrics.Deaths.Avg)
