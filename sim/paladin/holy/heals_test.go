@@ -159,3 +159,31 @@ func TestSacredShieldAbsorbsFirst(t *testing.T) {
 		t.Fatalf("no absorb up: active %v, %0.0f", shield.IsActive(), shield.Remaining())
 	}
 }
+
+// Avenging Wrath's 20% healing done reaches Holy Light and, again, the Glyph of Holy Light's splash.
+func TestAvengingWrathHealing(t *testing.T) {
+	cast := func(wrath bool) (float64, float64) {
+		sim, holy, _ := newHolyEncounterSim(t, "p1")
+		if holy.AvengingWrath == nil {
+			t.Fatal("no Avenging Wrath for Holy")
+		}
+		target := healingUnit(sim, "Ranged 1 (#12)")
+		splashed := healingUnit(sim, "Ranged 2 (#13)")
+		target.RemoveHealth(sim, 15000)
+		splashed.RemoveHealth(sim, 15000)
+		if wrath {
+			holy.AvengingWrath.SkipCastAndApplyEffects(sim, &holy.Unit)
+		}
+		holy.HolyLight.SkipCastAndApplyEffects(sim, target)
+		return spellHeal(holy.HolyLight, target), spellHeal(holy.GetSpell(core.ActionID{SpellID: 54968}), splashed)
+	}
+	heal, splash := cast(false)
+	wrathHeal, wrathSplash := cast(true)
+	if got := wrathHeal / heal; math.Abs(got-1.2) > 1e-9 {
+		t.Errorf("Avenging Wrath Holy Light x%0.4f, want x1.2", got)
+	}
+	// the splash is 10% of the bigger heal, truncated, then x1.2 again
+	if got, want := wrathSplash, float64(int32(wrathHeal*0.1))/float64(int32(heal*0.1))*splash*1.2; math.Abs(got-want) > 1 {
+		t.Errorf("Avenging Wrath glyph splash %0.0f, want %0.0f", got, want)
+	}
+}

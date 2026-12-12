@@ -77,6 +77,9 @@ func (holy *HolyPaladin) Initialize() {
 	holy.CurrentTarget = holy.GetMainTarget()
 	holy.Paladin.Initialize()
 	holy.Paladin.RegisterHealingSpells()
+	// Avenging Wrath (31884): +20% damage and healing done for 20 s, a 3 min cooldown shared 30 s with Divine
+	// Protection. The APLs' Autocast Other Cooldowns uses it on cooldown, with Divine Illumination's (T10 2 piece).
+	holy.RegisterAvengingWrathCD()
 
 	if len(holy.Env.Encounter.TargetUnits) > 0 {
 		holy.AutoAttacks.SetTarget(holy.Env.Encounter.TargetUnits[0])
