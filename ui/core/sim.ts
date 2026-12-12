@@ -23,6 +23,7 @@ import {
 	RaidFilterOption,
 } from './proto/ui.js';
 import { Database } from './proto_utils/database.js';
+import { MAX_JC_GEMS } from './proto_utils/gear.js';
 import { SimResult } from './proto_utils/sim_result.js';
 import { enchantAppliesToItem } from './proto_utils/utils.js';
 import { getBrowserLanguageCode, setLanguageCode } from './constants/lang.js';
@@ -421,10 +422,14 @@ export class Sim {
 	}
 
 	// Prepares a batch combination's gear like the equipped gear is prepared for a sim
-	// (getModifiedRaidProto), plus one batch-only check: auto-enchant copies the replaced item's
-	// enchant, so on the swapped-in items (changedSlots) an enchant the new item can't take (2H-only,
-	// shield, staff, ranged) is dropped. Only those: the rest is the equipped gear, simmed as is. The
-	// Go side has no enchant types or meta gem requirements, so this runs here.
+	// (getModifiedRaidProto), plus batch-only checks on the swapped-in items (changedSlots):
+	//  - auto-enchant copies the replaced item's enchant, so an enchant the new item can't take
+	//    (2H-only, shield, staff, ranged) is dropped,
+	//  - a batch item keeps its own gems and takes the replaced item's (and Auto Gem's), which can add
+	//    up to more than the 3 Jewelcrafting gems allowed: the extra ones, on the swapped-in items
+	//    first, become the normal gem with the same stats.
+	// The equipped gear itself is simmed as is. The Go side has no enchant types, meta gem
+	// requirements or professions on gems, so this runs here.
 	private prepareBatchGear(equipment: EquipmentSpec, isBlacksmith: boolean, changedSlots: Array<ItemSlot>): EquipmentSpec {
 		let gear = this.db.lookupEquipmentSpec(equipment);
 		for (const slot of changedSlots) {
@@ -434,11 +439,14 @@ export class Sim {
 				gear = gear.withEquippedItem(slot, item.withEnchant(null), true);
 			}
 		}
-		if (gear.hasInactiveMetaGem(isBlacksmith)) {
-			gear = gear.withoutMetaGem();
-		}
 		if (!isBlacksmith) {
 			gear = gear.withoutBlacksmithSockets();
+		}
+		if (changedSlots.length > 0) {
+			gear = gear.withJcGemLimit(MAX_JC_GEMS, isBlacksmith, gem => this.db.normalGemFor(gem), changedSlots);
+		}
+		if (gear.hasInactiveMetaGem(isBlacksmith)) {
+			gear = gear.withoutMetaGem();
 		}
 		return gear.asSpec();
 	}
@@ -515,7 +523,8 @@ export class Sim {
 
 	// Runs the current setup without publishing any results, so that candidate setups can be compared.
 	// Fails with SimCancelledError when stopped through signal (see cancelSims).
-	async computeTrialDps(iterations: number, rngSeed: number, signal?: AbortSignal): Promise<number> {
+	// onProgress gets the iterations done so far.
+	async computeTrialDps(iterations: number, rngSeed: number, signal?: AbortSignal, onProgress?: (completed: number, total: number) => void): Promise<number> {
 		await this.waitForInit();
 		if (signal?.aborted) {
 			throw new SimCancelledError();
@@ -526,9 +535,10 @@ export class Sim {
 		request.simOptions!.randomSeed = BigInt(rngSeed);
 		request.simOptions!.debugFirstIteration = false;
 
+		const reportProgress = (progress: ProgressMetrics) => onProgress?.(progress.completedIterations, progress.totalIterations);
 		const result = await this.shouldUseWasmConcurrency()
-			? await runConcurrentSim(request, this.workerPool, () => { })
-			: await this.workerPool.raidSimAsync(request, () => { }, { signal: signal });
+			? await runConcurrentSim(request, this.workerPool, reportProgress)
+			: await this.workerPool.raidSimAsync(request, reportProgress, { signal: signal });
 		if (signal?.aborted) {
 			throw new SimCancelledError();
 		}

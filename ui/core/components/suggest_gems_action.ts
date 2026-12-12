@@ -1,7 +1,7 @@
 import { IndividualSimUI } from '../individual_sim_ui.js';
 import { Player } from '../player.js';
 import { Sim } from '../sim.js';
-import { Gear } from '../proto_utils/gear.js';
+import { Gear, MAX_JC_GEMS } from '../proto_utils/gear.js';
 import { EquippedItem } from '../proto_utils/equipped_item.js';
 import { TypedEvent } from '../typed_event.js';
 import { SimCancelledError } from '../worker_pool.js';
@@ -171,8 +171,11 @@ abstract class GemOptimizer implements BatchGemOptimizer {
 			let changed = false;
 
 			for (const [choiceIdx, choice] of choices.entries()) {
+				// The option in place when the choice starts was already compared against every other one, even
+				// after another one wins (counting it again made the progress pass its total, like 13/12).
+				const startSelected = selected[choiceIdx];
 				for (const [optionIdx, option] of choice.options.entries()) {
-					if (optionIdx == selected[choiceIdx]) {
+					if (optionIdx == startSelected || optionIdx == selected[choiceIdx]) {
 						continue;
 					}
 
@@ -201,8 +204,10 @@ abstract class GemOptimizer implements BatchGemOptimizer {
 			}
 		}
 
-		// The search can miss combinations that need several choices to change at once, so never replace gems that sim higher.
-		if (!startingGear.equals(bestGear) && await this.isGearBetter(startingGear, bestGear)) {
+		// The search can miss combinations that need several choices to change at once, so never replace gems that sim
+		// higher, unless they break the Jewelcrafting gem limit (a batch's gear can carry more than 3 over).
+		const startingGearAllowed = startingGear.getJCGems(this.player.isBlacksmithing()).length <= MAX_JC_GEMS;
+		if (startingGearAllowed && !startingGear.equals(bestGear) && await this.isGearBetter(startingGear, bestGear)) {
 			bestGear = startingGear;
 		}
 

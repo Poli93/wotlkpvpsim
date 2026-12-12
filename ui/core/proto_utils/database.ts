@@ -6,6 +6,7 @@ import {
 	ItemSwap,
 	PresetEncounter,
 	PresetTarget,
+	Profession,
 	RelicSwap,
 	SimDatabase,
 } from '../proto/common.js';
@@ -170,6 +171,18 @@ export class Database {
 				ret.push(g);
 		}
 		return ret;
+	}
+
+	// The normal gem a Jewelcrafter's gem stands in for: the same color and stats, smaller (a
+	// Dragon's Eye's Cardinal Ruby, King's Amber or Majestic Zircon).
+	normalGemFor(jcGem: Gem): Gem | null {
+		const statsOf = (gem: Gem) => gem.stats.flatMap((value, stat) => (value ? [stat] : [])).join(',');
+		const total = (gem: Gem) => gem.stats.reduce((sum, value) => sum + value, 0);
+		const matches = this.getGems().filter(
+			gem => gem.requiredProfession != Profession.Jewelcrafting && !gem.unique && gem.color == jcGem.color && statsOf(gem) == statsOf(jcGem),
+		);
+		matches.sort((a, b) => b.quality - a.quality || total(b) - total(a));
+		return matches[0] ?? null;
 	}
 
 	lookupGem(itemID: number): Gem | null {

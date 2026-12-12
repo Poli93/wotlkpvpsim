@@ -409,9 +409,12 @@ export class BulkTab extends SimTab {
 						this.gemIconElements[idx].src = filledId.iconUrl;
 					});
 			});
+			// The checkboxes were drawn before the settings loaded.
+			this.itemsChangedEmitter.emit(TypedEvent.nextEventID());
 		}
 	}
 
+	// Called on every setting change, so they stick after a reload.
 	private storeSettings() {
 		const settings = this.createBulkSettings();
 		const setStr = BulkSettings.toJsonString(settings, { enumAsInteger: true, emitDefaultValues: true });
@@ -915,6 +918,7 @@ export class BulkTab extends SimTab {
 			getValue: obj => this.fastMode,
 			setValue: (id: EventID, obj: BulkTab, value: boolean) => {
 				obj.fastMode = value;
+				obj.storeSettings();
 			},
 		});
 		new BooleanPicker<BulkTab>(settingsBlock.bodyElement, this, {
@@ -925,6 +929,7 @@ export class BulkTab extends SimTab {
 			getValue: obj => this.doCombos,
 			setValue: (id: EventID, obj: BulkTab, value: boolean) => {
 				obj.doCombos = value;
+				obj.storeSettings();
 			},
 		});
 		new BooleanPicker<BulkTab>(settingsBlock.bodyElement, this, {
@@ -935,6 +940,7 @@ export class BulkTab extends SimTab {
 			getValue: obj => this.autoEnchant,
 			setValue: (id: EventID, obj: BulkTab, value: boolean) => {
 				obj.autoEnchant = value;
+				obj.storeSettings();
 				if (value) {
 					defaultGemDiv.style.display = 'flex';
 				} else {
@@ -950,6 +956,7 @@ export class BulkTab extends SimTab {
 			getValue: obj => this.autoGem,
 			setValue: (id: EventID, obj: BulkTab, value: boolean) => {
 				obj.autoGem = value;
+				obj.storeSettings();
 				if (value) {
 					defaultGemDiv.style.display = 'flex';
 				} else {
@@ -966,6 +973,7 @@ export class BulkTab extends SimTab {
 			getValue: obj => this.optimizeGems,
 			setValue: (id: EventID, obj: BulkTab, value: boolean) => {
 				obj.optimizeGems = value;
+				obj.storeSettings();
 			},
 		});
 		// The spec's Suggest Gems is set up after this tab.
@@ -981,6 +989,7 @@ export class BulkTab extends SimTab {
 			getValue: obj => this.simTalents,
 			setValue: (id: EventID, obj: BulkTab, value: boolean) => {
 				obj.simTalents = value;
+				obj.storeSettings();
 				if (value) {
 					talentsToSimDiv.style.display = 'flex';
 				} else {
@@ -1008,7 +1017,7 @@ export class BulkTab extends SimTab {
 		notice.classList.add('bulk-refine-notice');
 		notice.innerHTML = `
 			<p>Every gear set was also simmed with gems picked for its own hit, expertise and ArP caps, and shows with its best gems. Those gems come from rules, without sims.</p>
-			<p>Before you settle on a set, <b>Refine</b> the top ${rows.length}: Suggest Gems tunes each one's gems with sims, then they're compared with your gear on the same dice rolls.</p>
+			<p>Before you settle on a set, <b>Refine</b> the top ${rows.length}: Suggest Gems tunes each one's gems with sims, then they're simmed against your gear on the same seed (the same random rolls), so the comparison is fair.</p>
 		`;
 		const button = document.createElement('button');
 		button.classList.add('btn', 'btn-primary', 'bulk-refine-button');
@@ -1074,16 +1083,19 @@ export class BulkTab extends SimTab {
 				);
 			}
 
-			setStatus('Comparing them on the same dice rolls...');
 			iterations = Math.max(sim.getIterations(), 5000);
 			const seed = sim.nextRngSeed();
-			const dpsOf = async (gear: Gear) => {
+			const numSims = refined.length + 1;
+			const dpsOf = async (gear: Gear, index: number, name: string) => {
+				const showProgress = (completed: number, total: number) =>
+					setStatus(`Comparing on the same seed: ${name} (${index} of ${numSims}), ${completed}/${total} iterations`);
+				showProgress(0, iterations);
 				player.setGear(TypedEvent.nextEventID(), gear);
-				return await sim.computeTrialDps(iterations, seed, signal);
+				return await sim.computeTrialDps(iterations, seed, signal, showProgress);
 			};
-			equippedDps = await dpsOf(startingGear);
-			for (const gear of refined) {
-				results.push({ gear: gear, dps: await dpsOf(gear) });
+			equippedDps = await dpsOf(startingGear, 1, 'your gear');
+			for (const [i, gear] of refined.entries()) {
+				results.push({ gear: gear, dps: await dpsOf(gear, i + 2, `result ${i + 1}`) });
 			}
 			results.sort((a, b) => b.dps - a.dps);
 		} finally {
@@ -1096,7 +1108,7 @@ export class BulkTab extends SimTab {
 		output.innerHTML = '';
 		const header = document.createElement('p');
 		header.classList.add('bulk-refine-header');
-		header.textContent = `Refined with Suggest Gems, all on the same ${iterations} dice rolls (your gear: ${equippedDps.toFixed(2)} DPS):`;
+		header.textContent = `Refined with Suggest Gems, all simmed on the same seed for ${iterations} iterations (your gear: ${equippedDps.toFixed(2)} DPS):`;
 		output.appendChild(header);
 		const asResult = (dps: number, itemsAdded: Array<ItemSpecWithSlot>) =>
 			BulkComboResult.create({ itemsAdded: itemsAdded, unitMetrics: UnitMetrics.create({ dps: DistributionMetrics.create({ avg: dps }) }) });

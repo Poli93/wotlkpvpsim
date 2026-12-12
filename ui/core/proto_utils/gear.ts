@@ -22,6 +22,9 @@ import { EquippedItem } from './equipped_item.js';
 import { validWeaponCombo } from './utils.js';
 import { Stats } from './stats.js';
 
+// A character can wear at most this many Jewelcrafter-only gems (Dragon's Eyes).
+export const MAX_JC_GEMS = 3;
+
 type InternalGear = Record<ItemSlot, EquippedItem | null>;
 
 abstract class BaseGear {
@@ -214,6 +217,28 @@ export class Gear extends BaseGear {
 
 	getJCGems(isBlacksmithing: boolean): Array<Gem> {
 		return this.getAllGems(isBlacksmithing).filter(gem => gem.requiredProfession == Profession.Jewelcrafting);
+	}
+
+	// At most limit Jewelcrafting gems: the extra ones are swapped for replacement(gem) (none: taken
+	// out), on preferredSlots first, from each item's last socket back.
+	withJcGemLimit(limit: number, isBlacksmithing: boolean, replacement: (gem: Gem) => Gem | null, preferredSlots: Array<ItemSlot> = []): Gear {
+		let excess = this.getJCGems(isBlacksmithing).length - limit;
+		if (excess <= 0) {
+			return this;
+		}
+		let gear: Gear = this;
+		const slots = preferredSlots.concat(this.getItemSlots().filter(slot => !preferredSlots.includes(slot)));
+		for (const slot of slots) {
+			const gems = gear.getEquippedItem(slot)?.curGems(isBlacksmithing) ?? [];
+			for (let socketIdx = gems.length - 1; socketIdx >= 0 && excess > 0; socketIdx--) {
+				const gem = gems[socketIdx];
+				if (gem?.requiredProfession == Profession.Jewelcrafting) {
+					gear = gear.withGem(slot, socketIdx, replacement(gem));
+					excess--;
+				}
+			}
+		}
+		return gear;
 	}
 
 	getMetaGem(): Gem | null {
