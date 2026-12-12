@@ -88,8 +88,10 @@ func (paladin *Paladin) registerBeaconHeal(spellID int32) *core.Spell {
 }
 
 // copyToBeacon is spell_pal_light_s_beacon: a heal on anyone but the beacon target casts the copy on the beacon
-// target for 100% of the heal. TrinityCore copies HealInfo::GetHeal, the heal after the healed unit's healing
-// taken, overheal included; AzerothCore copies the heal before the healed unit's taken modifiers instead.
+// target for 100% of the heal (amount: beforeHealingTaken), overheal included, so only the beacon target's own
+// healing taken reaches the copy. Warmane's raid logs (27 logs, 46k heal/copy pairs: Vampiric Blood, Guardian
+// Spirit, Mutated Infection on the healed unit don't change the copy) and WotLK Classic copy the heal before the
+// healed unit's healing taken, as AzerothCore does; TrinityCore copies HealInfo::GetHeal, after it.
 func (paladin *Paladin) copyToBeacon(sim *core.Simulation, healed *core.Unit, copySpell *core.Spell, amount float64) {
 	target := paladin.beacon.target
 	if target == nil || target == healed || copySpell == nil || amount <= 0 {
@@ -97,4 +99,20 @@ func (paladin *Paladin) copyToBeacon(sim *core.Simulation, healed *core.Unit, co
 	}
 	paladin.beacon.amount = amount
 	copySpell.Cast(sim, target)
+}
+
+// beforeHealingTaken is a heal of spell that landed on target for heal, without target's healing taken
+// (Spell.applyTargetHealingModifiers): the paladin's side of the heal, crit included.
+func beforeHealingTaken(spell *core.Spell, target *core.Unit, heal float64) float64 {
+	if spell.Flags.Matches(core.SpellFlagIgnoreTargetModifiers) {
+		return heal
+	}
+	taken := target.PseudoStats.HealingTakenMultiplier
+	if spell.Flags.Matches(core.SpellFlagCasterHealingReceived) {
+		taken *= spell.Unit.AttackTables[target.UnitIndex].HealingDealtMultiplier
+	}
+	if taken <= 0 {
+		return 0
+	}
+	return heal / taken
 }

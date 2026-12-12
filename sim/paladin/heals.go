@@ -12,9 +12,8 @@ import (
 // and says so.
 
 // healingDonePct is the paladin's healing done percents (aura 136) on a heal that takes caster modifiers:
-// Divinity's 1% a point, Avenging Wrath's 20% and T10's 2 piece 35% under Divine Illumination. Divine Plea's -50%
-// is a spell mod that only reaches Holy Light, Flash of Light and Holy Shock's heal (underPlea).
-func (paladin *Paladin) healingDonePct(underPlea bool) float64 {
+// Divinity's 1% a point, Avenging Wrath's 20% and T10's 2 piece 35% under Divine Illumination.
+func (paladin *Paladin) healingDonePct() float64 {
 	pct := 1 + 0.01*float64(paladin.Talents.Divinity)
 	if paladin.AvengingWrathAura != nil && paladin.AvengingWrathAura.IsActive() {
 		pct *= 1.2
@@ -22,10 +21,19 @@ func (paladin *Paladin) healingDonePct(underPlea bool) float64 {
 	if paladin.holyItems.t10DivineIllumination && paladin.DivineIlluminationAura != nil && paladin.DivineIlluminationAura.IsActive() {
 		pct *= 1.35
 	}
-	if underPlea && paladin.DivinePleaAura != nil && paladin.DivinePleaAura.IsActive() {
-		pct *= 0.5
-	}
 	return pct
+}
+
+// divinePleaFactor is what Divine Plea leaves of Holy Light, Flash of Light and Holy Shock's heal: 54428's effect 1
+// is a -50% spell mod on their damage (aura 108, misc 0), the bucket Healing Light's 4% a point is in, and percent
+// spell mods of one aura type add (TC ApplySpellMod): 1 + 0.12 - 0.5 = 0.62 with 3/3 Healing Light, against the 1.12
+// the spells' damage multiplier holds. 1 without the aura.
+func (paladin *Paladin) divinePleaFactor() float64 {
+	if paladin.DivinePleaAura == nil || !paladin.DivinePleaAura.IsActive() {
+		return 1
+	}
+	healingLight := paladin.healingLightMultiplier()
+	return (healingLight - 0.5) / healingLight
 }
 
 // effectiveHeal is what of a heal about to land the target is missing (HealInfo::GetEffectiveHeal).
@@ -40,10 +48,7 @@ func effectiveHeal(target *core.Unit, heal float64) float64 {
 // and Light's Beacon's copy. baseHealing is the roll plus spell power; the libram's flat comes after the done
 // percents and before the spell mods (SpellHealingBonusDone, then ApplySpellMod).
 func (paladin *Paladin) directHeal(sim *core.Simulation, target *core.Unit, spell *core.Spell, baseHealing float64, copySpell *core.Spell) {
-	baseHealing = baseHealing*paladin.healingDonePct(false) + paladin.flatHealing(spell)
-	if paladin.DivinePleaAura != nil && paladin.DivinePleaAura.IsActive() {
-		baseHealing *= 0.5
-	}
+	baseHealing = (baseHealing*paladin.healingDonePct() + paladin.flatHealing(spell)) * paladin.divinePleaFactor()
 
 	infusionCrit := 0.0
 	if spell == paladin.HolyLight {
@@ -56,6 +61,7 @@ func (paladin *Paladin) directHeal(sim *core.Simulation, target *core.Unit, spel
 
 	crit, heal := result.DidCrit(), result.Damage
 	effective := effectiveHeal(target, heal)
+	beaconAmount := beforeHealingTaken(spell, target, heal)
 	spell.DealHealing(sim, result)
 
 	switch spell {
@@ -83,7 +89,7 @@ func (paladin *Paladin) directHeal(sim *core.Simulation, target *core.Unit, spel
 	}
 
 	if heal > 0 {
-		paladin.copyToBeacon(sim, target, copySpell, heal)
+		paladin.copyToBeacon(sim, target, copySpell, beaconAmount)
 	}
 }
 

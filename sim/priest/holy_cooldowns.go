@@ -66,7 +66,8 @@ func (priest *Priest) registerDivineHymnSpell() {
 		ThreatMultiplier: 0.5 - []float64{0, .07, .14, .20}[priest.Talents.SilentResolve],
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			// TODO: coefficient 0.5362 is AzerothCore's spell_bonus_data; Spell.dbc's bonus multiplier is 0.564.
+			// TODO: research Divine Hymn's coefficient on Warmane (raid logs or an in-game test at two spell power
+			// levels): 0.5362 is AzerothCore's spell_bonus_data, Spell.dbc's bonus multiplier is 0.564.
 			// Check on Warmane (no raid-log priest had both a known spell power and Hymn heals to fit it).
 			baseHealing := sim.Roll(3024, 3342) + 0.5362*spell.HealingPower(target)
 			spell.CalcAndDealHealing(sim, target, baseHealing, spell.OutcomeHealingCrit)

@@ -175,7 +175,9 @@ func (paladin *Paladin) glyphOfHolyShockCooldown() time.Duration {
 // registerGlyphOfHolyLightHeal is 54968, 10% of a Holy Light on the GlyphOfHolyLightTargets (5 by default) lowest
 // in health percent around its target. The user's rules: the Holy Light's own target is left out (AzerothCore's
 // filter; TrinityCore's drops the paladin instead), and it doesn't count as a cast (Meteorite Crystal). It can't
-// crit and takes none of the paladin's modifiers.
+// crit and takes none of Holy Light's spell mods, but the paladin's healing done percents apply to it again
+// (healingDonePct: Avenging Wrath x1.2 in 330 Warmane splashes, Divinity, T10's Divine Illumination; WotLK
+// Classic the same; in both cores it's an ordinary heal), then the splash target's healing taken.
 func (paladin *Paladin) registerGlyphOfHolyLightHeal() {
 	items := &paladin.holyItems
 	items.glyphHeal = paladin.RegisterSpell(core.SpellConfig{
@@ -189,7 +191,7 @@ func (paladin *Paladin) registerGlyphOfHolyLightHeal() {
 		ThreatMultiplier: 0.5,
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			spell.CalcAndDealHealing(sim, target, items.glyphHealAmount, spell.OutcomeAlwaysHit)
+			spell.CalcAndDealHealing(sim, target, items.glyphHealAmount*paladin.healingDonePct(), spell.OutcomeAlwaysHit)
 		},
 	})
 }
@@ -237,7 +239,7 @@ func (paladin *Paladin) registerHolyMending() {
 			TickLength:    time.Second * 3,
 			OnSnapshot: func(sim *core.Simulation, target *core.Unit, dot *core.Dot, _ bool) {
 				dot.SnapshotBaseDamage = items.holyMendingAmount
-				dot.SnapshotAttackerMultiplier = paladin.healingDonePct(false)
+				dot.SnapshotAttackerMultiplier = paladin.healingDonePct()
 			},
 			OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
 				dot.CalcAndDealPeriodicSnapshotHealing(sim, target, dot.OutcomeTick)

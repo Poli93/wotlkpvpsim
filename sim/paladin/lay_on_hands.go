@@ -68,7 +68,7 @@ func (paladin *Paladin) registerLayOnHandsSpell() {
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			result := spell.CalcHealing(sim, target, paladin.MaxHealth(), spell.OutcomeAlwaysHit)
-			heal := result.Damage
+			heal := beforeHealingTaken(spell, target, result.Damage)
 			spell.DealHealing(sim, result)
 			if target == &paladin.Unit {
 				// the mana another target gets isn't modelled

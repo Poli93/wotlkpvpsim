@@ -54,13 +54,18 @@ func TestBeaconCopiesHealsOnOthersOnly(t *testing.T) {
 
 	mainTank.RemoveHealth(sim, 30000)
 	offTank.RemoveHealth(sim, 30000)
+	// The copy is the heal before the healed unit's healing taken (Warmane and Classic logs), then the beacon
+	// target's healing taken.
+	offTank.PseudoStats.HealingTakenMultiplier *= 1.5
+	mainTank.PseudoStats.HealingTakenMultiplier *= 1.2
 	holy.HolyLight.SkipCastAndApplyEffects(sim, offTank)
 	heal := spellHeal(holy.HolyLight, offTank)
-	// the copy takes the beacon target's healing received again (TC SpellHealingBonusTaken)
-	want := heal * mainTank.PseudoStats.HealingTakenMultiplier
+	want := heal / offTank.PseudoStats.HealingTakenMultiplier * mainTank.PseudoStats.HealingTakenMultiplier
 	if got := mainTank.MaxHealth() - mainTank.CurrentHealth(); math.Abs((30000-got)-want) > 1e-6 {
-		t.Errorf("beacon target healed %0.1f, want the Holy Light's %0.1f x its healing received", 30000-got, want)
+		t.Errorf("beacon target healed %0.1f, want the Holy Light's %0.1f / the healed unit's x1.5 x its own x1.2 = %0.1f", 30000-got, heal, want)
 	}
+	offTank.PseudoStats.HealingTakenMultiplier /= 1.5
+	mainTank.PseudoStats.HealingTakenMultiplier /= 1.2
 
 	before := mainTank.CurrentHealth()
 	offBefore := offTank.CurrentHealth()
@@ -87,7 +92,8 @@ func TestGlyphOfHolyLightAmount(t *testing.T) {
 	holy.HolyLight.SkipCastAndApplyEffects(sim, target)
 	heal := spellHeal(holy.HolyLight, target)
 	glyph := holy.GetSpell(core.ActionID{SpellID: 54968})
-	taken := splashed.PseudoStats.HealingTakenMultiplier
+	// the paladin's healing done percents apply again (Divinity here), then the splash target's healing taken
+	taken := splashed.PseudoStats.HealingTakenMultiplier * (1 + 0.01*float64(holy.Talents.Divinity))
 	if got, want := spellHeal(glyph, splashed), float64(int32(heal*0.1))*taken; math.Abs(got-want) > 1 {
 		t.Errorf("glyph healed %0.0f for a %0.0f heal on a unit missing 1000, want %0.0f", got, heal, want)
 	}
@@ -107,6 +113,26 @@ func TestGlyphOfHolyLightAmount(t *testing.T) {
 	}
 	if got, want := spellHeal(glyph, splashed)-before, float64(int32(missing*0.1))*taken; math.Abs(got-want) > 1 {
 		t.Errorf("glyph healed %0.0f with %0.0f missing, want %0.0f", got, missing, want)
+	}
+}
+
+// Divine Plea's -50% adds to Healing Light's +12% (one spell mod bucket, TC ApplySpellMod): x0.62, not x0.56.
+func TestDivinePleaAddsToHealingLight(t *testing.T) {
+	cast := func(plea bool) float64 {
+		sim, holy, _ := newHolyEncounterSim(t, "p1")
+		target := healingUnit(sim, "Main Tank (#2)")
+		target.RemoveHealth(sim, 30000)
+		if plea {
+			holy.DivinePleaAura.Activate(sim)
+		}
+		holy.HolyLight.SkipCastAndApplyEffects(sim, target)
+		return spellHeal(holy.HolyLight, target)
+	}
+	_, holy, _ := newHolyEncounterSim(t, "p1")
+	healingLight := 0.04 * float64(holy.Talents.HealingLight)
+	without, with := cast(false), cast(true)
+	if got, want := with/without, (1+healingLight-0.5)/(1+healingLight); math.Abs(got-want) > 1e-9 {
+		t.Errorf("Divine Plea left x%0.4f of Holy Light, want x%0.4f", got, want)
 	}
 }
 
