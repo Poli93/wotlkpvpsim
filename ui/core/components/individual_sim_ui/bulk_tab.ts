@@ -102,7 +102,7 @@ class BulkSimResultRenderer {
 		}
 
 		const itemsContainer = document.createElement('div');
-		itemsContainer.classList.add('bulk-gear-combo');
+		itemsContainer.classList.add('bulk-result-items');
 		parent.appendChild(itemsContainer);
 		parent.appendChild(dpsDivParent);
 
@@ -131,17 +131,49 @@ class BulkSimResultRenderer {
 
 			parent.appendChild(equipBtn);
 
-			for (const is of result.itemsAdded) {
+			const renderItem = (is: ItemSpecWithSlot, container: HTMLElement, gemsOnly: boolean) => {
 				const item = simUI.sim.db.lookupItemSpec(is.item!);
-				const renderer = new ItemRenderer(parent, itemsContainer, simUI.player);
+				// Each item in its own box, so a long list wraps.
+				const itemElem = document.createElement('div');
+				const renderer = new ItemRenderer(container, itemElem, simUI.player);
 				renderer.update(item!);
 
 				const p = document.createElement('a');
 				p.classList.add('bulk-result-item-slot');
-				// The same item as the one you wear: only its gems change (the batch's gem pass, Refine).
-				const gemsOnly = simUI.player.getGear().getEquippedItem(is.slot)?.id == is.item!.id;
 				p.textContent = this.itemSlotName(is) + (gemsOnly ? ' (gems)' : '');
 				renderer.nameElem.appendChild(p);
+			};
+
+			// The same item as the one you wear: only its gems change (Optimize Gems re-gems the whole
+			// set, Refine too). Those are listed in one line, shown on click, so the swapped items stand out.
+			const equipped = simUI.player.getGear();
+			const isGemsOnly = (is: ItemSpecWithSlot) => equipped.getEquippedItem(is.slot)?.id == is.item!.id;
+			const swapped = result.itemsAdded.filter(is => !isGemsOnly(is));
+			const gemsOnly = result.itemsAdded.filter(isGemsOnly);
+			swapped.forEach(is => renderItem(is, itemsContainer, false));
+			if (swapped.length == 0) {
+				const p = document.createElement('p');
+				p.classList.add('bulk-result-regemmed');
+				p.textContent = 'Your gear, re-gemmed';
+				itemsContainer.appendChild(p);
+			}
+			if (gemsOnly.length > 0) {
+				const gemsLine = document.createElement('a');
+				gemsLine.href = 'javascript:void(0)';
+				gemsLine.classList.add('bulk-result-gems-line');
+				const summary = `Gems changed on ${gemsOnly.length} item${gemsOnly.length > 1 ? 's' : ''}: ${gemsOnly.map(is => this.itemSlotName(is)).join(', ')}`;
+				gemsLine.textContent = `${summary} (show)`;
+				const gemsContainer = document.createElement('div');
+				gemsContainer.classList.add('bulk-result-gems-items');
+				gemsContainer.hidden = true;
+				gemsLine.addEventListener('click', () => {
+					if (gemsContainer.childElementCount == 0) {
+						gemsOnly.forEach(is => renderItem(is, gemsContainer, true));
+					}
+					gemsContainer.hidden = !gemsContainer.hidden;
+					gemsLine.textContent = `${summary} (${gemsContainer.hidden ? 'show' : 'hide'})`;
+				});
+				itemsContainer.append(gemsLine, gemsContainer);
 			}
 		} else if (!result.talentLoadout || typeof result.talentLoadout !== 'object') {
 			const p = document.createElement('p');

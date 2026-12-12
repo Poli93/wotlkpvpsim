@@ -15,6 +15,37 @@
   .bulk-results-body {
     flex-direction: row;
   }
+
+  // A result's items: each in its own box, wrapping, so long lists (Optimize Gems) stay on screen.
+  .bulk-result-items {
+    flex: 5;
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 0.25rem 0.5rem;
+
+    > .item-picker-root,
+    .bulk-result-gems-items > .item-picker-root {
+      width: 16rem;
+      padding: 2px;
+    }
+  }
+
+  .bulk-result-gems-line,
+  .bulk-result-regemmed {
+    flex-basis: 100%;
+    margin: 0.25rem 0 0;
+    font-size: smaller;
+    opacity: 0.85;
+  }
+
+  .bulk-result-gems-items {
+    flex-basis: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+  }
 }
 
 .bulk-result-item-slot {
