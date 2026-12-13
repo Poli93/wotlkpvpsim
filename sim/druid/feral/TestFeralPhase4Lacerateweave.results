@@ -196,8 +196,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-AllItems-Deathbringer'sWill-50362"
  value: {
-  dps: 14461.79852
-  tps: 15997.00675
+  dps: 14475.09719
+  tps: 16001.11553
  }
 }
 dps_results: {
@@ -974,8 +974,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-Average-Default"
  value: {
-  dps: 14630.11833
-  tps: 16173.42005
+  dps: 14630.3575
+  tps: 16173.42459
  }
 }
 dps_results: {
@@ -1009,15 +1009,15 @@ dps_results: {
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-Settings-Tauren-p4-Lacerateweave-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 8590.77441
-  tps: 7754.59731
+  dps: 8605.45638
+  tps: 7774.14827
  }
 }
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-Settings-Tauren-p4-Lacerateweave-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 8590.77441
-  tps: 7754.59731
+  dps: 8605.45638
+  tps: 7774.14827
  }
 }
 dps_results: {
