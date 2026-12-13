@@ -316,6 +316,20 @@ func (apl *APLRotation) getNextAction(sim *Simulation) *APLAction {
 	return nil
 }
 
+// IsWaiting reports whether a Wait, Wait Until or Stop Attack Until action currently holds
+// the rotation. Rotations that schedule their own decisions (e.g. the feral Optimal Rotation
+// Action) check this so they stand still too.
+func (apl *APLRotation) IsWaiting() bool {
+	if apl == nil || len(apl.controllingActions) == 0 {
+		return false
+	}
+	switch apl.controllingActions[len(apl.controllingActions)-1].(type) {
+	case *APLActionWait, *APLActionWaitUntil, *APLActionStopAttackUntil:
+		return true
+	}
+	return false
+}
+
 func (apl *APLRotation) pushControllingAction(ca APLActionImpl) {
 	apl.controllingActions = append(apl.controllingActions, ca)
 }

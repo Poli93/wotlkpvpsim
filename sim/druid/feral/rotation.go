@@ -18,6 +18,12 @@ func (cat *FeralDruid) OnGCDReady(sim *core.Simulation) {
 		return
 	}
 
+	// An APL Wait holds the whole rotation. Our own pending decision would otherwise still
+	// fire and cast during it; the APL runs us again when the Wait ends.
+	if cat.Unit.Rotation.IsWaiting() {
+		return
+	}
+
 	cat.missChance = cat.MissChance()
 	cat.bleedAura = cat.CurrentTarget.GetExclusiveEffectCategory(core.BleedEffectCategory).GetActiveAura()
 
@@ -691,6 +697,9 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) (bool, time.Duration) {
 		}
 
 		nextSwing := cat.AutoAttacks.NextAttackAt()
+		// While auto attacks are stopped (APL Stop Attack) the swing timer is kept, but a swing
+		// that comes due is held until they restart, so there is no bear swing to wait for.
+		swingComing := cat.AutoAttacks.IsEnabled()
 
 		// Did we already decide to shift right after the bear swing that just went out?
 		waitedForSwing := cat.shiftAfterSwingAt > 0 && sim.CurrentTime >= cat.shiftAfterSwingAt
@@ -718,7 +727,7 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) (bool, time.Duration) {
 			// Duration by a Duration, which truncated to 0 and all but disabled
 			// the delayed shift; fixing it sims +0.5%.)
 			nextCatSwing := sim.CurrentTime + cat.latency + time.Duration(float64(cat.AutoAttacks.MainhandSwingSpeed())/2.5)
-			canDelayShift := !ripConflict && cat.autoIdolWeave() && (curEnergy+10*projectedDelay.Seconds() <= furorCap) && (nextSwing < nextCatSwing)
+			canDelayShift := swingComing && !ripConflict && cat.autoIdolWeave() && (curEnergy+10*projectedDelay.Seconds() <= furorCap) && (nextSwing < nextCatSwing)
 
 			if canDelayShift {
 				cat.shiftAfterSwingAt = nextSwing
@@ -740,8 +749,11 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) (bool, time.Duration) {
 			// Rage for Maul, like the Wowhead Lacerateweave priority.
 			cat.Lacerate.Cast(sim, cat.CurrentTarget)
 			return false, 0
-		} else {
+		} else if swingComing {
 			timeToNextAction = nextSwing - sim.CurrentTime
+		} else {
+			// No swing coming: check again on the next Energy tick.
+			timeToNextAction = core.EnergyTickDuration
 		}
 	} else if emergencyBearweave {
 		cat.readyToShift = true
