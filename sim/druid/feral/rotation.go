@@ -592,6 +592,11 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) (bool, time.Duration) {
 	// apply.
 	lacRemain := core.Ternary(lacerateDot.IsActive(), lacerateDot.RemainingDuration(sim), time.Duration(0))
 	emergencyBearweave := rotation.BearweaveType == proto.FeralDruid_Rotation_Lacerate && lacerateDot.IsActive() && (float64(lacRemain) < (2.5+latencySecs)*float64(time.Second)) && (lacRemain < simTimeRemain) && !cat.BerserkAura.IsActive()
+	// Only shift if the Lacerate can still land in time: the shift input delay plus the bear
+	// GCD. The check scheduled at lacRefreshTime below normally fires before that, but an APL
+	// Wait (or a busy GCD) can skip it; shifting later loses the stack anyway and costs a bear
+	// GCD, often at capped Energy.
+	emergencyBearweave = emergencyBearweave && lacRemain > core.GCDDefault+cat.latency
 
 	// As an alternative to bearweaving, cast GotW on the raid under
 	// analagous conditions to the above. Only difference is that there is
