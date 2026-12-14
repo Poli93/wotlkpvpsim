@@ -87,8 +87,8 @@ func (hunter *Hunter) registerSteadyShotSpell() {
 		DamageMultiplierAdditive: 1 +
 			.03*float64(hunter.Talents.FerociousInspiration) +
 			core.TernaryFloat64(hunter.HasSetBonus(ItemSetGronnstalker, 4), .1, 0),
-		DamageMultiplier: 1 *
-			hunter.markedForDeathMultiplier(),
+		// No Marked for Death: its class mask (53241) leaves Steady Shot out, confirmed in game.
+		DamageMultiplier: 1,
 		CritMultiplier:   hunter.critMultiplier(true, true, false),
 		ThreatMultiplier: 1,
 
@@ -112,9 +112,11 @@ func (hunter *Hunter) registerSteadyShotSpell() {
 				}
 			}
 
+			// Warmane (sniffed, Fine Light Crossbow): Steady Shot uses the raw weapon roll
+			// and ammo DPS x the bow's own speed - neither is normalized to 2.8.
 			baseDamage := 0.1*spell.RangedAttackPower(target) +
-				hunter.AutoAttacks.Ranged().BaseDamage(sim)*2.8/hunter.AutoAttacks.Ranged().SwingSpeed +
-				hunter.NormalizedAmmoDamageBonus +
+				hunter.AutoAttacks.Ranged().BaseDamage(sim) +
+				hunter.AmmoDamageBonus +
 				252
 
 			result := spell.CalcDamage(sim, target, baseDamage, spell.OutcomeRangedHitAndCrit)

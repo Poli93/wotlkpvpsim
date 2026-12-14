@@ -49,7 +49,9 @@ func (hunter *Hunter) registerSerpentStingSpell() {
 					// Check for 1 because this aura will always be active inside OnGain.
 					if aura.Unit.NumActiveAurasWithTag("SerpentSting") == 1 {
 						for _, otherHunter := range huntersWithGlyphOfSteadyShot {
-							otherHunter.SteadyShot.DamageMultiplierAdditive += .1
+							// Glyph of Steady Shot is a dummy aura scripted as its own x1.1, not part of
+							// the additive spell-mod group (FI / Sniper Training). Confirmed in game.
+							otherHunter.SteadyShot.DamageMultiplier *= 1.1
 						}
 					}
 				},
@@ -57,7 +59,7 @@ func (hunter *Hunter) registerSerpentStingSpell() {
 					hunter.AttackTables[aura.Unit.UnitIndex].DamageTakenMultiplier /= noxiousStingsMultiplier
 					if !aura.Unit.HasActiveAuraWithTag("SerpentSting") {
 						for _, otherHunter := range huntersWithGlyphOfSteadyShot {
-							otherHunter.SteadyShot.DamageMultiplierAdditive -= .1
+							otherHunter.SteadyShot.DamageMultiplier /= 1.1
 						}
 					}
 				},
