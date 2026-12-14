@@ -357,12 +357,15 @@ func (hunter *Hunter) applyWildQuiver() {
 		// (verified 0/40 hits in-game), so keep the proc mask and flag out JoW only.
 		Flags: core.SpellFlagNoOnCastComplete | core.SpellFlagNoJoWProc,
 
-		DamageMultiplier: 0.8,
+		// Marked for Death's class mask covers Wild Quiver (confirmed in game with Hunter's Mark up).
+		DamageMultiplier: 0.8 * hunter.markedForDeathMultiplier(),
 		CritMultiplier:   hunter.critMultiplier(false, false, false),
 		ThreatMultiplier: 1,
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+			// Wild Quiver is 80% of the full ranged weapon damage, ammo included (Warmane, in game).
 			baseDamage := spell.Unit.RangedWeaponDamage(sim, spell.RangedAttackPower(target)) +
+				hunter.AmmoDamageBonus +
 				spell.BonusWeaponDamage()
 			spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeRangedHitAndCrit)
 		},
