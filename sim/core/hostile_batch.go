@@ -181,6 +181,15 @@ func (sim *Simulation) HostileBatchingEnabled() bool {
 	return sim.hostileBatch != nil && sim.hostileBatch.period > 0
 }
 
+// HostileBatchPeriod returns the batch period, or 0 when batching is disabled. Rotations can use it as the
+// longest a hit or DoT application waits to land after the cast.
+func (sim *Simulation) HostileBatchPeriod() time.Duration {
+	if !sim.HostileBatchingEnabled() {
+		return 0
+	}
+	return sim.hostileBatch.period
+}
+
 // NextHostileBatchStep returns the first batch step at or after x (x itself when batching is disabled or x is
 // before the pull). Each step is the period plus U(-a, a) after the previous one (a = drift*sqrt(3), so the SD
 // is the drift); steps are generated lazily and older ones pruned, so only query x >= sim.CurrentTime.

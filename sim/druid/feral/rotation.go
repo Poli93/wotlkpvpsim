@@ -591,12 +591,15 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) (bool, time.Duration) {
 	// if Lacerate is about to fall off even if the above conditions do not
 	// apply.
 	lacRemain := core.Ternary(lacerateDot.IsActive(), lacerateDot.RemainingDuration(sim), time.Duration(0))
+	// A Lacerate refresh lands on the next hostile batch step, not at the cast, so leave up to a
+	// batch period for it to land before the stack drops (NerdEgghead's timings assume it's instant).
+	lacLanding := sim.HostileBatchPeriod()
 	emergencyBearweave := rotation.BearweaveType == proto.FeralDruid_Rotation_Lacerate && lacerateDot.IsActive() && (float64(lacRemain) < (2.5+latencySecs)*float64(time.Second)) && (lacRemain < simTimeRemain) && !cat.BerserkAura.IsActive()
-	// Only shift if the Lacerate can still land in time: the shift input delay plus the bear
-	// GCD. The check scheduled at lacRefreshTime below normally fires before that, but an APL
-	// Wait (or a busy GCD) can skip it; shifting later loses the stack anyway and costs a bear
-	// GCD, often at capped Energy.
-	emergencyBearweave = emergencyBearweave && lacRemain > core.GCDDefault+cat.latency
+	// Only shift if the Lacerate can still land in time: the shift input delay, the bear GCD
+	// and the landing delay. The check scheduled at lacRefreshTime below normally fires before
+	// that, but an APL Wait (or a busy GCD) can skip it; shifting later loses the stack anyway
+	// and costs a bear GCD, often at capped Energy.
+	emergencyBearweave = emergencyBearweave && lacRemain > core.GCDDefault+cat.latency+lacLanding
 
 	// As an alternative to bearweaving, cast GotW on the raid under
 	// analagous conditions to the above. Only difference is that there is
@@ -835,7 +838,7 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) (bool, time.Duration) {
 		// after pooling in order to save the Lacerate. Instead, it is
 		// preferable to just Shred and bearweave early.
 		nextCastEnd := sim.CurrentTime + timeToNextAction + cat.latency + time.Second*2
-		ignorePooling := cat.BerserkAura.IsActive() || (rotation.BearweaveType == proto.FeralDruid_Rotation_Lacerate && lacerateDot.IsActive() && (lacerateDot.ExpiresAt().Seconds()-1.5-latencySecs <= nextCastEnd.Seconds()))
+		ignorePooling := cat.BerserkAura.IsActive() || (rotation.BearweaveType == proto.FeralDruid_Rotation_Lacerate && lacerateDot.IsActive() && (lacerateDot.ExpiresAt().Seconds()-1.5-latencySecs-lacLanding.Seconds() <= nextCastEnd.Seconds()))
 
 		if ignorePooling {
 			if curEnergy >= cat.CurrentShredCost() {
@@ -855,7 +858,7 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) (bool, time.Duration) {
 
 	// If Lacerateweaving, then also schedule an action just before Lacerate
 	// expires to ensure we can save it in time.
-	lacRefreshTime := lacerateDot.ExpiresAt() - (1500 * time.Millisecond) - (3 * cat.latency)
+	lacRefreshTime := lacerateDot.ExpiresAt() - (1500 * time.Millisecond) - (3 * cat.latency) - lacLanding
 	if rotation.BearweaveType == proto.FeralDruid_Rotation_Lacerate && lacerateDot.IsActive() && lacerateDot.RemainingDuration(sim) < simTimeRemain && (sim.CurrentTime < lacRefreshTime) {
 		nextAction = min(nextAction, lacRefreshTime)
 	}
