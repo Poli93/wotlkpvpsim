@@ -28,7 +28,6 @@ export const TALENT_NOTICES: Partial<Record<Class, Record<string, GearNotice[]>>
 		],
 	},
 	[Class.ClassHunter]: {
-		improvedArcaneShot: [differsFromWarmane("The sim also shortens Arcane Shot's cooldown by 0.2 sec per rank; the talent only adds 5% damage per rank.")],
 		piercingShots: [
 			differsFromWarmane(
 				"On Warmane, its damage also gets Improved Tracking's bonus against the tracked creature type (5% at 5/5); the sim's ignores it.",

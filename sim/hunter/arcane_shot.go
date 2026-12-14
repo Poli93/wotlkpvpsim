@@ -32,7 +32,7 @@ func (hunter *Hunter) registerArcaneShotSpell(timer *core.Timer) {
 			IgnoreHaste: true,
 			CD: core.Cooldown{
 				Timer:    timer,
-				Duration: time.Second*6 - time.Millisecond*200*time.Duration(hunter.Talents.ImprovedArcaneShot),
+				Duration: time.Second * 6,
 			},
 		},
 
