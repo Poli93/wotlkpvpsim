@@ -286,6 +286,11 @@ message SimSettings {
 	bool disable_hostile_batching = 12;
 	int32 batch_period_ms = 13;
 	int32 batch_drift_ms = 14;
+
+	// Warmane spell queue window, sent as SimOptions.disable_spell_queue_window / spell_queue_window_ms.
+	// On unless disabled; 0 ms = the sim's default (400).
+	bool disable_spell_queue_window = 15;
+	int32 spell_queue_window_ms = 16;
 }
 
 // Contains all information that is imported/exported from an individual sim.

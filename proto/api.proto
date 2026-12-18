@@ -155,6 +155,13 @@ message SimOptions {
 	// SD (ms) of each batch step's length around the period, so the clock's phase drifts. 0 = default (10),
 	// negative = an explicit 0 (an exact grid).
 	int32 batch_drift_ms = 11;
+
+	// Warmane spell queue window: a player's GCD spell queued behind a hard cast starts its GCD up to this long
+	// before the cast ends, so it shaves that much (capped by how far the cast runs past its own GCD) off the
+	// queued spell's GCD. On unless disabled.
+	bool disable_spell_queue_window = 12;
+	// Window (ms). 0 = default (400), negative = an explicit 0.
+	int32 spell_queue_window_ms = 13;
 }
 
 // The aggregated results from all uses of a particular action.

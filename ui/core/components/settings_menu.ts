@@ -37,6 +37,8 @@ export class SettingsMenu extends BaseModal {
 			<div class="hostile-batching-picker w-50 pe-2"></div>
 			<div class="batch-period-picker w-50 pe-2"></div>
 			<div class="batch-drift-picker w-50 pe-2"></div>
+			<div class="spell-queue-window-picker w-50 pe-2"></div>
+			<div class="spell-queue-window-ms-picker w-50 pe-2"></div>
 		`;
 		this.footer!.innerHTML = `
 			<button
@@ -206,6 +208,39 @@ export class SettingsMenu extends BaseModal {
 			sim => sim.getBatchPeriodMs(), (eventID, sim, v) => sim.setBatchPeriodMs(eventID, v));
 		batchMsPicker('batch-drift-picker', 'Map Update (ms)', 'Variation of each batch step\'s length from the server\'s map update, so the batch clock\'s phase wanders.', 10,
 			sim => sim.getBatchDriftMs(), (eventID, sim, v) => sim.setBatchDriftMs(eventID, v));
+
+		const spellQueueWindow = this.rootElem.getElementsByClassName('spell-queue-window-picker')[0] as HTMLElement;
+		new BooleanPicker(spellQueueWindow, this.simUI.sim, {
+			label: 'Warmane Spell Queue Window',
+			labelTooltip: 'Warmane accepts your next spell while a hard cast is still finishing and starts its GCD early, '
+				+ 'so a spell queued behind a hard cast (e.g. Living Bomb or Pyroblast after Fireball) loses up to the queue window off its GCD. '
+				+ 'The shave is capped by how far the hard cast runs past its own GCD. Turn off for servers without this queue, or to see its impact.',
+			inline: true,
+			changedEvent: (sim: Sim) => sim.spellQueueWindowChangeEmitter,
+			getValue: (sim: Sim) => sim.getSpellQueueWindow(),
+			setValue: (eventID: EventID, sim: Sim, newValue: boolean) => {
+				sim.setSpellQueueWindow(eventID, newValue);
+			},
+		});
+
+		// The stored 0 means "the sim's default", a typed 0 is stored as -1 (same as the batch pickers).
+		const defaultQueueWindowMs = 400;
+		new NumberPicker(this.rootElem.getElementsByClassName('spell-queue-window-ms-picker')[0] as HTMLElement, this.simUI.sim, {
+			label: 'Queue Window (ms)',
+			labelTooltip: 'How early the sim queues the next spell before a hard cast ends: the most it shaves off the queued spell\'s GCD. '
+				+ 'Players who spam their keys (or use a key spammer) get close to the server\'s full window. '
+				+ `Default: ${defaultQueueWindowMs} ms.`,
+			changedEvent: (sim: Sim) => sim.spellQueueWindowChangeEmitter,
+			showWhen: (sim: Sim) => sim.getSpellQueueWindow(),
+			getValue: (sim: Sim) => {
+				const v = sim.getSpellQueueWindowMs();
+				return v === 0 ? defaultQueueWindowMs : Math.max(v, 0);
+			},
+			setValue: (eventID: EventID, sim: Sim, newValue: number) => {
+				const v = Math.max(Math.round(newValue), 0);
+				sim.setSpellQueueWindowMs(eventID, v === defaultQueueWindowMs ? 0 : v === 0 ? -1 : v);
+			},
+		});
 
 		const players = this.simUI.sim.raid.getPlayers();
 		if (players.length > 0 && players[0] != null) {

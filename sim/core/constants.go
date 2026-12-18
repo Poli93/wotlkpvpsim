@@ -9,12 +9,14 @@ const CharacterLevel = 80
 const GCDMin = time.Second * 1
 const GCDDefault = time.Millisecond * 1500
 
-// SpellQueueWindow is the Warmane spell-queue window. When a cast follows
-// another GCD cast back-to-back, the previous cast's "overhang" (the part of
-// its cast time that extends past its GCD) lets this cast's GCD begin early,
-// by up to this amount. This is a non-Blizzlike client/server interaction
-// unique to Warmane; it does not exist on Blizzlike realms.
-const SpellQueueWindow = time.Millisecond * 400
+// DefaultSpellQueueWindow is the default Warmane spell-queue window. When a
+// cast follows another GCD cast back-to-back, the previous cast's "overhang"
+// (the part of its cast time that extends past its GCD) lets this cast's GCD
+// begin early, by up to the window. This is a non-Blizzlike client/server
+// interaction unique to Warmane; it does not exist on Blizzlike realms.
+// SimOptions.disable_spell_queue_window / spell_queue_window_ms override it
+// per sim (Simulation.SpellQueueWindow).
+const DefaultSpellQueueWindow = time.Millisecond * 400
 
 const MaxMeleeRange = 5.0 // in yards
 

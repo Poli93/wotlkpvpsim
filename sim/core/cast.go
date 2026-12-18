@@ -84,15 +84,36 @@ func queueOverhang(castTime, gcd time.Duration) time.Duration {
 
 // effectiveTimeWithQueue returns the effective time a cast occupies (i.e. when
 // the next action may begin), applying the Warmane spell-queue shave from the
-// previous cast's overhang. prevOverhang should be 0 when the shave does not
-// apply (non-player unit, or a gap since the previous cast). The result is
-// never reduced below the cast's own cast time.
-func effectiveTimeWithQueue(gcd, castTime, prevOverhang time.Duration) time.Duration {
+// previous cast's overhang, capped by the queue window. prevOverhang should be
+// 0 when the shave does not apply (non-player unit, or a gap since the
+// previous cast). The result is never reduced below the cast's own cast time.
+func effectiveTimeWithQueue(gcd, castTime, prevOverhang, window time.Duration) time.Duration {
 	if gcd != 0 {
 		gcd = max(GCDMin, gcd)
-		gcd = max(gcd-min(SpellQueueWindow, prevOverhang), castTime)
+		gcd = max(gcd-min(window, prevOverhang), castTime)
 	}
 	return max(gcd, castTime)
+}
+
+// SimOptionsQueueLike is the part of proto.SimOptions the spell queue window reads.
+type SimOptionsQueueLike interface {
+	GetDisableSpellQueueWindow() bool
+	GetSpellQueueWindowMs() int32
+}
+
+// spellQueueWindowFromOptions maps the options to the sim's queue window: 0 when disabled, else the window in ms
+// (0 = DefaultSpellQueueWindow, negative = an explicit 0).
+func spellQueueWindowFromOptions(options SimOptionsQueueLike) time.Duration {
+	if options.GetDisableSpellQueueWindow() {
+		return 0
+	}
+	return batchMs(options.GetSpellQueueWindowMs(), DefaultSpellQueueWindow)
+}
+
+// SpellQueueWindow returns how far a queued GCD spell may start its GCD before the previous hard cast ends in this
+// sim (0 = no spell queue shave).
+func (sim *Simulation) SpellQueueWindow() time.Duration {
+	return sim.spellQueueWindow
 }
 
 type CastFunc func(*Simulation, *Unit)
@@ -178,7 +199,7 @@ func (spell *Spell) makeCastFunc(config CastConfig) CastSuccessFunc {
 		if spell.Unit.Type == PlayerUnit && sim.CurrentTime == spell.Unit.prevCastEndTime {
 			prevOverhang = spell.Unit.prevCastOverhang
 		}
-		effectiveTime := effectiveTimeWithQueue(spell.CurCast.GCD, spell.CurCast.CastTime, prevOverhang)
+		effectiveTime := effectiveTimeWithQueue(spell.CurCast.GCD, spell.CurCast.CastTime, prevOverhang, sim.spellQueueWindow)
 
 		// Record state for the next cast's spell-queue shave. Overhang uses the
 		// nominal (unshaved) GCD so the effect never compounds across 3+ spells.

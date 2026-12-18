@@ -85,6 +85,9 @@ export class Sim {
 	private hostileBatching: boolean = true;
 	private batchPeriodMs: number = 0;
 	private batchDriftMs: number = 0;
+	// Warmane spell queue window (see sim/core/cast.go effectiveTimeWithQueue). Window: 0 = the sim's default.
+	private spellQueueWindow: boolean = true;
+	private spellQueueWindowMs: number = 0;
 	// Number of web workers a sim is split over; 0 = off (single worker).
 	private wasmConcurrency: number = 0;
 
@@ -106,6 +109,7 @@ export class Sim {
 	readonly showEPValuesChangeEmitter = new TypedEvent<void>();
 	readonly languageChangeEmitter = new TypedEvent<void>();
 	readonly hostileBatchingChangeEmitter = new TypedEvent<void>();
+	readonly spellQueueWindowChangeEmitter = new TypedEvent<void>();
 	readonly wasmConcurrencyChangeEmitter = new TypedEvent<void>();
 	readonly crashEmitter = new TypedEvent<SimError>();
 
@@ -156,6 +160,7 @@ export class Sim {
 			this.showEPValuesChangeEmitter,
 			this.languageChangeEmitter,
 			this.hostileBatchingChangeEmitter,
+			this.spellQueueWindowChangeEmitter,
 		]);
 
 		this.changeEmitter = TypedEvent.onAny([
@@ -287,13 +292,15 @@ export class Sim {
 		});
 	}
 
-	// Sim options with the sim-wide mechanics settings (hostile batching) filled in.
+	// Sim options with the sim-wide mechanics settings (hostile batching, spell queue window) filled in.
 	private makeSimOptions(base: Partial<SimOptions>): SimOptions {
 		return SimOptions.create({
 			...base,
 			disableHostileBatching: !this.hostileBatching,
 			batchPeriodMs: this.batchPeriodMs,
 			batchDriftMs: this.batchDriftMs,
+			disableSpellQueueWindow: !this.spellQueueWindow,
+			spellQueueWindowMs: this.spellQueueWindowMs,
 		});
 	}
 
@@ -866,6 +873,26 @@ export class Sim {
 		}
 	}
 
+	getSpellQueueWindow(): boolean {
+		return this.spellQueueWindow;
+	}
+	setSpellQueueWindow(eventID: EventID, newSpellQueueWindow: boolean) {
+		if (newSpellQueueWindow != this.spellQueueWindow) {
+			this.spellQueueWindow = newSpellQueueWindow;
+			this.spellQueueWindowChangeEmitter.emit(eventID);
+		}
+	}
+	// Queue window in ms as stored (0 = the sim's default, negative = an explicit 0).
+	getSpellQueueWindowMs(): number {
+		return this.spellQueueWindowMs;
+	}
+	setSpellQueueWindowMs(eventID: EventID, newSpellQueueWindowMs: number) {
+		if (newSpellQueueWindowMs != this.spellQueueWindowMs) {
+			this.spellQueueWindowMs = newSpellQueueWindowMs;
+			this.spellQueueWindowChangeEmitter.emit(eventID);
+		}
+	}
+
 	getIterations(): number {
 		return this.iterations;
 	}
@@ -915,6 +942,8 @@ export class Sim {
 			disableHostileBatching: !this.getHostileBatching(),
 			batchPeriodMs: this.getBatchPeriodMs(),
 			batchDriftMs: this.getBatchDriftMs(),
+			disableSpellQueueWindow: !this.getSpellQueueWindow(),
+			spellQueueWindowMs: this.getSpellQueueWindowMs(),
 		});
 	}
 
@@ -933,6 +962,8 @@ export class Sim {
 			this.setHostileBatching(eventID, !proto.disableHostileBatching);
 			this.setBatchPeriodMs(eventID, proto.batchPeriodMs);
 			this.setBatchDriftMs(eventID, proto.batchDriftMs);
+			this.setSpellQueueWindow(eventID, !proto.disableSpellQueueWindow);
+			this.setSpellQueueWindowMs(eventID, proto.spellQueueWindowMs);
 
 			const filters = proto.filters || Sim.defaultFilters();
 			if (filters.armorTypes.length == 0) {

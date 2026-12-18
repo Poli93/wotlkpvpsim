@@ -31,6 +31,9 @@ type Simulation struct {
 	// Warmane hostile batch clock and the hits waiting on it (hostile_batch.go).
 	hostileBatch *hostileBatch
 
+	// Warmane spell queue window for player GCD casts (cast.go effectiveTimeWithQueue); 0 = off.
+	spellQueueWindow time.Duration
+
 	// Used for testing only, see RandomFloat().
 	isTest    bool
 	testRands map[string]Rand
@@ -218,7 +221,8 @@ func newSimWithEnv(env *Environment, simOptions *proto.SimOptions) *Simulation {
 		rand:  NewSplitMix(uint64(rseed)),
 		rseed: rseed,
 
-		hostileBatch: newHostileBatch(simOptions, rseed),
+		hostileBatch:     newHostileBatch(simOptions, rseed),
+		spellQueueWindow: spellQueueWindowFromOptions(simOptions),
 
 		isTest:    simOptions.IsTest,
 		testRands: make(map[string]Rand),
