@@ -35,8 +35,8 @@ export const SelfInnervate = InputHelpers.makeSpecOptionsBooleanIconInput<Spec.S
 
 export const LatencyMs = InputHelpers.makeSpecOptionsNumberInput<Spec.SpecFeralDruid>({
 	fieldName: 'latencyMs',
-	label: 'Latency',
-	labelTooltip: 'Player latency, in milliseconds. Adds a delay to actions that cannot be spell queued.',
+	label: 'Reaction Time',
+	labelTooltip: 'How long it takes you to react to a Clearcasting proc, in milliseconds. Used by the Optimal Rotation and by APL conditions with reaction time. Other actions have no delay.',
 });
 
 export const AssumeBleedActive = InputHelpers.makeSpecOptionsBooleanInput<Spec.SpecFeralDruid>({

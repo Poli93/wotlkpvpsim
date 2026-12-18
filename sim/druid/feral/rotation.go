@@ -9,8 +9,10 @@ import (
 	"github.com/wowsims/wotlk/sim/druid"
 )
 
+// OnGCDReady runs the AoE rotation, which schedules its own decisions. The single target
+// rotation runs on the APL's evaluations instead (singleTargetStep).
 func (cat *FeralDruid) OnGCDReady(sim *core.Simulation) {
-	if !cat.usingHardcodedAPL {
+	if !cat.usingHardcodedAPL || cat.Rotation.RotationType == proto.FeralDruid_Rotation_SingleTarget {
 		return
 	}
 
@@ -79,16 +81,30 @@ func (cat *FeralDruid) checkReplaceMaul(sim *core.Simulation, mhSwingSpell *core
 
 // Ported from https://github.com/NerdEgghead/WOTLK_cat_sim
 func (cat *FeralDruid) checkReplaceMaul(sim *core.Simulation, mhSwingSpell *core.Spell) *core.Spell {
-	// If we will have enough time and Energy leeway to stay in
-	// Dire Bear Form once the GCD expires, then only Maul if we
-	// will be left with enough Rage to cast Mangle or Lacerate
-	// on that global.
-	curRage := cat.CurrentRage()
+	if testHookMaulSwing != nil {
+		testHookMaulSwing(cat, sim)
+	}
 
 	// Custom APLs decide Maul themselves via the Maul (Queue) action.
 	if !cat.usingHardcodedAPL || !cat.MaulQueueSpell.CanCast(sim, cat.CurrentTarget) {
 		return cat.TryMaul(sim, mhSwingSpell)
 	}
+
+	if cat.wantMaul(sim) {
+		cat.MaulQueueSpell.Cast(sim, cat.CurrentTarget)
+	}
+
+	return cat.TryMaul(sim, mhSwingSpell)
+}
+
+// wantMaul reports whether the Optimal Rotation Mauls on the bear swing going out now.
+// It doesn't check whether Maul can be queued.
+func (cat *FeralDruid) wantMaul(sim *core.Simulation) bool {
+	// If we will have enough time and Energy leeway to stay in
+	// Dire Bear Form once the GCD expires, then only Maul if we
+	// will be left with enough Rage to cast Mangle or Lacerate
+	// on that global.
+	curRage := cat.CurrentRage()
 
 	isLacerateWeaving := cat.Rotation.BearweaveType == proto.FeralDruid_Rotation_Lacerate
 
@@ -96,14 +112,15 @@ func (cat *FeralDruid) checkReplaceMaul(sim *core.Simulation, mhSwingSpell *core
 	// a Shred (or a Lacerate) instead. Later versions of NerdEgghead's sim block
 	// Maul during Omen procs too. Sims ~+0.05% for Lacerateweave, but it's a
 	// loss for Mangleweave, so it's limited to Lacerateweave.
-	if isLacerateWeaving && cat.ClearcastingAura.IsActive() {
-		return cat.TryMaul(sim, mhSwingSpell)
+	if isLacerateWeaving && cat.clearcastingNoticed(sim) {
+		return false
 	}
 
 	maulRageThresh := 10.0
 	gcdTimeToRdy := cat.GCD.TimeToReady(sim)
 
-	energyLeeway := cat.bearShiftCap() - 15.0 - float64((gcdTimeToRdy+cat.latency)/core.EnergyTickDuration)
+	// Energy regenerated until we act (exact: dividing the Durations would truncate to whole ticks).
+	energyLeeway := cat.bearShiftCap() - 15.0 - float64(gcdTimeToRdy+cat.latency)/float64(core.EnergyTickDuration)
 	shiftNext := cat.CurrentEnergy() > energyLeeway
 
 	ripDot := cat.Rip.CurDot()
@@ -112,26 +129,32 @@ func (cat *FeralDruid) checkReplaceMaul(sim *core.Simulation, mhSwingSpell *core
 		shiftNext = shiftNext || (ripDot.RemainingDuration(sim) < (gcdTimeToRdy + time.Second*3))
 	}
 
+	// A Lacerate cast a moment ago is still on its way to the hostile batch step: count it as
+	// landed (active, with the duration it will have) so we don't keep holding Rage for it.
 	lacerateDot := cat.Lacerate.CurDot()
+	lacActive := lacerateDot.IsActiveOrPending()
+	lacRemain := lacerateDot.RemainingDurationOrPending(sim)
 	lacerateNext := false
 	mangleNext := false
 
 	if isLacerateWeaving {
+		// Time since we shifted into Dire Bear Form.
+		sinceShift := sim.CurrentTime - cat.BearFormAura.StartedAt()
 		lacerateLeeway := cat.Rotation.LacerateTime + gcdTimeToRdy
-		lacerateNext = lacerateDot == nil || !lacerateDot.IsActive() || (lacerateDot.GetStacks() < 5) || (lacerateDot.RemainingDuration(sim) <= lacerateLeeway)
-		mangleNext = cat.MangleBear.IsReady(sim) && !lacerateNext && (!cat.bleedAura.IsActive() || (cat.bleedAura.RemainingDuration(sim) < gcdTimeToRdy+time.Second*3) || (sim.CurrentTime-cat.lastShift < time.Duration(1500*time.Millisecond)))
+		lacerateNext = !lacActive || (lacerateDot.GetStacks() < 5) || (lacRemain <= lacerateLeeway)
+		mangleNext = cat.MangleBear.IsReady(sim) && !lacerateNext && (!cat.bleedAura.IsActive() || (cat.bleedAura.RemainingDuration(sim) < gcdTimeToRdy+time.Second*3) || (sinceShift < time.Duration(1500*time.Millisecond)))
 	} else {
 		mangleNext = cat.MangleBear.TimeToReady(sim) < gcdTimeToRdy
-		lacerateNext = lacerateDot != nil && lacerateDot.IsActive() && (lacerateDot.GetStacks() < 5 || lacerateDot.RemainingDuration(sim) < gcdTimeToRdy+(time.Second*4))
+		lacerateNext = lacActive && (lacerateDot.GetStacks() < 5 || lacRemain < gcdTimeToRdy+(time.Second*4))
 	}
 
 	// The rotation refreshes Lacerate *before* shifting when it's about to
 	// fall off (emergencyLacerate beats shiftNow in doRotation), so we must
 	// reserve Rage for it even when shiftNext says we'd otherwise leave Bear.
 	// Otherwise a Maul here can drain the Rage needed to save the stack.
-	lacerateUrgent := isLacerateWeaving && lacerateDot != nil && lacerateDot.IsActive() &&
-		(lacerateDot.RemainingDuration(sim) < gcdTimeToRdy+3*time.Second+2*cat.latency) &&
-		(lacerateDot.RemainingDuration(sim) < sim.GetRemainingDuration())
+	lacerateUrgent := isLacerateWeaving && lacActive &&
+		(lacRemain < gcdTimeToRdy+3*time.Second+2*cat.latency) &&
+		(lacRemain < sim.GetRemainingDuration())
 
 	if lacerateUrgent {
 		maulRageThresh = 10.0 + cat.Lacerate.DefaultCast.Cost
@@ -143,11 +166,7 @@ func (cat *FeralDruid) checkReplaceMaul(sim *core.Simulation, mhSwingSpell *core
 		maulRageThresh += cat.Lacerate.DefaultCast.Cost
 	}
 
-	if curRage >= maulRageThresh {
-		cat.MaulQueueSpell.Cast(sim, cat.CurrentTarget)
-	}
-
-	return cat.TryMaul(sim, mhSwingSpell)
+	return curRage >= maulRageThresh
 }
 
 // bearShiftCap is the highest Energy we let a bearweave run to before shifting
@@ -216,7 +235,7 @@ const idolWeaveSwapDelay = 200 * time.Millisecond
 // autoIdolWeave reports whether the rotation idolweaves by itself. An APL with a Ranged Slot
 // Swap action swaps idols manually, which turns the automatic idolweave off.
 func (cat *FeralDruid) autoIdolWeave() bool {
-	return cat.Rotation.IdolWeave && !cat.RelicSwap.IsAPLControlled()
+	return cat.Rotation.IdolWeave && (!cat.RelicSwap.IsAPLControlled() || cat.decideAsIdolWeaving)
 }
 
 // idolWeave swaps idols alongside the shift back into Cat Form, resetting the
@@ -234,21 +253,48 @@ func (cat *FeralDruid) idolWeave(sim *core.Simulation) {
 		return
 	}
 
-	if cat.RelicSwap.IsEnabled() {
-		cat.RelicSwap.SwapRelicWithoutGCD(sim)
-	}
-	cat.AutoAttacks.StopMeleeUntil(sim, sim.CurrentTime, false)
-	if !cat.GCD.IsReady(sim) {
-		// Same delay as an APL idol swap: 200ms, or the Swap Reaction Time if higher.
-		cat.SetGCDTimer(sim, cat.NextGCDAt()+cat.RelicSwapMidGCDDelay())
-	}
-	if sim.Log != nil {
-		if cat.RelicSwap.IsEnabled() {
-			cat.Log(sim, "Idol weave: swapped to %s, swing timer reset", cat.Ranged().Name)
-		} else {
-			cat.Log(sim, "Idol weave: swing timer reset")
+	// Without a weave idol, swap with a copy of the equipped idol (a swing reset only).
+	if !cat.RelicSwap.IsEnabled() && !cat.RelicSwap.EnableCopySwap(&cat.Character) {
+		// No idol equipped: just reset the swing.
+		cat.AutoAttacks.StopMeleeUntil(sim, sim.CurrentTime, false)
+		if !cat.GCD.IsReady(sim) {
+			cat.SetGCDTimer(sim, cat.NextGCDAt()+cat.RelicSwapMidGCDDelay())
 		}
+		return
 	}
+
+	if sim.Log != nil {
+		cat.Log(sim, "Idol weave: swapped to %s (lands on the next batch step)", cat.RelicSwap.GetUnequippedRelic().Name)
+	}
+	// The same swap as an APL Ranged Slot Swap: it rides the shift's GCD (adding 200ms, or the
+	// Swap Reaction Time if higher), and the idol changes, resetting the swing timer, on the
+	// next hostile batch step, like an /equipset on Warmane.
+	cat.RelicSwap.SwapRelicAfterBatch(sim)
+}
+
+// clearcastingNoticed reports whether Clearcasting is up and has been for the reaction time:
+// the rotation doesn't react to a proc before then.
+func (cat *FeralDruid) clearcastingNoticed(sim *core.Simulation) bool {
+	return cat.ClearcastingAura.IsActive() && cat.ClearcastingAura.TimeActive(sim) >= cat.ReactionTime
+}
+
+// lookAfterClearcastingProc has the rotation look again once a Clearcasting proc has been up
+// for the reaction time, like an APL using Aura Active With Reaction Time does.
+func (cat *FeralDruid) lookAfterClearcastingProc() {
+	cat.ClearcastingAura.ApplyOnGain(func(aura *core.Aura, sim *core.Simulation) {
+		if !cat.usingHardcodedAPL || sim.CurrentTime < 0 {
+			return
+		}
+		core.StartDelayedAction(sim, core.DelayedActionOptions{
+			DoAt:     sim.CurrentTime + cat.ReactionTime,
+			Priority: core.ActionPriorityGCD,
+			OnAction: func(sim *core.Simulation) {
+				if aura.IsActive() && !sim.Options.Interactive {
+					cat.Unit.Rotation.DoNextAction(sim)
+				}
+			},
+		})
+	})
 }
 
 func (cat *FeralDruid) canBite(sim *core.Simulation) bool {
@@ -317,21 +363,51 @@ func (cat *FeralDruid) tfExpectedBefore(sim *core.Simulation, futureTime time.Du
 }
 
 func (cat *FeralDruid) doTigersFury(sim *core.Simulation) {
+	if !cat.wantTigersFury(sim) {
+		return
+	}
+
+	leewayTime := max(cat.GCD.TimeToReady(sim), cat.latency)
+	cat.TigersFury.Cast(sim, nil)
+	if cat.Rotation.RotationType != proto.FeralDruid_Rotation_SingleTarget {
+		// Kick gcd loop, also need to account for any gcd 'left'
+		// otherwise it breaks gcd logic
+		cat.NextRotationAction(sim, sim.CurrentTime+leewayTime)
+	}
+}
+
+// singleTargetStep makes one decision of the single target rotation and carries it out. It
+// runs whenever the APL evaluates (GCD end, Energy ticks, swings, procs, the idle poll),
+// like an APL would, so it has no scheduling of its own.
+func (cat *FeralDruid) singleTargetStep(sim *core.Simulation) {
+	if !cat.GCD.IsReady(sim) || cat.Unit.Rotation.IsWaiting() {
+		return
+	}
+	cat.missChance = cat.MissChance()
+	cat.bleedAura = cat.CurrentTarget.GetExclusiveEffectCategory(core.BleedEffectCategory).GetActiveAura()
+	if cat.BerserkAura.IsActive() {
+		cat.berserkUsed = true
+	}
+	cat.doRotation(sim)
+}
+
+// wantTigersFury reports whether the Optimal Rotation casts Tiger's Fury now.
+func (cat *FeralDruid) wantTigersFury(sim *core.Simulation) bool {
 	// Handle tigers fury
 	if !cat.TigersFury.IsReady(sim) {
-		return
+		return false
 	}
 
 	// Don't Tiger's Fury once the rotation has decided to leave Cat Form: the
 	// Energy would be carried into the weave and the buff dropped on the shift.
 	// Ported from NerdEgghead's sim (fbeb5f8), which the original port missed.
 	if cat.readyToShift || cat.readyToGift || !cat.InForm(druid.Cat) {
-		return
+		return false
 	}
 
 	gcdTimeToRdy := cat.GCD.TimeToReady(sim)
 	leewayTime := max(gcdTimeToRdy, cat.latency)
-	tfEnergyThresh := 40.0 - 10.0*(leewayTime+core.Ternary(cat.ClearcastingAura.IsActive(), 1*time.Second, 0)).Seconds()
+	tfEnergyThresh := 40.0 - 10.0*(leewayTime+core.Ternary(cat.clearcastingNoticed(sim), 1*time.Second, 0)).Seconds()
 	tfNow := (cat.CurrentEnergy() < tfEnergyThresh) && !cat.BerserkAura.IsActive()
 
 	// If Lacerateweaving, then delay Tiger's Fury if Lacerate is due to
@@ -344,12 +420,7 @@ func (cat *FeralDruid) doTigersFury(sim *core.Simulation) {
 		tfNow = tfNow && (!lacerateDot.IsActive() || (lacerateDot.ExpiresAt() > nextPossibleLac) || (lacerateDot.RemainingDuration(sim) > sim.GetRemainingDuration()))
 	}
 
-	if tfNow {
-		cat.TigersFury.Cast(sim, nil)
-		// Kick gcd loop, also need to account for any gcd 'left'
-		// otherwise it breaks gcd logic
-		cat.NextRotationAction(sim, sim.CurrentTime+leewayTime)
-	}
+	return tfNow
 }
 
 func (cat *FeralDruid) preRotationCleanup(sim *core.Simulation) bool {
@@ -390,20 +461,105 @@ func (cat *FeralDruid) postRotation(sim *core.Simulation, nextAction time.Durati
 
 	nextAction += cat.latency
 
-	if nextAction <= sim.CurrentTime {
+	if nextAction < sim.CurrentTime {
 		panic("nextaction in the past")
-	} else {
-		cat.NextRotationAction(sim, nextAction)
 	}
+	// Waiting on something that is due right now (e.g. a refresh time): look again a moment later.
+	cat.NextRotationAction(sim, max(nextAction, sim.CurrentTime+time.Millisecond))
+}
+
+// catActionKind is what the rotation decided to do at one decision point.
+type catActionKind uint8
+
+const (
+	catWait            catActionKind = iota // nothing to do now: check again at nextAction
+	catCast                                 // cast spell now
+	catShift                                // shift forms after the input delay
+	catPowershift                           // powerbear: shift into the current form again after the input delay
+	catGift                                 // flowershift (GotW) after the input delay
+	catFlowerCast                           // in caster form: cast GotW again right away
+	catShiftAfterSwing                      // wait for the next bear swing (swingAt), then shift
+)
+
+// catDecision is one decision of the Optimal Rotation. decideRotation only looks at the
+// sim; doRotation carries the decision out. Keeping them apart lets other code ask what
+// the rotation would do in the current state without doing it (e.g. to check an APL
+// against it).
+type catDecision struct {
+	kind     catActionKind
+	spell    *druid.DruidSpell // catCast
+	noTarget bool              // catCast: cast with no target (Berserk, Savage Roar)
+	swingAt  time.Duration
+
+	// When to check again (not for catCast), before postRotation adds the
+	// Energy cap check and the input delay.
+	nextAction time.Duration
+
+	markOOM bool // the weave was skipped because of mana
 }
 
 func (cat *FeralDruid) doRotation(sim *core.Simulation) (bool, time.Duration) {
+	d := cat.decideRotation(sim)
+
+	if d.markOOM {
+		cat.Metrics.MarkOOM(sim)
+	}
+
+	switch d.kind {
+	case catCast:
+		if d.noTarget {
+			d.spell.Cast(sim, nil)
+		} else {
+			d.spell.Cast(sim, cat.CurrentTarget)
+		}
+		if d.spell == cat.Berserk {
+			cat.UpdateMajorCooldowns()
+		}
+		return false, 0
+	case catShift:
+		// No input delay: shift right away.
+		cat.readyToShift = true
+		cat.preRotationCleanup(sim)
+		return false, 0
+	case catPowershift:
+		cat.shiftBearCat(sim, true) // decide ...
+		cat.shiftBearCat(sim, true) // ... and shift
+		return false, 0
+	case catGift:
+		cat.readyToGift = true
+		cat.preRotationCleanup(sim)
+		return false, 0
+	case catFlowerCast:
+		cat.flowerCast(sim)
+		return false, 0
+	case catShiftAfterSwing:
+		// Nothing to do: the bear swing going out runs the rotation again.
+	}
+
+	return true, d.nextAction
+}
+
+// decideRotation picks the next action of the single target Optimal Rotation. It does not
+// change the sim (apart from the derived cat.ripRefreshPending flag).
+func (cat *FeralDruid) decideRotation(sim *core.Simulation) catDecision {
 	rotation := &cat.Rotation
+	var d catDecision
+	cast := func(spell *druid.DruidSpell) catDecision {
+		d.kind = catCast
+		d.spell = spell
+		return d
+	}
+	castNoTarget := func(spell *druid.DruidSpell) catDecision {
+		d.kind = catCast
+		d.spell = spell
+		d.noTarget = true
+		return d
+	}
 
 	curEnergy := cat.CurrentEnergy()
 	curRage := cat.CurrentRage()
 	curCp := cat.ComboPoints()
-	isClearcast := cat.ClearcastingAura.IsActive()
+	isClearcast := cat.clearcastingNoticed(sim)
 	simTimeRemain := sim.GetRemainingDuration()
 	shiftCost := cat.CatForm.DefaultCast.Cost
 	rakeDot := cat.Rake.CurDot()
@@ -458,7 +614,7 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) (bool, time.Duration) {
 	if rakeNow && ripDot.IsActive() {
 		maxRipDur := time.Duration(cat.maxRipTicks) * ripDot.TickLength
 		remainingExt := cat.maxRipTicks - ripDot.NumberOfTicks
-		energyForShreds := curEnergy - cat.CurrentRakeCost() - 30 + float64((ripDot.StartedAt()+maxRipDur-sim.CurrentTime)/core.EnergyTickDuration) + core.Ternary(cat.tfExpectedBefore(sim, ripDot.StartedAt()+maxRipDur), 60.0, 0.0)
+		energyForShreds := curEnergy - cat.CurrentRakeCost() - 30 + float64(ripDot.StartedAt()+maxRipDur-sim.CurrentTime)/float64(core.EnergyTickDuration) + core.Ternary(cat.tfExpectedBefore(sim, ripDot.StartedAt()+maxRipDur), 60.0, 0.0)
 		maxShredsPossible := min(energyForShreds/cat.Shred.DefaultCast.Cost, (ripDot.ExpiresAt() - (sim.CurrentTime + time.Second)).Seconds())
 		rakeNow = remainingExt == 0 || (maxShredsPossible > float64(remainingExt))
 	}
@@ -487,37 +643,8 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) (bool, time.Duration) {
 
 	roarNow := curCp >= 1 && (!cat.SavageRoarAura.IsActive() || cat.clipRoar(sim))
 
-	// removed FF functions from rotation to match 3.3.5a missing Glyph of Omen of Clarity
-	/*
-		// Faerie Fire on cooldown for Omen procs. Each second of FF delay is
-		// worth ~7 Energy, so it is okay to waste up to 7 Energy to cap when
-		// determining whether to cast it vs. dump Energy first. That puts the
-		// Energy threshold for FF usage as 107 minus 10 for the Clearcasted
-		// special minus 10 for the FF GCD = 87 Energy.
-		ffThresh := 87.0
-		if cat.BerserkAura.IsActive() {
-			ffThresh = cat.Rotation.BerserkFfThresh
-		}
-		ffNow := cat.FaerieFire.CanCast(sim, cat.CurrentTarget) && !isClearcast && curEnergy < ffThresh && (!ripNow || (curEnergy < cat.CurrentRipCost()))
-
-		// Also add an end of fight condition to make sure we can spend down our
-		// Energy post-FF before the encounter ends. Time to spend is
-		// given by 1 second for FF GCD plus 1 second for Clearcast Shred plus
-		// 1 second per 42 Energy that we have after that Clearcast Shred.
-		if ffNow {
-			simTimeSecs := sim.GetRemainingDuration().Seconds()
-			maxShredsWithoutFF := (int)((curEnergy + simTimeSecs*10) / cat.Shred.DefaultCast.Cost)
-			numShredsWithoutFF := min(maxShredsWithoutFF, int(simTimeSecs)+1)
-			numShredsWithFF := min(maxShredsWithoutFF+1, int(simTimeSecs))
-			ffNow = numShredsWithFF > numShredsWithoutFF
-		}
-
-		// Additionally, block Shred and Rake casts if FF is coming off CD in
-		// less than a second (and we won't Energy cap by pooling).
-		nextFfEnergy := curEnergy + float64((cat.FaerieFire.TimeToReady(sim)+cat.latency)/core.EnergyTickDuration)
-		waitForFf := (cat.FaerieFire.TimeToReady(sim) < time.Second-cat.Rotation.MaxFfDelay) && (nextFfEnergy < ffThresh) && !isClearcast && (!ripDot.IsActive() || ripDot.RemainingDuration(sim) > time.Second)
-
-	*/
+	// Faerie Fire (Feral) is not part of the rotation on 3.3.5a: there is no Glyph of
+	// Omen of Clarity, so it can't proc Clearcasting.
 
 	cat.ripRefreshPending = false
 
@@ -562,18 +689,6 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) (bool, time.Duration) {
 	weaveEnd := time.Duration(float64(sim.CurrentTime) + (4.5+2*latencySecs)*float64(time.Second))
 	bearweaveNow := rotation.BearweaveType != proto.FeralDruid_Rotation_None && curEnergy <= weaveEnergy && !isClearcast && (!cat.ripRefreshPending || ripDot.ExpiresAt() >= weaveEnd) && !cat.BerserkAura.IsActive()
 
-	/*
-		if sim.Log != nil {
-			sim.Log("--- BEARWEAVE DEBUG ---")
-			sim.Log("Type Valid?: %t", rotation.BearweaveType != proto.FeralDruid_Rotation_None)
-			sim.Log("Energy OK?: %t (Current: %.1f, Need <= %.1f)", curEnergy <= weaveEnergy, curEnergy, weaveEnergy)
-			sim.Log("Furor Talent Pts: %d", cat.Talents.Furor)
-			sim.Log("No Clearcast?: %t", !isClearcast)
-			sim.Log("Rip Safe?: %t", (!cat.ripRefreshPending || ripDot.ExpiresAt() >= weaveEnd))
-			sim.Log("No Berserk?: %t", !cat.BerserkAura.IsActive())
-			sim.Log("bearweaveNow Result: %t", bearweaveNow)
-		} */
-
 	if bearweaveNow && rotation.BearweaveType != proto.FeralDruid_Rotation_Lacerate {
 		bearweaveNow = !cat.tfExpectedBefore(sim, weaveEnd)
 	}
@@ -613,10 +728,6 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) (bool, time.Duration) {
 	// last until then, as in NerdEgghead's pre-Faerie-Fire (3.3.5a-era) sim; also
 	// requiring the Shred second skipped flowershifts for little gain (+0.06%).
 	flowerCatReturn := flowerEnd - time.Second
-	// removed to fit 3.3.5a, no glyph of omen of clarity
-	//flowerFfDelay := flowerEnd - cat.FaerieFire.ReadyAt()
-	//flowershiftNow := rotation.FlowerWeave && (curEnergy <= flowershiftEnergy) && !isClearcast && (!cat.ripRefreshPending || ripDot.ExpiresAt() >= flowerEnd) && !cat.BerserkAura.IsActive() && !cat.tfExpectedBefore(sim, flowerEnd) && flowerFfDelay < rotation.MaxFfDelay
-	//
 	// Tiger's Fury only blocks a flowershift when it's castable right now, so it goes
 	// first. The old check also skipped the flowershift whenever TF would come off
 	// cooldown before the Clearcast Shred; but after a flowershift TF waits for Energy
@@ -630,7 +741,7 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) (bool, time.Duration) {
 		if cat.CurrentMana() < shiftCost*2.0 {
 			bearweaveNow = false
 			emergencyBearweave = false
-			cat.Metrics.MarkOOM(sim)
+			d.markOOM = true
 		}
 	}
 
@@ -638,8 +749,7 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) (bool, time.Duration) {
 		// if we cant cast and get back then abandon flowershift
 		if cat.CurrentMana() <= shiftCost+cat.GiftOfTheWild.DefaultCast.Cost {
 			flowershiftNow = false
-			cat.Metrics.MarkOOM(sim)
-
+			d.markOOM = true
 		}
 	}
 
@@ -662,9 +772,9 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) (bool, time.Duration) {
 		// leeway available, then try again. Otherwise, shift back into Cat
 		// Form.
 		if flowershiftNow {
-			cat.flowerCast(sim)
+			d.kind = catFlowerCast
 		} else {
-			cat.readyToShift = true
+			d.kind = catShift
 		}
 	} else if !cat.CatFormAura.IsActive() {
 		// Shift back into Cat Form if (a) our first bear auto procced
@@ -709,21 +819,8 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) (bool, time.Duration) {
 		// that comes due is held until they restart, so there is no bear swing to wait for.
 		swingComing := cat.AutoAttacks.IsEnabled()
 
-		// Did we already decide to shift right after the bear swing that just went out?
-		waitedForSwing := cat.shiftAfterSwingAt > 0 && sim.CurrentTime >= cat.shiftAfterSwingAt
-		cat.shiftAfterSwingAt = 0
-
 		if emergencyLacerate && cat.Lacerate.CanCast(sim, cat.CurrentTarget) {
-			cat.Lacerate.Cast(sim, cat.CurrentTarget)
-			return false, 0
-		} else if shiftNow && waitedForSwing {
-			// The shift was planned before the swing, so the reaction delay was spent
-			// waiting for it: shift now instead of adding a second input delay. Shifting
-			// one latency after a Maul swing also lets a Maul crit land in Cat Form
-			// (Warmane lands it 0-200 ms after the swing, with the cat crit multiplier).
-			cat.readyToShift = true
-			cat.preRotationCleanup(sim)
-			return false, 0
+			return cast(cat.Lacerate)
 		} else if shiftNow {
 			// If we are resetting our swing timer with an idol swap, then
 			// do an additional check here to
@@ -738,25 +835,23 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) (bool, time.Duration) {
 			canDelayShift := swingComing && !ripConflict && cat.autoIdolWeave() && (curEnergy+10*projectedDelay.Seconds() <= furorCap) && (nextSwing < nextCatSwing)
 
 			if canDelayShift {
-				cat.shiftAfterSwingAt = nextSwing
+				d.kind = catShiftAfterSwing
+				d.swingAt = nextSwing
 				timeToNextAction = nextSwing - sim.CurrentTime
 			} else {
-				cat.readyToShift = true
+				d.kind = catShift
 			}
 		} else if powerbearNow {
-			cat.shiftBearCat(sim, true)
+			d.kind = catPowershift
 		} else if lacerateNow && cat.Lacerate.CanCast(sim, cat.CurrentTarget) {
-			cat.Lacerate.Cast(sim, cat.CurrentTarget)
-			return false, 0
+			return cast(cat.Lacerate)
 		} else if cat.MangleBear.CanCast(sim, cat.CurrentTarget) {
-			cat.MangleBear.Cast(sim, cat.CurrentTarget)
-			return false, 0
+			return cast(cat.MangleBear)
 		} else if rotation.BearweaveType != proto.FeralDruid_Rotation_Lacerate && cat.Lacerate.CanCast(sim, cat.CurrentTarget) {
 			// Filler Lacerate for Mangleweave only. Lacerateweave refreshes
 			// Lacerate through maintainLacerate above and otherwise saves the
 			// Rage for Maul, like the Wowhead Lacerateweave priority.
-			cat.Lacerate.Cast(sim, cat.CurrentTarget)
-			return false, 0
+			return cast(cat.Lacerate)
 		} else if swingComing {
 			timeToNextAction = nextSwing - sim.CurrentTime
 		} else {
@@ -764,69 +859,51 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) (bool, time.Duration) {
 			timeToNextAction = core.EnergyTickDuration
 		}
 	} else if emergencyBearweave {
-		cat.readyToShift = true
-		// removed FF from rotation 3.3.5a
-		/*
-			} else if ffNow {
-				cat.FaerieFire.Cast(sim, cat.CurrentTarget)
-				return false, 0
-		*/
+		d.kind = catShift
 	} else if berserkNow {
-		cat.Berserk.Cast(sim, nil)
-		cat.UpdateMajorCooldowns()
-		return false, 0
+		return castNoTarget(cat.Berserk)
 	} else if roarNow {
 		if cat.SavageRoar.CanCast(sim, cat.CurrentTarget) {
-			cat.SavageRoar.Cast(sim, nil)
-			return false, 0
+			return castNoTarget(cat.SavageRoar)
 		}
 		timeToNextAction = time.Duration((cat.CurrentSavageRoarCost() - curEnergy) * float64(core.EnergyTickDuration))
 	} else if ripNow {
 		if cat.Rip.CanCast(sim, cat.CurrentTarget) {
-			cat.Rip.Cast(sim, cat.CurrentTarget)
-			return false, 0
+			return cast(cat.Rip)
 		}
 		timeToNextAction = time.Duration((cat.CurrentRipCost() - curEnergy) * float64(core.EnergyTickDuration))
 	} else if biteNow {
 		if cat.FerociousBite.CanCast(sim, cat.CurrentTarget) {
-			cat.FerociousBite.Cast(sim, cat.CurrentTarget)
-			return false, 0
+			return cast(cat.FerociousBite)
 		}
 		timeToNextAction = time.Duration((cat.CurrentFerociousBiteCost() - curEnergy) * float64(core.EnergyTickDuration))
-		// removed FF from rotation 3.3.5a
-	} else if mangleNow { // } else if mangleNow && !waitForFf {
+	} else if mangleNow {
 		if cat.MangleCat.CanCast(sim, cat.CurrentTarget) {
-			cat.MangleCat.Cast(sim, cat.CurrentTarget)
-			return false, 0
+			return cast(cat.MangleCat)
 		}
 		timeToNextAction = time.Duration((cat.CurrentMangleCatCost() - curEnergy) * float64(core.EnergyTickDuration))
-		// removed FF from rotation 3.3.5a
-	} else if rakeNow { // } else if rakeNow && !waitForFf {
+	} else if rakeNow {
 		if cat.Rake.CanCast(sim, cat.CurrentTarget) {
-			cat.Rake.Cast(sim, cat.CurrentTarget)
-			return false, 0
+			return cast(cat.Rake)
 		}
 		timeToNextAction = time.Duration((cat.CurrentRakeCost() - curEnergy) * float64(core.EnergyTickDuration))
 	} else if bearweaveNow {
-		cat.readyToShift = true
+		d.kind = catShift
 	} else if flowershiftNow && curEnergy < 42 {
-		cat.readyToGift = true
+		d.kind = catGift
 	} else if (rotation.MangleSpam && !isClearcast) || cat.PseudoStats.InFrontOfTarget {
 		if cat.MangleCat != nil && excessE >= cat.CurrentMangleCatCost() {
-			cat.MangleCat.Cast(sim, cat.CurrentTarget)
-			return false, 0
+			return cast(cat.MangleCat)
 		}
 		timeToNextAction = time.Duration((cat.CurrentMangleCatCost() - excessE) * float64(core.EnergyTickDuration))
-	} else { // } else if !waitForFf { // removed FF from rotation 3.3.5a
+	} else {
 		if excessE >= cat.CurrentShredCost() || isClearcast {
-			cat.Shred.Cast(sim, cat.CurrentTarget)
-			return false, 0
+			return cast(cat.Shred)
 		}
 		// Also Shred if we're about to cap on Energy. Catches some edge
 		// cases where floating_energy > 100 due to too many synced timers.
 		if curEnergy > 100-(10*latencySecs) {
-			cat.Shred.Cast(sim, cat.CurrentTarget)
-			return false, 0
+			return cast(cat.Shred)
 		}
 
 		timeToNextAction = time.Duration((cat.CurrentShredCost() - excessE) * float64(core.EnergyTickDuration))
@@ -842,8 +919,7 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) (bool, time.Duration) {
 
 		if ignorePooling {
 			if curEnergy >= cat.CurrentShredCost() {
-				cat.Shred.Cast(sim, cat.CurrentTarget)
-				return false, 0
+				return cast(cat.Shred)
 			}
 			timeToNextAction = time.Duration((cat.CurrentShredCost() - curEnergy) * float64(core.EnergyTickDuration))
 		}
@@ -863,7 +939,8 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) (bool, time.Duration) {
 		nextAction = min(nextAction, lacRefreshTime)
 	}
 
-	return true, nextAction
+	d.nextAction = nextAction
+	return d
 }
 
 type FeralDruidRotation struct {

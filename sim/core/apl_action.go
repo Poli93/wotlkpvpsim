@@ -68,6 +68,14 @@ func (action *APLAction) GetAllSpells() []*Spell {
 	return spells
 }
 
+// CastSpell returns the spell of a Cast Spell action, or nil for any other action.
+func (action *APLAction) CastSpell() *Spell {
+	if impl, ok := action.impl.(*APLActionCastSpell); ok {
+		return impl.spell
+	}
+	return nil
+}
+
 func (action *APLAction) String() string {
 	if action.condition == nil {
 		return fmt.Sprintf("ACTION = %s", action.impl)

@@ -210,15 +210,15 @@ dps_results: {
 dps_results: {
  key: "TestFrostFirePhase2-AllItems-DislodgedForeignObject-50348"
  value: {
-  dps: 7948.13468
-  tps: 6357.05551
+  dps: 7948.00703
+  tps: 6356.95339
  }
 }
 dps_results: {
  key: "TestFrostFirePhase2-AllItems-DislodgedForeignObject-50353"
  value: {
-  dps: 7865.82992
-  tps: 6292.774
+  dps: 7865.55008
+  tps: 6292.55013
  }
 }
 dps_results: {
@@ -322,8 +322,8 @@ dps_results: {
 dps_results: {
  key: "TestFrostFirePhase2-AllItems-FrostfireGarb"
  value: {
-  dps: 6365.22776
-  tps: 5098.09823
+  dps: 6365.17735
+  tps: 5098.0579
  }
 }
 dps_results: {
@@ -546,15 +546,15 @@ dps_results: {
 dps_results: {
  key: "TestFrostFirePhase2-AllItems-ReignoftheDead-47316"
  value: {
-  dps: 7664.97098
-  tps: 6171.76227
+  dps: 7664.93801
+  tps: 6171.73589
  }
 }
 dps_results: {
  key: "TestFrostFirePhase2-AllItems-ReignoftheDead-47477"
  value: {
-  dps: 7720.83984
-  tps: 6221.47518
+  dps: 7720.80688
+  tps: 6221.44881
  }
 }
 dps_results: {
@@ -679,8 +679,8 @@ dps_results: {
 dps_results: {
  key: "TestFrostFirePhase2-AllItems-TempestRegalia"
  value: {
-  dps: 5046.60139
-  tps: 4041.9215
+  dps: 5046.53538
+  tps: 4041.86869
  }
 }
 dps_results: {
@@ -763,8 +763,8 @@ dps_results: {
 dps_results: {
  key: "TestFrostFirePhase2-Average-Default"
  value: {
-  dps: 7756.50098
-  tps: 6203.98511
+  dps: 7756.49061
+  tps: 6203.97681
  }
 }
 dps_results: {

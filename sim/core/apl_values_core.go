@@ -57,3 +57,31 @@ func (value *APLValueDotRemainingTime) GetDuration(sim *Simulation) time.Duratio
 func (value *APLValueDotRemainingTime) String() string {
 	return fmt.Sprintf("Dot Remaining Time(%s)", value.dot.Spell.ActionID)
 }
+
+// APLValueDotBaseDuration is the DoT's full duration when freshly applied (its base number
+// of ticks, e.g. with set bonuses that add ticks), not counting later extensions.
+type APLValueDotBaseDuration struct {
+	DefaultAPLValueImpl
+	dot          *Dot
+	baseDuration time.Duration
+}
+
+func (rot *APLRotation) newValueDotBaseDuration(config *proto.APLValueDotBaseDuration) APLValue {
+	dot := rot.GetAPLDot(rot.GetTargetUnit(config.TargetUnit), config.SpellId)
+	if dot == nil {
+		return nil
+	}
+	return &APLValueDotBaseDuration{
+		dot:          dot,
+		baseDuration: dot.TickLength * time.Duration(dot.NumberOfTicks),
+	}
+}
+func (value *APLValueDotBaseDuration) Type() proto.APLValueType {
+	return proto.APLValueType_ValueTypeDuration
+}
+func (value *APLValueDotBaseDuration) GetDuration(_ *Simulation) time.Duration {
+	return value.baseDuration
+}
+func (value *APLValueDotBaseDuration) String() string {
+	return fmt.Sprintf("Dot Base Duration(%s)", value.dot.Spell.ActionID)
+}

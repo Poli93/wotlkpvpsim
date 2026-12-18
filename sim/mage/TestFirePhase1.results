@@ -154,8 +154,8 @@ dps_results: {
 dps_results: {
  key: "TestFirePhase1-AllItems-DarkmoonCard:Death-42990"
  value: {
-  dps: 7460.18541
-  tps: 6015.23927
+  dps: 7460.17697
+  tps: 6015.23252
  }
 }
 dps_results: {
@@ -756,8 +756,8 @@ dps_results: {
 dps_results: {
  key: "TestFirePhase1-Average-Default"
  value: {
-  dps: 7763.64514
-  tps: 6244.1146
+  dps: 7763.63234
+  tps: 6244.10436
  }
 }
 dps_results: {

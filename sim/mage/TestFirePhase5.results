@@ -46,15 +46,15 @@ character_stats_results: {
 dps_results: {
  key: "TestFirePhase5-AllItems-Althor'sAbacus-50359"
  value: {
-  dps: 15492.07423
-  tps: 12429.97916
+  dps: 15492.00013
+  tps: 12429.91988
  }
 }
 dps_results: {
  key: "TestFirePhase5-AllItems-Althor'sAbacus-50366"
  value: {
-  dps: 15552.53361
-  tps: 12478.03728
+  dps: 15552.45951
+  tps: 12477.978
  }
 }
 dps_results: {
@@ -67,8 +67,8 @@ dps_results: {
 dps_results: {
  key: "TestFirePhase5-AllItems-Bandit'sInsignia-40371"
  value: {
-  dps: 15000.15471
-  tps: 12038.96078
+  dps: 15000.08061
+  tps: 12038.9015
  }
 }
 dps_results: {
@@ -125,22 +125,22 @@ dps_results: {
 dps_results: {
  key: "TestFirePhase5-AllItems-CorpseTongueCoin-50349"
  value: {
-  dps: 15000.15471
-  tps: 12038.96078
+  dps: 15000.08061
+  tps: 12038.9015
  }
 }
 dps_results: {
  key: "TestFirePhase5-AllItems-CorpseTongueCoin-50352"
  value: {
-  dps: 15000.15471
-  tps: 12038.96078
+  dps: 15000.08061
+  tps: 12038.9015
  }
 }
 dps_results: {
  key: "TestFirePhase5-AllItems-CorrodedSkeletonKey-50356"
  value: {
-  dps: 15000.15471
-  tps: 12038.96078
+  dps: 15000.08061
+  tps: 12038.9015
   hps: 64
  }
 }
@@ -168,8 +168,8 @@ dps_results: {
 dps_results: {
  key: "TestFirePhase5-AllItems-Death'sChoice-47464"
  value: {
-  dps: 15000.15471
-  tps: 12038.96078
+  dps: 15000.08061
+  tps: 12038.9015
  }
 }
 dps_results: {
@@ -182,22 +182,22 @@ dps_results: {
 dps_results: {
  key: "TestFirePhase5-AllItems-Deathbringer'sWill-50362"
  value: {
-  dps: 15000.15471
-  tps: 12038.96078
+  dps: 15000.08061
+  tps: 12038.9015
  }
 }
 dps_results: {
  key: "TestFirePhase5-AllItems-Deathbringer'sWill-50363"
  value: {
-  dps: 15000.15471
-  tps: 12038.96078
+  dps: 15000.08061
+  tps: 12038.9015
  }
 }
 dps_results: {
  key: "TestFirePhase5-AllItems-Defender'sCode-40257"
  value: {
-  dps: 15000.15471
-  tps: 12038.96078
+  dps: 15000.08061
+  tps: 12038.9015
  }
 }
 dps_results: {
@@ -252,15 +252,15 @@ dps_results: {
 dps_results: {
  key: "TestFirePhase5-AllItems-EphemeralSnowflake-50260"
  value: {
-  dps: 15205.98355
-  tps: 12203.64898
+  dps: 15205.89272
+  tps: 12203.57632
  }
 }
 dps_results: {
  key: "TestFirePhase5-AllItems-EssenceofGossamer-37220"
  value: {
-  dps: 15000.15471
-  tps: 12038.96078
+  dps: 15000.08061
+  tps: 12038.9015
  }
 }
 dps_results: {
@@ -294,8 +294,8 @@ dps_results: {
 dps_results: {
  key: "TestFirePhase5-AllItems-ForethoughtTalisman-40258"
  value: {
-  dps: 15305.19977
-  tps: 12281.43586
+  dps: 15305.12568
+  tps: 12281.37659
  }
 }
 dps_results: {
@@ -329,15 +329,15 @@ dps_results: {
 dps_results: {
  key: "TestFirePhase5-AllItems-FuryoftheFiveFlights-40431"
  value: {
-  dps: 15000.15471
-  tps: 12038.96078
+  dps: 15000.08061
+  tps: 12038.9015
  }
 }
 dps_results: {
  key: "TestFirePhase5-AllItems-FuturesightRune-38763"
  value: {
-  dps: 15282.50903
-  tps: 12264.00002
+  dps: 15282.4403
+  tps: 12263.94504
  }
 }
 dps_results: {
@@ -350,15 +350,15 @@ dps_results: {
 dps_results: {
  key: "TestFirePhase5-AllItems-GlowingTwilightScale-54573"
  value: {
-  dps: 15522.30392
-  tps: 12454.00822
+  dps: 15522.22982
+  tps: 12453.94894
  }
 }
 dps_results: {
  key: "TestFirePhase5-AllItems-GlowingTwilightScale-54589"
  value: {
-  dps: 15591.00776
-  tps: 12508.61972
+  dps: 15590.93367
+  tps: 12508.56045
  }
 }
 dps_results: {
@@ -385,8 +385,8 @@ dps_results: {
 dps_results: {
  key: "TestFirePhase5-AllItems-IllustrationoftheDragonSoul-40432"
  value: {
-  dps: 15531.64367
-  tps: 12462.72359
+  dps: 15531.56957
+  tps: 12462.66431
  }
 }
 dps_results: {
@@ -441,15 +441,15 @@ dps_results: {
 dps_results: {
  key: "TestFirePhase5-AllItems-Lavanthor'sTalisman-37872"
  value: {
-  dps: 15000.15471
-  tps: 12038.96078
+  dps: 15000.08061
+  tps: 12038.9015
  }
 }
 dps_results: {
  key: "TestFirePhase5-AllItems-MajesticDragonFigurine-40430"
  value: {
-  dps: 15402.20077
-  tps: 12361.82081
+  dps: 15402.13877
+  tps: 12361.77121
  }
 }
 dps_results: {
@@ -483,8 +483,8 @@ dps_results: {
 dps_results: {
  key: "TestFirePhase5-AllItems-OfferingofSacrifice-37638"
  value: {
-  dps: 15000.15471
-  tps: 12038.96078
+  dps: 15000.08061
+  tps: 12038.9015
  }
 }
 dps_results: {
@@ -504,22 +504,22 @@ dps_results: {
 dps_results: {
  key: "TestFirePhase5-AllItems-PetrifiedScarab-21685"
  value: {
-  dps: 15000.15471
-  tps: 12038.96078
+  dps: 15000.08061
+  tps: 12038.9015
  }
 }
 dps_results: {
  key: "TestFirePhase5-AllItems-PetrifiedTwilightScale-54571"
  value: {
-  dps: 15000.15471
-  tps: 12038.96078
+  dps: 15000.08061
+  tps: 12038.9015
  }
 }
 dps_results: {
  key: "TestFirePhase5-AllItems-PetrifiedTwilightScale-54591"
  value: {
-  dps: 15000.15471
-  tps: 12038.96078
+  dps: 15000.08061
+  tps: 12038.9015
  }
 }
 dps_results: {
@@ -539,8 +539,8 @@ dps_results: {
 dps_results: {
  key: "TestFirePhase5-AllItems-PurifiedShardoftheGods"
  value: {
-  dps: 15000.15471
-  tps: 12038.96078
+  dps: 15000.08061
+  tps: 12038.9015
  }
 }
 dps_results: {
@@ -574,15 +574,15 @@ dps_results: {
 dps_results: {
  key: "TestFirePhase5-AllItems-RuneofRepulsion-40372"
  value: {
-  dps: 15000.15471
-  tps: 12038.96078
+  dps: 15000.08061
+  tps: 12038.9015
  }
 }
 dps_results: {
  key: "TestFirePhase5-AllItems-SealofthePantheon-36993"
  value: {
-  dps: 15000.15471
-  tps: 12038.96078
+  dps: 15000.08061
+  tps: 12038.9015
  }
 }
 dps_results: {
@@ -595,8 +595,8 @@ dps_results: {
 dps_results: {
  key: "TestFirePhase5-AllItems-Sindragosa'sFlawlessFang-50361"
  value: {
-  dps: 15000.15471
-  tps: 12038.96078
+  dps: 15000.08061
+  tps: 12038.9015
  }
 }
 dps_results: {
@@ -609,29 +609,29 @@ dps_results: {
 dps_results: {
  key: "TestFirePhase5-AllItems-SliverofPureIce-50346"
  value: {
-  dps: 15491.68886
-  tps: 12436.06621
+  dps: 15491.48085
+  tps: 12435.8998
  }
 }
 dps_results: {
  key: "TestFirePhase5-AllItems-SoulPreserver-37111"
  value: {
-  dps: 15206.26624
-  tps: 12202.7953
+  dps: 15206.19214
+  tps: 12202.73602
  }
 }
 dps_results: {
  key: "TestFirePhase5-AllItems-SouloftheDead-40382"
  value: {
-  dps: 15399.94162
-  tps: 12369.01108
+  dps: 15399.87963
+  tps: 12368.96149
  }
 }
 dps_results: {
  key: "TestFirePhase5-AllItems-SparkofLife-37657"
  value: {
-  dps: 15114.07787
-  tps: 12130.25152
+  dps: 15114.05721
+  tps: 12130.23499
  }
 }
 dps_results: {
@@ -672,8 +672,8 @@ dps_results: {
 dps_results: {
  key: "TestFirePhase5-AllItems-TearsoftheVanquished-47215"
  value: {
-  dps: 15087.67728
-  tps: 12111.37595
+  dps: 15087.4017
+  tps: 12111.15548
  }
 }
 dps_results: {
@@ -686,8 +686,8 @@ dps_results: {
 dps_results: {
  key: "TestFirePhase5-AllItems-TheGeneral'sHeart-45507"
  value: {
-  dps: 15000.15471
-  tps: 12038.96078
+  dps: 15000.08061
+  tps: 12038.9015
  }
 }
 dps_results: {
@@ -707,15 +707,15 @@ dps_results: {
 dps_results: {
  key: "TestFirePhase5-AllItems-TinyAbominationinaJar-50351"
  value: {
-  dps: 15000.15471
-  tps: 12038.96078
+  dps: 15000.08061
+  tps: 12038.9015
  }
 }
 dps_results: {
  key: "TestFirePhase5-AllItems-TinyAbominationinaJar-50706"
  value: {
-  dps: 15000.15471
-  tps: 12038.96078
+  dps: 15000.08061
+  tps: 12038.9015
  }
 }
 dps_results: {
@@ -763,8 +763,8 @@ dps_results: {
 dps_results: {
  key: "TestFirePhase5-Average-Default"
  value: {
-  dps: 16392.36532
-  tps: 13153.74668
+  dps: 16392.3265
+  tps: 13153.71562
  }
 }
 dps_results: {
@@ -819,8 +819,8 @@ dps_results: {
 dps_results: {
  key: "TestFirePhase5-Settings-Troll-p5_fire_horde-Fire-fire_aoe-FullBuffs-LongMultiTarget"
  value: {
-  dps: 86948.75488
-  tps: 73534.80265
+  dps: 86948.18955
+  tps: 73534.35039
  }
 }
 dps_results: {
@@ -868,8 +868,8 @@ dps_results: {
 dps_results: {
  key: "TestFirePhase5-Settings-Troll-p5_fire_horde-Fire-fire_t10-FullBuffs-LongSingleTarget"
  value: {
-  dps: 16480.65311
-  tps: 13226.2878
+  dps: 16480.58265
+  tps: 13226.23143
  }
 }
 dps_results: {

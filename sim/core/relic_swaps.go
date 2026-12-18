@@ -54,6 +54,13 @@ func (character *Character) RelicSwapMidGCDDelay() time.Duration {
 }
 
 // enableCopySwap holds a copy of the equipped relic in the swap set.
+// EnableCopySwap sets the swap up to swap the equipped relic with a copy of itself (no relic
+// picked in the Relic Swap set): a swap then only resets the swing timer. False if no relic
+// is equipped.
+func (swap *RelicSwap) EnableCopySwap(character *Character) bool {
+	return swap.enableCopySwap(character)
+}
+
 func (swap *RelicSwap) enableCopySwap(character *Character) bool {
 	equipped := character.Equipment[relicSlot]
 	if equipped.ID == 0 {

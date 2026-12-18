@@ -41,6 +41,24 @@ type APLRotation struct {
 	curWarnings          []string
 	prepullWarnings      [][]string
 	priorityListWarnings [][]string
+
+	// DecisionObserver, when set, is called with each action right before the rotation
+	// executes it, and with nil once the rotation has nothing left to do. Tests use it to
+	// check an APL against a hardcoded rotation's decisions. nil in normal sims.
+	DecisionObserver func(sim *Simulation, action *APLAction)
+
+	// Auras that wake the rotation when their reaction time has passed (Aura Active With
+	// Reaction Time).
+	reactionWakeAuras map[*Aura]bool
+
+	// Number of times the rotation has run its priority list, for actions that do their
+	// work once per run (e.g. a hardcoded rotation).
+	loopCount int
+}
+
+// LoopCount is how many times the rotation has run its priority list so far.
+func (apl *APLRotation) LoopCount() int {
+	return apl.loopCount
 }
 
 func (rot *APLRotation) ValidationWarning(message string, vals ...interface{}) {
@@ -252,6 +270,7 @@ func (apl *APLRotation) DoNextAction(sim *Simulation) {
 
 	i := 0
 	apl.inLoop = true
+	apl.loopCount++
 
 	apl.unit.UpdatePosition(sim)
 	for nextAction := apl.getNextAction(sim); nextAction != nil; i, nextAction = i+1, apl.getNextAction(sim) {
@@ -259,9 +278,16 @@ func (apl *APLRotation) DoNextAction(sim *Simulation) {
 			panic(fmt.Sprintf("[USER_ERROR] Infinite loop detected, current action:\n%s", nextAction))
 		}
 
+		if apl.DecisionObserver != nil {
+			apl.DecisionObserver(sim, nextAction)
+		}
 		nextAction.Execute(sim)
 	}
 	apl.inLoop = false
+
+	if apl.DecisionObserver != nil {
+		apl.DecisionObserver(sim, nil)
+	}
 
 	if sim.Log != nil && i == 0 {
 		apl.unit.Log(sim, "No available actions!")

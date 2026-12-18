@@ -122,3 +122,20 @@ func (value *APLValueIsExecutePhase) GetBool(sim *Simulation) bool {
 func (value *APLValueIsExecutePhase) String() string {
 	return "Is Execute Phase"
 }
+
+// APLValueHostileBatchPeriod is the period of the server's hostile batch (see
+// hostile_batch.go), or 0 when batching is off. Effects on enemies (e.g. a Lacerate
+// refresh) land on the next batch step, up to one period after the cast.
+type APLValueHostileBatchPeriod struct {
+	DefaultAPLValueImpl
+}
+
+func (value *APLValueHostileBatchPeriod) Type() proto.APLValueType {
+	return proto.APLValueType_ValueTypeDuration
+}
+func (value *APLValueHostileBatchPeriod) GetDuration(sim *Simulation) time.Duration {
+	return sim.HostileBatchPeriod()
+}
+func (value *APLValueHostileBatchPeriod) String() string {
+	return "Hostile Batch Period()"
+}

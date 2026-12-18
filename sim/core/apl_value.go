@@ -87,6 +87,8 @@ func (rot *APLRotation) newAPLValue(config *proto.APLValue) APLValue {
 		return rot.newValueCurrentTimePercent(config.GetCurrentTimePercent())
 	case *proto.APLValue_RemainingTime:
 		return rot.newValueRemainingTime(config.GetRemainingTime())
+	case *proto.APLValue_HostileBatchPeriod:
+		return &APLValueHostileBatchPeriod{}
 	case *proto.APLValue_RemainingTimePercent:
 		return rot.newValueRemainingTimePercent(config.GetRemainingTimePercent())
 	case *proto.APLValue_IsExecutePhase:
@@ -200,6 +202,14 @@ func (rot *APLRotation) newAPLValue(config *proto.APLValue) APLValue {
 		return rot.newValueAuraIsActiveWithReactionTime(config.GetAuraIsActiveWithReactionTime())
 	case *proto.APLValue_AuraRemainingTime:
 		return rot.newValueAuraRemainingTime(config.GetAuraRemainingTime())
+	case *proto.APLValue_AuraDuration:
+		return rot.newValueAuraDuration(config.GetAuraDuration())
+	case *proto.APLValue_AuraActiveTime:
+		return rot.newValueAuraActiveTime(config.GetAuraActiveTime())
+	case *proto.APLValue_AuraIsKnown:
+		return rot.newValueAuraIsKnown(config.GetAuraIsKnown())
+	case *proto.APLValue_DotBaseDuration:
+		return rot.newValueDotBaseDuration(config.GetDotBaseDuration())
 	case *proto.APLValue_AuraNumStacks:
 		return rot.newValueAuraNumStacks(config.GetAuraNumStacks())
 	case *proto.APLValue_AuraInternalCooldown:

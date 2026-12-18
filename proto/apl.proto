@@ -116,6 +116,7 @@ message APLValue {
         APLValueCurrentTime current_time = 7;
         APLValueCurrentTimePercent current_time_percent = 8;
         APLValueRemainingTime remaining_time = 9;
+        APLValueHostileBatchPeriod hostile_batch_period = 81;
         APLValueRemainingTimePercent remaining_time_percent = 10;
         APLValueIsExecutePhase is_execute_phase = 41;
         APLValueNumberTargets number_targets = 28;
@@ -179,10 +180,14 @@ message APLValue {
         APLValueAuraInternalCooldown aura_internal_cooldown = 39;
         APLValueAuraICDIsReadyWithReactionTime aura_icd_is_ready_with_reaction_time = 51;
         APLValueAuraShouldRefresh aura_should_refresh = 43;
+        APLValueAuraDuration aura_duration = 77;
+        APLValueAuraActiveTime aura_active_time = 78;
+        APLValueAuraIsKnown aura_is_known = 82;
 
         // Dot values
         APLValueDotIsActive dot_is_active = 6;
         APLValueDotRemainingTime dot_remaining_time = 13;
+        APLValueDotBaseDuration dot_base_duration = 83;
 
         // Sequence values
         APLValueSequenceIsComplete sequence_is_complete = 44;
@@ -201,6 +206,8 @@ message APLValue {
         APLValueTotemRemainingTime totem_remaining_time = 49;
         APLValueCatExcessEnergy cat_excess_energy = 52;
         APLValueCatNewSavageRoarDuration cat_new_savage_roar_duration = 61;
+        APLValueCatRipMaxRemainingTime cat_rip_max_remaining_time = 79;
+        APLValueDruidBleedIsActive druid_bleed_is_active = 80;
         APLValueRogueExcessEnergy rogue_excess_energy = 70;
         APLValueWarlockShouldRecastDrainSoul warlock_should_recast_drain_soul = 59;
         APLValueWarlockShouldRefreshCorruption warlock_should_refresh_corruption = 60;
@@ -453,6 +460,7 @@ message APLValueMin {
 message APLValueCurrentTime {}
 message APLValueCurrentTimePercent {}
 message APLValueRemainingTime {}
+message APLValueHostileBatchPeriod {}
 message APLValueRemainingTimePercent {}
 message APLValueNumberTargets {}
 message APLValueIsExecutePhase {
@@ -660,12 +668,28 @@ message APLValueAuraShouldRefresh {
     ActionID aura_id = 1;
     APLValue max_overlap = 3;
 }
+message APLValueAuraDuration {
+    UnitReference source_unit = 2;
+    ActionID aura_id = 1;
+}
+message APLValueAuraActiveTime {
+    UnitReference source_unit = 2;
+    ActionID aura_id = 1;
+}
+message APLValueAuraIsKnown {
+    UnitReference source_unit = 2;
+    ActionID aura_id = 1;
+}
 
 message APLValueDotIsActive {
     UnitReference target_unit = 2;
     ActionID spell_id = 1;
 }
 message APLValueDotRemainingTime {
+    UnitReference target_unit = 2;
+    ActionID spell_id = 1;
+}
+message APLValueDotBaseDuration {
     UnitReference target_unit = 2;
     ActionID spell_id = 1;
 }
@@ -684,8 +708,15 @@ message APLValueTotemRemainingTime {
     ShamanTotems.TotemType totem_type = 1;
 }
 message APLValueCatExcessEnergy {
+    // Don't pool Energy for the next Rake (the Optimal Rotation's weaving rotations don't).
+    bool exclude_rake = 1;
 }
 message APLValueCatNewSavageRoarDuration {
+}
+message APLValueCatRipMaxRemainingTime {
+}
+message APLValueDruidBleedIsActive {
+    UnitReference target_unit = 1;
 }
 message APLValueRogueExcessEnergy {
 }

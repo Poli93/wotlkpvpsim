@@ -1,6 +1,7 @@
 package feral
 
 import (
+	"fmt"
 	"time"
 
 	"github.com/wowsims/wotlk/sim/core"
@@ -14,6 +15,10 @@ func (cat *FeralDruid) NewAPLValue(rot *core.APLRotation, config *proto.APLValue
 		return cat.newValueCatExcessEnergy(rot, config.GetCatExcessEnergy())
 	case *proto.APLValue_CatNewSavageRoarDuration:
 		return cat.newValueCatNewSavageRoarDuration(rot, config.GetCatNewSavageRoarDuration())
+	case *proto.APLValue_CatRipMaxRemainingTime:
+		return &APLValueCatRipMaxRemainingTime{cat: cat}
+	case *proto.APLValue_DruidBleedIsActive:
+		return cat.newValueDruidBleedIsActive(rot, config.GetDruidBleedIsActive())
 	default:
 		return nil
 	}
@@ -21,17 +26,22 @@ func (cat *FeralDruid) NewAPLValue(rot *core.APLRotation, config *proto.APLValue
 
 type APLValueCatExcessEnergy struct {
 	core.DefaultAPLValueImpl
-	cat *FeralDruid
+	cat         *FeralDruid
+	excludeRake bool
 }
 
-func (cat *FeralDruid) newValueCatExcessEnergy(_ *core.APLRotation, _ *proto.APLValueCatExcessEnergy) core.APLValue {
+func (cat *FeralDruid) newValueCatExcessEnergy(_ *core.APLRotation, config *proto.APLValueCatExcessEnergy) core.APLValue {
 	return &APLValueCatExcessEnergy{
-		cat: cat,
+		cat:         cat,
+		excludeRake: config.ExcludeRake,
 	}
 }
 func (value *APLValueCatExcessEnergy) Type() proto.APLValueType {
 	return proto.APLValueType_ValueTypeFloat
 }
+
+// GetFloat is the Optimal Rotation's excessE: current Energy minus the Energy we have to
+// pool for the upcoming Rip (at 5 CP), Rake, Mangle and Savage Roar refreshes.
 func (value *APLValueCatExcessEnergy) GetFloat(sim *core.Simulation) float64 {
 	cat := value.cat
 	pendingPool := PoolingActions{}
@@ -41,15 +51,17 @@ func (value *APLValueCatExcessEnergy) GetFloat(sim *core.Simulation) float64 {
 	if ripDot := cat.Rip.CurDot(); ripDot.IsActive() && ripDot.RemainingDuration(sim) < simTimeRemain-time.Second*10 && cat.ComboPoints() == 5 {
 		ripCost := core.Ternary(cat.berserkExpectedAt(sim, ripDot.ExpiresAt()), druid.BerserkCost(cat.Rip.DefaultCast.Cost), cat.Rip.DefaultCast.Cost)
 		pendingPool.addAction(ripDot.ExpiresAt(), ripCost)
-		cat.ripRefreshPending = true
 	}
-	if rakeDot := cat.Rake.CurDot(); rakeDot.IsActive() && rakeDot.RemainingDuration(sim) < simTimeRemain-rakeDot.Duration {
+	if rakeDot := cat.Rake.CurDot(); !value.excludeRake && rakeDot.IsActive() && rakeDot.RemainingDuration(sim) < simTimeRemain-rakeDot.Duration {
 		rakeCost := core.Ternary(cat.berserkExpectedAt(sim, rakeDot.ExpiresAt()), druid.BerserkCost(cat.Rake.DefaultCast.Cost), cat.Rake.DefaultCast.Cost)
 		pendingPool.addAction(rakeDot.ExpiresAt(), rakeCost)
 	}
-	if cat.bleedAura.IsActive() && cat.bleedAura.RemainingDuration(sim) < simTimeRemain-time.Second {
-		mangleCost := core.Ternary(cat.berserkExpectedAt(sim, cat.bleedAura.ExpiresAt()), druid.BerserkCost(cat.MangleCat.DefaultCast.Cost), cat.MangleCat.DefaultCast.Cost)
-		pendingPool.addAction(cat.bleedAura.ExpiresAt(), mangleCost)
+	// Mangle (or another bleed damage debuff, e.g. Trauma) on the target. Looked up here:
+	// cat.bleedAura is only kept up to date by the Optimal Rotation.
+	bleedAura := cat.CurrentTarget.GetExclusiveEffectCategory(core.BleedEffectCategory).GetActiveAura()
+	if bleedAura.IsActive() && bleedAura.RemainingDuration(sim) < simTimeRemain-time.Second {
+		mangleCost := core.Ternary(cat.berserkExpectedAt(sim, bleedAura.ExpiresAt()), druid.BerserkCost(cat.MangleCat.DefaultCast.Cost), cat.MangleCat.DefaultCast.Cost)
+		pendingPool.addAction(bleedAura.ExpiresAt(), mangleCost)
 	}
 	if cat.SavageRoarAura.IsActive() {
 		roarCost := core.Ternary(cat.berserkExpectedAt(sim, cat.SavageRoarAura.ExpiresAt()), druid.BerserkCost(cat.SavageRoar.DefaultCast.Cost), cat.SavageRoar.DefaultCast.Cost)
@@ -61,8 +73,67 @@ func (value *APLValueCatExcessEnergy) GetFloat(sim *core.Simulation) float64 {
 	floatingEnergy := pendingPool.calcFloatingEnergy(cat, sim)
 	return cat.CurrentEnergy() - floatingEnergy
 }
+
+// Excess Energy changes with time (pooled refreshes coming due), not only with Energy, so
+// the APL has to look again on every Energy tick.
+func (value *APLValueCatExcessEnergy) NeedsEveryEnergyTick() bool { return true }
+
 func (value *APLValueCatExcessEnergy) String() string {
+	if value.excludeRake {
+		return "Cat Excess Energy(no Rake)"
+	}
 	return "Cat Excess Energy()"
+}
+
+// APLValueCatRipMaxRemainingTime is how long Rip would last if it got every Glyph of Shred
+// extension it has left, or 0 without Rip. The Optimal Rotation plans Savage Roar clips and
+// Rakes around this end time.
+type APLValueCatRipMaxRemainingTime struct {
+	core.DefaultAPLValueImpl
+	cat *FeralDruid
+}
+
+func (value *APLValueCatRipMaxRemainingTime) Type() proto.APLValueType {
+	return proto.APLValueType_ValueTypeDuration
+}
+func (value *APLValueCatRipMaxRemainingTime) GetDuration(sim *core.Simulation) time.Duration {
+	cat := value.cat
+	ripDot := cat.Rip.CurDot()
+	if !ripDot.IsActive() {
+		return 0
+	}
+	return ripDot.StartedAt() + time.Duration(cat.maxRipTicks)*ripDot.TickLength - sim.CurrentTime
+}
+func (value *APLValueCatRipMaxRemainingTime) String() string {
+	return "Rip Max Remaining Time()"
+}
+
+// APLValueDruidBleedIsActive reports whether the target is bleeding, for Rend and Tear and
+// the Omen of Clarity Rake/Rip checks. Assume Bleed Active makes it always true.
+type APLValueDruidBleedIsActive struct {
+	core.DefaultAPLValueImpl
+	cat    *FeralDruid
+	target core.UnitReference
+}
+
+func (cat *FeralDruid) newValueDruidBleedIsActive(rot *core.APLRotation, config *proto.APLValueDruidBleedIsActive) core.APLValue {
+	target := rot.GetTargetUnit(config.TargetUnit)
+	if target.Get() == nil {
+		return nil
+	}
+	return &APLValueDruidBleedIsActive{
+		cat:    cat,
+		target: target,
+	}
+}
+func (value *APLValueDruidBleedIsActive) Type() proto.APLValueType {
+	return proto.APLValueType_ValueTypeBool
+}
+func (value *APLValueDruidBleedIsActive) GetBool(_ *core.Simulation) bool {
+	return value.cat.IsRendAndTearActive(value.target.Get())
+}
+func (value *APLValueDruidBleedIsActive) String() string {
+	return fmt.Sprintf("Bleed Is Active(%s)", value.target.Get().Label)
 }
 
 type APLValueCatNewSavageRoarDuration struct {
@@ -98,11 +169,23 @@ func (cat *FeralDruid) NewAPLAction(rot *core.APLRotation, config *proto.APLActi
 type APLActionCatOptimalRotationAction struct {
 	cat        *FeralDruid
 	lastAction time.Duration
+	lastLoop   int
 }
 
+// everyEnergyTick makes the APL look again on every Energy tick, which the single target
+// Optimal Rotation needs as it decides on Excess Energy (see APLValueCatExcessEnergy).
+type everyEnergyTick struct{ core.DefaultAPLValueImpl }
+
+func (everyEnergyTick) Type() proto.APLValueType      { return proto.APLValueType_ValueTypeBool }
+func (everyEnergyTick) GetBool(*core.Simulation) bool { return false }
+func (everyEnergyTick) NeedsEveryEnergyTick() bool    { return true }
+func (everyEnergyTick) String() string                { return "Every Energy Tick" }
+
 func (impl *APLActionCatOptimalRotationAction) GetInnerActions() []*core.APLAction { return nil }
-func (impl *APLActionCatOptimalRotationAction) GetAPLValues() []core.APLValue      { return nil }
-func (impl *APLActionCatOptimalRotationAction) Finalize(*core.APLRotation)         {}
+func (impl *APLActionCatOptimalRotationAction) GetAPLValues() []core.APLValue {
+	return []core.APLValue{everyEnergyTick{}}
+}
+func (impl *APLActionCatOptimalRotationAction) Finalize(*core.APLRotation) {}
 func (impl *APLActionCatOptimalRotationAction) GetNextAction(*core.Simulation) *core.APLAction {
 	return nil
 }
@@ -135,19 +218,24 @@ func (cat *FeralDruid) newActionCatOptimalRotationAction(_ *core.APLRotation, co
 }
 
 func (action *APLActionCatOptimalRotationAction) IsReady(sim *core.Simulation) bool {
+	if action.cat.Rotation.RotationType == proto.FeralDruid_Rotation_SingleTarget {
+		// Once per run of the priority list.
+		return action.lastLoop != action.cat.Unit.Rotation.LoopCount()
+	}
 	return sim.CurrentTime > action.lastAction
 }
 
 func (action *APLActionCatOptimalRotationAction) Execute(sim *core.Simulation) {
 	cat := action.cat
 
-	// If a melee swing resulted in an Omen proc, then schedule the
-	// next player decision based on latency.
-	if cat.Talents.OmenOfClarity && cat.ClearcastingAura.RemainingDuration(sim) == cat.ClearcastingAura.Duration {
-		// Kick gcd loop, also need to account for any gcd 'left'
-		// otherwise it breaks gcd logic
-		kickTime := max(cat.NextGCDAt(), sim.CurrentTime+cat.latency)
-		cat.NextRotationAction(sim, kickTime)
+	if cat.Rotation.RotationType == proto.FeralDruid_Rotation_SingleTarget {
+		action.lastLoop = cat.Unit.Rotation.LoopCount()
+		// Tiger's Fury before and after the GCD decision, as an APL re-checks its Tiger's
+		// Fury line after casting.
+		cat.doTigersFury(sim)
+		cat.singleTargetStep(sim)
+		cat.doTigersFury(sim)
+		return
 	}
 
 	if cat.GCD.IsReady(sim) && (cat.rotationAction == nil || sim.CurrentTime >= cat.rotationAction.NextActionAt) {

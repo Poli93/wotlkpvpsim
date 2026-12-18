@@ -46,15 +46,15 @@ character_stats_results: {
 dps_results: {
  key: "TestFrostFirePhase4-AllItems-Althor'sAbacus-50359"
  value: {
-  dps: 13423.76779
-  tps: 10741.02736
+  dps: 13423.68763
+  tps: 10740.96324
  }
 }
 dps_results: {
  key: "TestFrostFirePhase4-AllItems-Althor'sAbacus-50366"
  value: {
-  dps: 13476.99915
-  tps: 10783.31028
+  dps: 13476.91899
+  tps: 10783.24615
  }
 }
 dps_results: {
@@ -67,23 +67,23 @@ dps_results: {
 dps_results: {
  key: "TestFrostFirePhase4-AllItems-Bandit'sInsignia-40371"
  value: {
-  dps: 12990.65806
-  tps: 10396.99822
+  dps: 12990.5779
+  tps: 10396.93409
  }
 }
 dps_results: {
  key: "TestFrostFirePhase4-AllItems-BaubleofTrueBlood-50354"
  value: {
-  dps: 12989.68918
-  tps: 10395.20262
+  dps: 12989.60902
+  tps: 10395.13849
   hps: 109.02515
  }
 }
 dps_results: {
  key: "TestFrostFirePhase4-AllItems-BaubleofTrueBlood-50726"
  value: {
-  dps: 12989.70692
-  tps: 10395.04004
+  dps: 12989.62676
+  tps: 10394.97591
   hps: 109.02515
  }
 }
@@ -125,22 +125,22 @@ dps_results: {
 dps_results: {
  key: "TestFrostFirePhase4-AllItems-CorpseTongueCoin-50349"
  value: {
-  dps: 12990.65806
-  tps: 10396.99822
+  dps: 12990.5779
+  tps: 10396.93409
  }
 }
 dps_results: {
  key: "TestFrostFirePhase4-AllItems-CorpseTongueCoin-50352"
  value: {
-  dps: 12990.65806
-  tps: 10396.99822
+  dps: 12990.5779
+  tps: 10396.93409
  }
 }
 dps_results: {
  key: "TestFrostFirePhase4-AllItems-CorrodedSkeletonKey-50356"
  value: {
-  dps: 12990.65806
-  tps: 10396.99822
+  dps: 12990.5779
+  tps: 10396.93409
   hps: 64
  }
 }
@@ -168,36 +168,36 @@ dps_results: {
 dps_results: {
  key: "TestFrostFirePhase4-AllItems-Death'sChoice-47464"
  value: {
-  dps: 12990.65806
-  tps: 10396.99822
+  dps: 12990.5779
+  tps: 10396.93409
  }
 }
 dps_results: {
  key: "TestFrostFirePhase4-AllItems-DeathKnight'sAnguish-38212"
  value: {
-  dps: 13077.61141
-  tps: 10467.38658
+  dps: 13077.53125
+  tps: 10467.32245
  }
 }
 dps_results: {
  key: "TestFrostFirePhase4-AllItems-Deathbringer'sWill-50362"
  value: {
-  dps: 12990.65806
-  tps: 10396.99822
+  dps: 12990.5779
+  tps: 10396.93409
  }
 }
 dps_results: {
  key: "TestFrostFirePhase4-AllItems-Deathbringer'sWill-50363"
  value: {
-  dps: 12990.65806
-  tps: 10396.99822
+  dps: 12990.5779
+  tps: 10396.93409
  }
 }
 dps_results: {
  key: "TestFrostFirePhase4-AllItems-Defender'sCode-40257"
  value: {
-  dps: 12990.65806
-  tps: 10396.99822
+  dps: 12990.5779
+  tps: 10396.93409
  }
 }
 dps_results: {
@@ -210,8 +210,8 @@ dps_results: {
 dps_results: {
  key: "TestFrostFirePhase4-AllItems-DislodgedForeignObject-50353"
  value: {
-  dps: 14036.33947
-  tps: 11233.99924
+  dps: 14036.07221
+  tps: 11233.78543
  }
 }
 dps_results: {
@@ -252,8 +252,8 @@ dps_results: {
 dps_results: {
  key: "TestFrostFirePhase4-AllItems-EssenceofGossamer-37220"
  value: {
-  dps: 12990.65806
-  tps: 10396.99822
+  dps: 12990.5779
+  tps: 10396.93409
  }
 }
 dps_results: {
@@ -280,22 +280,22 @@ dps_results: {
 dps_results: {
  key: "TestFrostFirePhase4-AllItems-Figurine-SapphireOwl-42413"
  value: {
-  dps: 13047.75627
-  tps: 10444.13017
+  dps: 13047.67611
+  tps: 10444.06604
  }
 }
 dps_results: {
  key: "TestFrostFirePhase4-AllItems-ForethoughtTalisman-40258"
  value: {
-  dps: 13259.23448
-  tps: 10610.33473
+  dps: 13259.15432
+  tps: 10610.2706
  }
 }
 dps_results: {
  key: "TestFrostFirePhase4-AllItems-ForgeEmber-37660"
  value: {
-  dps: 13413.82211
-  tps: 10735.75474
+  dps: 13413.74195
+  tps: 10735.69061
  }
 }
 dps_results: {
@@ -322,8 +322,8 @@ dps_results: {
 dps_results: {
  key: "TestFrostFirePhase4-AllItems-FuryoftheFiveFlights-40431"
  value: {
-  dps: 12990.65806
-  tps: 10396.99822
+  dps: 12990.5779
+  tps: 10396.93409
  }
 }
 dps_results: {
@@ -343,15 +343,15 @@ dps_results: {
 dps_results: {
  key: "TestFrostFirePhase4-AllItems-GlowingTwilightScale-54573"
  value: {
-  dps: 13450.38347
-  tps: 10762.16882
+  dps: 13450.30331
+  tps: 10762.10469
  }
 }
 dps_results: {
  key: "TestFrostFirePhase4-AllItems-GlowingTwilightScale-54589"
  value: {
-  dps: 13510.87365
-  tps: 10810.21758
+  dps: 13510.79349
+  tps: 10810.15345
  }
 }
 dps_results: {
@@ -378,8 +378,8 @@ dps_results: {
 dps_results: {
  key: "TestFrostFirePhase4-AllItems-IllustrationoftheDragonSoul-40432"
  value: {
-  dps: 13458.95809
-  tps: 10770.24837
+  dps: 13458.87792
+  tps: 10770.18424
  }
 }
 dps_results: {
@@ -427,15 +427,15 @@ dps_results: {
 dps_results: {
  key: "TestFrostFirePhase4-AllItems-KirinTorGarb"
  value: {
-  dps: 10085.71977
-  tps: 8070.0355
+  dps: 10085.65422
+  tps: 8069.98306
  }
 }
 dps_results: {
  key: "TestFrostFirePhase4-AllItems-Lavanthor'sTalisman-37872"
  value: {
-  dps: 12990.65806
-  tps: 10396.99822
+  dps: 12990.5779
+  tps: 10396.93409
  }
 }
 dps_results: {
@@ -448,8 +448,8 @@ dps_results: {
 dps_results: {
  key: "TestFrostFirePhase4-AllItems-MeteoriteWhetstone-37390"
  value: {
-  dps: 13185.66276
-  tps: 10554.13003
+  dps: 13185.5826
+  tps: 10554.0659
  }
 }
 dps_results: {
@@ -476,8 +476,8 @@ dps_results: {
 dps_results: {
  key: "TestFrostFirePhase4-AllItems-OfferingofSacrifice-37638"
  value: {
-  dps: 12990.65806
-  tps: 10396.99822
+  dps: 12990.5779
+  tps: 10396.93409
  }
 }
 dps_results: {
@@ -497,22 +497,22 @@ dps_results: {
 dps_results: {
  key: "TestFrostFirePhase4-AllItems-PetrifiedScarab-21685"
  value: {
-  dps: 12990.65806
-  tps: 10396.99822
+  dps: 12990.5779
+  tps: 10396.93409
  }
 }
 dps_results: {
  key: "TestFrostFirePhase4-AllItems-PetrifiedTwilightScale-54571"
  value: {
-  dps: 12990.65806
-  tps: 10396.99822
+  dps: 12990.5779
+  tps: 10396.93409
  }
 }
 dps_results: {
  key: "TestFrostFirePhase4-AllItems-PetrifiedTwilightScale-54591"
  value: {
-  dps: 12990.65806
-  tps: 10396.99822
+  dps: 12990.5779
+  tps: 10396.93409
  }
 }
 dps_results: {
@@ -532,8 +532,8 @@ dps_results: {
 dps_results: {
  key: "TestFrostFirePhase4-AllItems-PurifiedShardoftheGods"
  value: {
-  dps: 12990.65806
-  tps: 10396.99822
+  dps: 12990.5779
+  tps: 10396.93409
  }
 }
 dps_results: {
@@ -567,50 +567,50 @@ dps_results: {
 dps_results: {
  key: "TestFrostFirePhase4-AllItems-RuneofRepulsion-40372"
  value: {
-  dps: 12990.65806
-  tps: 10396.99822
+  dps: 12990.5779
+  tps: 10396.93409
  }
 }
 dps_results: {
  key: "TestFrostFirePhase4-AllItems-SealofthePantheon-36993"
  value: {
-  dps: 12990.65806
-  tps: 10396.99822
+  dps: 12990.5779
+  tps: 10396.93409
  }
 }
 dps_results: {
  key: "TestFrostFirePhase4-AllItems-ShinyShardoftheGods"
  value: {
-  dps: 12990.98994
-  tps: 10395.90574
+  dps: 12990.90978
+  tps: 10395.84161
  }
 }
 dps_results: {
  key: "TestFrostFirePhase4-AllItems-Sindragosa'sFlawlessFang-50361"
  value: {
-  dps: 12990.65806
-  tps: 10396.99822
+  dps: 12990.5779
+  tps: 10396.93409
  }
 }
 dps_results: {
  key: "TestFrostFirePhase4-AllItems-SliverofPureIce-50339"
  value: {
-  dps: 13373.06834
-  tps: 10706.27657
+  dps: 13372.98818
+  tps: 10706.21244
  }
 }
 dps_results: {
  key: "TestFrostFirePhase4-AllItems-SliverofPureIce-50346"
  value: {
-  dps: 13421.48227
-  tps: 10745.40926
+  dps: 13421.40211
+  tps: 10745.34513
  }
 }
 dps_results: {
  key: "TestFrostFirePhase4-AllItems-SoulPreserver-37111"
  value: {
-  dps: 13172.12862
-  tps: 10541.14451
+  dps: 13172.04846
+  tps: 10541.08038
  }
 }
 dps_results: {
@@ -630,8 +630,8 @@ dps_results: {
 dps_results: {
  key: "TestFrostFirePhase4-AllItems-SphereofRedDragon'sBlood-37166"
  value: {
-  dps: 13469.23733
-  tps: 10780.84022
+  dps: 13469.16865
+  tps: 10780.78527
  }
 }
 dps_results: {
@@ -658,15 +658,15 @@ dps_results: {
 dps_results: {
  key: "TestFrostFirePhase4-AllItems-TalismanofTrollDivinity-37734"
  value: {
-  dps: 13071.34028
-  tps: 10462.09983
+  dps: 13071.26012
+  tps: 10462.0357
  }
 }
 dps_results: {
  key: "TestFrostFirePhase4-AllItems-TearsoftheVanquished-47215"
  value: {
-  dps: 13061.10047
-  tps: 10453.74766
+  dps: 13061.02031
+  tps: 10453.68353
  }
 }
 dps_results: {
@@ -679,8 +679,8 @@ dps_results: {
 dps_results: {
  key: "TestFrostFirePhase4-AllItems-TheGeneral'sHeart-45507"
  value: {
-  dps: 12990.65806
-  tps: 10396.99822
+  dps: 12990.5779
+  tps: 10396.93409
  }
 }
 dps_results: {
@@ -756,15 +756,15 @@ dps_results: {
 dps_results: {
  key: "TestFrostFirePhase4-Average-Default"
  value: {
-  dps: 14111.08068
-  tps: 11292.74313
+  dps: 14111.05747
+  tps: 11292.72456
  }
 }
 dps_results: {
  key: "TestFrostFirePhase4-Burst-Default"
  value: {
-  dps: 19942.60945
-  tps: 15726.16571
+  dps: 19942.49447
+  tps: 15726.07372
  }
 }
 dps_results: {

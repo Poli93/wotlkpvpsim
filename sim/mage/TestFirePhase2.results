@@ -427,8 +427,8 @@ dps_results: {
 dps_results: {
  key: "TestFirePhase2-AllItems-Khadgar'sRegalia"
  value: {
-  dps: 8147.70338
-  tps: 6551.60568
+  dps: 8147.69663
+  tps: 6551.60028
  }
 }
 dps_results: {
@@ -763,8 +763,8 @@ dps_results: {
 dps_results: {
  key: "TestFirePhase2-Average-Default"
  value: {
-  dps: 9129.35119
-  tps: 7330.18719
+  dps: 9129.34475
+  tps: 7330.18204
  }
 }
 dps_results: {

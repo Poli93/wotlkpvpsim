@@ -65,15 +65,21 @@ import {
 	APLValueUnitIsMoving,
 	APLValueDistanceFromTarget,
 	APLValueAuraIsActive,
-	//APLValueAuraIsKnown,
 	APLValueAuraIsActiveWithReactionTime,
 	APLValueAuraRemainingTime,
 	APLValueAuraNumStacks,
 	APLValueAuraInternalCooldown,
 	APLValueAuraICDIsReadyWithReactionTime,
 	APLValueAuraShouldRefresh,
+	APLValueAuraDuration,
+	APLValueAuraActiveTime,
+	APLValueAuraIsKnown,
 	APLValueDotIsActive,
 	APLValueDotRemainingTime,
+	APLValueDotBaseDuration,
+	APLValueHostileBatchPeriod,
+	APLValueCatRipMaxRemainingTime,
+	APLValueDruidBleedIsActive,
 	APLValueSequenceIsComplete,
 	APLValueSequenceIsReady,
 	APLValueSequenceTimeToReady,
@@ -536,6 +542,13 @@ const valueKindFactories: {[f in NonNullable<APLValueKind>]: ValueKindConfig<APL
 		submenu: ['Encounter'],
 		shortDescription: 'Elapsed time of the remaining sim iteration.',
 		newValue: APLValueRemainingTime.create,
+		fields: [],
+	}),
+	'hostileBatchPeriod': inputBuilder({
+		label: 'Hostile Batch Period',
+		submenu: ['Encounter'],
+		shortDescription: 'Period of the server\'s hostile batch, or 0 when batching is off. Effects on enemies (e.g. a DoT refresh) land on the next batch step, up to one period after the cast.',
+		newValue: APLValueHostileBatchPeriod.create,
 		fields: [],
 	}),
 	'remainingTimePercent': inputBuilder({
@@ -1071,6 +1084,36 @@ const valueKindFactories: {[f in NonNullable<APLValueKind>]: ValueKindConfig<APL
 	}),
 
 	// DoT
+	'auraDuration': inputBuilder({
+		label: 'Aura Duration',
+		submenu: ['Aura'],
+		shortDescription: 'Full duration of this aura when it is applied (e.g. Berserk with its glyph), whether or not it is active.',
+		newValue: APLValueAuraDuration.create,
+		fields: [
+			AplHelpers.unitFieldConfig('sourceUnit', 'aura_sources'),
+			AplHelpers.actionIdFieldConfig('auraId', 'auras', 'sourceUnit'),
+		],
+	}),
+	'auraActiveTime': inputBuilder({
+		label: 'Aura Active Time',
+		submenu: ['Aura'],
+		shortDescription: 'How long this aura has been active since it was last gained (e.g. time since shifting into a form), or 0 if it is not active.',
+		newValue: APLValueAuraActiveTime.create,
+		fields: [
+			AplHelpers.unitFieldConfig('sourceUnit', 'aura_sources'),
+			AplHelpers.actionIdFieldConfig('auraId', 'auras', 'sourceUnit'),
+		],
+	}),
+	'auraIsKnown': inputBuilder({
+		label: 'Aura Is Known',
+		submenu: ['Aura'],
+		shortDescription: '<b>True</b> if the unit has this aura at all, active or not, e.g. a set bonus indicator. Unlike Aura Active, it works for auras the unit does not have.',
+		newValue: APLValueAuraIsKnown.create,
+		fields: [
+			AplHelpers.unitFieldConfig('sourceUnit', 'aura_sources'),
+			AplHelpers.actionIdFieldConfig('auraId', 'auras', 'sourceUnit'),
+		],
+	}),
 	'dotIsActive': inputBuilder({
 		label: 'Dot Is Active',
 		submenu: ['DoT'],
@@ -1086,6 +1129,16 @@ const valueKindFactories: {[f in NonNullable<APLValueKind>]: ValueKindConfig<APL
 		submenu: ['DoT'],
 		shortDescription: 'Time remaining before the last tick of this DoT will occur, or 0 if the DoT is not currently ticking.',
 		newValue: APLValueDotRemainingTime.create,
+		fields: [
+			AplHelpers.unitFieldConfig('targetUnit', 'targets'),
+			AplHelpers.actionIdFieldConfig('spellId', 'dot_spells', ''),
+		],
+	}),
+	'dotBaseDuration': inputBuilder({
+		label: 'Dot Base Duration',
+		submenu: ['DoT'],
+		shortDescription: 'Full duration of this DoT when freshly applied (set bonuses that add ticks included, later extensions not).',
+		newValue: APLValueDotBaseDuration.create,
 		fields: [
 			AplHelpers.unitFieldConfig('targetUnit', 'targets'),
 			AplHelpers.actionIdFieldConfig('spellId', 'dot_spells', ''),
@@ -1137,6 +1190,9 @@ const valueKindFactories: {[f in NonNullable<APLValueKind>]: ValueKindConfig<APL
 		newValue: APLValueCatExcessEnergy.create,
 		includeIf: (player: Player<any>, isPrepull: boolean) => player.spec == Spec.SpecFeralDruid,
 		fields: [
+			AplHelpers.booleanFieldConfig('excludeRake', 'Exclude Rake', {
+				labelTooltip: 'Don\'t pool Energy for the next Rake. The weaving rotations don\'t.',
+			}),
 		],
 	}),
 	'catNewSavageRoarDuration': inputBuilder({
@@ -1146,6 +1202,24 @@ const valueKindFactories: {[f in NonNullable<APLValueKind>]: ValueKindConfig<APL
 		newValue: APLValueCatNewSavageRoarDuration.create,
 		includeIf: (player: Player<any>, isPrepull: boolean) => player.spec == Spec.SpecFeralDruid,
 		fields: [
+		],
+	}),
+	'catRipMaxRemainingTime': inputBuilder({
+		label: 'Rip Max Remaining Time',
+		submenu: ['Feral Druid'],
+		shortDescription: 'How long Rip would last if it got every Glyph of Shred extension it has left, or 0 without Rip.',
+		newValue: APLValueCatRipMaxRemainingTime.create,
+		includeIf: (player: Player<any>, isPrepull: boolean) => player.spec == Spec.SpecFeralDruid,
+		fields: [],
+	}),
+	'druidBleedIsActive': inputBuilder({
+		label: 'Bleed Is Active',
+		submenu: ['Feral Druid'],
+		shortDescription: '<b>True</b> if the target is bleeding (Rend and Tear), or always with Assume Bleed Active.',
+		newValue: APLValueDruidBleedIsActive.create,
+		includeIf: (player: Player<any>, isPrepull: boolean) => player.spec == Spec.SpecFeralDruid,
+		fields: [
+			AplHelpers.unitFieldConfig('targetUnit', 'targets'),
 		],
 	}),
 	'rogueExcessEnergy': inputBuilder({
