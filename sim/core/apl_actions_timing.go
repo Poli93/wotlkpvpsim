@@ -38,22 +38,38 @@ func (action *APLActionStopAttack) Reset(*Simulation) {
 	action.restart = nil
 }
 func (action *APLActionStopAttack) IsReady(sim *Simulation) bool {
-	return action.unit.AutoAttacks.IsEnabled() && action.duration.GetDuration(sim) > 0
+	aa := &action.unit.AutoAttacks
+	duration := action.duration.GetDuration(sim)
+	if duration <= 0 {
+		return false
+	}
+	if aa.IsEnabled() {
+		return true
+	}
+	// Also ready to extend another Stop Attack that is still running (one that ends now
+	// included), so two back-to-back stops chain instead of this one waiting for the attacks
+	// to restart.
+	ownRunning := action.restart != nil && !action.restart.consumed && !action.restart.cancelled
+	return !ownRunning && sim.CurrentTime <= aa.stopAttackUntil && sim.CurrentTime+duration > aa.stopAttackUntil
 }
 
 func (action *APLActionStopAttack) Execute(sim *Simulation) {
 	if sim.Log != nil {
 		action.unit.Log(sim, "Stopping auto attacks")
 	}
-	action.unit.AutoAttacks.CancelAutoSwing(sim)
+	aa := &action.unit.AutoAttacks
+	aa.CancelAutoSwing(sim)
+	until := sim.CurrentTime + action.duration.GetDuration(sim)
+	aa.stopAttackUntil = max(aa.stopAttackUntil, until)
 
 	if action.restart != nil {
 		action.restart.Cancel(sim)
 	}
 	action.restart = &PendingAction{
-		NextActionAt: sim.CurrentTime + action.duration.GetDuration(sim),
+		NextActionAt: until,
 		OnAction: func(sim *Simulation) {
-			action.unit.AutoAttacks.EnableAutoSwing(sim)
+			// Does nothing if a later Stop Attack still holds the attacks off.
+			aa.EnableAutoSwing(sim)
 		},
 	}
 	sim.AddPendingAction(action.restart)
@@ -61,6 +77,35 @@ func (action *APLActionStopAttack) Execute(sim *Simulation) {
 
 func (action *APLActionStopAttack) String() string {
 	return fmt.Sprintf("Stop Attack(%s)", action.duration)
+}
+
+type APLActionStartAttack struct {
+	defaultAPLActionImpl
+	unit *Unit
+}
+
+func (rot *APLRotation) newActionStartAttack(_ *proto.APLActionStartAttack) APLActionImpl {
+	return &APLActionStartAttack{
+		unit: rot.unit,
+	}
+}
+func (action *APLActionStartAttack) IsReady(sim *Simulation) bool {
+	aa := &action.unit.AutoAttacks
+	return (aa.AutoSwingMelee || aa.AutoSwingRanged) && !aa.IsEnabled()
+}
+
+func (action *APLActionStartAttack) Execute(sim *Simulation) {
+	if sim.Log != nil {
+		action.unit.Log(sim, "Starting auto attacks")
+	}
+	aa := &action.unit.AutoAttacks
+	// Ends any running Stop Attack: its own restart then finds the attacks already on.
+	aa.stopAttackUntil = 0
+	aa.EnableAutoSwing(sim)
+}
+
+func (action *APLActionStartAttack) String() string {
+	return "Start Attack()"
 }
 
 type APLActionWait struct {

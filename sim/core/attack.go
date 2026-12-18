@@ -413,6 +413,11 @@ type AutoAttacks struct {
 	// Set by HoldAtPull: the pull starts without auto attacks (see HoldAtPull).
 	holdAtPull bool
 
+	// When the latest APL Stop Attack ends. Until then auto attacks stay off even if something
+	// else turns them back on (a druid entering a form, or an earlier Stop Attack's own restart):
+	// the APL decides when they resume, and only its Start Attack ends the stop early.
+	stopAttackUntil time.Duration
+
 	// Called when the melee attack is stopped and restarted (RestartMeleeAttack), so a queued
 	// on-next-swing ability can be dropped the way the server drops it.
 	onMeleeAttackStop func(sim *Simulation)
@@ -578,6 +583,7 @@ func (aa *AutoAttacks) reset(sim *Simulation) {
 
 	aa.enabled = false
 	aa.holdAtPull = false
+	aa.stopAttackUntil = 0
 	// sim.weaponAttacks is cleared on reset, so nothing is scheduled anymore.
 	aa.mh.enabled = false
 	aa.oh.enabled = false
@@ -689,7 +695,7 @@ func (aa *AutoAttacks) EnableAutoSwing(sim *Simulation) {
 		return
 	}
 
-	if aa.enabled {
+	if aa.enabled || sim.CurrentTime < aa.stopAttackUntil {
 		return
 	}
 

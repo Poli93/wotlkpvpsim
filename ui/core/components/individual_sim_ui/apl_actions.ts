@@ -26,6 +26,7 @@ import {
 	APLActionCancelAura,
 	APLActionResetSwing,
 	APLActionRestartAttack,
+	APLActionStartAttack,
 	APLActionStopAttack,
 	APLActionStopAttackUntil,
 	APLActionTriggerICD,
@@ -703,7 +704,7 @@ const actionKindFactories: {[f in NonNullable<APLActionKind>]: ActionKindConfig<
 	['stopAttack']: inputBuilder({
 		label: 'Stop Attack',
 		submenu: ['Misc'],
-		shortDescription: 'Stops auto attacks, equivalent to /stopattack. The swing timer keeps running, so a swing that comes due while stopped goes out as soon as attacks restart: after the duration, or earlier if something restarts them (e.g. shapeshifting into Cat or Bear Form).',
+		shortDescription: 'Stops auto attacks for the duration, equivalent to /stopattack. Nothing else restarts them before the duration is over (not even shapeshifting into Cat or Bear Form), except a <b>Start Attack</b>. The swing timer keeps running, so a swing that comes due while stopped goes out as soon as attacks restart. A Stop Attack used while another is running extends it.',
 		newValue: () => APLActionStopAttack.create({
 			duration: {
 				value: {
@@ -717,6 +718,14 @@ const actionKindFactories: {[f in NonNullable<APLActionKind>]: ActionKindConfig<
 		fields: [
 			AplValues.valueFieldConfig('duration'),
 		],
+	}),
+	['startAttack']: inputBuilder({
+		label: 'Start Attack',
+		submenu: ['Misc'],
+		shortDescription: 'Turns auto attacks back on, equivalent to /startattack, ending a running <b>Stop Attack</b>. Only used while auto attacks are off.',
+		includeIf: (player: Player<any>, isPrepull: boolean) => !isPrepull,
+		newValue: () => APLActionStartAttack.create(),
+		fields: [],
 	}),
 	['stopAttackUntil']: inputBuilder({
 		label: 'Stop Attack Until',

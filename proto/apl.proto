@@ -95,6 +95,7 @@ message APLAction {
 
         APLActionMetaGemSwap meta_gem_swap = 29;
         APLActionRestartAttack restart_attack = 30;
+        APLActionStartAttack start_attack = 32;
     }
 }
 
@@ -309,6 +310,10 @@ message APLActionResetSwing {
 
 // One press of the /tar player, /targetlasttarget, /startattack macro (stop and restart the melee attack).
 message APLActionRestartAttack {
+}
+
+// /startattack: turns auto attacks back on, ending a running Stop Attack.
+message APLActionStartAttack {
 }
 
 message APLActionActivateAura {
