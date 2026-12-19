@@ -46,6 +46,9 @@ export const APL_ROTATION_DEFAULT = PresetUtils.makePresetAPLRotation('APL Defau
 import LacerateweavingApl from './apls/lacerateweaving.apl.json';
 export const APL_ROTATION_LACERATEWEAVING = PresetUtils.makePresetAPLRotation('Lacerateweaving', LacerateweavingApl);
 
+import MangleweavingApl from './apls/mangleweaving.apl.json';
+export const APL_ROTATION_MANGLEWEAVING = PresetUtils.makePresetAPLRotation('Mangleweaving', MangleweavingApl);
+
 // Commented out in the meantime, still a work in progress
 /*
 import FlowerweaveIdolweaveApl from './apls/flowerweave_idolweave.apl.json';

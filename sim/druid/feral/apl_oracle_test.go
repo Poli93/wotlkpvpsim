@@ -28,7 +28,7 @@ import (
 // timing or RNG. The Optimal Rotation's own scheduling (when it looks, its input delay
 // before shifts) is not part of this check.
 //
-// Run: FERAL_ORACLE=lacerateweaving go test --tags=with_db -run TestAplOracle ./sim/druid/feral/
+// Run: FERAL_ORACLE=lacerateweaving (or mangleweaving) go test --tags=with_db -run TestAplOracle ./sim/druid/feral/
 // Options: FERAL_ORACLE_ITERS (default 200), FERAL_ORACLE_SECS (300), FERAL_ORACLE_LATENCY (ms: a fixed
 // Input Delay; default the 50-150 ms range),
 // FERAL_ORACLE_EXAMPLES (examples shown per kind, 3), FERAL_ORACLE_GEAR (gear set, p4).
@@ -269,9 +269,7 @@ func TestAplOracle(t *testing.T) {
 	if gearSet == "" {
 		gearSet = "p4"
 	}
-	options := googleProto.Clone(PlayerOptionsLacerateweave.FeralDruid).(*proto.FeralDruid)
-	setOracleInputDelay(options)
-	options.Options.IdolWeaveActive = true
+	options := oracleOptions(aplName)
 
 	player := &proto.Player{
 		Race:          proto.Race_RaceTauren,
@@ -341,9 +339,7 @@ func TestAplVsOptimalRotation(t *testing.T) {
 	iters := int32(envInt("FERAL_ORACLE_ITERS", 2000))
 
 	run := func(apl string) (*proto.UnitMetrics, float64) {
-		options := googleProto.Clone(PlayerOptionsLacerateweave.FeralDruid).(*proto.FeralDruid)
-		setOracleInputDelay(options)
-		options.Options.IdolWeaveActive = true
+		options := oracleOptions(aplName)
 		player := &proto.Player{
 			Race:          proto.Race_RaceTauren,
 			Class:         proto.Class_ClassDruid,
@@ -433,9 +429,7 @@ func TestAplVsOptimalLogs(t *testing.T) {
 		gearSet = "p4"
 	}
 	for _, apl := range []string{"default", aplName} {
-		options := googleProto.Clone(PlayerOptionsLacerateweave.FeralDruid).(*proto.FeralDruid)
-		setOracleInputDelay(options)
-		options.Options.IdolWeaveActive = true
+		options := oracleOptions(aplName)
 		player := &proto.Player{
 			Race:          proto.Race_RaceTauren,
 			Class:         proto.Class_ClassDruid,
@@ -476,7 +470,7 @@ func TestAplWarnings(t *testing.T) {
 		Class:         proto.Class_ClassDruid,
 		Equipment:     core.GetGearSet("../../../ui/feral_druid/gear_sets", "p4").GearSet,
 		Consumes:      FullConsumes,
-		Spec:          PlayerOptionsLacerateweave,
+		Spec:          &proto.Player_FeralDruid{FeralDruid: oracleOptions(aplName)},
 		Buffs:         core.FullIndividualBuffs,
 		Glyphs:        StandardGlyphs,
 		TalentsString: BearweaveTalents,
@@ -496,6 +490,20 @@ func TestAplWarnings(t *testing.T) {
 			fmt.Printf("row %d: %s\n", i, w)
 		}
 	}
+}
+
+// oracleOptions returns the spec options an APL is checked with, with idolweave on: Mangleweave
+// for an APL named mangleweav..., otherwise Lacerateweave. The Optimal Rotation it's compared
+// against plays the same bearweave type.
+func oracleOptions(aplName string) *proto.FeralDruid {
+	base := PlayerOptionsLacerateweave
+	if strings.HasPrefix(aplName, "mangleweav") {
+		base = PlayerOptionsMangleweave
+	}
+	options := googleProto.Clone(base.FeralDruid).(*proto.FeralDruid)
+	setOracleInputDelay(options)
+	options.Options.IdolWeaveActive = true
+	return options
 }
 
 // setOracleInputDelay applies FERAL_ORACLE_LATENCY as a fixed Input Delay (min = max); unset keeps
