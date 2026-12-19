@@ -883,8 +883,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralPhase4Flowerweave-AllItems-TinyAbominationinaJar-50351"
  value: {
-  dps: 14185.75289
-  tps: 10391.74248
+  dps: 14178.13591
+  tps: 10386.65794
  }
 }
 dps_results: {
@@ -974,8 +974,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralPhase4Flowerweave-Average-Default"
  value: {
-  dps: 14632.20937
-  tps: 10712.09044
+  dps: 14632.10054
+  tps: 10711.99692
  }
 }
 dps_results: {
@@ -1009,15 +1009,15 @@ dps_results: {
 dps_results: {
  key: "TestFeralPhase4Flowerweave-Settings-Tauren-p4-Flowerweave-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 8690.34661
-  tps: 6965.69156
+  dps: 8685.69063
+  tps: 6961.43589
  }
 }
 dps_results: {
  key: "TestFeralPhase4Flowerweave-Settings-Tauren-p4-Flowerweave-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 8690.34661
-  tps: 6307.85398
+  dps: 8685.69063
+  tps: 6304.39762
  }
 }
 dps_results: {
@@ -1030,7 +1030,7 @@ dps_results: {
 dps_results: {
  key: "TestFeralPhase4Flowerweave-SwitchInFrontOfTarget-Default"
  value: {
-  dps: 11748.62321
-  tps: 8647.6882
+  dps: 11776.1549
+  tps: 8665.60503
  }
 }

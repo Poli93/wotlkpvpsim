@@ -208,9 +208,11 @@ func TestIdolweaveOffWhenAplSwapsRelic(t *testing.T) {
 // (swing reset only), so it works without any setup.
 func TestLacerateweaveAplIdolSwap(t *testing.T) {
 	useLacerateApl := func(rotation *proto.APLRotation) {
-		lacerate := core.GetAplRotation("../../../ui/feral_druid/apls", "lacerateweaving").Rotation
-		rotation.PrepullActions = googleProto.Clone(lacerate).(*proto.APLRotation).PrepullActions
-		rotation.PriorityList = googleProto.Clone(lacerate).(*proto.APLRotation).PriorityList
+		lacerate := googleProto.Clone(core.GetAplRotation("../../../ui/feral_druid/apls", "lacerateweaving").Rotation).(*proto.APLRotation)
+		rotation.PrepullActions = lacerate.PrepullActions
+		rotation.PriorityList = lacerate.PriorityList
+		rotation.ValueVariables = lacerate.ValueVariables
+		rotation.Groups = lacerate.Groups
 	}
 
 	for _, weave := range []int32{0, idolRavenousBeast} {

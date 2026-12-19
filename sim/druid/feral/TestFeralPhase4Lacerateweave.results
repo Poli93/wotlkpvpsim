@@ -196,8 +196,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-AllItems-Deathbringer'sWill-50362"
  value: {
-  dps: 14617.98607
-  tps: 16070.80114
+  dps: 14618.9726
+  tps: 16056.29681
  }
 }
 dps_results: {
@@ -224,8 +224,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-AllItems-DislodgedForeignObject-50353"
  value: {
-  dps: 14317.8853
-  tps: 15843.26407
+  dps: 14322.44097
+  tps: 15869.49119
  }
 }
 dps_results: {
@@ -280,8 +280,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-AllItems-EphemeralSnowflake-50260"
  value: {
-  dps: 14169.86723
-  tps: 15684.97532
+  dps: 14180.13132
+  tps: 15685.90229
  }
 }
 dps_results: {
@@ -413,15 +413,15 @@ dps_results: {
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-AllItems-Heartpierce-49982"
  value: {
-  dps: 14834.79236
-  tps: 16271.12132
+  dps: 14825.5489
+  tps: 16269.30851
  }
 }
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-AllItems-Heartpierce-50641"
  value: {
-  dps: 14960.51325
-  tps: 16351.50976
+  dps: 14962.84427
+  tps: 16364.35299
  }
 }
 dps_results: {
@@ -497,8 +497,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-AllItems-IncisorFragment-37723"
  value: {
-  dps: 14185.60549
-  tps: 15764.29869
+  dps: 14189.51717
+  tps: 15768.63212
  }
 }
 dps_results: {
@@ -589,15 +589,15 @@ dps_results: {
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-AllItems-MeteoriteWhetstone-37390"
  value: {
-  dps: 14325.41771
-  tps: 15698.84902
+  dps: 14305.05229
+  tps: 15673.40867
  }
 }
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-AllItems-NevermeltingIceCrystal-50259"
  value: {
-  dps: 14237.8962
-  tps: 15739.40269
+  dps: 14242.82746
+  tps: 15744.53819
  }
 }
 dps_results: {
@@ -876,8 +876,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-AllItems-ThunderingSkyflareDiamond"
  value: {
-  dps: 14356.03863
-  tps: 15814.54933
+  dps: 14357.06238
+  tps: 15808.84019
  }
 }
 dps_results: {
@@ -890,8 +890,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-AllItems-TinyAbominationinaJar-50706"
  value: {
-  dps: 14301.92885
-  tps: 15846.98654
+  dps: 14292.13377
+  tps: 15855.39002
  }
 }
 dps_results: {
@@ -911,8 +911,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-AllItems-TomeofArcanePhenomena-36972"
  value: {
-  dps: 14152.26014
-  tps: 15556.78641
+  dps: 14152.69944
+  tps: 15561.50296
  }
 }
 dps_results: {
@@ -953,15 +953,15 @@ dps_results: {
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-AllItems-WingedTalisman-37844"
  value: {
-  dps: 14016.90201
-  tps: 15585.97732
+  dps: 14020.79511
+  tps: 15590.21891
  }
 }
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-AllItems-WrathfulGladiator'sDragonhideGloves-51426"
  value: {
-  dps: 14019.168
-  tps: 15382.14499
+  dps: 14018.58794
+  tps: 15357.67719
  }
 }
 dps_results: {
@@ -974,8 +974,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-Average-Default"
  value: {
-  dps: 14699.3558
-  tps: 16137.36256
+  dps: 14698.73205
+  tps: 16141.53872
  }
 }
 dps_results: {
@@ -1009,15 +1009,15 @@ dps_results: {
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-Settings-Tauren-p4-Lacerateweave-default-NoBuffs-LongMultiTarget"
  value: {
-  dps: 8588.95499
-  tps: 7668.2183
+  dps: 8593.97045
+  tps: 7674.23545
  }
 }
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-Settings-Tauren-p4-Lacerateweave-default-NoBuffs-LongSingleTarget"
  value: {
-  dps: 8588.95499
-  tps: 7668.2183
+  dps: 8593.97045
+  tps: 7674.23545
  }
 }
 dps_results: {
@@ -1030,7 +1030,7 @@ dps_results: {
 dps_results: {
  key: "TestFeralPhase4Lacerateweave-SwitchInFrontOfTarget-Default"
  value: {
-  dps: 12052.61534
-  tps: 13456.31319
+  dps: 12075.22523
+  tps: 13492.46653
  }
 }

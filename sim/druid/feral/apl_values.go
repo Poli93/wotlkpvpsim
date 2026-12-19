@@ -17,6 +17,8 @@ func (cat *FeralDruid) NewAPLValue(rot *core.APLRotation, config *proto.APLValue
 		return cat.newValueCatNewSavageRoarDuration(rot, config.GetCatNewSavageRoarDuration())
 	case *proto.APLValue_CatRipMaxRemainingTime:
 		return &APLValueCatRipMaxRemainingTime{cat: cat}
+	case *proto.APLValue_CatShiftEnergyCap:
+		return &APLValueCatShiftEnergyCap{cat: cat}
 	case *proto.APLValue_DruidBleedIsActive:
 		return cat.newValueDruidBleedIsActive(rot, config.GetDruidBleedIsActive())
 	default:
@@ -106,6 +108,23 @@ func (value *APLValueCatRipMaxRemainingTime) GetDuration(sim *core.Simulation) t
 }
 func (value *APLValueCatRipMaxRemainingTime) String() string {
 	return "Rip Max Remaining Time()"
+}
+
+// APLValueCatShiftEnergyCap is the most Energy kept when shifting into Cat Form: 20 per point
+// of Furor (Cat Form's ApplyEffects); anything above it is lost.
+type APLValueCatShiftEnergyCap struct {
+	core.DefaultAPLValueImpl
+	cat *FeralDruid
+}
+
+func (value *APLValueCatShiftEnergyCap) Type() proto.APLValueType {
+	return proto.APLValueType_ValueTypeFloat
+}
+func (value *APLValueCatShiftEnergyCap) GetFloat(_ *core.Simulation) float64 {
+	return float64(20 * value.cat.Talents.Furor)
+}
+func (value *APLValueCatShiftEnergyCap) String() string {
+	return "Cat Shift Energy Cap()"
 }
 
 // APLValueDruidBleedIsActive reports whether the target is bleeding, for Rend and Tear and

@@ -14,6 +14,7 @@ import {
 	APLActionAutocastOtherCooldowns,
 
 	APLActionWait,
+	APLActionGroupReference,
 	APLActionWaitUntil,
 	APLActionSchedule,
 
@@ -608,6 +609,24 @@ const actionKindFactories: {[f in NonNullable<APLActionKind>]: ActionKindConfig<
 				labelTooltip: 'Comma-separated list of timings. The inner action will be performed once at each timing.',
 			}),
 			actionFieldConfig('innerAction'),
+		],
+	}),
+	['groupReference']: inputBuilder({
+		label: 'Group Reference',
+		shortDescription: 'Runs the first ready action of an action group (Action Groups tab), as if the group\'s actions were written out here.',
+		fullDescription: `
+			<p>Use the <b>name</b> field to refer to the group. Under <b>Variables</b> you can give the group's variables other values for this reference only.</p>
+		`,
+		includeIf: (player: Player<any>, isPrepull: boolean) => !isPrepull,
+		newValue: APLActionGroupReference.create,
+		fields: [
+			AplHelpers.stringFieldConfig('groupName', {
+				labelTooltip: 'Name of the action group, as written in the Action Groups tab.',
+			}),
+			AplValues.variableListFieldConfig('variables', {
+				label: 'Variables',
+				labelTooltip: 'Optional: values for the group\'s variables, for this reference only.',
+			}),
 		],
 	}),
 	['sequence']: inputBuilder({

@@ -79,6 +79,12 @@ import {
 	APLValueDotBaseDuration,
 	APLValueHostileBatchPeriod,
 	APLValueCatRipMaxRemainingTime,
+	APLValueCatShiftEnergyCap,
+	APLValueVariableRef,
+	APLValueVariable,
+	APLValueFloor,
+	APLValueEnergyRegenPerSecond,
+	APLValueSpellBaseCost,
 	APLValueDruidBleedIsActive,
 	APLValueSequenceIsComplete,
 	APLValueSequenceIsReady,
@@ -103,6 +109,8 @@ import { Input, InputConfig } from '../input.js';
 import { Player } from '../../player.js';
 import { TextDropdownPicker, TextDropdownValueConfig } from '../dropdown_picker.js';
 import { ListItemPickerConfig, ListPicker } from '../list_picker.js';
+import { AdaptiveStringPicker } from '../string_picker.js';
+import { ActionId } from '../../proto_utils/action_id.js';
 
 import * as AplHelpers from './apl_helpers.js';
 
@@ -390,6 +398,188 @@ export function valueFieldConfig(field: string, options?: Partial<AplHelpers.APL
 	};
 }
 
+// One named variable: a name and a value. Shown on one line as "name = formula"; the value's
+// editor opens with the edit button, so long lists of variables stay readable.
+export class APLVariablePicker extends Input<Player<any>, APLValueVariable> {
+	private readonly player: Player<any>;
+
+	private readonly namePicker: Input<Player<any>, string>;
+	private readonly valuePicker: APLValuePicker;
+	private readonly summaryElem: HTMLElement;
+	private readonly editorElem: HTMLElement;
+	private readonly toggleIcon: HTMLElement;
+
+	private getItem(): APLValueVariable {
+		return this.getSourceValue() || APLValueVariable.create();
+	}
+
+	constructor(parent: HTMLElement, player: Player<any>, config: ListItemPickerConfig<Player<any>, APLValueVariable>) {
+		super(parent, 'apl-variable-item-root', player, config);
+		this.player = player;
+
+		this.namePicker = new AdaptiveStringPicker(this.rootElem, this.player, {
+			extraCssClasses: ['apl-variable-name'],
+			changedEvent: () => this.player.rotationChangeEmitter,
+			getValue: () => this.getItem().name,
+			setValue: (eventID: EventID, player: Player<any>, newValue: string) => {
+				this.getItem().name = newValue;
+				this.player.rotationChangeEmitter.emit(eventID);
+			},
+			inline: true,
+		});
+		(this.namePicker.getInputElem() as HTMLElement).title = 'Refer to this variable from any action with the Variable value and this name.';
+
+		this.summaryElem = document.createElement('span');
+		this.summaryElem.classList.add('apl-variable-summary');
+		this.rootElem.appendChild(this.summaryElem);
+
+		const toggleElem = ListPicker.makeActionElem('apl-variable-edit', 'fa-pen');
+		this.toggleIcon = toggleElem.childNodes[0] as HTMLElement;
+		toggleElem.title = 'Edit the value';
+		this.rootElem.appendChild(toggleElem);
+
+		this.editorElem = document.createElement('div');
+		this.editorElem.classList.add('apl-variable-editor');
+		this.editorElem.style.display = 'none';
+		this.rootElem.appendChild(this.editorElem);
+
+		this.valuePicker = new APLValuePicker(this.editorElem, this.player, {
+			changedEvent: () => this.player.rotationChangeEmitter,
+			getValue: () => this.getItem().value,
+			setValue: (eventID: EventID, player: Player<any>, newValue: APLValue | undefined) => {
+				this.getItem().value = newValue;
+				this.player.rotationChangeEmitter.emit(eventID);
+			},
+		});
+
+		const editing = () => this.editorElem.style.display != 'none';
+		const showEditor = (show: boolean) => {
+			this.editorElem.style.display = show ? '' : 'none';
+			this.summaryElem.style.display = show ? 'none' : '';
+			this.toggleIcon.classList.toggle('fa-pen', !show);
+			this.toggleIcon.classList.toggle('fa-check', show);
+			toggleElem.title = show ? 'Done' : 'Edit the value';
+		};
+		toggleElem.addEventListener('click', () => showEditor(!editing()));
+		this.summaryElem.addEventListener('click', () => showEditor(true));
+
+		this.init();
+		this.updateSummary();
+		this.player.rotationChangeEmitter.on(() => this.updateSummary());
+	}
+
+	private async updateSummary() {
+		const text = await describeAPLValue(this.getItem().value);
+		this.summaryElem.textContent = `= ${text}`;
+		this.summaryElem.title = text;
+	}
+
+	getInputElem(): HTMLElement | null {
+		return this.rootElem;
+	}
+
+	getInputValue(): APLValueVariable {
+		return APLValueVariable.create({
+			name: this.namePicker.getInputValue(),
+			value: this.valuePicker.getInputValue(),
+		});
+	}
+
+	setInputValue(newValue: APLValueVariable) {
+		if (!newValue) {
+			return;
+		}
+		this.namePicker.setInputValue(newValue.name);
+		this.valuePicker.setInputValue(newValue.value);
+	}
+}
+
+const compareOps: Record<number, string> = { 1: '=', 2: '≠', 3: '<', 4: '≤', 5: '>', 6: '≥' };
+const mathOps: Record<number, string> = { 1: '+', 2: '−', 3: '×', 4: '÷' };
+
+// A one-line, readable form of a value, e.g. "Furor Cap − 5" or
+// "Dot Remaining Time (Lacerate) < 3s and not Clearcasting". Spell/aura names come from the
+// item database.
+export async function describeAPLValue(value: APLValue | undefined): Promise<string> {
+	const v = value?.value;
+	if (!v || !v.oneofKind) {
+		return '?';
+	}
+	const all = async (vals: Array<APLValue>, wrapKind: string, sep: string) =>
+		(await Promise.all(vals.map(async inner => {
+			const text = await describeAPLValue(inner);
+			return inner.value.oneofKind == wrapKind ? `(${text})` : text;
+		}))).join(sep);
+
+	switch (v.oneofKind) {
+		case 'const':
+			return v.const.val;
+		case 'variableRef':
+			return v.variableRef.name || '?';
+		case 'and':
+			return await all(v.and.vals, 'or', ' and ');
+		case 'or':
+			return await all(v.or.vals, 'and', ' or ');
+		case 'not': {
+			const inner = v.not.val?.value.oneofKind;
+			const text = await describeAPLValue(v.not.val);
+			return inner == 'variableRef' || inner == 'const' ? `not ${text}` : `not (${text})`;
+		}
+		case 'cmp':
+			return `${await describeAPLValue(v.cmp.lhs)} ${compareOps[v.cmp.op] || '?'} ${await describeAPLValue(v.cmp.rhs)}`;
+		case 'math': {
+			const side = async (x: APLValue | undefined) => {
+				const text = await describeAPLValue(x);
+				return x?.value.oneofKind == 'math' ? `(${text})` : text;
+			};
+			return `${await side(v.math.lhs)} ${mathOps[v.math.op] || '?'} ${await side(v.math.rhs)}`;
+		}
+		case 'min':
+			return `min(${await all(v.min.vals, '', ', ')})`;
+		case 'max':
+			return `max(${await all(v.max.vals, '', ', ')})`;
+		case 'floor':
+			return `round down(${await describeAPLValue(v.floor.val)})`;
+	}
+
+	const label = (valueKindFactories as any)[v.oneofKind]?.label || v.oneofKind;
+	const fields = (v as any)[v.oneofKind] || {};
+	const names: Array<string> = [];
+	for (const key of ['spellId', 'auraId']) {
+		if (fields[key]) {
+			try {
+				const id = await ActionId.fromProto(fields[key]).fill();
+				names.push(id.name || id.toString());
+			} catch {
+				names.push('?');
+			}
+		}
+	}
+	return names.length ? `${label} (${names.join(', ')})` : label;
+}
+
+// A list of variables, for actions that set variables (Group Reference).
+export function variableListFieldConfig(field: string, options?: Partial<AplHelpers.APLPickerBuilderFieldConfig<any, any>>): AplHelpers.APLPickerBuilderFieldConfig<any, any> {
+	return {
+		field: field,
+		newValue: () => [],
+		factory: (parent, player, config) => new ListPicker<Player<any>, APLValueVariable>(parent, player, {
+			...config,
+			itemLabel: 'Variable',
+			newItem: () => APLValueVariable.create({ name: '' }),
+			copyItem: (oldValue: APLValueVariable) => APLValueVariable.clone(oldValue),
+			newItemPicker: (parent: HTMLElement, listPicker: ListPicker<Player<any>, APLValueVariable>, index: number, config: ListItemPickerConfig<Player<any>, APLValueVariable>) => new APLVariablePicker(parent, player, config),
+			allowedActions: ['create', 'delete', 'move'],
+			actions: {
+				create: {
+					useIcon: true,
+				},
+			},
+		}),
+		...(options || {}),
+	};
+}
+
 export function valueListFieldConfig(field: string): AplHelpers.APLPickerBuilderFieldConfig<any, any> {
 	return {
 		field: field,
@@ -517,6 +707,26 @@ const valueKindFactories: {[f in NonNullable<APLValueKind>]: ValueKindConfig<APL
 		submenu: ['Logic'],
 		shortDescription: 'Returns the opposite of the inner value, i.e. <b>True</b> if the value is <b>False</b> and vice-versa.',
 		newValue: APLValueNot.create,
+		fields: [
+			valueFieldConfig('val'),
+		],
+	}),
+	'variableRef': inputBuilder({
+		label: 'Variable',
+		submenu: ['Logic'],
+		shortDescription: 'The value of a variable from the Variables list, by name. Define a condition or number once there and use it in any action.',
+		newValue: APLValueVariableRef.create,
+		fields: [
+			AplHelpers.stringFieldConfig('name', {
+				labelTooltip: 'Name of the variable, as written in the Variables list.',
+			}),
+		],
+	}),
+	'floor': inputBuilder({
+		label: 'Round Down',
+		submenu: ['Math'],
+		shortDescription: 'Rounds a number down to a whole number (a time: down to whole seconds).',
+		newValue: APLValueFloor.create,
 		fields: [
 			valueFieldConfig('val'),
 		],
@@ -719,6 +929,13 @@ const valueKindFactories: {[f in NonNullable<APLValueKind>]: ValueKindConfig<APL
 		newValue: APLValueCurrentEnergy.create,
 		fields: [],
 	}),
+	'energyRegenPerSecond': inputBuilder({
+		label: 'Energy Regen Per Second',
+		submenu: ['Resources'],
+		shortDescription: 'Energy regenerated per second, including the average energy from Combat Potency.',
+		newValue: APLValueEnergyRegenPerSecond.create,
+		fields: [],
+	}),
 	'maxEnergy': inputBuilder({
 		label: 'Max Energy',
 		submenu: ['Resources'],
@@ -879,6 +1096,15 @@ const valueKindFactories: {[f in NonNullable<APLValueKind>]: ValueKindConfig<APL
 		submenu: ['Spell'],
 		shortDescription: 'Returns current resource cost of spell',
 		newValue: APLValueSpellCurrentCost.create,
+		fields: [
+			AplHelpers.actionIdFieldConfig('spellId', 'castable_spells', ''),
+		],
+	}),
+	'spellBaseCost': inputBuilder({
+		label: 'Base Cost',
+		submenu: ['Spell'],
+		shortDescription: 'Resource cost of the spell with talents, but without temporary reductions such as Berserk or Clearcasting.',
+		newValue: APLValueSpellBaseCost.create,
 		fields: [
 			AplHelpers.actionIdFieldConfig('spellId', 'castable_spells', ''),
 		],
@@ -1209,6 +1435,14 @@ const valueKindFactories: {[f in NonNullable<APLValueKind>]: ValueKindConfig<APL
 		submenu: ['Feral Druid'],
 		shortDescription: 'How long Rip would last if it got every Glyph of Shred extension it has left, or 0 without Rip.',
 		newValue: APLValueCatRipMaxRemainingTime.create,
+		includeIf: (player: Player<any>, isPrepull: boolean) => player.spec == Spec.SpecFeralDruid,
+		fields: [],
+	}),
+	'catShiftEnergyCap': inputBuilder({
+		label: 'Cat Shift Energy Cap',
+		submenu: ['Feral Druid'],
+		shortDescription: 'The most Energy kept when shifting into Cat Form: 20 per point of Furor. Energy above it is lost.',
+		newValue: APLValueCatShiftEnergyCap.create,
 		includeIf: (player: Player<any>, isPrepull: boolean) => player.spec == Spec.SpecFeralDruid,
 		fields: [],
 	}),

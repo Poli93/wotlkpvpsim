@@ -77,8 +77,12 @@ export class AdaptiveStringPicker<ModObject> extends Input<ModObject, string> {
 	}
 
 	private updateSize() {
+		// Width from the text length in 'ch' (the width of a digit) plus the padding: the input's
+		// size attribute uses an average character width, which cuts off capitals.
 		const newSize = Math.max(3, this.inputElem.value.length);
-		if (this.inputElem.size != newSize)
-			this.inputElem.size = newSize;
+		const width = `calc(${newSize}ch + 1.25rem)`;
+		if (this.inputElem.style.width != width)
+			this.inputElem.style.width = width;
 	}
+
 }

@@ -2,6 +2,7 @@ package core
 
 import (
 	"fmt"
+	"math"
 	"strconv"
 	"strings"
 	"time"
@@ -39,6 +40,10 @@ func (rot *APLRotation) newValueConst(config *proto.APLValueConst) APLValue {
 
 	if durVal, err := time.ParseDuration(config.Val); err == nil {
 		result.durationVal = durVal
+		// Its number value is the seconds, for a duration used as a number (e.g. a number
+		// times a duration in Math).
+		result.floatVal = durVal.Seconds()
+		result.intVal = int32(result.floatVal)
 		result.valType = proto.APLValueType_ValueTypeDuration
 		return result
 	}
@@ -382,6 +387,18 @@ func (rot *APLRotation) newValueMath(config *proto.APLValueMath) APLValue {
 	if lhs == nil || rhs == nil {
 		return nil
 	}
+	// A number times (or divided by) a duration: use the duration in seconds, e.g.
+	// Energy Regen Per Second * GCD Time To Ready = Energy regenerated until the GCD ends.
+	// (Without this the duration has no number value and the sim panics.)
+	if (config.Op == proto.APLValueMath_OpMul || config.Op == proto.APLValueMath_OpDiv) &&
+		(lhs.Type() == proto.APLValueType_ValueTypeInt || lhs.Type() == proto.APLValueType_ValueTypeFloat) &&
+		rhs.Type() == proto.APLValueType_ValueTypeDuration {
+		lhs = rot.coerceTo(lhs, proto.APLValueType_ValueTypeFloat)
+		rhs = rot.coerceTo(rhs, proto.APLValueType_ValueTypeFloat)
+	}
+	if lhs == nil || rhs == nil {
+		return nil
+	}
 
 	if lhs.Type() == proto.APLValueType_ValueTypeBool || rhs.Type() == proto.APLValueType_ValueTypeBool {
 		rot.ValidationWarning("Bool types not allowed in Math Operations!")
@@ -671,4 +688,122 @@ func (value *APLValueNot) GetBool(sim *Simulation) bool {
 }
 func (value *APLValueNot) String() string {
 	return fmt.Sprintf("Not(%s)", value.val)
+}
+
+// APLValueVariableRef is the value of a named variable of the rotation. Each reference builds
+// its own copy of the variable's value, so it behaves exactly as if the value were written
+// out in its place.
+type APLValueVariableRef struct {
+	DefaultAPLValueImpl
+	name  string
+	inner APLValue
+}
+
+func (rot *APLRotation) newValueVariableRef(config *proto.APLValueVariableRef) APLValue {
+	variable := rot.lookupVariable(config.Name)
+	if variable == nil {
+		rot.ValidationWarning("No variable named '%s'", config.Name)
+		return nil
+	}
+	if rot.resolvingVariables[config.Name] {
+		rot.ValidationWarning("Variable '%s' refers to itself", config.Name)
+		return nil
+	}
+	if rot.resolvingVariables == nil {
+		rot.resolvingVariables = make(map[string]bool)
+	}
+	rot.resolvingVariables[config.Name] = true
+	inner := rot.newAPLValue(variable.Value)
+	delete(rot.resolvingVariables, config.Name)
+	if inner == nil {
+		rot.ValidationWarning("Variable '%s' has no valid value", config.Name)
+		return nil
+	}
+	return &APLValueVariableRef{
+		name:  config.Name,
+		inner: inner,
+	}
+}
+func (value *APLValueVariableRef) GetInnerValues() []APLValue {
+	return []APLValue{value.inner}
+}
+func (value *APLValueVariableRef) Type() proto.APLValueType {
+	return value.inner.Type()
+}
+func (value *APLValueVariableRef) GetBool(sim *Simulation) bool {
+	return value.inner.GetBool(sim)
+}
+func (value *APLValueVariableRef) GetInt(sim *Simulation) int32 {
+	return value.inner.GetInt(sim)
+}
+func (value *APLValueVariableRef) GetFloat(sim *Simulation) float64 {
+	return value.inner.GetFloat(sim)
+}
+func (value *APLValueVariableRef) GetDuration(sim *Simulation) time.Duration {
+	return value.inner.GetDuration(sim)
+}
+func (value *APLValueVariableRef) GetString(sim *Simulation) string {
+	return value.inner.GetString(sim)
+}
+func (value *APLValueVariableRef) String() string {
+	return fmt.Sprintf("Variable(%s)", value.name)
+}
+
+// APLValueFloor rounds a number down to a whole number; a duration is rounded down to whole
+// seconds. An int stays as it is.
+type APLValueFloor struct {
+	DefaultAPLValueImpl
+	val APLValue
+}
+
+func (rot *APLRotation) newValueFloor(config *proto.APLValueFloor) APLValue {
+	val := rot.newAPLValue(config.Val)
+	if val == nil {
+		return nil
+	}
+	switch val.Type() {
+	case proto.APLValueType_ValueTypeInt, proto.APLValueType_ValueTypeFloat, proto.APLValueType_ValueTypeDuration:
+	default:
+		rot.ValidationWarning("Round Down needs a number or a duration")
+		return nil
+	}
+	return &APLValueFloor{
+		val: val,
+	}
+}
+func (value *APLValueFloor) GetInnerValues() []APLValue {
+	return []APLValue{value.val}
+}
+func (value *APLValueFloor) Type() proto.APLValueType {
+	return value.val.Type()
+}
+func (value *APLValueFloor) GetInt(sim *Simulation) int32 {
+	return value.val.GetInt(sim)
+}
+func (value *APLValueFloor) GetFloat(sim *Simulation) float64 {
+	return math.Floor(value.val.GetFloat(sim))
+}
+func (value *APLValueFloor) GetDuration(sim *Simulation) time.Duration {
+	return value.val.GetDuration(sim).Truncate(time.Second)
+}
+func (value *APLValueFloor) String() string {
+	return fmt.Sprintf("Floor(%s)", value.val)
+}
+
+// lookupVariable finds a variable by name: in the scopes of the action groups being built
+// (innermost first), then in the rotation's variables.
+func (rot *APLRotation) lookupVariable(name string) *proto.APLValueVariable {
+	for i := len(rot.variableScopes) - 1; i >= 0; i-- {
+		for _, v := range rot.variableScopes[i] {
+			if v.Name == name {
+				return v
+			}
+		}
+	}
+	for _, v := range rot.valueVariables {
+		if v.Name == name {
+			return v
+		}
+	}
+	return nil
 }

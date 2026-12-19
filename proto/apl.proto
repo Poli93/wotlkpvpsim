@@ -25,6 +25,22 @@ message APLRotation {
 
 	repeated APLPrepullAction prepull_actions = 1;
 	repeated APLListItem priority_list = 2;
+	repeated APLValueVariable value_variables = 6; // Named values the rotation can refer to (Variable values).
+	repeated APLGroup groups = 5; // Named lists of actions, run by Group Reference actions.
+}
+
+// A named list of actions, like a priority list of its own. A Group Reference action runs the
+// first ready action of the group, as if its actions were written out at that spot.
+message APLGroup {
+	string name = 1;
+	repeated APLListItem actions = 2;
+	repeated APLValueVariable variables = 3; // Variables only this group's actions see.
+}
+
+// A named value, defined once and used anywhere in the rotation through a Variable value.
+message APLValueVariable {
+	string name = 1;
+	APLValue value = 2;
 }
 
 message SimpleRotation {
@@ -66,6 +82,7 @@ message APLAction {
         APLActionSequence sequence = 2;
         APLActionResetSequence reset_sequence = 5;
         APLActionStrictSequence strict_sequence = 6;
+        APLActionGroupReference group_reference = 33;
 
         // Misc
         APLActionChangeTarget change_target = 9;
@@ -116,7 +133,10 @@ message APLValue {
         APLValueCurrentTime current_time = 7;
         APLValueCurrentTimePercent current_time_percent = 8;
         APLValueRemainingTime remaining_time = 9;
+        APLValueVariableRef variable_ref = 84;
+        APLValueFloor floor = 85;
         APLValueHostileBatchPeriod hostile_batch_period = 81;
+        APLValueEnergyRegenPerSecond energy_regen_per_second = 87;
         APLValueRemainingTimePercent remaining_time_percent = 10;
         APLValueIsExecutePhase is_execute_phase = 41;
         APLValueNumberTargets number_targets = 28;
@@ -170,6 +190,7 @@ message APLValue {
         APLValueSpellIsChanneling spell_is_channeling = 56;
         APLValueSpellChanneledTicks spell_channeled_ticks = 57;
         APLValueSpellCurrentCost spell_current_cost = 62;
+        APLValueSpellBaseCost spell_base_cost = 88;
         APLValueSpellExpectedDamage spell_expected_damage = 68;
 
         // Aura values
@@ -207,6 +228,7 @@ message APLValue {
         APLValueCatExcessEnergy cat_excess_energy = 52;
         APLValueCatNewSavageRoarDuration cat_new_savage_roar_duration = 61;
         APLValueCatRipMaxRemainingTime cat_rip_max_remaining_time = 79;
+        APLValueCatShiftEnergyCap cat_shift_energy_cap = 86;
         APLValueDruidBleedIsActive druid_bleed_is_active = 80;
         APLValueRogueExcessEnergy rogue_excess_energy = 70;
         APLValueWarlockShouldRecastDrainSoul warlock_should_recast_drain_soul = 59;
@@ -461,6 +483,15 @@ message APLValueCurrentTime {}
 message APLValueCurrentTimePercent {}
 message APLValueRemainingTime {}
 message APLValueHostileBatchPeriod {}
+// The value of a named variable (APLRotation.value_variables).
+message APLValueVariableRef {
+    string name = 1;
+}
+// Rounds a number down to a whole number (a duration: down to whole seconds).
+message APLValueFloor {
+    APLValue val = 1;
+}
+message APLValueEnergyRegenPerSecond {}
 message APLValueRemainingTimePercent {}
 message APLValueNumberTargets {}
 message APLValueIsExecutePhase {
@@ -633,6 +664,10 @@ message APLValueSpellChanneledTicks {
 message APLValueSpellCurrentCost {
     ActionID spell_id = 1;
 }
+// The spell's cost with talents, but without temporary reductions (Berserk, Clearcasting...).
+message APLValueSpellBaseCost {
+    ActionID spell_id = 1;
+}
 // Expected damage of casting the spell now: initial hit plus every DoT tick that fits before the fight ends.
 message APLValueSpellExpectedDamage {
     ActionID spell_id = 1;
@@ -715,6 +750,9 @@ message APLValueCatNewSavageRoarDuration {
 }
 message APLValueCatRipMaxRemainingTime {
 }
+// The most Energy kept when shifting into Cat Form (20 per point of Furor).
+message APLValueCatShiftEnergyCap {
+}
 message APLValueDruidBleedIsActive {
     UnitReference target_unit = 1;
 }
@@ -724,4 +762,10 @@ message APLValueWarlockShouldRecastDrainSoul {
 }
 message APLValueWarlockShouldRefreshCorruption {
     UnitReference target_unit = 1;
+}
+
+// Runs the first ready action of an action group (APLRotation.groups).
+message APLActionGroupReference {
+	string group_name = 1;
+	repeated APLValueVariable variables = 2; // Values for the group's variables, for this reference only.
 }

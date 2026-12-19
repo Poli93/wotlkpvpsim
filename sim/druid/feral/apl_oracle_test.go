@@ -446,3 +446,37 @@ func TestAplVsOptimalLogs(t *testing.T) {
 		}
 	}
 }
+
+// TestAplWarnings prints the validation warnings of an APL (FERAL_WARNINGS=<apl>): values that
+// failed to build are dropped from and/or conditions without failing the sim.
+func TestAplWarnings(t *testing.T) {
+	aplName := os.Getenv("FERAL_WARNINGS")
+	if aplName == "" {
+		t.Skip("set FERAL_WARNINGS=<apl name> to print an APL's warnings")
+	}
+	player := &proto.Player{
+		Race:          proto.Race_RaceTauren,
+		Class:         proto.Class_ClassDruid,
+		Equipment:     core.GetGearSet("../../../ui/feral_druid/gear_sets", "p4").GearSet,
+		Consumes:      FullConsumes,
+		Spec:          PlayerOptionsLacerateweave,
+		Buffs:         core.FullIndividualBuffs,
+		Glyphs:        StandardGlyphs,
+		TalentsString: BearweaveTalents,
+		Rotation:      core.GetAplRotation("../../../ui/feral_druid/apls", aplName).Rotation,
+	}
+	res := core.ComputeStats(&proto.ComputeStatsRequest{
+		Raid: core.SinglePlayerRaidProto(player, core.FullPartyBuffs, core.FullRaidBuffs, core.FullDebuffs),
+	})
+	stats := res.RaidStats.Parties[0].Players[0].RotationStats
+	for i, a := range stats.PrepullActions {
+		for _, w := range a.Warnings {
+			fmt.Printf("prepull %d: %s\n", i, w)
+		}
+	}
+	for i, a := range stats.PriorityList {
+		for _, w := range a.Warnings {
+			fmt.Printf("row %d: %s\n", i, w)
+		}
+	}
+}

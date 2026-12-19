@@ -229,6 +229,32 @@ func (value *APLValueSpellCurrentCost) String() string {
 	return fmt.Sprintf("CurrentCost(%s)", value.spell.ActionID)
 }
 
+// APLValueSpellBaseCost is the spell's cost with talents, but without temporary cost
+// reductions (Berserk, Clearcasting, ...).
+type APLValueSpellBaseCost struct {
+	DefaultAPLValueImpl
+	spell *Spell
+}
+
+func (rot *APLRotation) newValueSpellBaseCost(config *proto.APLValueSpellBaseCost) APLValue {
+	spell := rot.GetAPLSpell(config.SpellId)
+	if spell == nil {
+		return nil
+	}
+	return &APLValueSpellBaseCost{
+		spell: spell,
+	}
+}
+func (value *APLValueSpellBaseCost) Type() proto.APLValueType {
+	return proto.APLValueType_ValueTypeFloat
+}
+func (value *APLValueSpellBaseCost) GetFloat(_ *Simulation) float64 {
+	return value.spell.DefaultCast.Cost
+}
+func (value *APLValueSpellBaseCost) String() string {
+	return fmt.Sprintf("BaseCost(%s)", value.spell.ActionID)
+}
+
 type APLValueSpellExpectedDamage struct {
 	DefaultAPLValueImpl
 	spell     *Spell

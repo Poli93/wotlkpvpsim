@@ -275,3 +275,30 @@ func (value *APLValueCurrentRunicPower) GetInt(sim *Simulation) int32 {
 func (value *APLValueCurrentRunicPower) String() string {
 	return "Current Runic Power"
 }
+
+// APLValueEnergyRegenPerSecond is the Energy regenerated per second (Energy ticks plus any
+// expected proc Energy, e.g. Combat Potency).
+type APLValueEnergyRegenPerSecond struct {
+	DefaultAPLValueImpl
+	unit *Unit
+}
+
+func (rot *APLRotation) newValueEnergyRegenPerSecond() APLValue {
+	unit := rot.unit
+	if !unit.HasEnergyBar() {
+		rot.ValidationWarning("%s does not use energy", unit.Label)
+		return nil
+	}
+	return &APLValueEnergyRegenPerSecond{
+		unit: unit,
+	}
+}
+func (value *APLValueEnergyRegenPerSecond) Type() proto.APLValueType {
+	return proto.APLValueType_ValueTypeFloat
+}
+func (value *APLValueEnergyRegenPerSecond) GetFloat(sim *Simulation) float64 {
+	return value.unit.ExpectedEnergyPerSecond(sim)
+}
+func (value *APLValueEnergyRegenPerSecond) String() string {
+	return "Energy Regen Per Second"
+}

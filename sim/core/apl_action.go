@@ -148,6 +148,8 @@ func (rot *APLRotation) newAPLActionImpl(config *proto.APLAction) APLActionImpl 
 	}
 
 	switch config.Action.(type) {
+	case *proto.APLAction_GroupReference:
+		return rot.newActionGroupReference(config.GetGroupReference())
 	// Casting
 	case *proto.APLAction_CastSpell:
 		return rot.newActionCastSpell(config.GetCastSpell())

@@ -54,6 +54,17 @@ type APLRotation struct {
 	// Number of times the rotation has run its priority list, for actions that do their
 	// work once per run (e.g. a hardcoded rotation).
 	loopCount int
+
+	// Named values (Variable values refer to them by name), and the ones being built right
+	// now, to catch a variable that refers to itself.
+	valueVariables     []*proto.APLValueVariable
+	resolvingVariables map[string]bool
+
+	// Action groups, and the variable scopes of the groups being built right now (innermost
+	// last): a Group Reference's own values, then the group's variables, shadow the rotation's.
+	groups         []*proto.APLGroup
+	variableScopes [][]*proto.APLValueVariable
+	buildingGroups map[string]bool
 }
 
 // LoopCount is how many times the rotation has run its priority list so far.
@@ -100,6 +111,8 @@ func (unit *Unit) newAPLRotation(config *proto.APLRotation) *APLRotation {
 		unit:                 unit,
 		prepullWarnings:      make([][]string, len(config.PrepullActions)),
 		priorityListWarnings: make([][]string, len(config.PriorityList)),
+		valueVariables:       config.ValueVariables,
+		groups:               config.Groups,
 	}
 
 	// Parse prepull actions
@@ -279,7 +292,15 @@ func (apl *APLRotation) DoNextAction(sim *Simulation) {
 		}
 
 		if apl.DecisionObserver != nil {
-			apl.DecisionObserver(sim, nextAction)
+			observed := nextAction
+			for {
+				group, ok := observed.impl.(*APLActionGroupReference)
+				if !ok {
+					break
+				}
+				observed = group.NextAction(sim)
+			}
+			apl.DecisionObserver(sim, observed)
 		}
 		nextAction.Execute(sim)
 	}

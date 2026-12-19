@@ -614,7 +614,7 @@ func (cat *FeralDruid) decideRotation(sim *core.Simulation) catDecision {
 	if rakeNow && ripDot.IsActive() {
 		maxRipDur := time.Duration(cat.maxRipTicks) * ripDot.TickLength
 		remainingExt := cat.maxRipTicks - ripDot.NumberOfTicks
-		energyForShreds := curEnergy - cat.CurrentRakeCost() - 30 + float64(ripDot.StartedAt()+maxRipDur-sim.CurrentTime)/float64(core.EnergyTickDuration) + core.Ternary(cat.tfExpectedBefore(sim, ripDot.StartedAt()+maxRipDur), 60.0, 0.0)
+		energyForShreds := curEnergy - cat.CurrentRakeCost() - cat.Rip.DefaultCast.Cost + float64(ripDot.StartedAt()+maxRipDur-sim.CurrentTime)/float64(core.EnergyTickDuration) + core.Ternary(cat.tfExpectedBefore(sim, ripDot.StartedAt()+maxRipDur), 60.0, 0.0)
 		maxShredsPossible := min(energyForShreds/cat.Shred.DefaultCast.Cost, (ripDot.ExpiresAt() - (sim.CurrentTime + time.Second)).Seconds())
 		rakeNow = remainingExt == 0 || (maxShredsPossible > float64(remainingExt))
 	}
@@ -695,11 +695,11 @@ func (cat *FeralDruid) decideRotation(sim *core.Simulation) catDecision {
 
 	// Also add an end of fight condition to make sure we can spend down our
 	// Energy post-bearweave before the encounter ends. Time to spend is
-	// given by weave_end plus 1 second per 42 Energy that we have at
+	// given by weave_end plus 1 second per Shred (42 Energy) that we have at
 	// weave_end.
 	if bearweaveNow {
 		energyToDump := curEnergy + ((weaveEnd - sim.CurrentTime).Seconds() * 10)
-		bearweaveNow = weaveEnd+time.Duration(math.Floor(energyToDump/42)*float64(time.Second)) < sim.CurrentTime+simTimeRemain
+		bearweaveNow = weaveEnd+time.Duration(math.Floor(energyToDump/cat.Shred.DefaultCast.Cost)*float64(time.Second)) < sim.CurrentTime+simTimeRemain
 	}
 
 	// If we're maintaining Lacerate, then allow for emergency bearweaves
@@ -759,7 +759,7 @@ func (cat *FeralDruid) decideRotation(sim *core.Simulation) catDecision {
 	// per 42 Energy that we have after that Clearcast Shred.
 	if flowershiftNow {
 		energyToDump := curEnergy + ((flowerEnd - sim.CurrentTime).Seconds() * 10)
-		flowershiftNow = flowerEnd+time.Duration(math.Floor(energyToDump/42)*float64(time.Second)) < sim.CurrentTime+simTimeRemain
+		flowershiftNow = flowerEnd+time.Duration(math.Floor(energyToDump/cat.Shred.DefaultCast.Cost)*float64(time.Second)) < sim.CurrentTime+simTimeRemain
 	}
 
 	floatingEnergy := pendingPool.calcFloatingEnergy(cat, sim)
@@ -810,7 +810,7 @@ func (cat *FeralDruid) decideRotation(sim *core.Simulation) catDecision {
 		// if we don't have enough time to spend the pooled Energy thus far.
 		if !shiftNow {
 			energyToDump := curEnergy + 30 + 10*latencySecs
-			timeToDump := (3 * time.Second) + cat.latency + time.Duration(math.Floor(energyToDump/42)*float64(time.Second))
+			timeToDump := (3 * time.Second) + cat.latency + time.Duration(math.Floor(energyToDump/cat.Shred.DefaultCast.Cost)*float64(time.Second))
 			shiftNow = timeToDump >= simTimeRemain
 		}
 
@@ -889,7 +889,7 @@ func (cat *FeralDruid) decideRotation(sim *core.Simulation) catDecision {
 		timeToNextAction = time.Duration((cat.CurrentRakeCost() - curEnergy) * float64(core.EnergyTickDuration))
 	} else if bearweaveNow {
 		d.kind = catShift
-	} else if flowershiftNow && curEnergy < 42 {
+	} else if flowershiftNow && curEnergy < cat.Shred.DefaultCast.Cost {
 		d.kind = catGift
 	} else if (rotation.MangleSpam && !isClearcast) || cat.PseudoStats.InFrontOfTarget {
 		if cat.MangleCat != nil && excessE >= cat.CurrentMangleCatCost() {

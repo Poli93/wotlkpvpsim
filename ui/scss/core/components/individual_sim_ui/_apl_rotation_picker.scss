@@ -3,7 +3,13 @@
 @import "./apl_helpers";
 
 .apl-rotation-picker-root {
-	.apl-list-item-picker, .apl-prepull-action-picker {
+	.apl-rotation-picker-tabs {
+		margin-bottom: map-get($spacers, 3);
+	}
+
+	// Every list in the editor (priority list, prepull, action groups, variables) shows its items
+	// as bordered boxes, so items are easy to tell apart.
+	.apl-list-item-picker, .apl-prepull-action-picker, .apl-group-list-picker, .apl-variable-picker {
 		flex-wrap: wrap;
 		align-items: flex-start !important;
 
@@ -51,6 +57,106 @@
 
 	.adaptive-string-picker-root > input {
 		text-align: center;
+	}
+
+	// Names (variables, sequences) size to their text (AdaptiveStringPicker sets the input's size).
+	.adaptive-string-picker-root.input-inline > input {
+		width: auto;
+	}
+
+	.apl-variable-picker .list-picker-item-container {
+		align-items: center;
+	}
+
+	// Let list items and groups shrink below their content's width, so a variable's long formula
+	// is cut with an ellipsis instead of widening every box around it.
+	.apl-variable-picker, .apl-group-list-picker {
+		.list-picker-item, .list-picker-items, .list-picker-root, .apl-group-picker-root, .apl-group-body {
+			min-width: 0;
+			max-width: 100%;
+		}
+	}
+
+	.apl-group-picker-root {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		width: 100%;
+
+		.apl-group-header {
+			display: flex;
+			align-items: center;
+			gap: map-get($spacers, 2);
+		}
+
+		// The name box sits next to the toggle (inline inputs otherwise spread to the row's ends).
+		.apl-group-name {
+			justify-content: flex-start;
+			width: auto;
+		}
+
+		.apl-group-counts {
+			opacity: 0.7;
+		}
+
+		.apl-group-body {
+			width: 100%;
+			margin-top: map-get($spacers, 2);
+			padding-left: map-get($spacers, 3);
+		}
+
+		.apl-group-tabs {
+			display: flex;
+			gap: map-get($spacers, 3);
+			margin-bottom: map-get($spacers, 2);
+
+			.apl-group-tab {
+				opacity: 0.7;
+				text-decoration: none;
+
+				&.active {
+					opacity: 1;
+					font-weight: bold;
+					border-bottom: 2px solid currentColor;
+				}
+			}
+		}
+
+		.apl-group-variables, .apl-group-actions {
+			width: 100%;
+		}
+	}
+
+	// One line per variable: name, formula (cut to the width left, full text on hover), edit button.
+	.apl-variable-item-root {
+		display: flex;
+		flex-direction: row;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: map-get($spacers, 2);
+		margin: 0;
+		width: 100%;
+		min-width: 0;
+
+		// The name box keeps its text width (inline inputs are otherwise full width).
+		.apl-variable-name {
+			flex: 0 0 auto;
+			width: auto;
+		}
+
+		.apl-variable-summary {
+			flex: 1 1 0;
+			min-width: 0;
+			cursor: pointer;
+			opacity: 0.85;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+
+		.apl-variable-editor {
+			flex-basis: 100%;
+		}
 	}
 
 	.apl-prepull-actions-doat {
