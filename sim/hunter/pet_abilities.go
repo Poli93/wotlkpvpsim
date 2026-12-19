@@ -120,7 +120,7 @@ func (hp *HunterPet) newFocusDump(pat PetAbilityType, spellID int32) *core.Spell
 		ActionID:    core.ActionID{SpellID: spellID},
 		SpellSchool: core.SpellSchoolPhysical,
 		ProcMask:    core.ProcMaskMeleeMHSpecial,
-		Flags:       core.SpellFlagMeleeMetrics | core.SpellFlagIncludeTargetBonusDamage,
+		Flags:       core.SpellFlagMeleeMetrics | core.SpellFlagIncludeTargetBonusDamage | SpellFlagMarkedForDeath,
 
 		FocusCost: core.FocusCostOptions{
 			Cost: 25,
@@ -132,7 +132,7 @@ func (hp *HunterPet) newFocusDump(pat PetAbilityType, spellID int32) *core.Spell
 			IgnoreHaste: true,
 		},
 
-		DamageMultiplier: 1 * hp.hunterOwner.markedForDeathMultiplier(),
+		DamageMultiplier: 1,
 		CritMultiplier:   2,
 		ThreatMultiplier: 1,
 
@@ -202,9 +202,9 @@ func (hp *HunterPet) newSpecialAbility(config PetSpecialAbilityConfig) *core.Spe
 		ActionID:    core.ActionID{SpellID: config.SpellID},
 		SpellSchool: config.School,
 		ProcMask:    procMask,
-		Flags:       flags,
+		Flags:       flags | SpellFlagMarkedForDeath,
 
-		DamageMultiplier: 1 * hp.hunterOwner.markedForDeathMultiplier(),
+		DamageMultiplier: 1,
 		CritMultiplier:   2,
 		ThreatMultiplier: 1,
 
@@ -459,6 +459,7 @@ func (hp *HunterPet) newPin() *core.Spell {
 		ActionID:    core.ActionID{SpellID: 53548},
 		SpellSchool: core.SpellSchoolPhysical,
 		ProcMask:    core.ProcMaskEmpty,
+		Flags:       SpellFlagMarkedForDeath,
 
 		Cast: core.CastConfig{
 			DefaultCast: core.Cast{
@@ -471,7 +472,7 @@ func (hp *HunterPet) newPin() *core.Spell {
 			},
 		},
 
-		DamageMultiplier: 1 * hp.hunterOwner.markedForDeathMultiplier(),
+		DamageMultiplier: 1,
 		ThreatMultiplier: 1,
 
 		Dot: core.DotConfig{
@@ -504,6 +505,7 @@ func (hp *HunterPet) newPoisonSpit() *core.Spell {
 		ActionID:    core.ActionID{SpellID: 55557},
 		SpellSchool: core.SpellSchoolNature,
 		ProcMask:    core.ProcMaskEmpty,
+		Flags:       SpellFlagMarkedForDeath,
 
 		FocusCost: core.FocusCostOptions{
 			Cost: 20,
@@ -519,7 +521,7 @@ func (hp *HunterPet) newPoisonSpit() *core.Spell {
 			},
 		},
 
-		DamageMultiplier: 1 * hp.hunterOwner.markedForDeathMultiplier(),
+		DamageMultiplier: 1,
 		ThreatMultiplier: 1,
 
 		Dot: core.DotConfig{
@@ -614,7 +616,7 @@ func (hp *HunterPet) newSavageRend() *core.Spell {
 		ActionID:    actionID,
 		SpellSchool: core.SpellSchoolPhysical,
 		ProcMask:    core.ProcMaskSpellDamage,
-		Flags:       core.SpellFlagMeleeMetrics | core.SpellFlagIncludeTargetBonusDamage | core.SpellFlagApplyArmorReduction,
+		Flags:       core.SpellFlagMeleeMetrics | core.SpellFlagIncludeTargetBonusDamage | core.SpellFlagApplyArmorReduction | SpellFlagMarkedForDeath,
 
 		FocusCost: core.FocusCostOptions{
 			Cost: 20,
@@ -629,7 +631,7 @@ func (hp *HunterPet) newSavageRend() *core.Spell {
 			return hp.IsEnabled()
 		},
 
-		DamageMultiplier: 1 * hp.hunterOwner.markedForDeathMultiplier(),
+		DamageMultiplier: 1,
 		CritMultiplier:   2,
 		ThreatMultiplier: 1,
 
@@ -677,6 +679,7 @@ func (hp *HunterPet) newScorpidPoison() *core.Spell {
 		ActionID:    core.ActionID{SpellID: 55728},
 		SpellSchool: core.SpellSchoolNature,
 		ProcMask:    core.ProcMaskEmpty,
+		Flags:       SpellFlagMarkedForDeath,
 
 		FocusCost: core.FocusCostOptions{
 			Cost: 20,
@@ -692,7 +695,7 @@ func (hp *HunterPet) newScorpidPoison() *core.Spell {
 			},
 		},
 
-		DamageMultiplier: 1 * hp.hunterOwner.markedForDeathMultiplier(),
+		DamageMultiplier: 1,
 		ThreatMultiplier: 1,
 
 		Dot: core.DotConfig{
@@ -787,6 +790,7 @@ func (hp *HunterPet) newSporeCloud() *core.Spell {
 		ActionID:    core.ActionID{SpellID: 53598},
 		SpellSchool: core.SpellSchoolNature,
 		ProcMask:    core.ProcMaskSpellDamage,
+		Flags:       SpellFlagMarkedForDeath,
 
 		FocusCost: core.FocusCostOptions{
 			Cost: 20,
@@ -802,7 +806,7 @@ func (hp *HunterPet) newSporeCloud() *core.Spell {
 			},
 		},
 
-		DamageMultiplier: 1 * hp.hunterOwner.markedForDeathMultiplier(),
+		DamageMultiplier: 1,
 		ThreatMultiplier: 1,
 
 		Dot: core.DotConfig{
@@ -907,6 +911,7 @@ func (hp *HunterPet) newVenomWebSpray() *core.Spell {
 		ActionID:    core.ActionID{SpellID: 55509},
 		SpellSchool: core.SpellSchoolNature,
 		ProcMask:    core.ProcMaskEmpty,
+		Flags:       SpellFlagMarkedForDeath,
 
 		Cast: core.CastConfig{
 			CD: core.Cooldown{
@@ -915,7 +920,7 @@ func (hp *HunterPet) newVenomWebSpray() *core.Spell {
 			},
 		},
 
-		DamageMultiplier: 1 * hp.hunterOwner.markedForDeathMultiplier(),
+		DamageMultiplier: 1,
 		ThreatMultiplier: 1,
 
 		Dot: core.DotConfig{

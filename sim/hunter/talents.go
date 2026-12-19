@@ -34,7 +34,8 @@ func (hunter *Hunter) ApplyTalents() {
 	hunter.AddStat(stats.Dodge, 1*core.DodgeRatingPerDodgeChance*float64(hunter.Talents.CatlikeReflexes))
 	hunter.PseudoStats.RangedSpeedMultiplier *= 1 + 0.04*float64(hunter.Talents.SerpentsSwiftness)
 	hunter.PseudoStats.DamageTakenMultiplier *= 1 - 0.02*float64(hunter.Talents.SurvivalInstincts)
-	hunter.AutoAttacks.RangedConfig().DamageMultiplier *= hunter.markedForDeathMultiplier()
+	hunter.AutoAttacks.RangedConfig().Flags |= SpellFlagMarkedForDeath
+	hunter.applyMarkedForDeath()
 
 	if hunter.Talents.LethalShots > 0 {
 		hunter.AddBonusRangedCritRating(1 * float64(hunter.Talents.LethalShots) * core.CritRatingPerCritChance)
@@ -158,11 +159,61 @@ func (hunter *Hunter) critMultiplier(isRanged bool, isMFDSpell bool, doubleDipMS
 	return hunter.MeleeCritMultiplier(primaryModifier, secondaryModifier)
 }
 
-func (hunter *Hunter) markedForDeathMultiplier() float64 {
-	if hunter.Options.UseHuntersMark || hunter.Env.GetTarget(0).HasAuraWithTag(core.HuntersMarkAuraTag) {
-		return 1 + .01*float64(hunter.Talents.MarkedForDeath)
-	} else {
-		return 1
+// Marked for Death (53241) is a class script that only works while Hunter's Mark is
+// on the target, so it follows the mark: on when any Hunter's Mark lands, off when
+// the last one fades. It covers the shots and pet specials flagged with
+// SpellFlagMarkedForDeath.
+func (hunter *Hunter) applyMarkedForDeath() {
+	if hunter.Talents.MarkedForDeath == 0 {
+		return
+	}
+	hunter.markedForDeathMultiplier = 1 + .01*float64(hunter.Talents.MarkedForDeath)
+
+	hunter.OnSpellRegistered(func(spell *core.Spell) {
+		if spell.Flags.Matches(SpellFlagMarkedForDeath) {
+			hunter.markedForDeathSpells = append(hunter.markedForDeathSpells, spell)
+		}
+	})
+	if hunter.pet != nil {
+		hunter.pet.OnSpellRegistered(func(spell *core.Spell) {
+			if spell.Flags.Matches(SpellFlagMarkedForDeath) {
+				hunter.markedForDeathPetSpells = append(hunter.markedForDeathPetSpells, spell)
+			}
+		})
+	}
+
+	hunter.Env.RegisterPostFinalizeEffect(func() {
+		for _, mark := range hunter.CurrentTarget.GetAurasWithTag(core.HuntersMarkAuraTag) {
+			mark.ApplyOnGain(func(_ *core.Aura, _ *core.Simulation) {
+				hunter.markedForDeathMarks++
+				if hunter.markedForDeathMarks == 1 {
+					scaleDamage(hunter.markedForDeathSpells, hunter.markedForDeathMultiplier)
+					scaleDamage(hunter.markedForDeathPetSpells, hunter.markedForDeathMultiplier)
+				}
+			})
+			mark.ApplyOnExpire(func(_ *core.Aura, _ *core.Simulation) {
+				hunter.markedForDeathMarks--
+				if hunter.markedForDeathMarks == 0 {
+					scaleDamage(hunter.markedForDeathSpells, 1/hunter.markedForDeathMultiplier)
+					scaleDamage(hunter.markedForDeathPetSpells, 1/hunter.markedForDeathMultiplier)
+				}
+			})
+		}
+	})
+}
+
+// Targets reset before the raid, so a mark that is up from the start (raid debuff, or
+// Use Hunter's Mark) is gained before the hunter's and the pet's spells reset to their
+// base multipliers. Each unit's Reset puts Marked for Death back on its own spells.
+func (hunter *Hunter) reapplyMarkedForDeath(spells []*core.Spell) {
+	if hunter.markedForDeathMarks > 0 {
+		scaleDamage(spells, hunter.markedForDeathMultiplier)
+	}
+}
+
+func scaleDamage(spells []*core.Spell, multiplier float64) {
+	for _, spell := range spells {
+		spell.DamageMultiplier *= multiplier
 	}
 }
 
@@ -355,10 +406,10 @@ func (hunter *Hunter) applyWildQuiver() {
 		ProcMask:    core.ProcMaskRangedAuto,
 		// Wild Quiver procs normal on-hit effects (trinkets etc.) but NOT JoW
 		// (verified 0/40 hits in-game), so keep the proc mask and flag out JoW only.
-		Flags: core.SpellFlagNoOnCastComplete | core.SpellFlagNoJoWProc,
+		Flags: core.SpellFlagNoOnCastComplete | core.SpellFlagNoJoWProc | SpellFlagMarkedForDeath,
 
 		// Marked for Death's class mask covers Wild Quiver (confirmed in game with Hunter's Mark up).
-		DamageMultiplier: 0.8 * hunter.markedForDeathMultiplier(),
+		DamageMultiplier: 0.8,
 		CritMultiplier:   hunter.critMultiplier(false, false, false),
 		ThreatMultiplier: 1,
 

@@ -16,7 +16,7 @@ func (hunter *Hunter) registerAimedShotSpell(timer *core.Timer) {
 		ActionID:     core.ActionID{SpellID: 49050},
 		SpellSchool:  core.SpellSchoolPhysical,
 		ProcMask:     core.ProcMaskRangedSpecial,
-		Flags:        core.SpellFlagMeleeMetrics | core.SpellFlagIncludeTargetBonusDamage | core.SpellFlagAPL,
+		Flags:        core.SpellFlagMeleeMetrics | core.SpellFlagIncludeTargetBonusDamage | core.SpellFlagAPL | SpellFlagMarkedForDeath,
 		MissileSpeed: 40,
 
 		ManaCost: core.ManaCostOptions{
@@ -41,8 +41,7 @@ func (hunter *Hunter) registerAimedShotSpell(timer *core.Timer) {
 			core.TernaryFloat64(hunter.Talents.TrueshotAura && hunter.HasMajorGlyph(proto.HunterMajorGlyph_GlyphOfTrueshotAura), 10*core.CritRatingPerCritChance, 0),
 		DamageMultiplierAdditive: 1 +
 			.04*float64(hunter.Talents.Barrage),
-		DamageMultiplier: 1 *
-			hunter.markedForDeathMultiplier(),
+		DamageMultiplier: 1,
 		CritMultiplier:   hunter.critMultiplier(true, true, false),
 		ThreatMultiplier: 1,
 

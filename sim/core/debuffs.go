@@ -694,7 +694,8 @@ func HuntersMarkAura(target *Unit, points int32, glyphed bool) *Aura {
 		Label:    "HuntersMark-" + strconv.Itoa(int(bonus)),
 		Tag:      HuntersMarkAuraTag,
 		ActionID: ActionID{SpellID: 53338},
-		Duration: NeverExpires,
+		// 5 min (Spell.dbc). The raid debuff option stays permanent through MakePermanent.
+		Duration: time.Minute * 5,
 	})
 
 	aura.NewExclusiveEffect("HuntersMark", true, ExclusiveEffect{

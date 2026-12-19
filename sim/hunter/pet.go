@@ -91,6 +91,7 @@ func (hp *HunterPet) Initialize() {
 }
 
 func (hp *HunterPet) Reset(_ *core.Simulation) {
+	hp.hunterOwner.reapplyMarkedForDeath(hp.hunterOwner.markedForDeathPetSpells)
 	hp.uptimePercent = min(1, max(0, hp.hunterOwner.Options.PetUptime))
 }
 

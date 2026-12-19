@@ -8,6 +8,7 @@
         {"action":{"castSpell":{"spellId":{"spellId":49052}}},"doAtValue":{"const":{"val":"-1.4s"}}}
     ],
     "priorityList": [
+        {"action":{"condition":{"not":{"val":{"auraIsActive":{"sourceUnit":{"type":"CurrentTarget"},"auraId":{"spellId":53338}}}}},"castSpell":{"spellId":{"spellId":53338}}}},
         {"action":{"condition":{"cmp":{"op":"OpGt","lhs":{"currentTime":{}},"rhs":{"const":{"val":"1.35s"}}}},"autocastOtherCooldowns":{}}},
         {"action":{"castSpell":{"spellId":{"itemId":42641}}}},
         {"action":{"castSpell":{"spellId":{"itemId":41119}}}},

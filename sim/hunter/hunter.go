@@ -60,6 +60,7 @@ type Hunter struct {
 	ExplosiveShotR4 *core.Spell
 	ExplosiveShotR3 *core.Spell
 	ExplosiveTrap   *core.Spell
+	HuntersMark     *core.Spell
 	KillCommand     *core.Spell
 	KillShot        *core.Spell
 	MultiShot       *core.Spell
@@ -81,6 +82,7 @@ type Hunter struct {
 	AspectOfTheBeastAura      *core.Aura
 	AspectOfTheDragonhawkAura *core.Aura
 	AspectOfTheViperAura      *core.Aura
+	HuntersMarkAura           *core.Aura
 	ImprovedSteadyShotAura    *core.Aura
 	LockAndLoadAura           *core.Aura
 	RapidFireAura             *core.Aura
@@ -97,7 +99,15 @@ type Hunter struct {
 	// be held back to weave it in. This is a decision threshold ("is stalling the GCD
 	// worth catching this swing"), not a reaction time. Defaults to WeaveReactionTime.
 	WeaveHoldThreshold time.Duration
+
+	markedForDeathMultiplier float64
+	markedForDeathMarks      int // Hunter's Marks currently on the target
+	markedForDeathSpells     []*core.Spell
+	markedForDeathPetSpells  []*core.Spell
 }
+
+// Shots and pet specials that Marked for Death covers (see applyMarkedForDeath).
+const SpellFlagMarkedForDeath = core.SpellFlagAgentReserved1
 
 func (hunter *Hunter) GetCharacter() *core.Character {
 	return &hunter.Character
@@ -162,15 +172,11 @@ func (hunter *Hunter) Initialize() {
 	// shots (must run after they're all registered).
 	hunter.applyMeleeWeaveToSpecials()
 
-	if hunter.Options.UseHuntersMark {
-		hunter.RegisterPrepullAction(0, func(sim *core.Simulation) {
-			huntersMarkAura := core.HuntersMarkAura(hunter.CurrentTarget, hunter.Talents.ImprovedHuntersMark, hunter.HasMajorGlyph(proto.HunterMajorGlyph_GlyphOfHuntersMark))
-			huntersMarkAura.Activate(sim)
-		})
-	}
+	hunter.registerHuntersMarkSpell()
 }
 
 func (hunter *Hunter) Reset(sim *core.Simulation) {
+	hunter.reapplyMarkedForDeath(hunter.markedForDeathSpells)
 	hunter.mayMoveAt = 0
 	hunter.meleeWeavePaused = false
 	hunter.DistanceFromTarget = hunter.rangedDistance

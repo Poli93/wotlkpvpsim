@@ -7,6 +7,7 @@
         {"action":{"castSpell":{"spellId":{"spellId":49052}}},"doAtValue":{"const":{"val":"-1.4s"}}}
     ],
     "priorityList": [
+        {"action":{"condition":{"not":{"val":{"auraIsActive":{"sourceUnit":{"type":"CurrentTarget"},"auraId":{"spellId":53338}}}}},"castSpell":{"spellId":{"spellId":53338}}}},
         {"action":{"condition":{"and":{"vals":[{"not":{"val":{"cmp":{"op":"OpLe","lhs":{"distanceFromTarget":{}},"rhs":{"const":{"val":"5"}}}}}},{"cmp":{"op":"OpLe","lhs":{"autoTimeToNext":{}},"rhs":{"const":{"val":"196ms"}}}},{"cmp":{"op":"OpGe","lhs":{"autoTimeToNext":{"autoType":"AutoTypeRanged"}},"rhs":{"const":{"val":"381ms"}}}}]}},"move":{"rangeFromTarget":{"const":{"val":"5"}}}}},
         {"action":{"condition":{"and":{"vals":[{"cmp":{"op":"OpLe","lhs":{"distanceFromTarget":{}},"rhs":{"const":{"val":"5"}}}}]}},"castSpell":{"spellId":{"spellId":48996,"tag":1}}}},
         {"action":{"condition":{"and":{"vals":[{"cmp":{"op":"OpLe","lhs":{"distanceFromTarget":{}},"rhs":{"const":{"val":"5"}}}},{"or":{"vals":[{"cmp":{"op":"OpGt","lhs":{"autoTimeToNext":{}},"rhs":{"const":{"val":"196ms"}}}},{"cmp":{"op":"OpLe","lhs":{"autoTimeToNext":{"autoType":"AutoTypeRanged"}},"rhs":{"const":{"val":"196ms"}}}}]}}]}},"move":{"rangeFromTarget":{"const":{"val":"6.3"}}}}},

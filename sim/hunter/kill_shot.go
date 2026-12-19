@@ -12,7 +12,7 @@ func (hunter *Hunter) registerKillShotSpell() {
 		ActionID:    core.ActionID{SpellID: 61006},
 		SpellSchool: core.SpellSchoolPhysical,
 		ProcMask:    core.ProcMaskRangedSpecial,
-		Flags:       core.SpellFlagMeleeMetrics | core.SpellFlagIncludeTargetBonusDamage | core.SpellFlagAPL,
+		Flags:       core.SpellFlagMeleeMetrics | core.SpellFlagIncludeTargetBonusDamage | core.SpellFlagAPL | SpellFlagMarkedForDeath,
 
 		ManaCost: core.ManaCostOptions{
 			BaseCost:   0.07,
@@ -34,8 +34,7 @@ func (hunter *Hunter) registerKillShotSpell() {
 
 		BonusCritRating: 0 +
 			5*core.CritRatingPerCritChance*float64(hunter.Talents.SniperTraining),
-		DamageMultiplier: 1 *
-			hunter.markedForDeathMultiplier(),
+		DamageMultiplier: 1,
 		CritMultiplier:   hunter.critMultiplier(true, true, false),
 		ThreatMultiplier: 1,
 

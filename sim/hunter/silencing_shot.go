@@ -15,7 +15,7 @@ func (hunter *Hunter) registerSilencingShotSpell() {
 		ActionID:     core.ActionID{SpellID: 34490},
 		SpellSchool:  core.SpellSchoolPhysical,
 		ProcMask:     core.ProcMaskRangedSpecial,
-		Flags:        core.SpellFlagMeleeMetrics | core.SpellFlagIncludeTargetBonusDamage | core.SpellFlagAPL,
+		Flags:        core.SpellFlagMeleeMetrics | core.SpellFlagIncludeTargetBonusDamage | core.SpellFlagAPL | SpellFlagMarkedForDeath,
 		MissileSpeed: 60,
 
 		ManaCost: core.ManaCostOptions{
@@ -29,8 +29,7 @@ func (hunter *Hunter) registerSilencingShotSpell() {
 			},
 		},
 
-		DamageMultiplier: 0.5 *
-			hunter.markedForDeathMultiplier(),
+		DamageMultiplier: 0.5,
 		CritMultiplier:   hunter.critMultiplier(true, false, false),
 		ThreatMultiplier: 1,
 

@@ -14,7 +14,7 @@ func (hunter *Hunter) registerMultiShotSpell(timer *core.Timer) {
 		ActionID:    core.ActionID{SpellID: 49048},
 		SpellSchool: core.SpellSchoolPhysical,
 		ProcMask:    core.ProcMaskRangedSpecial,
-		Flags:       core.SpellFlagMeleeMetrics | core.SpellFlagIncludeTargetBonusDamage | core.SpellFlagAPL,
+		Flags:       core.SpellFlagMeleeMetrics | core.SpellFlagIncludeTargetBonusDamage | core.SpellFlagAPL | SpellFlagMarkedForDeath,
 
 		ManaCost: core.ManaCostOptions{
 			BaseCost:   0.09,
@@ -42,8 +42,7 @@ func (hunter *Hunter) registerMultiShotSpell(timer *core.Timer) {
 			4*core.CritRatingPerCritChance*float64(hunter.Talents.ImprovedBarrage),
 		DamageMultiplierAdditive: 1 +
 			.04*float64(hunter.Talents.Barrage),
-		DamageMultiplier: 1 *
-			hunter.markedForDeathMultiplier(),
+		DamageMultiplier: 1,
 		CritMultiplier:   hunter.critMultiplier(true, false, false),
 		ThreatMultiplier: 1,
 

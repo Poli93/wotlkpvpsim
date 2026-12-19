@@ -352,7 +352,7 @@ func (hp *HunterPet) registerWolverineBite() {
 		ActionID:    actionID,
 		SpellSchool: core.SpellSchoolPhysical,
 		ProcMask:    core.ProcMaskMeleeMHSpecial,
-		Flags:       core.SpellFlagMeleeMetrics | core.SpellFlagIncludeTargetBonusDamage,
+		Flags:       core.SpellFlagMeleeMetrics | core.SpellFlagIncludeTargetBonusDamage | SpellFlagMarkedForDeath,
 
 		Cast: core.CastConfig{
 			DefaultCast: core.Cast{
@@ -368,7 +368,7 @@ func (hp *HunterPet) registerWolverineBite() {
 			return hp.IsEnabled() && wbValidUntil > sim.CurrentTime
 		},
 
-		DamageMultiplier: 1 * hp.hunterOwner.markedForDeathMultiplier(),
+		DamageMultiplier: 1,
 		CritMultiplier:   2,
 		ThreatMultiplier: 1,
 

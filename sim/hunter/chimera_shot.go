@@ -18,7 +18,7 @@ func (hunter *Hunter) registerChimeraShotSpell() {
 		ActionID:     core.ActionID{SpellID: 53209},
 		SpellSchool:  core.SpellSchoolNature,
 		ProcMask:     core.ProcMaskRangedSpecial,
-		Flags:        core.SpellFlagMeleeMetrics | core.SpellFlagAPL,
+		Flags:        core.SpellFlagMeleeMetrics | core.SpellFlagAPL | SpellFlagMarkedForDeath,
 		MissileSpeed: 40,
 
 		ManaCost: core.ManaCostOptions{
@@ -38,7 +38,7 @@ func (hunter *Hunter) registerChimeraShotSpell() {
 			},
 		},
 
-		DamageMultiplier: 1 * hunter.markedForDeathMultiplier(),
+		DamageMultiplier: 1,
 		CritMultiplier:   hunter.critMultiplier(true, true, false),
 		ThreatMultiplier: 1,
 
@@ -75,15 +75,14 @@ func (hunter *Hunter) chimeraShotSerpentStingSpell() *core.Spell {
 		ProcMask:    core.ProcMaskRangedSpecial,
 		// The Chimera Shot serpent portion procs normal on-hit effects but NOT JoW
 		// (verified 0/30 hits in-game), so keep the proc mask and flag out JoW only.
-		Flags:        core.SpellFlagMeleeMetrics | core.SpellFlagNoJoWProc,
+		Flags:        core.SpellFlagMeleeMetrics | core.SpellFlagNoJoWProc | SpellFlagMarkedForDeath,
 		MissileSpeed: 40,
 
 		DamageMultiplierAdditive: 1 +
 			0.1*float64(hunter.Talents.ImprovedStings) +
 			core.TernaryFloat64(hunter.HasSetBonus(ItemSetScourgestalkerBattlegear, 2), .1, 0),
 		DamageMultiplier: 1 *
-			(2.0 + core.TernaryFloat64(hunter.HasMajorGlyph(proto.HunterMajorGlyph_GlyphOfSerpentSting), 0.8, 0)) *
-			hunter.markedForDeathMultiplier(),
+			(2.0 + core.TernaryFloat64(hunter.HasMajorGlyph(proto.HunterMajorGlyph_GlyphOfSerpentSting), 0.8, 0)),
 		CritMultiplier:   hunter.critMultiplier(true, false, false),
 		ThreatMultiplier: 1,
 
