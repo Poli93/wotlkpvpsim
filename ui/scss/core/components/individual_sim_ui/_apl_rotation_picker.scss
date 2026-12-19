@@ -283,10 +283,10 @@
 	display: none;
 }
 
-// Long conditions grow downward instead of widening the page. Boxes may shrink to the width
-// they're given; a formula that doesn't fit next to its type drops below it, "All of"/"Any of"
-// lists always list their items below, and short inputs (dropdowns, numbers, names) never
-// shrink. A thin line on the left marks what belongs to each formula.
+// Long conditions wrap instead of widening the page, keeping the editor's layout ("All of"
+// lists beside their label, delete buttons after each row): the boxes may shrink to the width
+// they're given, so a row that doesn't fit wraps its parts, and short inputs (dropdowns, numbers,
+// names) keep their size.
 .apl-rotation-picker-root {
 	.list-picker-root, .list-picker-items, .list-picker-item-container, .list-picker-item,
 	.apl-action-picker-root, .apl-value-picker-root, .apl-picker-builder-root, .apl-action-picker-action,
@@ -295,40 +295,23 @@
 		max-width: 100%;
 	}
 
-	.apl-value-picker-root, .list-picker-root {
-		flex: 0 1 auto;
-	}
-
 	.dropdown-picker-root, .number-picker-root, .adaptive-string-picker-root, .boolean-picker-root {
 		flex-shrink: 0;
 	}
 
-	.apl-value-picker-root, .apl-action-picker-action {
-		flex-wrap: wrap;
-	}
+	// A formula inside another formula (e.g. a Math inside a Compare or a Math), 4 or more levels
+	// deep, lists its parts below its type, indented, instead of beside it: each level beside its
+	// type costs the type's width, and deep formulas (9 levels in the Lacerateweave APL) ran off
+	// the page. "All of"/"Any of" items and shallow formulas keep their one-line look.
+	.apl-value-picker-root .apl-value-picker-root .apl-value-picker-root .apl-picker-builder-root:has(> .apl-value-picker-root) > .apl-value-picker-root:has(> .apl-picker-builder-root > .apl-value-picker-root) {
+		flex-direction: column;
+		align-items: flex-start;
 
-	.apl-value-picker-root > .apl-picker-builder-root {
-		flex: 0 0 auto;
-
-		// A formula of formulas (Compare, Math, Not, ...) shrinks, and drops below its type once
-		// it's squeezed under 14rem.
-		&:has(> .apl-value-picker-root) {
-			flex: 1 1 0;
-			min-width: min(14rem, 100%);
-			padding-left: map-get($spacers, 2);
-			border-left: 1px solid $border-color;
-		}
-
-		&:has(> .apl-picker-builder-multi) {
-			flex-basis: 100%;
+		&> .apl-picker-builder-root {
 			padding-left: 0.75rem;
 			margin-top: map-get($spacers, 1);
-			border-left: 0;
+			border-left: 1px solid $border-color;
 		}
-	}
-
-	.apl-action-picker-action > .apl-picker-builder-root {
-		flex: 1 1 auto;
 	}
 }
 
@@ -336,19 +319,4 @@
 // (a variable's formula) widened the whole panel and pushed Saved Rotations off to the side.
 .rotation-tab .tab-panel-left, .rotation-tab-apl {
 	min-width: 0;
-}
-
-// In a condition's lists ("All of", "Any of", ...) each item takes the line's width, and its
-// delete button sits at its start, like a bullet, next to what it deletes.
-.apl-rotation-picker-root .apl-picker-builder-root .list-picker-root .list-picker-item-container {
-	&> .list-picker-item {
-		flex: 1 1 auto;
-	}
-
-	.list-picker-item-header {
-		order: -1;
-		align-self: flex-start;
-		margin-left: 0 !important;
-		margin-right: 0.375rem;
-	}
 }
