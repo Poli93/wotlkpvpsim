@@ -54,8 +54,9 @@ type Character struct {
 	// (1.5s, haste-independent) for everyone, including cat form and Unholy Presence (Warmane);
 	// only rogues lower it to GCDMin (1.0s) at init.
 	SwapGCD time.Duration
-	// Player reaction time (0-300ms) added to a relic swap queued while already mid-GCD.
-	RelicSwapReactionTime time.Duration
+	// Swaps pressed before this time reach the server only then (a shapeshift pressed with them
+	// hasn't landed on the client yet, see HoldSwapsUntil).
+	swapsHeldUntil time.Duration
 
 	// Consumables this Character will be using.
 	Consumes *proto.Consumes
@@ -203,7 +204,6 @@ func NewCharacter(party *Party, partyIndex int, player *proto.Player) Character 
 	}
 
 	character.SwapGCD = GCDDefault
-	character.RelicSwapReactionTime = min(300*time.Millisecond, max(0, time.Duration(player.SwapReactionTimeMs)*time.Millisecond))
 	if player.EnableRelicSwap && player.RelicSwap != nil {
 		character.enableRelicSwap(player.RelicSwap)
 	}
@@ -595,6 +595,7 @@ func (character *Character) FillPlayerStats(playerStats *proto.PlayerStats) {
 func (character *Character) reset(sim *Simulation, agent Agent) {
 	character.Unit.reset(sim, agent)
 	character.majorCooldownManager.reset(sim)
+	character.swapsHeldUntil = 0
 	character.ItemSwap.reset(sim)
 	character.RelicSwap.reset(sim)
 	character.MetaGemWeave.reset(sim)

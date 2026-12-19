@@ -34,6 +34,9 @@ type Simulation struct {
 	// Warmane spell queue window for player GCD casts (cast.go effectiveTimeWithQueue); 0 = off.
 	spellQueueWindow time.Duration
 
+	// The player's round trip to the server (swap_timing.go).
+	ping time.Duration
+
 	// Used for testing only, see RandomFloat().
 	isTest    bool
 	testRands map[string]Rand
@@ -223,6 +226,7 @@ func newSimWithEnv(env *Environment, simOptions *proto.SimOptions) *Simulation {
 
 		hostileBatch:     newHostileBatch(simOptions, rseed),
 		spellQueueWindow: spellQueueWindowFromOptions(simOptions),
+		ping:             pingFromOptions(simOptions),
 
 		isTest:    simOptions.IsTest,
 		testRands: make(map[string]Rand),

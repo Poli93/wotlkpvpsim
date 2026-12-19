@@ -291,6 +291,9 @@ message SimSettings {
 	// On unless disabled; 0 ms = the sim's default (400).
 	bool disable_spell_queue_window = 15;
 	int32 spell_queue_window_ms = 16;
+
+	// The player's round trip to the server, sent as SimOptions.ping_ms. 0 ms = the sim's default (50).
+	int32 ping_ms = 17;
 }
 
 // Contains all information that is imported/exported from an individual sim.

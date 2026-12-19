@@ -1042,7 +1042,7 @@ message MetaGemWeave {
 
 // Swap set for the relic slot (idol / libram / totem / sigil). This is a separate
 // subsystem from ItemSwap (weapons): it occupies only the ranged/relic slot and uses a
-// different in-combat GCD model (see Player.swap_reaction_time_ms).
+// different in-combat GCD model (see sim/core/swap_timing.go).
 message RelicSwap {
 	ItemSpec relic_item = 1;
 }

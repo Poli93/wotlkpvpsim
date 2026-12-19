@@ -88,6 +88,8 @@ export class Sim {
 	// Warmane spell queue window (see sim/core/cast.go effectiveTimeWithQueue). Window: 0 = the sim's default.
 	private spellQueueWindow: boolean = true;
 	private spellQueueWindowMs: number = 0;
+	// The player's round trip to the server (see sim/core/swap_timing.go). 0 = the sim's default.
+	private pingMs: number = 0;
 	// Number of web workers a sim is split over; 0 = off (single worker).
 	private wasmConcurrency: number = 0;
 
@@ -110,6 +112,7 @@ export class Sim {
 	readonly languageChangeEmitter = new TypedEvent<void>();
 	readonly hostileBatchingChangeEmitter = new TypedEvent<void>();
 	readonly spellQueueWindowChangeEmitter = new TypedEvent<void>();
+	readonly pingChangeEmitter = new TypedEvent<void>();
 	readonly wasmConcurrencyChangeEmitter = new TypedEvent<void>();
 	readonly crashEmitter = new TypedEvent<SimError>();
 
@@ -161,6 +164,7 @@ export class Sim {
 			this.languageChangeEmitter,
 			this.hostileBatchingChangeEmitter,
 			this.spellQueueWindowChangeEmitter,
+			this.pingChangeEmitter,
 		]);
 
 		this.changeEmitter = TypedEvent.onAny([
@@ -301,6 +305,7 @@ export class Sim {
 			batchDriftMs: this.batchDriftMs,
 			disableSpellQueueWindow: !this.spellQueueWindow,
 			spellQueueWindowMs: this.spellQueueWindowMs,
+			pingMs: this.pingMs,
 		});
 	}
 
@@ -892,6 +897,16 @@ export class Sim {
 			this.spellQueueWindowChangeEmitter.emit(eventID);
 		}
 	}
+	// Ping in ms as stored (0 = the sim's default, negative = an explicit 0).
+	getPingMs(): number {
+		return this.pingMs;
+	}
+	setPingMs(eventID: EventID, newPingMs: number) {
+		if (newPingMs != this.pingMs) {
+			this.pingMs = newPingMs;
+			this.pingChangeEmitter.emit(eventID);
+		}
+	}
 
 	getIterations(): number {
 		return this.iterations;
@@ -944,6 +959,7 @@ export class Sim {
 			batchDriftMs: this.getBatchDriftMs(),
 			disableSpellQueueWindow: !this.getSpellQueueWindow(),
 			spellQueueWindowMs: this.getSpellQueueWindowMs(),
+			pingMs: this.getPingMs(),
 		});
 	}
 
@@ -964,6 +980,7 @@ export class Sim {
 			this.setBatchDriftMs(eventID, proto.batchDriftMs);
 			this.setSpellQueueWindow(eventID, !proto.disableSpellQueueWindow);
 			this.setSpellQueueWindowMs(eventID, proto.spellQueueWindowMs);
+			this.setPingMs(eventID, proto.pingMs);
 
 			const filters = proto.filters || Sim.defaultFilters();
 			if (filters.armorTypes.length == 0) {

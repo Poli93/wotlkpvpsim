@@ -137,20 +137,25 @@ func (swap *ItemSwap) TargetSet() int {
 	return swap.currentSet
 }
 
-// swapToAfterBatch is an APL (macro) swap. With Warmane hostile batching the gear changes on the next batch
-// step, after the hits landing on it, as an /equipset pressed with a strike does on Warmane; the swap's GCD is
-// still taken at the press. Without batching it is swapTo.
+// swapToAfterBatch is an APL (macro) swap, like an /equipset on Warmane: the gear changes when the server applies
+// the swap, on the next hostile batch step after the request arrives (after the hits landing on it). A swap on a
+// free GCD takes its GCD at the press; one pressed mid-GCD starts a fresh swap GCD one round trip after the server
+// applies it (see swap_timing.go).
 func (swap *ItemSwap) swapToAfterBatch(sim *Simulation, targetSet int) {
 	character := swap.character
 	gcdReady := character.GCD.IsReady(sim)
 	swap.pendingSwaps++
 	swap.pendingSet = targetSet
-	deferred := sim.AfterHostileBatchLanding(func(sim *Simulation) {
+	appliesAt, deferred := character.afterSwapApplies(sim, func(sim *Simulation) {
 		swap.pendingSwaps--
 		swap.swapTo(sim, targetSet)
 	})
-	if deferred && gcdReady {
-		character.SetGCDTimer(sim, sim.CurrentTime+character.SwapGCD)
+	if gcdReady {
+		if deferred {
+			character.SetGCDTimer(sim, sim.CurrentTime+character.SwapGCD)
+		}
+	} else {
+		character.extendGCDForMidGCDSwap(sim, appliesAt)
 	}
 }
 

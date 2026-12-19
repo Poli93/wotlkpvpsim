@@ -39,6 +39,7 @@ export class SettingsMenu extends BaseModal {
 			<div class="batch-drift-picker w-50 pe-2"></div>
 			<div class="spell-queue-window-picker w-50 pe-2"></div>
 			<div class="spell-queue-window-ms-picker w-50 pe-2"></div>
+			<div class="ping-ms-picker w-50 pe-2"></div>
 		`;
 		this.footer!.innerHTML = `
 			<button
@@ -239,6 +240,24 @@ export class SettingsMenu extends BaseModal {
 			setValue: (eventID: EventID, sim: Sim, newValue: number) => {
 				const v = Math.max(Math.round(newValue), 0);
 				sim.setSpellQueueWindowMs(eventID, v === defaultQueueWindowMs ? 0 : v === 0 ? -1 : v);
+			},
+		});
+
+		// Same storage as the queue window: 0 = the sim's default, a typed 0 is stored as -1.
+		const defaultPingMs = 50;
+		new NumberPicker(this.rootElem.getElementsByClassName('ping-ms-picker')[0] as HTMLElement, this.simUI.sim, {
+			label: 'Ping (ms)',
+			labelTooltip: 'Your round trip to the server. A weapon or relic swap made during a GCD (e.g. an idol swap with the shift into Cat Form) '
+				+ 'starts its own 1.5 s GCD when the server\'s answer reaches you, so a higher ping makes it cost more time. '
+				+ `Default: ${defaultPingMs} ms.`,
+			changedEvent: (sim: Sim) => sim.pingChangeEmitter,
+			getValue: (sim: Sim) => {
+				const v = sim.getPingMs();
+				return v === 0 ? defaultPingMs : Math.max(v, 0);
+			},
+			setValue: (eventID: EventID, sim: Sim, newValue: number) => {
+				const v = Math.max(Math.round(newValue), 0);
+				sim.setPingMs(eventID, v === defaultPingMs ? 0 : v === 0 ? -1 : v);
 			},
 		});
 

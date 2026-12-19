@@ -33,8 +33,8 @@ message Player {
 	// Relic-slot swapping (idol / libram / totem / sigil). Separate subsystem from item_swap.
 	bool enable_relic_swap = 49;
 	RelicSwap relic_swap = 50;
-	// Player reaction time (0-300ms) added on top of an in-combat relic swap that is performed
-	// while already mid-GCD. A fresh relic swap instead costs a full swap GCD.
+	// No longer used: a swap made mid-GCD is timed from SimOptions.ping_ms (sim/core/swap_timing.go).
+	// Kept so saved settings still load.
 	int32 swap_reaction_time_ms = 51;
 
 	// Meta gem weaving: the helm's meta gem (e.g. Relentless Earthsiege) is the main meta, and
@@ -162,6 +162,10 @@ message SimOptions {
 	bool disable_spell_queue_window = 12;
 	// Window (ms). 0 = default (400), negative = an explicit 0.
 	int32 spell_queue_window_ms = 13;
+
+	// The player's round trip to the server (ms), used to time in-combat weapon and relic swaps
+	// (sim/core/swap_timing.go). 0 = default (50), negative = an explicit 0.
+	int32 ping_ms = 14;
 }
 
 // The aggregated results from all uses of a particular action.

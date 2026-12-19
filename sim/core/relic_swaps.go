@@ -39,18 +39,8 @@ type RelicSwap struct {
 	// relic: it then swaps to a copy of the equipped relic (swing reset and GCD, no new effect).
 	SwapToCopyWhenUnset bool
 
-	// Set by specs to give a swap made mid-GCD a minimum delay on the GCD (feral idolweave:
-	// 200ms), used when the player's Swap Reaction Time is lower.
-	MinMidGCDDelay time.Duration
-
 	// APL swaps pressed but not applied yet (waiting for the hostile batch step, see SwapRelicAfterBatch).
 	pendingSwaps int
-}
-
-// RelicSwapMidGCDDelay is what a relic swap made mid-GCD adds to the GCD: the player's Swap
-// Reaction Time, but at least the spec's minimum.
-func (character *Character) RelicSwapMidGCDDelay() time.Duration {
-	return max(character.RelicSwap.MinMidGCDDelay, character.RelicSwapReactionTime)
 }
 
 // enableCopySwap holds a copy of the equipped relic in the swap set.
@@ -113,22 +103,20 @@ func (swap *RelicSwap) WillBeSwapped() bool {
 	return swap.swapped != (swap.pendingSwaps%2 == 1)
 }
 
-// SwapRelicAfterBatch is an APL (macro) relic swap: the GCD is taken at the press, the relic changes on the next
-// hostile batch step after the hits landing on it, like an /equipset on Warmane (see ItemSwap.swapToAfterBatch).
+// SwapRelicAfterBatch is an APL (macro) relic swap, like an /equipset on Warmane: the relic changes when the server
+// applies the swap, on the next hostile batch step after the request arrives (after the hits landing on it), and
+// the GCD follows applyGCD (see swap_timing.go and ItemSwap.swapToAfterBatch).
 func (swap *RelicSwap) SwapRelicAfterBatch(sim *Simulation) {
 	if !swap.IsEnabled() {
 		return
 	}
-	if !sim.HostileBatchingEnabled() || sim.CurrentTime < 0 {
-		swap.SwapRelic(sim)
-		return
-	}
-	swap.applyGCD(sim)
+	gcdReady := swap.character.GCD.IsReady(sim)
 	swap.pendingSwaps++
-	sim.AfterHostileBatchLanding(func(sim *Simulation) {
+	appliesAt, _ := swap.character.afterSwapApplies(sim, func(sim *Simulation) {
 		swap.pendingSwaps--
 		swap.exchange(sim)
 	})
+	swap.applyGCD(sim, gcdReady, appliesAt)
 }
 
 // IsAPLControlled reports whether the APL swaps the relic itself (it has a Ranged Slot Swap
@@ -158,8 +146,9 @@ func (swap *RelicSwap) SwapRelic(sim *Simulation) {
 		return
 	}
 
+	gcdReady := swap.character.GCD.IsReady(sim)
 	swap.exchange(sim)
-	swap.applyGCD(sim)
+	swap.applyGCD(sim, gcdReady, sim.CurrentTime)
 }
 
 // SwapRelicWithoutGCD performs the same exchange as SwapRelic (stats, effects, swing
@@ -202,16 +191,16 @@ func (swap *RelicSwap) exchange(sim *Simulation) {
 	}
 }
 
-// applyGCD models the in-combat cost of a relic swap:
-//   - When the GCD is ready (a fresh swap), it costs a full swap GCD. The swap GCD is
-//     Character.SwapGCD (1.5s, haste-independent, for everyone including cat form and
-//     Unholy Presence; 1.0s only for rogues).
-//   - When swapped while already mid-GCD, the swap rides the in-progress GCD and only adds
-//     the player's reaction time (Character.RelicSwapReactionTime, 0-300ms) on top, or the
-//     spec's minimum (RelicSwap.MinMidGCDDelay) if that is higher.
+// applyGCD models the in-combat cost of a relic swap the server applies at appliesAt:
+//   - When the GCD was ready at the press (a fresh swap), it costs a full swap GCD from the press.
+//     The swap GCD is Character.SwapGCD (1.5s, haste-independent, for everyone including cat form
+//     and Unholy Presence; 1.0s only for rogues).
+//   - When pressed mid-GCD, the swap starts its own swap GCD when its answer reaches the client,
+//     so the GCD ends one round trip plus the swap GCD after appliesAt, if that is later than the
+//     running GCD (sniffed on Warmane, see swap_timing.go).
 //
 // The pre-pull reset (sim.CurrentTime == 0) restores gear without imposing any GCD.
-func (swap *RelicSwap) applyGCD(sim *Simulation) {
+func (swap *RelicSwap) applyGCD(sim *Simulation, gcdReady bool, appliesAt time.Duration) {
 	if sim.CurrentTime <= 0 {
 		return
 	}
@@ -222,10 +211,10 @@ func (swap *RelicSwap) applyGCD(sim *Simulation) {
 		swapGCD = GCDDefault
 	}
 
-	if character.GCD.IsReady(sim) {
+	if gcdReady {
 		character.SetGCDTimer(sim, sim.CurrentTime+swapGCD)
 	} else {
-		character.SetGCDTimer(sim, character.NextGCDAt()+character.RelicSwapMidGCDDelay())
+		character.extendGCDForMidGCDSwap(sim, appliesAt)
 	}
 }
 

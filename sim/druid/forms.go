@@ -274,6 +274,8 @@ func (druid *Druid) registerCatFormSpell() {
 			druid.LeaveFormWithThreat(sim)
 			spell.ApplySplitThreat(sim, 60)
 			druid.CatFormAura.Activate(sim)
+			// An /equipset pressed with the shift goes out once the shift lands on the client (sniffed).
+			druid.HoldSwapsUntil(sim.CurrentTime + sim.Ping())
 		},
 	})
 }
@@ -433,6 +435,8 @@ func (druid *Druid) registerBearFormSpell() {
 			druid.LeaveFormWithThreat(sim)
 			spell.ApplySplitThreat(sim, 121)
 			druid.BearFormAura.Activate(sim)
+			// An /equipset pressed with the shift goes out once the shift lands on the client (sniffed).
+			druid.HoldSwapsUntil(sim.CurrentTime + sim.Ping())
 		},
 	})
 }

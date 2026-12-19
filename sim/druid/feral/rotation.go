@@ -229,9 +229,6 @@ func (cat *FeralDruid) flowerCast(sim *core.Simulation) {
 	}
 }
 
-// Delay a Warmane idol swap adds on top of the shift GCD it rides.
-const idolWeaveSwapDelay = 200 * time.Millisecond
-
 // autoIdolWeave reports whether the rotation idolweaves by itself. An APL with a Ranged Slot
 // Swap action swaps idols manually, which turns the automatic idolweave off.
 func (cat *FeralDruid) autoIdolWeave() bool {
@@ -239,7 +236,8 @@ func (cat *FeralDruid) autoIdolWeave() bool {
 }
 
 // idolWeave swaps idols alongside the shift back into Cat Form, resetting the
-// swing timer. Like a mid-GCD relic swap, it costs the swap delay on the GCD.
+// swing timer. Like any mid-GCD relic swap, it starts a fresh swap GCD once the
+// server has applied it (see core swap_timing.go).
 //
 // With a weave idol configured (the Relic Swap set, set by the Idolweave Idol
 // picker or the Relic Swap widget), the idols are really exchanged: each weave
@@ -258,7 +256,7 @@ func (cat *FeralDruid) idolWeave(sim *core.Simulation) {
 		// No idol equipped: just reset the swing.
 		cat.AutoAttacks.StopMeleeUntil(sim, sim.CurrentTime, false)
 		if !cat.GCD.IsReady(sim) {
-			cat.SetGCDTimer(sim, cat.NextGCDAt()+cat.RelicSwapMidGCDDelay())
+			cat.ExtendGCDForMidGCDSwap(sim)
 		}
 		return
 	}
@@ -266,9 +264,10 @@ func (cat *FeralDruid) idolWeave(sim *core.Simulation) {
 	if sim.Log != nil {
 		cat.Log(sim, "Idol weave: swapped to %s (lands on the next batch step)", cat.RelicSwap.GetUnequippedRelic().Name)
 	}
-	// The same swap as an APL Ranged Slot Swap: it rides the shift's GCD (adding 200ms, or the
-	// Swap Reaction Time if higher), and the idol changes, resetting the swing timer, on the
-	// next hostile batch step, like an /equipset on Warmane.
+	// The same swap as an APL Ranged Slot Swap, like an /equipset on Warmane: it reaches the
+	// server once the shift has landed on the client, the idol changes (resetting the swing
+	// timer) on the next hostile batch step, and its fresh swap GCD ends one round trip plus
+	// 1.5s after that.
 	cat.RelicSwap.SwapRelicAfterBatch(sim)
 }
 

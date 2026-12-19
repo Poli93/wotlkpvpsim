@@ -56,9 +56,6 @@ func NewFeralDruid(character *core.Character, options *proto.Player) *FeralDruid
 
 	// With no Idolweave Idol picked, APL idol swaps swap to a copy of the equipped idol.
 	cat.RelicSwap.SwapToCopyWhenUnset = true
-	// Idol swaps riding the shift GCD (automatic or APL idolweave) cost at least 200ms.
-	cat.RelicSwap.MinMidGCDDelay = idolWeaveSwapDelay
-
 	// "GotW Raid Targets" setting drives the Gift of the Wild Omen of Clarity
 	// proc chance. 0 (unset) keeps the default of 30 from druid.New().
 	if feralOptions.Options.GiftOfTheWildTargets > 0 {
