@@ -70,6 +70,11 @@ type APLRotation struct {
 	queueAt  time.Duration // When the last GCD or cast ends: the spell then can be queued.
 	reactAt  time.Duration // When the Input Delay the rotation is waiting out ends (0: none).
 	reacting bool          // That look is running: it acts without a further delay.
+
+	// Built variable values, shared by the references that resolve the same way, and the
+	// current rotation look: variable values are cached for one look (evalGeneration).
+	variableValues map[aplVariableKey]*aplVariableValue
+	evalGeneration uint64
 }
 
 // LoopCount is how many times the rotation has run its priority list so far.
@@ -313,6 +318,7 @@ func (apl *APLRotation) DoNextAction(sim *Simulation) {
 		}
 		gcdAt, castEnd := apl.unit.GCD.ReadyAt(), apl.unit.Hardcast.Expires
 		nextAction.Execute(sim)
+		apl.evalGeneration++ // the action changed the state
 		apl.noteQueuePoint(sim, gcdAt, castEnd)
 	}
 	apl.inLoop = false
@@ -365,6 +371,7 @@ func (unit *Unit) UsesMovement() bool {
 }
 
 func (apl *APLRotation) getNextAction(sim *Simulation) *APLAction {
+	apl.evalGeneration++ // a new look: variable values are worked out again
 	if len(apl.controllingActions) != 0 {
 		return apl.controllingActions[len(apl.controllingActions)-1].GetNextAction(sim)
 	}

@@ -690,13 +690,42 @@ func (value *APLValueNot) String() string {
 	return fmt.Sprintf("Not(%s)", value.val)
 }
 
-// APLValueVariableRef is the value of a named variable of the rotation. Each reference builds
-// its own copy of the variable's value, so it behaves exactly as if the value were written
-// out in its place.
+// APLValueVariableRef is the value of a named variable of the rotation. The references to a
+// variable that resolve the same way (same variable, same group scopes) share one built value,
+// and that value is worked out once per rotation look, like MoP's APL: the state doesn't
+// change within a look, and a big APL refers to the same variables many times over (every Cat
+// Form row of the Lacerateweave APL checks all the rows above it).
 type APLValueVariableRef struct {
 	DefaultAPLValueImpl
-	name  string
+	name   string
+	shared *aplVariableValue
+	first  bool // the reference that reports the inner value (so it's finalized once)
+}
+
+type aplVariableValue struct {
+	rot   *APLRotation
 	inner APLValue
+
+	gen      uint64 // the look the cached values belong to
+	has      uint8  // which of them are set
+	boolVal  bool
+	intVal   int32
+	floatVal float64
+	durVal   time.Duration
+	strVal   string
+}
+
+const (
+	aplVarHasBool uint8 = 1 << iota
+	aplVarHasInt
+	aplVarHasFloat
+	aplVarHasDuration
+	aplVarHasString
+)
+
+type aplVariableKey struct {
+	variable *proto.APLValueVariable
+	scopes   string
 }
 
 func (rot *APLRotation) newValueVariableRef(config *proto.APLValueVariableRef) APLValue {
@@ -709,6 +738,18 @@ func (rot *APLRotation) newValueVariableRef(config *proto.APLValueVariableRef) A
 		rot.ValidationWarning("Variable '%s' refers to itself", config.Name)
 		return nil
 	}
+
+	// The variables a value refers to are looked up in the group scopes being built, so a value
+	// built in other scopes can resolve differently: share only within the same scopes.
+	var scopes strings.Builder
+	for _, scope := range rot.variableScopes {
+		fmt.Fprintf(&scopes, "%p/%d;", scope, len(scope))
+	}
+	key := aplVariableKey{variable: variable, scopes: scopes.String()}
+	if shared, ok := rot.variableValues[key]; ok {
+		return &APLValueVariableRef{name: config.Name, shared: shared}
+	}
+
 	if rot.resolvingVariables == nil {
 		rot.resolvingVariables = make(map[string]bool)
 	}
@@ -719,31 +760,94 @@ func (rot *APLRotation) newValueVariableRef(config *proto.APLValueVariableRef) A
 		rot.ValidationWarning("Variable '%s' has no valid value", config.Name)
 		return nil
 	}
-	return &APLValueVariableRef{
-		name:  config.Name,
-		inner: inner,
+	shared := &aplVariableValue{rot: rot, inner: inner}
+	if rot.variableValues == nil {
+		rot.variableValues = make(map[aplVariableKey]*aplVariableValue)
 	}
+	rot.variableValues[key] = shared
+	return &APLValueVariableRef{name: config.Name, shared: shared, first: true}
 }
 func (value *APLValueVariableRef) GetInnerValues() []APLValue {
-	return []APLValue{value.inner}
+	if !value.first {
+		return nil
+	}
+	return []APLValue{value.shared.inner}
 }
 func (value *APLValueVariableRef) Type() proto.APLValueType {
-	return value.inner.Type()
+	return value.shared.inner.Type()
 }
+
+// cached reports whether the value of this kind is cached for the current look, and starts a
+// new cache when the look changed. Outside of a look nothing is cached.
+func (v *aplVariableValue) cached(kind uint8) bool {
+	if !v.rot.inLoop {
+		return false
+	}
+	if v.gen != v.rot.evalGeneration {
+		v.gen = v.rot.evalGeneration
+		v.has = 0
+		return false
+	}
+	return v.has&kind != 0
+}
+func (v *aplVariableValue) caching() bool {
+	return v.rot.inLoop && v.gen == v.rot.evalGeneration
+}
+
 func (value *APLValueVariableRef) GetBool(sim *Simulation) bool {
-	return value.inner.GetBool(sim)
+	v := value.shared
+	if v.cached(aplVarHasBool) {
+		return v.boolVal
+	}
+	result := v.inner.GetBool(sim)
+	if v.caching() {
+		v.boolVal, v.has = result, v.has|aplVarHasBool
+	}
+	return result
 }
 func (value *APLValueVariableRef) GetInt(sim *Simulation) int32 {
-	return value.inner.GetInt(sim)
+	v := value.shared
+	if v.cached(aplVarHasInt) {
+		return v.intVal
+	}
+	result := v.inner.GetInt(sim)
+	if v.caching() {
+		v.intVal, v.has = result, v.has|aplVarHasInt
+	}
+	return result
 }
 func (value *APLValueVariableRef) GetFloat(sim *Simulation) float64 {
-	return value.inner.GetFloat(sim)
+	v := value.shared
+	if v.cached(aplVarHasFloat) {
+		return v.floatVal
+	}
+	result := v.inner.GetFloat(sim)
+	if v.caching() {
+		v.floatVal, v.has = result, v.has|aplVarHasFloat
+	}
+	return result
 }
 func (value *APLValueVariableRef) GetDuration(sim *Simulation) time.Duration {
-	return value.inner.GetDuration(sim)
+	v := value.shared
+	if v.cached(aplVarHasDuration) {
+		return v.durVal
+	}
+	result := v.inner.GetDuration(sim)
+	if v.caching() {
+		v.durVal, v.has = result, v.has|aplVarHasDuration
+	}
+	return result
 }
 func (value *APLValueVariableRef) GetString(sim *Simulation) string {
-	return value.inner.GetString(sim)
+	v := value.shared
+	if v.cached(aplVarHasString) {
+		return v.strVal
+	}
+	result := v.inner.GetString(sim)
+	if v.caching() {
+		v.strVal, v.has = result, v.has|aplVarHasString
+	}
+	return result
 }
 func (value *APLValueVariableRef) String() string {
 	return fmt.Sprintf("Variable(%s)", value.name)

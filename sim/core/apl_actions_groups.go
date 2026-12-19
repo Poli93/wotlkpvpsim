@@ -11,8 +11,14 @@ import (
 // copy of the group's actions, with the reference's values for the group's variables.
 type APLActionGroupReference struct {
 	defaultAPLActionImpl
+	rot     *APLRotation
 	name    string
 	actions []*APLAction
+
+	// The pick of the current rotation look: IsReady and Execute both ask for it.
+	pickGen uint64
+	picked  bool
+	pick    *APLAction
 }
 
 func (rot *APLRotation) newActionGroupReference(config *proto.APLActionGroupReference) APLActionImpl {
@@ -60,6 +66,7 @@ func (rot *APLRotation) newActionGroupReference(config *proto.APLActionGroupRefe
 		return nil
 	}
 	return &APLActionGroupReference{
+		rot:     rot,
 		name:    group.Name,
 		actions: actions,
 	}
@@ -81,14 +88,25 @@ func (action *APLActionGroupReference) Execute(sim *Simulation) {
 	}
 }
 
-// NextAction is the group action that runs now: the first ready one, or nil.
+// NextAction is the group action that runs now: the first ready one, or nil. It's worked out
+// once per rotation look.
 func (action *APLActionGroupReference) NextAction(sim *Simulation) *APLAction {
+	rot := action.rot
+	if rot.inLoop && action.picked && action.pickGen == rot.evalGeneration {
+		return action.pick
+	}
+	var pick *APLAction
 	for _, inner := range action.actions {
 		if inner.IsReady(sim) {
-			return inner
+			pick = inner
+			break
 		}
 	}
-	return nil
+	action.pick, action.picked, action.pickGen = pick, rot.inLoop, rot.evalGeneration
+	return pick
+}
+func (action *APLActionGroupReference) Reset(*Simulation) {
+	action.picked, action.pick = false, nil
 }
 func (action *APLActionGroupReference) String() string {
 	return fmt.Sprintf("Group(%s)", action.name)

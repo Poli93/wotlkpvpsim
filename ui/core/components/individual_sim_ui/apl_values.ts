@@ -409,7 +409,8 @@ export class APLVariablePicker extends Input<Player<any>, APLValueVariable> {
 	private readonly player: Player<any>;
 
 	private readonly namePicker: Input<Player<any>, string>;
-	private readonly valuePicker: APLValuePicker;
+	// Built the first time the editor opens: a big APL has dozens of variables.
+	private valuePicker: APLValuePicker | null = null;
 	private readonly summaryElem: HTMLElement;
 	private readonly editorElem: HTMLElement;
 	private readonly toggleIcon: HTMLElement;
@@ -448,17 +449,18 @@ export class APLVariablePicker extends Input<Player<any>, APLValueVariable> {
 		this.editorElem.style.display = 'none';
 		this.rootElem.appendChild(this.editorElem);
 
-		this.valuePicker = new APLValuePicker(this.editorElem, this.player, {
-			changedEvent: () => this.player.rotationChangeEmitter,
-			getValue: () => this.getItem().value,
-			setValue: (eventID: EventID, player: Player<any>, newValue: APLValue | undefined) => {
-				this.getItem().value = newValue;
-				this.player.rotationChangeEmitter.emit(eventID);
-			},
-		});
-
 		const editing = () => this.editorElem.style.display != 'none';
 		const showEditor = (show: boolean) => {
+			if (show && !this.valuePicker) {
+				this.valuePicker = new APLValuePicker(this.editorElem, this.player, {
+					changedEvent: () => this.player.rotationChangeEmitter,
+					getValue: () => this.getItem().value,
+					setValue: (eventID: EventID, player: Player<any>, newValue: APLValue | undefined) => {
+						this.getItem().value = newValue;
+						this.player.rotationChangeEmitter.emit(eventID);
+					},
+				});
+			}
 			this.editorElem.style.display = show ? '' : 'none';
 			this.summaryElem.style.display = show ? 'none' : '';
 			this.toggleIcon.classList.toggle('fa-pen', !show);
@@ -486,7 +488,7 @@ export class APLVariablePicker extends Input<Player<any>, APLValueVariable> {
 	getInputValue(): APLValueVariable {
 		return APLValueVariable.create({
 			name: this.namePicker.getInputValue(),
-			value: this.valuePicker.getInputValue(),
+			value: this.valuePicker ? this.valuePicker.getInputValue() : this.getItem().value,
 		});
 	}
 
@@ -495,7 +497,7 @@ export class APLVariablePicker extends Input<Player<any>, APLValueVariable> {
 			return;
 		}
 		this.namePicker.setInputValue(newValue.name);
-		this.valuePicker.setInputValue(newValue.value);
+		this.valuePicker?.setInputValue(newValue.value);
 	}
 }
 

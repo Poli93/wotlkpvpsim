@@ -381,8 +381,12 @@ func TestAplVsOptimalRotation(t *testing.T) {
 		return out
 	}
 
+	start := time.Now()
 	optUnit, optDps := run("default")
+	optTime := time.Since(start)
+	start = time.Now()
 	aplUnit, aplDps := run(aplName)
+	aplTime := time.Since(start)
 	optCasts, aplCasts := casts(optUnit), casts(aplUnit)
 	names := map[string]bool{}
 	for n := range optCasts {
@@ -401,6 +405,7 @@ func TestAplVsOptimalRotation(t *testing.T) {
 	fmt.Fprintf(&out, "\n=== %s vs Optimal Rotation, %s, %ds, %d iterations ===\n", aplName, gearSet, envInt("FERAL_ORACLE_SECS", 300), iters)
 	fmt.Fprintf(&out, "DPS  optimal %.6f (+-%.3f)  apl %.6f (+-%.3f)  diff %+.4f%%\n", optDps, optUnit.Dps.Stdev/math.Sqrt(float64(iters)),
 		aplDps, aplUnit.Dps.Stdev/math.Sqrt(float64(iters)), 100*(aplDps/optDps-1))
+	fmt.Fprintf(&out, "time optimal %s  apl %s  (x%.2f)\n", optTime.Round(time.Millisecond), aplTime.Round(time.Millisecond), aplTime.Seconds()/optTime.Seconds())
 	fmt.Fprintf(&out, "%-36s %9s %9s %8s\n", "casts/iteration", "optimal", "apl", "diff")
 	for _, n := range sorted {
 		if d := aplCasts[n] - optCasts[n]; math.Abs(d) >= 0.05 {

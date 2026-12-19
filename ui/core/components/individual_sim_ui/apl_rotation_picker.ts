@@ -224,7 +224,14 @@ class APLGroupPicker extends Input<Player<any>, APLGroup> {
 		variablesTab.addEventListener('click', () => showTab(false));
 		showTab(true);
 
+		// The group's lists are built the first time it opens: a big APL's groups hold hundreds
+		// of inputs.
+		let built = false;
 		const setOpen = (open: boolean) => {
+			if (open && !built) {
+				built = true;
+				buildLists();
+			}
 			bodyElem.style.display = open ? '' : 'none';
 			toggleIcon.classList.toggle('fa-chevron-right', !open);
 			toggleIcon.classList.toggle('fa-chevron-down', open);
@@ -243,35 +250,37 @@ class APLGroupPicker extends Input<Player<any>, APLGroup> {
 		updateCounts();
 		this.player.rotationChangeEmitter.on(updateCounts);
 
-		new ListPicker<Player<any>, APLListItem>(actionsElem, this.player, {
-			extraCssClasses: ['apl-list-item-picker', 'apl-group-actions'],
-			itemLabel: 'Action',
-			changedEvent: () => this.player.rotationChangeEmitter,
-			getValue: () => this.getItem().actions,
-			setValue: (eventID: EventID, player: Player<any>, newValue: Array<APLListItem>) => {
-				this.getItem().actions = newValue;
-				this.player.rotationChangeEmitter.emit(eventID);
-			},
-			newItem: () => APLListItem.create({ action: {} }),
-			copyItem: (oldItem: APLListItem) => APLListItem.clone(oldItem),
-			newItemPicker: (parent: HTMLElement, listPicker: ListPicker<Player<any>, APLListItem>, index: number, config: ListItemPickerConfig<Player<any>, APLListItem>) => new APLListItemPicker(parent, this.player, config, index, false),
-			inlineMenuBar: true,
-		});
+		const buildLists = () => {
+			new ListPicker<Player<any>, APLListItem>(actionsElem, this.player, {
+				extraCssClasses: ['apl-list-item-picker', 'apl-group-actions'],
+				itemLabel: 'Action',
+				changedEvent: () => this.player.rotationChangeEmitter,
+				getValue: () => this.getItem().actions,
+				setValue: (eventID: EventID, player: Player<any>, newValue: Array<APLListItem>) => {
+					this.getItem().actions = newValue;
+					this.player.rotationChangeEmitter.emit(eventID);
+				},
+				newItem: () => APLListItem.create({ action: {} }),
+				copyItem: (oldItem: APLListItem) => APLListItem.clone(oldItem),
+				newItemPicker: (parent: HTMLElement, listPicker: ListPicker<Player<any>, APLListItem>, index: number, config: ListItemPickerConfig<Player<any>, APLListItem>) => new APLListItemPicker(parent, this.player, config, index, false),
+				inlineMenuBar: true,
+			});
 
-		new ListPicker<Player<any>, APLValueVariable>(variablesElem, this.player, {
-			extraCssClasses: ['apl-variable-picker', 'apl-group-variables'],
-			itemLabel: 'Variable',
-			changedEvent: () => this.player.rotationChangeEmitter,
-			getValue: () => this.getItem().variables,
-			setValue: (eventID: EventID, player: Player<any>, newValue: Array<APLValueVariable>) => {
-				this.getItem().variables = newValue;
-				this.player.rotationChangeEmitter.emit(eventID);
-			},
-			newItem: () => APLValueVariable.create({ name: '' }),
-			copyItem: (oldItem: APLValueVariable) => APLValueVariable.clone(oldItem),
-			newItemPicker: (parent: HTMLElement, listPicker: ListPicker<Player<any>, APLValueVariable>, index: number, config: ListItemPickerConfig<Player<any>, APLValueVariable>) => new APLVariablePicker(parent, this.player, config),
-			inlineMenuBar: true,
-		});
+			new ListPicker<Player<any>, APLValueVariable>(variablesElem, this.player, {
+				extraCssClasses: ['apl-variable-picker', 'apl-group-variables'],
+				itemLabel: 'Variable',
+				changedEvent: () => this.player.rotationChangeEmitter,
+				getValue: () => this.getItem().variables,
+				setValue: (eventID: EventID, player: Player<any>, newValue: Array<APLValueVariable>) => {
+					this.getItem().variables = newValue;
+					this.player.rotationChangeEmitter.emit(eventID);
+				},
+				newItem: () => APLValueVariable.create({ name: '' }),
+				copyItem: (oldItem: APLValueVariable) => APLValueVariable.clone(oldItem),
+				newItemPicker: (parent: HTMLElement, listPicker: ListPicker<Player<any>, APLValueVariable>, index: number, config: ListItemPickerConfig<Player<any>, APLValueVariable>) => new APLVariablePicker(parent, this.player, config),
+				inlineMenuBar: true,
+			});
+		};
 		this.init();
 	}
 

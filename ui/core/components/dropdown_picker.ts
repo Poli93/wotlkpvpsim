@@ -37,6 +37,10 @@ export class DropdownPicker<ModObject, T, V = T> extends Input<ModObject, T, V> 
 	private currentSelection: DropdownValueConfig<V> | null;
 	private submenus: Array<DropdownSubmenu<V>>;
 
+	// The menu is built the first time it opens: a big APL has over a thousand dropdowns of
+	// ~60 entries each, which took seconds to build and over 100,000 page elements.
+	private unbuiltConfigs: Array<DropdownValueConfig<V>> | null = null;
+
 	constructor(parent: HTMLElement, modObject: ModObject, config: DropdownPickerConfig<ModObject, T, V>) {
 		super(parent, 'dropdown-picker-root', modObject, config);
 		this.config = config;
@@ -58,12 +62,21 @@ export class DropdownPicker<ModObject, T, V = T> extends Input<ModObject, T, V> 
 		this.listElem.classList.add('dropdown-picker-list', 'dropdown-menu');
 		this.rootElem.appendChild(this.listElem);
 
-		this.buildDropdown(this.valueConfigs);
+		this.unbuiltConfigs = this.valueConfigs;
+		this.rootElem.addEventListener('show.bs.dropdown', () => this.buildIfNeeded());
 		this.init();
 	}
 
+	private buildIfNeeded() {
+		if (this.unbuiltConfigs) {
+			const configs = this.unbuiltConfigs;
+			this.unbuiltConfigs = null;
+			this.buildDropdown(configs);
+		}
+	}
+
 	setOptions(newValueConfigs: Array<DropdownValueConfig<V>>) {
-		this.buildDropdown(newValueConfigs);
+		this.unbuiltConfigs = newValueConfigs;
 		this.valueConfigs = newValueConfigs.filter(vc => !vc.headerText);
 		this.setInputValue(this.getSourceValue());
 	}
