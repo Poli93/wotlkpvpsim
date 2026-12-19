@@ -49,6 +49,12 @@ export const APL_ROTATION_LACERATEWEAVING = PresetUtils.makePresetAPLRotation('L
 import MangleweavingApl from './apls/mangleweaving.apl.json';
 export const APL_ROTATION_MANGLEWEAVING = PresetUtils.makePresetAPLRotation('Mangleweaving', MangleweavingApl);
 
+import FlowerweavingApl from './apls/flowerweaving.apl.json';
+export const APL_ROTATION_FLOWERWEAVING = PresetUtils.makePresetAPLRotation('Flowerweaving (/stopattack)', FlowerweavingApl);
+
+import FlowerweavingNoStopattackApl from './apls/flowerweaving_no_stopattack.apl.json';
+export const APL_ROTATION_FLOWERWEAVING_NO_STOPATTACK = PresetUtils.makePresetAPLRotation('Flowerweaving (no /stopattack)', FlowerweavingNoStopattackApl);
+
 // Commented out in the meantime, still a work in progress
 /*
 import FlowerweaveIdolweaveApl from './apls/flowerweave_idolweave.apl.json';

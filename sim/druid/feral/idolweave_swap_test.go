@@ -28,8 +28,14 @@ func runIdolweave(t *testing.T, equipped int32, weave int32, iterations int32) *
 
 func runIdolweaveWith(t *testing.T, spec *proto.Player_FeralDruid, talents string, equipped int32, weave int32, iterations int32, rotationMods ...func(*proto.APLRotation)) *proto.RaidSimResult {
 	t.Helper()
+	return runIdolweaveSetting(t, true, spec, talents, equipped, weave, iterations, rotationMods...)
+}
+
+// runIdolweaveSetting is runIdolweaveWith with the Enables Idolweaving setting given.
+func runIdolweaveSetting(t *testing.T, idolweave bool, spec *proto.Player_FeralDruid, talents string, equipped int32, weave int32, iterations int32, rotationMods ...func(*proto.APLRotation)) *proto.RaidSimResult {
+	t.Helper()
 	options := googleProto.Clone(spec.FeralDruid).(*proto.FeralDruid)
-	options.Options.IdolWeaveActive = true
+	options.Options.IdolWeaveActive = idolweave
 
 	rotation := googleProto.Clone(core.GetAplRotation("../../../ui/feral_druid/apls", "default").Rotation).(*proto.APLRotation)
 	for _, mod := range rotationMods {
@@ -203,17 +209,22 @@ func TestIdolweaveOffWhenAplSwapsRelic(t *testing.T) {
 	}
 }
 
+// useFeralApl replaces the rotation with one of the feral APL presets.
+func useFeralApl(name string) func(*proto.APLRotation) {
+	return func(rotation *proto.APLRotation) {
+		apl := googleProto.Clone(core.GetAplRotation("../../../ui/feral_druid/apls", name).Rotation).(*proto.APLRotation)
+		rotation.PrepullActions = apl.PrepullActions
+		rotation.PriorityList = apl.PriorityList
+		rotation.ValueVariables = apl.ValueVariables
+		rotation.Groups = apl.Groups
+	}
+}
+
 // The Lacerateweaving APL idolweaves with Ranged Slot Swap actions on every return to Cat Form, like
 // the automatic idolweave. With no Idolweave Idol picked it swaps to a copy of the equipped idol
 // (swing reset only), so it works without any setup.
 func TestLacerateweaveAplIdolSwap(t *testing.T) {
-	useLacerateApl := func(rotation *proto.APLRotation) {
-		lacerate := googleProto.Clone(core.GetAplRotation("../../../ui/feral_druid/apls", "lacerateweaving").Rotation).(*proto.APLRotation)
-		rotation.PrepullActions = lacerate.PrepullActions
-		rotation.PriorityList = lacerate.PriorityList
-		rotation.ValueVariables = lacerate.ValueVariables
-		rotation.Groups = lacerate.Groups
-	}
+	useLacerateApl := useFeralApl("lacerateweaving")
 
 	for _, weave := range []int32{0, idolRavenousBeast} {
 		logs := runIdolweaveWith(t, PlayerOptionsLacerateweave, BearweaveTalents, idolMutilation, weave, 1, useLacerateApl).Logs
@@ -231,6 +242,35 @@ func TestLacerateweaveAplIdolSwap(t *testing.T) {
 		}
 		if weave == 0 && strings.Contains(logs, "Relic Swap Stats: {\"") {
 			t.Errorf("expected a swap to a copy of the equipped idol to change no stats")
+		}
+	}
+}
+
+// The feral APLs only swap idols while Enables Idolweaving is checked, like the Optimal Rotation.
+func TestFeralAplsIdolSwapFollowsSetting(t *testing.T) {
+	for _, apl := range []struct {
+		name    string
+		spec    *proto.Player_FeralDruid
+		talents string
+	}{
+		{"lacerateweaving", PlayerOptionsLacerateweave, BearweaveTalents},
+		{"mangleweaving", PlayerOptionsMangleweave, BearweaveTalents},
+		{"flowerweaving", PlayerOptionsFlowerweave, StandardTalents},
+		{"flowerweaving_no_stopattack", PlayerOptionsFlowerweave, StandardTalents},
+	} {
+		for _, idolweave := range []bool{false, true} {
+			logs := runIdolweaveSetting(t, idolweave, apl.spec, apl.talents, idolMutilation, idolRavenousBeast, 1, useFeralApl(apl.name)).Logs
+			swaps := strings.Count(logs, "Relic Swap to set")
+			catReturns := strings.Count(logs, "Completed cast {SpellID: 768}")
+			if catReturns == 0 {
+				t.Errorf("%s: expected returns to Cat Form", apl.name)
+			}
+			if !idolweave && swaps != 0 {
+				t.Errorf("%s: expected no idol swaps with Enables Idolweaving off, got %d", apl.name, swaps)
+			}
+			if idolweave && swaps != catReturns {
+				t.Errorf("%s: expected one idol swap per return to Cat Form, got %d swaps for %d returns", apl.name, swaps, catReturns)
+			}
 		}
 	}
 }
