@@ -320,3 +320,12 @@
 .rotation-tab .tab-panel-left, .rotation-tab-apl {
 	min-width: 0;
 }
+
+// In a condition's lists ("All of", "Any of", ...) each row's delete button sits at its start,
+// on its first line, like a bullet.
+.apl-rotation-picker-root .apl-picker-builder-root .list-picker-root .list-picker-item-container .list-picker-item-header {
+	order: -1;
+	align-self: flex-start;
+	margin-left: 0 !important;
+	margin-right: 0.375rem;
+}
