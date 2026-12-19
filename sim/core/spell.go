@@ -89,6 +89,7 @@ type Spell struct {
 
 	Cost               SpellCost // Cost for the spell.
 	DefaultCast        Cast      // Default cast parameters with all static effects applied.
+	ignoreHaste        bool      // The cast config's IgnoreHaste: haste doesn't shorten the GCD or cast time.
 	CD                 Cooldown
 	SharedCD           Cooldown
 	ExtraCastCondition CanCastCondition
@@ -284,6 +285,7 @@ func (unit *Unit) RegisterSpell(config SpellConfig) *Spell {
 	if spell.DefaultCast.GCD == 0 && spell.DefaultCast.CastTime == 0 {
 		config.Cast.IgnoreHaste = true
 	}
+	spell.ignoreHaste = config.Cast.IgnoreHaste
 
 	if spell.DefaultCast == emptyCast {
 		if config.ExtraCastCondition == nil && config.Cast.CD.Timer == nil && config.Cast.SharedCD.Timer == nil {

@@ -19,6 +19,8 @@ func (cat *FeralDruid) NewAPLValue(rot *core.APLRotation, config *proto.APLValue
 		return &APLValueCatRipMaxRemainingTime{cat: cat}
 	case *proto.APLValue_CatShiftEnergyCap:
 		return &APLValueCatShiftEnergyCap{cat: cat}
+	case *proto.APLValue_CatIdolweaveEnabled:
+		return &APLValueCatIdolweaveEnabled{cat: cat}
 	case *proto.APLValue_DruidBleedIsActive:
 		return cat.newValueDruidBleedIsActive(rot, config.GetDruidBleedIsActive())
 	default:
@@ -108,6 +110,23 @@ func (value *APLValueCatRipMaxRemainingTime) GetDuration(sim *core.Simulation) t
 }
 func (value *APLValueCatRipMaxRemainingTime) String() string {
 	return "Rip Max Remaining Time()"
+}
+
+// APLValueCatIdolweaveEnabled is the Enables Idolweaving setting, so an APL's idol swaps can
+// follow it like the Optimal Rotation's idolweave does.
+type APLValueCatIdolweaveEnabled struct {
+	core.DefaultAPLValueImpl
+	cat *FeralDruid
+}
+
+func (value *APLValueCatIdolweaveEnabled) Type() proto.APLValueType {
+	return proto.APLValueType_ValueTypeBool
+}
+func (value *APLValueCatIdolweaveEnabled) GetBool(_ *core.Simulation) bool {
+	return value.cat.IdolWeaveActive
+}
+func (value *APLValueCatIdolweaveEnabled) String() string {
+	return "Idolweave Enabled()"
 }
 
 // APLValueCatShiftEnergyCap is the most Energy kept when shifting into Cat Form: 20 per point

@@ -186,6 +186,7 @@ message APLValue {
         APLValueSpellIsReady spell_is_ready = 20;
         APLValueSpellTimeToReady spell_time_to_ready = 21;
         APLValueSpellCastTime spell_cast_time = 35;
+        APLValueSpellGCDHastedDuration spell_gcd_hasted_duration = 90;
         APLValueSpellTravelTime spell_travel_time = 37;
         APLValueSpellCPM spell_cpm = 42;
         APLValueSpellIsChanneling spell_is_channeling = 56;
@@ -230,6 +231,7 @@ message APLValue {
         APLValueCatNewSavageRoarDuration cat_new_savage_roar_duration = 61;
         APLValueCatRipMaxRemainingTime cat_rip_max_remaining_time = 79;
         APLValueCatShiftEnergyCap cat_shift_energy_cap = 86;
+        APLValueCatIdolweaveEnabled cat_idolweave_enabled = 91;
         APLValueDruidBleedIsActive druid_bleed_is_active = 80;
         APLValueRogueExcessEnergy rogue_excess_energy = 70;
         APLValueWarlockShouldRecastDrainSoul warlock_should_recast_drain_soul = 59;
@@ -642,6 +644,10 @@ message APLValueSpellTimeToReady {
 message APLValueSpellCastTime {
     ActionID spell_id = 1;
 }
+// The GCD the spell triggers when cast now: shortened by haste (unless the spell ignores haste), at least 1 s.
+message APLValueSpellGCDHastedDuration {
+    ActionID spell_id = 1;
+}
 message APLValueChannelClipDelay {
 }
 message APLValueFrontOfTarget {
@@ -758,6 +764,9 @@ message APLValueCatRipMaxRemainingTime {
 }
 // The most Energy kept when shifting into Cat Form (20 per point of Furor).
 message APLValueCatShiftEnergyCap {
+}
+// True if the Enables Idolweaving setting is on (APL idol swaps are gated on it).
+message APLValueCatIdolweaveEnabled {
 }
 message APLValueDruidBleedIsActive {
     UnitReference target_unit = 1;

@@ -103,6 +103,40 @@ func (value *APLValueSpellCastTime) String() string {
 	return fmt.Sprintf("Cast Time(%s)", value.spell.ActionID)
 }
 
+// APLValueSpellGCDHastedDuration is the GCD the spell triggers when cast now: its GCD shortened
+// by haste (unless the spell ignores haste), but never below the 1 s minimum. 0 for spells off
+// the GCD. Ported from wowsims Cata.
+type APLValueSpellGCDHastedDuration struct {
+	DefaultAPLValueImpl
+	spell *Spell
+}
+
+func (rot *APLRotation) newValueSpellGCDHastedDuration(config *proto.APLValueSpellGCDHastedDuration) APLValue {
+	spell := rot.GetAPLSpell(config.SpellId)
+	if spell == nil {
+		return nil
+	}
+	return &APLValueSpellGCDHastedDuration{
+		spell: spell,
+	}
+}
+func (value *APLValueSpellGCDHastedDuration) Type() proto.APLValueType {
+	return proto.APLValueType_ValueTypeDuration
+}
+func (value *APLValueSpellGCDHastedDuration) GetDuration(_ *Simulation) time.Duration {
+	gcd := value.spell.DefaultCast.GCD
+	if gcd == 0 {
+		return 0
+	}
+	if !value.spell.ignoreHaste {
+		gcd = value.spell.Unit.ApplyCastSpeed(gcd)
+	}
+	return max(GCDMin, gcd)
+}
+func (value *APLValueSpellGCDHastedDuration) String() string {
+	return fmt.Sprintf("GCD Hasted Duration(%s)", value.spell.ActionID)
+}
+
 type APLValueSpellTravelTime struct {
 	DefaultAPLValueImpl
 	spell *Spell
