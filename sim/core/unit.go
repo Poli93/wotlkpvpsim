@@ -53,6 +53,10 @@ type Unit struct {
 	// Used by certain APL values and actions.
 	ReactionTime time.Duration
 
+	// Input Delay: how long after something it waited for (Energy, a cooldown, a proc) the
+	// rotation acts on it, since only the spell at a GCD end can be queued. 0 turns it off.
+	InputDelay time.Duration
+
 	// Amount of time following a post-GCD channel tick, to when the next action can be performed.
 	ChannelClipDelay time.Duration
 

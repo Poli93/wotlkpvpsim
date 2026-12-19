@@ -9,6 +9,10 @@ import (
 type APLAction struct {
 	condition APLValue
 	impl      APLActionImpl
+
+	rot        *APLRotation
+	delayKnown bool // usesGCD has been worked out
+	usesGCD    bool // A spell cast that triggers the GCD, which the Input Delay can hold back.
 }
 
 func (action *APLAction) Finalize(rot *APLRotation) {
@@ -19,7 +23,10 @@ func (action *APLAction) Finalize(rot *APLRotation) {
 }
 
 func (action *APLAction) IsReady(sim *Simulation) bool {
-	return (action.condition == nil || action.condition.GetBool(sim)) && action.impl.IsReady(sim)
+	if !((action.condition == nil || action.condition.GetBool(sim)) && action.impl.IsReady(sim)) {
+		return false
+	}
+	return action.rot == nil || action.rot.unit.InputDelay <= 0 || !action.rot.inputDelayHoldsAction(sim, action)
 }
 
 func (action *APLAction) Execute(sim *Simulation) {
@@ -128,6 +135,7 @@ func (rot *APLRotation) newAPLAction(config *proto.APLAction) *APLAction {
 	action := &APLAction{
 		condition: rot.coerceTo(rot.newAPLValue(config.Condition), proto.APLValueType_ValueTypeBool),
 		impl:      rot.newAPLActionImpl(config),
+		rot:       rot,
 	}
 
 	if action.impl == nil {

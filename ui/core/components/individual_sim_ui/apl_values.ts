@@ -78,6 +78,7 @@ import {
 	APLValueDotRemainingTime,
 	APLValueDotBaseDuration,
 	APLValueHostileBatchPeriod,
+	APLValueInputDelay,
 	APLValueCatRipMaxRemainingTime,
 	APLValueCatShiftEnergyCap,
 	APLValueVariableRef,
@@ -113,6 +114,10 @@ import { AdaptiveStringPicker } from '../string_picker.js';
 import { ActionId } from '../../proto_utils/action_id.js';
 
 import * as AplHelpers from './apl_helpers.js';
+
+// Specs with an Input Delay setting: only they show the Input Delay value and the Never Queued
+// option of Cast. The delay is 0 for every other spec.
+export const inputDelaySpecs: Array<Spec> = [Spec.SpecFeralDruid];
 
 export interface APLValuePickerConfig extends InputConfig<Player<any>, APLValue | undefined> {
 }
@@ -759,6 +764,14 @@ const valueKindFactories: {[f in NonNullable<APLValueKind>]: ValueKindConfig<APL
 		submenu: ['Encounter'],
 		shortDescription: 'Period of the server\'s hostile batch, or 0 when batching is off. Effects on enemies (e.g. a DoT refresh) land on the next batch step, up to one period after the cast.',
 		newValue: APLValueHostileBatchPeriod.create,
+		fields: [],
+	}),
+	'inputDelay': inputBuilder({
+		label: 'Input Delay',
+		submenu: ['Encounter'],
+		shortDescription: 'The player\'s Input Delay, or 0 when it\'s off. A GCD spell the rotation waited for (Energy, a cooldown, a proc) goes off this long after it becomes possible, since only the spell at a GCD end can be queued. Use it to plan around the delay, e.g. leave Energy room for it.',
+		includeIf: (player: Player<any>, _isPrepull: boolean) => inputDelaySpecs.includes(player.spec),
+		newValue: APLValueInputDelay.create,
 		fields: [],
 	}),
 	'remainingTimePercent': inputBuilder({

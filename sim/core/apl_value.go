@@ -77,6 +77,8 @@ func (rot *APLRotation) newAPLValue(config *proto.APLValue) APLValue {
 		return rot.newValueFloor(config.GetFloor())
 	case *proto.APLValue_EnergyRegenPerSecond:
 		return rot.newValueEnergyRegenPerSecond()
+	case *proto.APLValue_InputDelay:
+		return rot.newValueInputDelay(config.GetInputDelay())
 	case *proto.APLValue_SpellBaseCost:
 		return rot.newValueSpellBaseCost(config.GetSpellBaseCost())
 	case *proto.APLValue_Cmp:

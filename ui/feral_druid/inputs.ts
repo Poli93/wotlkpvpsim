@@ -35,8 +35,8 @@ export const SelfInnervate = InputHelpers.makeSpecOptionsBooleanIconInput<Spec.S
 
 export const LatencyMs = InputHelpers.makeSpecOptionsNumberInput<Spec.SpecFeralDruid>({
 	fieldName: 'latencyMs',
-	label: 'Reaction Time',
-	labelTooltip: 'How long it takes you to react to a Clearcasting proc, in milliseconds. Used by the Optimal Rotation and by APL conditions with reaction time. Other actions have no delay.',
+	label: 'Input Delay',
+	labelTooltip: 'Your input delay, in milliseconds: reaction time plus latency. Only the spell at a GCD end can be queued, so a GCD spell the rotation waits for (Energy, a cooldown, a Clearcasting proc) goes off this long after it becomes possible, and a shift goes off this long after the rotation picks it. Off-GCD spells (Tiger\'s Fury, Maul) aren\'t delayed. Used by the Optimal Rotation and APLs, and as the reaction time of APL conditions with reaction time. 0 turns it off.',
 });
 
 export const AssumeBleedActive = InputHelpers.makeSpecOptionsBooleanInput<Spec.SpecFeralDruid>({

@@ -272,29 +272,11 @@ func (cat *FeralDruid) idolWeave(sim *core.Simulation) {
 	cat.RelicSwap.SwapRelicAfterBatch(sim)
 }
 
-// clearcastingNoticed reports whether Clearcasting is up and has been for the reaction time:
-// the rotation doesn't react to a proc before then.
-func (cat *FeralDruid) clearcastingNoticed(sim *core.Simulation) bool {
-	return cat.ClearcastingAura.IsActive() && cat.ClearcastingAura.TimeActive(sim) >= cat.ReactionTime
-}
-
-// lookAfterClearcastingProc has the rotation look again once a Clearcasting proc has been up
-// for the reaction time, like an APL using Aura Active With Reaction Time does.
-func (cat *FeralDruid) lookAfterClearcastingProc() {
-	cat.ClearcastingAura.ApplyOnGain(func(aura *core.Aura, sim *core.Simulation) {
-		if !cat.usingHardcodedAPL || sim.CurrentTime < 0 {
-			return
-		}
-		core.StartDelayedAction(sim, core.DelayedActionOptions{
-			DoAt:     sim.CurrentTime + cat.ReactionTime,
-			Priority: core.ActionPriorityGCD,
-			OnAction: func(sim *core.Simulation) {
-				if aura.IsActive() && !sim.Options.Interactive {
-					cat.Unit.Rotation.DoNextAction(sim)
-				}
-			},
-		})
-	})
+// clearcastingNoticed reports whether Clearcasting is up. A proc while the rotation waits is
+// acted on one Input Delay later, like anything else it waited for; one before a GCD end is
+// used right away, as in NerdEgghead's sim.
+func (cat *FeralDruid) clearcastingNoticed(_ *core.Simulation) bool {
+	return cat.ClearcastingAura.IsActive()
 }
 
 func (cat *FeralDruid) canBite(sim *core.Simulation) bool {
@@ -505,6 +487,21 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) (bool, time.Duration) {
 		cat.Metrics.MarkOOM(sim)
 	}
 
+	// The Input Delay: a GCD spell the rotation waited for goes off one Input Delay later (the
+	// rotation decides again then), and a shift is never queued at a GCD end.
+	rot := cat.Unit.Rotation
+	switch d.kind {
+	case catCast, catFlowerCast:
+		spell := core.Ternary(d.kind == catCast, d.spell, cat.GiftOfTheWild)
+		if rot.InputDelayHolds(sim, spell.DefaultCast.GCD > 0, false) {
+			return false, 0
+		}
+	case catShift, catPowershift, catGift:
+		if rot.InputDelayHolds(sim, true, true) {
+			return false, 0
+		}
+	}
+
 	switch d.kind {
 	case catCast:
 		if d.noTarget {
@@ -517,7 +514,6 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) (bool, time.Duration) {
 		}
 		return false, 0
 	case catShift:
-		// No input delay: shift right away.
 		cat.readyToShift = true
 		cat.preRotationCleanup(sim)
 		return false, 0

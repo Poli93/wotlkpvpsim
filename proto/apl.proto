@@ -136,6 +136,7 @@ message APLValue {
         APLValueVariableRef variable_ref = 84;
         APLValueFloor floor = 85;
         APLValueHostileBatchPeriod hostile_batch_period = 81;
+        APLValueInputDelay input_delay = 89;
         APLValueEnergyRegenPerSecond energy_regen_per_second = 87;
         APLValueRemainingTimePercent remaining_time_percent = 10;
         APLValueIsExecutePhase is_execute_phase = 41;
@@ -243,6 +244,9 @@ message APLValue {
 message APLActionCastSpell {
     ActionID spell_id = 1;
     UnitReference target = 2;
+    // Can't be queued at the GCD end: with an Input Delay, it goes off one Input Delay after
+    // the rotation picks it, unless the rotation is already reacting to something it waited for.
+    bool never_queued = 3;
 }
 
 message APLActionChannelSpell {
@@ -483,6 +487,8 @@ message APLValueCurrentTime {}
 message APLValueCurrentTimePercent {}
 message APLValueRemainingTime {}
 message APLValueHostileBatchPeriod {}
+// The player's Input Delay (0 when it's off).
+message APLValueInputDelay {}
 // The value of a named variable (APLRotation.value_variables).
 message APLValueVariableRef {
     string name = 1;

@@ -168,9 +168,20 @@ func installAplOracle(report *oracleReport) {
 				if cat.GCD.IsReady(sim) && sim.CurrentTime < sim.Duration {
 					d := cat.decideRotation(sim)
 					acts := d.kind != catWait && d.kind != catShiftAfterSwing
-					report.check("gcd", !acts, func() string {
-						return fmt.Sprintf("coded %s, apl nothing | %s", catDecisionString(cat, d), catStateString(cat, sim))
-					})
+					rot := cat.Unit.Rotation
+					if endsAt := rot.InputDelayEndsAt(); endsAt > sim.CurrentTime {
+						// The APL is waiting out an Input Delay. If it started it just now, the
+						// Optimal Rotation must want to act too (it decides again when it ends).
+						if endsAt == sim.CurrentTime+cat.InputDelay {
+							report.check("gcd", acts, func() string {
+								return fmt.Sprintf("coded %s, apl starts the input delay | %s", catDecisionString(cat, d), catStateString(cat, sim))
+							})
+						}
+					} else {
+						report.check("gcd", !acts, func() string {
+							return fmt.Sprintf("coded %s, apl nothing | %s", catDecisionString(cat, d), catStateString(cat, sim))
+						})
+					}
 				}
 				return
 			}

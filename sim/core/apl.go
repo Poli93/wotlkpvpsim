@@ -65,6 +65,11 @@ type APLRotation struct {
 	groups         []*proto.APLGroup
 	variableScopes [][]*proto.APLValueVariable
 	buildingGroups map[string]bool
+
+	// Input Delay state (see apl_input_delay.go).
+	queueAt  time.Duration // When the last GCD or cast ends: the spell then can be queued.
+	reactAt  time.Duration // When the Input Delay the rotation is waiting out ends (0: none).
+	reacting bool          // That look is running: it acts without a further delay.
 }
 
 // LoopCount is how many times the rotation has run its priority list so far.
@@ -260,6 +265,9 @@ func (rot *APLRotation) reset(sim *Simulation) {
 	rot.pollAction = nil
 	rot.interruptChannelIf = nil
 	rot.allowChannelRecastOnInterrupt = false
+	rot.queueAt = 0
+	rot.reactAt = 0
+	rot.reacting = false
 	for _, action := range rot.allAPLActions() {
 		action.impl.Reset(sim)
 	}
@@ -284,6 +292,7 @@ func (apl *APLRotation) DoNextAction(sim *Simulation) {
 	i := 0
 	apl.inLoop = true
 	apl.loopCount++
+	apl.startLook(sim)
 
 	apl.unit.UpdatePosition(sim)
 	for nextAction := apl.getNextAction(sim); nextAction != nil; i, nextAction = i+1, apl.getNextAction(sim) {
@@ -302,7 +311,9 @@ func (apl *APLRotation) DoNextAction(sim *Simulation) {
 			}
 			apl.DecisionObserver(sim, observed)
 		}
+		gcdAt, castEnd := apl.unit.GCD.ReadyAt(), apl.unit.Hardcast.Expires
 		nextAction.Execute(sim)
+		apl.noteQueuePoint(sim, gcdAt, castEnd)
 	}
 	apl.inLoop = false
 
@@ -314,8 +325,12 @@ func (apl *APLRotation) DoNextAction(sim *Simulation) {
 		apl.unit.Log(sim, "No available actions!")
 	}
 
+	lookAt := apl.endLook(sim)
 	gcdReady := apl.unit.GCD.IsReady(sim)
-	if gcdReady {
+	if gcdReady && lookAt > 0 {
+		// Look again when the Input Delay ends.
+		apl.unit.WaitUntil(sim, lookAt)
+	} else if gcdReady {
 		apl.unit.WaitUntil(sim, sim.CurrentTime+time.Millisecond*50)
 	} else if apl.usesMovement {
 		apl.schedulePoll(sim)

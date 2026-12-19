@@ -31,16 +31,16 @@ func NewFeralDruid(character *core.Character, options *proto.Player) *FeralDruid
 
 	cat := &FeralDruid{
 		Druid: druid.New(character, druid.Cat, selfBuffs, options.TalentsString),
-		// The Optimal Rotation acts without an input delay, like APLs. It only waits out the
-		// reaction time on Clearcasting procs (clearcastingNoticed). NerdEgghead's formulas
-		// keep their latency terms, at 0.
-		latency: 0,
 	}
 
-	// The feral Latency setting is the reaction time to procs (Clearcasting), for the
-	// Optimal Rotation and for APL conditions with reaction time.
+	// The feral Input Delay setting (latency_ms): the core holds back a GCD spell the rotation
+	// waited for by this much (see core/apl_input_delay.go), for APLs and the Optimal Rotation
+	// alike, and NerdEgghead's formulas plan around it (cat.latency). It's also the reaction
+	// time of APL conditions with reaction time.
 	if feralOptions.Options.LatencyMs > 0 {
-		cat.ReactionTime = time.Duration(feralOptions.Options.LatencyMs) * time.Millisecond
+		cat.latency = time.Duration(feralOptions.Options.LatencyMs) * time.Millisecond
+		cat.InputDelay = cat.latency
+		cat.ReactionTime = cat.latency
 	}
 
 	cat.SelfBuffs.InnervateTarget = &proto.UnitReference{}
@@ -131,9 +131,6 @@ func (cat *FeralDruid) MissChance() float64 {
 func (cat *FeralDruid) Initialize() {
 	cat.Druid.Initialize()
 	cat.RegisterFeralCatSpells()
-	if cat.ClearcastingAura != nil {
-		cat.lookAfterClearcastingProc()
-	}
 
 	originalBearApply := cat.BearForm.ApplyEffects
 

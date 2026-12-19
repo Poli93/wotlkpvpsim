@@ -7,8 +7,9 @@ import (
 
 type APLActionCastSpell struct {
 	defaultAPLActionImpl
-	spell  *Spell
-	target UnitReference
+	spell       *Spell
+	target      UnitReference
+	neverQueued bool
 }
 
 func (rot *APLRotation) newActionCastSpell(config *proto.APLActionCastSpell) APLActionImpl {
@@ -21,8 +22,9 @@ func (rot *APLRotation) newActionCastSpell(config *proto.APLActionCastSpell) APL
 		return nil
 	}
 	return &APLActionCastSpell{
-		spell:  spell,
-		target: target,
+		spell:       spell,
+		target:      target,
+		neverQueued: config.NeverQueued,
 	}
 }
 func (action *APLActionCastSpell) IsReady(sim *Simulation) bool {
