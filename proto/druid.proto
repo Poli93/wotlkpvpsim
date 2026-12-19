@@ -200,6 +200,8 @@ message FeralDruid {
 
   message Options {
     UnitReference innervate_target = 1;
+    // No longer used (it meant reaction time plus latency): see input_delay_min_ms / _max_ms and
+    // SimOptions.ping_ms. Kept so saved settings still load.
     int32 latency_ms = 2;
     bool assume_bleed_active = 4;
 	// Selects which hardcoded bearweave rotation variant to run (None / Mangle / Lacerate).
@@ -214,6 +216,11 @@ message FeralDruid {
 	// Flowerweave without /stopattack: keep auto-attacking in caster form.
 	// Negative so that unset keeps the default /stopattack behaviour.
 	bool flower_weave_no_stop_attack = 9;
+	// Input Delay: each GCD spell goes off a random delay between these after it becomes possible
+	// (sim/core/apl_input_delay.go). Only the player's pressing speed, no network time (that's
+	// SimOptions.ping_ms). 0 = default (50 / 150 ms), negative = an explicit 0.
+	int32 input_delay_min_ms = 10;
+	int32 input_delay_max_ms = 11;
   }
   Options options = 3;
 }

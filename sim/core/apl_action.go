@@ -11,8 +11,8 @@ type APLAction struct {
 	impl      APLActionImpl
 
 	rot        *APLRotation
-	delayKnown bool // usesGCD has been worked out
-	usesGCD    bool // A spell cast that triggers the GCD, which the Input Delay can hold back.
+	delayKnown bool   // delaySpell has been worked out
+	delaySpell *Spell // The spell that triggers the GCD, which the Input Delay can hold back (nil: none).
 }
 
 func (action *APLAction) Finalize(rot *APLRotation) {

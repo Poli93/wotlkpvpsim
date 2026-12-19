@@ -53,9 +53,22 @@ type Unit struct {
 	// Used by certain APL values and actions.
 	ReactionTime time.Duration
 
-	// Input Delay: how long after something it waited for (Energy, a cooldown, a proc) the
-	// rotation acts on it, since only the spell at a GCD end can be queued. 0 turns it off.
-	InputDelay time.Duration
+	// Input Delay: how long after a GCD spell becomes possible (the GCD ends, Energy, a
+	// cooldown, a proc) the rotation casts it, since nothing is queued at a GCD end on Warmane.
+	// Server events add the Ping (see apl_input_delay.go). InputDelay is the average (what
+	// rotations plan with, 0 turns it all off); each press draws between InputDelayMin and
+	// InputDelayMax (a fixed InputDelay when Max <= Min).
+	InputDelay    time.Duration
+	InputDelayMin time.Duration
+	InputDelayMax time.Duration
+
+	// Energy and Rage gains from the server within the last Ping, for the Input Delay.
+	serverEnergyGains []serverGain
+	serverRageGains   []serverGain
+
+	// Checks for procs that make a spell castable (e.g. Clearcasting): return when the proc
+	// happened if the spell needed it. The client sees it one Ping later (Input Delay).
+	ServerEventChecks []func(sim *Simulation, spell *Spell) (time.Duration, bool)
 
 	// Amount of time following a post-GCD channel tick, to when the next action can be performed.
 	ChannelClipDelay time.Duration
@@ -484,6 +497,8 @@ func (unit *Unit) reset(sim *Simulation, _ Agent) {
 	unit.DynamicMeleeSpeedPets = unit.DynamicMeleeSpeedPets[:0]
 
 	unit.enabled = true
+	unit.serverEnergyGains = unit.serverEnergyGains[:0]
+	unit.serverRageGains = unit.serverRageGains[:0]
 	unit.resetCDs(sim)
 	unit.Hardcast.Expires = startingCDTime
 	unit.prevCastEndTime = startingCDTime

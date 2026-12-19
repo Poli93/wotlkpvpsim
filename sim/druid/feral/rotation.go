@@ -486,17 +486,22 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) (bool, time.Duration) {
 		cat.Metrics.MarkOOM(sim)
 	}
 
-	// The Input Delay: a GCD spell the rotation waited for goes off one Input Delay later (the
-	// rotation decides again then), and a shift is never queued at a GCD end.
+	// The Input Delay: a GCD spell goes off one Input Delay after the rotation picks it (it
+	// decides again then), plus the Ping when it waited for a server event (core
+	// apl_input_delay.go). Shifts are timed like any GCD spell.
 	rot := cat.Unit.Rotation
 	switch d.kind {
 	case catCast, catFlowerCast:
 		spell := core.Ternary(d.kind == catCast, d.spell, cat.GiftOfTheWild)
-		if rot.InputDelayHolds(sim, spell.DefaultCast.GCD > 0, false) {
+		if rot.InputDelayHolds(sim, spell.Spell) {
 			return false, 0
 		}
-	case catShift, catPowershift, catGift:
-		if rot.InputDelayHolds(sim, true, true) {
+	case catShift, catPowershift:
+		if rot.InputDelayHolds(sim, cat.CatForm.Spell) {
+			return false, 0
+		}
+	case catGift:
+		if rot.InputDelayHolds(sim, cat.GiftOfTheWild.Spell) {
 			return false, 0
 		}
 	}

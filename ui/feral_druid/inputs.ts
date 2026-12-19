@@ -33,11 +33,35 @@ export const SelfInnervate = InputHelpers.makeSpecOptionsBooleanIconInput<Spec.S
 	},
 });
 
-export const LatencyMs = InputHelpers.makeSpecOptionsNumberInput<Spec.SpecFeralDruid>({
-	fieldName: 'latencyMs',
-	label: 'Input Delay',
-	labelTooltip: 'Your input delay, in milliseconds: reaction time plus latency. Only the spell at a GCD end can be queued, so a GCD spell the rotation waits for (Energy, a cooldown, a Clearcasting proc) goes off this long after it becomes possible, and a shift goes off this long after the rotation picks it. Off-GCD spells (Tiger\'s Fury, Maul) aren\'t delayed. Used by the Optimal Rotation and APLs, and as the reaction time of APL conditions with reaction time. 0 turns it off.',
-});
+// Input Delay range: 0 is stored for the default and a typed 0 as -1 (like the Options pickers).
+function inputDelayInput(fieldName: 'inputDelayMinMs' | 'inputDelayMaxMs', label: string, defaultMs: number, labelTooltip: string) {
+	return InputHelpers.makeSpecOptionsNumberInput<Spec.SpecFeralDruid>({
+		fieldName: fieldName,
+		label: label,
+		labelTooltip: labelTooltip,
+		getValue: (player: Player<Spec.SpecFeralDruid>) => {
+			const v = player.getSpecOptions()[fieldName];
+			return v === 0 ? defaultMs : Math.max(v, 0);
+		},
+		setValue: (eventID: EventID, player: Player<Spec.SpecFeralDruid>, newValue: number) => {
+			const v = Math.max(Math.round(newValue), 0);
+			const newOptions = player.getSpecOptions();
+			newOptions[fieldName] = v === defaultMs ? 0 : v === 0 ? -1 : v;
+			player.setSpecOptions(eventID, newOptions);
+		},
+	});
+}
+
+const inputDelayHelp = 'Warmane queues nothing at a GCD end, so every GCD spell (shifts too) goes off a random delay between Input Delay (min) and (max) after it becomes possible: '
+	+ 'after the GCD ends, or after the Energy or cooldown it waited for. This is only how fast you press (a key spammer: about half its repeat interval), '
+	+ 'so don\'t include your ping: set that in Options. When the spell waited for something only the server tells you about (Tiger\'s Fury\'s Energy, rage from a hit, '
+	+ 'a Clearcasting proc), your Ping is added. Off-GCD spells (Tiger\'s Fury, Maul) aren\'t delayed. The average is what the rotations plan with and the reaction time '
+	+ 'of APL conditions with reaction time (plus your Ping). Both 0 turns it off.';
+
+export const InputDelayMinMs = inputDelayInput('inputDelayMinMs', 'Input Delay (min)', 50,
+	'Your fastest press after a spell becomes possible, in milliseconds. Default: 50 ms. ' + inputDelayHelp);
+export const InputDelayMaxMs = inputDelayInput('inputDelayMaxMs', 'Input Delay (max)', 150,
+	'Your slowest press after a spell becomes possible, in milliseconds. Default: 150 ms. ' + inputDelayHelp);
 
 export const AssumeBleedActive = InputHelpers.makeSpecOptionsBooleanInput<Spec.SpecFeralDruid>({
 	fieldName: 'assumeBleedActive',

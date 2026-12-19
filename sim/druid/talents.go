@@ -400,6 +400,33 @@ func (druid *Druid) applyOmenOfClarity() {
 	}
 
 	var affectedSpells []*DruidSpell
+	// Input Delay: a spell that is only affordable thanks to a fresh Clearcasting waits for the
+	// client to see the proc (one Ping, see core apl_input_delay.go).
+	druid.ServerEventChecks = append(druid.ServerEventChecks, func(sim *core.Simulation, spell *core.Spell) (time.Duration, bool) {
+		cc := druid.ClearcastingAura
+		if cc == nil || !cc.IsActive() {
+			return 0, false
+		}
+		for _, affected := range affectedSpells {
+			if affected.Spell != spell {
+				continue
+			}
+			spell.CostMultiplier += 1
+			fullCost := spell.ApplyCostModifiers(spell.DefaultCast.Cost)
+			spell.CostMultiplier -= 1
+			current := druid.CurrentMana()
+			if druid.HasEnergyBar() && spell.Cost != nil {
+				if _, ok := spell.Cost.(*core.EnergyCost); ok {
+					current = druid.CurrentEnergy()
+				}
+			}
+			if _, ok := spell.Cost.(*core.RageCost); ok {
+				current = druid.CurrentRage()
+			}
+			return cc.StartedAt(), fullCost > current
+		}
+		return 0, false
+	})
 	druid.ClearcastingAura = druid.RegisterAura(core.Aura{
 		Label:    "Clearcasting",
 		ActionID: core.ActionID{SpellID: 16870},

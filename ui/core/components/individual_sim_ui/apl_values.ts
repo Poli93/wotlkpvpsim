@@ -771,7 +771,7 @@ const valueKindFactories: {[f in NonNullable<APLValueKind>]: ValueKindConfig<APL
 	'inputDelay': inputBuilder({
 		label: 'Input Delay',
 		submenu: ['Encounter'],
-		shortDescription: 'The player\'s Input Delay, or 0 when it\'s off. A GCD spell the rotation waited for (Energy, a cooldown, a proc) goes off this long after it becomes possible, since only the spell at a GCD end can be queued. Use it to plan around the delay, e.g. leave Energy room for it.',
+		shortDescription: 'The player\'s average Input Delay (between its min and max), or 0 when it\'s off. Every GCD spell goes off about this long after it becomes possible, since nothing is queued at a GCD end. Use it to plan around the delay, e.g. leave Energy room for it.',
 		includeIf: (player: Player<any>, _isPrepull: boolean) => inputDelaySpecs.includes(player.spec),
 		newValue: APLValueInputDelay.create,
 		fields: [],

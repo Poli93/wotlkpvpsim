@@ -314,23 +314,6 @@ function metaGemSwapTargetFieldConfig(field: string): AplHelpers.APLPickerBuilde
 	};
 }
 
-// Never Queued, shown only for specs with an Input Delay setting.
-function neverQueuedFieldConfig(field: string): AplHelpers.APLPickerBuilderFieldConfig<any, any> {
-	const base = AplHelpers.booleanFieldConfig(field, 'Never Queued', {
-		labelTooltip: 'Can\'t be queued at a GCD end (e.g. a shapeshift): with an Input Delay set, it goes off one Input Delay after the rotation picks it. If the rotation was waiting for it anyway, it goes off after just the one Input Delay.',
-	});
-	return {
-		...base,
-		factory: (parent, player, config, getParentValue) => {
-			const picker = base.factory(parent, player, config, getParentValue);
-			if (!AplValues.inputDelaySpecs.includes(player.spec)) {
-				picker.rootElem.style.display = 'none';
-			}
-			return picker;
-		},
-	};
-}
-
 function actionFieldConfig(field: string): AplHelpers.APLPickerBuilderFieldConfig<any, any> {
 	return {
 		field: field,
@@ -437,7 +420,6 @@ const actionKindFactories: {[f in NonNullable<APLActionKind>]: ActionKindConfig<
 		fields: [
 			AplHelpers.actionIdFieldConfig('spellId', 'castable_spells', ''),
 			AplHelpers.unitFieldConfig('target', 'targets'),
-			neverQueuedFieldConfig('neverQueued'),
 		],
 	}),
 	['multidot']: inputBuilder({

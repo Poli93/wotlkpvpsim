@@ -47,8 +47,8 @@ func (value *APLValueAuraIsActive) String() string {
 
 type APLValueAuraIsActiveWithReactionTime struct {
 	DefaultAPLValueImpl
-	aura         AuraReference
-	reactionTime time.Duration
+	aura AuraReference
+	unit *Unit
 }
 
 func (rot *APLRotation) newValueAuraIsActiveWithReactionTime(config *proto.APLValueAuraIsActiveWithReactionTime) APLValue {
@@ -58,8 +58,8 @@ func (rot *APLRotation) newValueAuraIsActiveWithReactionTime(config *proto.APLVa
 	}
 	rot.wakeAfterReactionTime(aura.Get())
 	return &APLValueAuraIsActiveWithReactionTime{
-		aura:         aura,
-		reactionTime: rot.unit.ReactionTime,
+		aura: aura,
+		unit: rot.unit,
 	}
 }
 
@@ -75,13 +75,13 @@ func (rot *APLRotation) wakeAfterReactionTime(aura *Aura) {
 	}
 	rot.reactionWakeAuras[aura] = true
 
-	reactionTime := rot.unit.ReactionTime
+	unit := rot.unit
 	aura.ApplyOnGain(func(aura *Aura, sim *Simulation) {
 		if sim.CurrentTime < 0 {
 			return
 		}
 		StartDelayedAction(sim, DelayedActionOptions{
-			DoAt:     sim.CurrentTime + reactionTime,
+			DoAt:     sim.CurrentTime + unit.reactionDelay(sim),
 			Priority: ActionPriorityGCD,
 			OnAction: func(sim *Simulation) {
 				if aura.IsActive() && !sim.Options.Interactive {
@@ -96,7 +96,7 @@ func (value *APLValueAuraIsActiveWithReactionTime) Type() proto.APLValueType {
 }
 func (value *APLValueAuraIsActiveWithReactionTime) GetBool(sim *Simulation) bool {
 	aura := value.aura.Get()
-	return aura.IsActive() && aura.TimeActive(sim) >= value.reactionTime
+	return aura.IsActive() && aura.TimeActive(sim) >= value.unit.reactionDelay(sim)
 }
 func (value *APLValueAuraIsActiveWithReactionTime) String() string {
 	return fmt.Sprintf("Aura Active With Reaction Time(%s)", value.aura.String())
@@ -263,8 +263,8 @@ func (value *APLValueAuraInternalCooldown) String() string {
 
 type APLValueAuraICDIsReadyWithReactionTime struct {
 	DefaultAPLValueImpl
-	aura         AuraReference
-	reactionTime time.Duration
+	aura AuraReference
+	unit *Unit
 }
 
 func (rot *APLRotation) newValueAuraICDIsReadyWithReactionTime(config *proto.APLValueAuraICDIsReadyWithReactionTime) APLValue {
@@ -273,8 +273,8 @@ func (rot *APLRotation) newValueAuraICDIsReadyWithReactionTime(config *proto.APL
 		return nil
 	}
 	return &APLValueAuraICDIsReadyWithReactionTime{
-		aura:         aura,
-		reactionTime: rot.unit.ReactionTime,
+		aura: aura,
+		unit: rot.unit,
 	}
 }
 func (value *APLValueAuraICDIsReadyWithReactionTime) Type() proto.APLValueType {
@@ -282,7 +282,7 @@ func (value *APLValueAuraICDIsReadyWithReactionTime) Type() proto.APLValueType {
 }
 func (value *APLValueAuraICDIsReadyWithReactionTime) GetBool(sim *Simulation) bool {
 	aura := value.aura.Get()
-	return aura.Icd.IsReady(sim) || (aura.IsActive() && aura.TimeActive(sim) < value.reactionTime)
+	return aura.Icd.IsReady(sim) || (aura.IsActive() && aura.TimeActive(sim) < value.unit.reactionDelay(sim))
 }
 func (value *APLValueAuraICDIsReadyWithReactionTime) String() string {
 	return fmt.Sprintf("Aura ICD Is Ready with Reaction Time(%s)", value.aura.String())

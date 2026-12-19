@@ -199,7 +199,9 @@ func (eb *energyBar) addEnergyInternal(sim *Simulation, amount float64, metrics 
 	return crossedThreshold
 }
 func (eb *energyBar) AddEnergy(sim *Simulation, amount float64, metrics *ResourceMetrics) {
+	before := eb.currentEnergy
 	crossedThreshold := eb.addEnergyInternal(sim, amount, metrics)
+	eb.unit.noteServerGain(sim, &eb.unit.serverEnergyGains, eb.currentEnergy-before)
 	eb.onEnergyGain(sim, crossedThreshold)
 }
 

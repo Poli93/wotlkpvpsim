@@ -244,8 +244,8 @@ message APLValue {
 message APLActionCastSpell {
     ActionID spell_id = 1;
     UnitReference target = 2;
-    // Can't be queued at the GCD end: with an Input Delay, it goes off one Input Delay after
-    // the rotation picks it, unless the rotation is already reacting to something it waited for.
+    // No longer used: with an Input Delay, every GCD spell (shapeshifts too) goes off one Input
+    // Delay after the rotation picks it. Kept so saved rotations still load.
     bool never_queued = 3;
 }
 

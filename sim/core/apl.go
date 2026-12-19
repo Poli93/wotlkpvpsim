@@ -67,9 +67,10 @@ type APLRotation struct {
 	buildingGroups map[string]bool
 
 	// Input Delay state (see apl_input_delay.go).
-	queueAt  time.Duration // When the last GCD or cast ends: the spell then can be queued.
-	reactAt  time.Duration // When the Input Delay the rotation is waiting out ends (0: none).
-	reacting bool          // That look is running: it acts without a further delay.
+	queueAt        time.Duration // When the last hard cast ends: the spell then is queued behind it.
+	reactAt        time.Duration // When the Input Delay the rotation is waiting out ends (0: none).
+	reactStartedAt time.Duration // When that Input Delay started.
+	reacting       bool          // That look is running: it acts without a further delay.
 
 	// Built variable values, shared by the references that resolve the same way, and the
 	// current rotation look: variable values are cached for one look (evalGeneration).
@@ -272,6 +273,7 @@ func (rot *APLRotation) reset(sim *Simulation) {
 	rot.allowChannelRecastOnInterrupt = false
 	rot.queueAt = 0
 	rot.reactAt = 0
+	rot.reactStartedAt = 0
 	rot.reacting = false
 	for _, action := range rot.allAPLActions() {
 		action.impl.Reset(sim)
@@ -316,10 +318,10 @@ func (apl *APLRotation) DoNextAction(sim *Simulation) {
 			}
 			apl.DecisionObserver(sim, observed)
 		}
-		gcdAt, castEnd := apl.unit.GCD.ReadyAt(), apl.unit.Hardcast.Expires
+		castEnd := apl.unit.Hardcast.Expires
 		nextAction.Execute(sim)
 		apl.evalGeneration++ // the action changed the state
-		apl.noteQueuePoint(sim, gcdAt, castEnd)
+		apl.noteQueuePoint(sim, castEnd)
 	}
 	apl.inLoop = false
 

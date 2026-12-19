@@ -198,7 +198,6 @@ var PlayerOptionsMonoCat = &proto.Player_FeralDruid{
 	FeralDruid: &proto.FeralDruid{
 		Options: &proto.FeralDruid_Options{
 			InnervateTarget:   &proto.UnitReference{}, // no Innervate
-			LatencyMs:         100,
 			AssumeBleedActive: true,
 		},
 		Rotation: &proto.FeralDruid_Rotation{
@@ -227,7 +226,6 @@ var PlayerOptionsMonoCatNoBleed = &proto.Player_FeralDruid{
 	FeralDruid: &proto.FeralDruid{
 		Options: &proto.FeralDruid_Options{
 			InnervateTarget:   &proto.UnitReference{}, // no Innervate
-			LatencyMs:         100,
 			AssumeBleedActive: false,
 		},
 		Rotation: &proto.FeralDruid_Rotation{
@@ -256,7 +254,6 @@ var PlayerOptionsFlowerCatAoe = &proto.Player_FeralDruid{
 	FeralDruid: &proto.FeralDruid{
 		Options: &proto.FeralDruid_Options{
 			InnervateTarget:   &proto.UnitReference{}, // no Innervate
-			LatencyMs:         100,
 			AssumeBleedActive: false,
 		},
 		Rotation: &proto.FeralDruid_Rotation{
@@ -285,7 +282,6 @@ var PlayerOptionsBearweave = &proto.Player_FeralDruid{
 	FeralDruid: &proto.FeralDruid{
 		Options: &proto.FeralDruid_Options{
 			InnervateTarget:   &proto.UnitReference{}, // no Innervate
-			LatencyMs:         100,
 			AssumeBleedActive: true,
 		},
 		Rotation: &proto.FeralDruid_Rotation{
@@ -317,7 +313,6 @@ var PlayerOptionsLacerateweave = &proto.Player_FeralDruid{
 	FeralDruid: &proto.FeralDruid{
 		Options: &proto.FeralDruid_Options{
 			InnervateTarget:   &proto.UnitReference{}, // no Innervate
-			LatencyMs:         100,
 			AssumeBleedActive: true,
 			BearWeaveType:     proto.FeralDruid_Rotation_Lacerate,
 		},
@@ -344,7 +339,6 @@ var PlayerOptionsMangleweave = &proto.Player_FeralDruid{
 	FeralDruid: &proto.FeralDruid{
 		Options: &proto.FeralDruid_Options{
 			InnervateTarget:   &proto.UnitReference{}, // no Innervate
-			LatencyMs:         100,
 			AssumeBleedActive: true,
 			BearWeaveType:     proto.FeralDruid_Rotation_Mangle,
 		},
@@ -371,7 +365,6 @@ var PlayerOptionsFlowerweave = &proto.Player_FeralDruid{
 	FeralDruid: &proto.FeralDruid{
 		Options: &proto.FeralDruid_Options{
 			InnervateTarget:   &proto.UnitReference{}, // no Innervate
-			LatencyMs:         100,
 			AssumeBleedActive: true,
 			FlowerWeaveActive: true,
 		},

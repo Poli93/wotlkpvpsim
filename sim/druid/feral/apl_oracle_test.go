@@ -29,7 +29,8 @@ import (
 // before shifts) is not part of this check.
 //
 // Run: FERAL_ORACLE=lacerateweaving go test --tags=with_db -run TestAplOracle ./sim/druid/feral/
-// Options: FERAL_ORACLE_ITERS (default 200), FERAL_ORACLE_SECS (300), FERAL_ORACLE_LATENCY (ms, 100),
+// Options: FERAL_ORACLE_ITERS (default 200), FERAL_ORACLE_SECS (300), FERAL_ORACLE_LATENCY (ms: a fixed
+// Input Delay; default the 50-150 ms range),
 // FERAL_ORACLE_EXAMPLES (examples shown per kind, 3), FERAL_ORACLE_GEAR (gear set, p4).
 
 type oracleReport struct {
@@ -172,7 +173,7 @@ func installAplOracle(report *oracleReport) {
 					if endsAt := rot.InputDelayEndsAt(); endsAt > sim.CurrentTime {
 						// The APL is waiting out an Input Delay. If it started it just now, the
 						// Optimal Rotation must want to act too (it decides again when it ends).
-						if endsAt == sim.CurrentTime+cat.InputDelay {
+						if rot.InputDelayStartedAt() == sim.CurrentTime {
 							report.check("gcd", acts, func() string {
 								return fmt.Sprintf("coded %s, apl starts the input delay | %s", catDecisionString(cat, d), catStateString(cat, sim))
 							})
@@ -269,7 +270,7 @@ func TestAplOracle(t *testing.T) {
 		gearSet = "p4"
 	}
 	options := googleProto.Clone(PlayerOptionsLacerateweave.FeralDruid).(*proto.FeralDruid)
-	options.Options.LatencyMs = int32(envInt("FERAL_ORACLE_LATENCY", 100))
+	setOracleInputDelay(options)
 	options.Options.IdolWeaveActive = true
 
 	player := &proto.Player{
@@ -341,7 +342,7 @@ func TestAplVsOptimalRotation(t *testing.T) {
 
 	run := func(apl string) (*proto.UnitMetrics, float64) {
 		options := googleProto.Clone(PlayerOptionsLacerateweave.FeralDruid).(*proto.FeralDruid)
-		options.Options.LatencyMs = int32(envInt("FERAL_ORACLE_LATENCY", 100))
+		setOracleInputDelay(options)
 		options.Options.IdolWeaveActive = true
 		player := &proto.Player{
 			Race:          proto.Race_RaceTauren,
@@ -433,7 +434,7 @@ func TestAplVsOptimalLogs(t *testing.T) {
 	}
 	for _, apl := range []string{"default", aplName} {
 		options := googleProto.Clone(PlayerOptionsLacerateweave.FeralDruid).(*proto.FeralDruid)
-		options.Options.LatencyMs = int32(envInt("FERAL_ORACLE_LATENCY", 100))
+		setOracleInputDelay(options)
 		options.Options.IdolWeaveActive = true
 		player := &proto.Player{
 			Race:          proto.Race_RaceTauren,
@@ -494,5 +495,14 @@ func TestAplWarnings(t *testing.T) {
 		for _, w := range a.Warnings {
 			fmt.Printf("row %d: %s\n", i, w)
 		}
+	}
+}
+
+// setOracleInputDelay applies FERAL_ORACLE_LATENCY as a fixed Input Delay (min = max); unset keeps
+// the default range.
+func setOracleInputDelay(options *proto.FeralDruid) {
+	if v := envInt("FERAL_ORACLE_LATENCY", 0); v > 0 {
+		options.Options.InputDelayMinMs = int32(v)
+		options.Options.InputDelayMaxMs = int32(v)
 	}
 }

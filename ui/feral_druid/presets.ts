@@ -111,7 +111,6 @@ export const StandardTalents = {
 };
 
 export const DefaultOptions = FeralDruidOptions.create({
-	latencyMs: 100,
 	assumeBleedActive: true,
 	bearWeaveType: FeralDruid_Rotation_BearweaveType.None,
 	giftOfTheWildTargets: 30,

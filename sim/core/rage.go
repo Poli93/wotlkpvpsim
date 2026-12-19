@@ -143,7 +143,9 @@ func (rb *rageBar) AddRage(sim *Simulation, amount float64, metrics *ResourceMet
 		rb.unit.Log(sim, "Gained %0.3f rage from %s (%0.3f --> %0.3f).", amount, metrics.ActionID, rb.currentRage, newRage)
 	}
 
+	gained := newRage - rb.currentRage
 	rb.currentRage = newRage
+	rb.unit.noteServerGain(sim, &rb.unit.serverRageGains, gained)
 	if !sim.Options.Interactive {
 		rb.unit.Rotation.DoNextAction(sim)
 	}
