@@ -55,6 +55,9 @@ export const APL_ROTATION_FLOWERWEAVING = PresetUtils.makePresetAPLRotation('Flo
 import FlowerweavingNoStopattackApl from './apls/flowerweaving_no_stopattack.apl.json';
 export const APL_ROTATION_FLOWERWEAVING_NO_STOPATTACK = PresetUtils.makePresetAPLRotation('Flowerweaving (no /stopattack)', FlowerweavingNoStopattackApl);
 
+import MonocatApl from './apls/monocat.apl.json';
+export const APL_ROTATION_MONOCAT = PresetUtils.makePresetAPLRotation('Monocat', MonocatApl);
+
 // Commented out in the meantime, still a work in progress
 /*
 import FlowerweaveIdolweaveApl from './apls/flowerweave_idolweave.apl.json';
