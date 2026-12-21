@@ -7,7 +7,7 @@ import { ResourceType } from '../../proto/api.js';
 import { OtherAction } from '../../proto/common.js';
 import { ActionId, resourceTypeToIcon } from '../../proto_utils/action_id.js';
 import { AuraUptimeLog, CastLog, DpsLog, ResourceChangedLogGroup, SimLog, ThreatLogGroup } from '../../proto_utils/logs_parser.js';
-import { resourceNames } from '../../proto_utils/names.js';
+import { resourceColors, resourceNames } from '../../proto_utils/names.js';
 import { UnitMetrics } from '../../proto_utils/sim_result.js';
 import { orderedResourceTypes } from '../../proto_utils/utils.js';
 import { TypedEvent } from '../../typed_event.js';
@@ -26,6 +26,19 @@ const threatColor = '#b56d07';
 const buffBandColors = ['#2e93fa', '#66da26', '#e91e63', '#ff9800', '#00e5ff', '#ffeb3b', '#ab47bc', '#8bc34a', '#f06292', '#4db6ac'];
 
 const auraBandsStorageKey = '__timeline_aura_bands__';
+
+const seriesStorageKey = '__timeline_series__';
+
+// Resources drawn as faint dashed lines on the single player DPS chart, each
+// against its own hidden 0..max axis. Health and runes are left out: health
+// stays full for DPS specs, and rune counts would bury the chart.
+const traceResourceTypes: Array<ResourceType> = [
+	ResourceType.ResourceTypeEnergy,
+	ResourceType.ResourceTypeRage,
+	ResourceType.ResourceTypeComboPoints,
+	ResourceType.ResourceTypeFocus,
+	ResourceType.ResourceTypeRunicPower,
+];
 
 // DPS chart toolbar steps, the same as WoWSims Forever's.
 const chartZoomStep = 1.2;
@@ -75,6 +88,10 @@ export class Timeline extends ResultComponent {
 	private readonly chartToolbar: HTMLElement;
 	private chartDuration: number;
 
+	// Legend show/hide choices for the single player DPS chart's lines, by
+	// series name. Unset means shown, except Threat. Kept in localStorage.
+	private seriesChoices: Record<string, boolean>;
+
 	constructor(config: ResultComponentConfig) {
 		config.rootCssClass = 'timeline-root';
 		super(config);
@@ -87,7 +104,9 @@ export class Timeline extends ResultComponent {
 		this.auraBandChoices = {};
 		this.auraBandsCleared = false;
 		this.chartDuration = 1;
+		this.seriesChoices = {};
 		this.loadAuraBandSettings();
+		this.loadSeriesChoices();
 
 		this.rootElem.appendChild(
 			<div className="timeline-disclaimer">
@@ -245,6 +264,12 @@ export class Timeline extends ResultComponent {
 		const options: any = {
 			series: [],
 			colors: [],
+			// The single player chart sets one per series, see addSeriesStrokes().
+			stroke: {
+				curve: 'straight',
+				width: 2,
+				dashArray: 0,
+			},
 			xaxis: {
 				// Numeric, not ApexCharts' default category axis: zoomX() on a
 				// category axis turns a range starting below 1 into data point
@@ -309,9 +334,24 @@ export class Timeline extends ResultComponent {
 			const dpsData = this.addDpsSeries(player, options, '');
 			this.addDpsYAxis(dpsData.maxDps, options);
 			tooltipHandlers.push(dpsData.tooltipHandler);
+			const threatHandler = this.addThreatSeries(player, options, '');
+			if (threatHandler) {
+				// Its own axis, or it would be scaled against the last axis given.
+				this.addThreatYAxis(player.maxThreat, options, true);
+			}
+			tooltipHandlers.push(threatHandler);
 			tooltipHandlers.push(this.addManaSeries(player, options));
-			tooltipHandlers.push(this.addThreatSeries(player, options, ''));
+			tooltipHandlers.push(...this.addResourceTraceSeries(player, options));
 			tooltipHandlers = tooltipHandlers.filter(handler => handler != null);
+			this.addSeriesStrokes(options);
+			options.chart.events.legendClick = (chart: any, seriesIndex: number) => {
+				const name = chart.w.config.series[seriesIndex]?.name;
+				if (name) {
+					// Called before the toggle: a collapsed series is about to show.
+					this.seriesChoices[name] = chart.w.globals.collapsedSeriesIndices.includes(seriesIndex);
+					this.saveSeriesChoices();
+				}
+			};
 
 			this.auraBands = this.buildAuraBands(player, duration);
 			this.auraBandsUnit = player;
@@ -335,6 +375,7 @@ export class Timeline extends ResultComponent {
 			this.clearRotationChart();
 
 			if (this.chartPicker.value == 'dps') {
+				options.chart.events.legendClick = undefined;
 				let maxDps = 0;
 				players.forEach(player => {
 					const dpsData = this.addDpsSeries(player, options, `var(--bs-${player.classColor}`);
@@ -345,6 +386,7 @@ export class Timeline extends ResultComponent {
 			} else {
 				// threat
 				let maxThreat = 0;
+				options.chart.events.legendClick = undefined;
 				players.forEach(player => {
 					tooltipHandlers.push(this.addThreatSeries(player, options, player.classColor));
 					maxThreat = Math.max(maxThreat, player.maxThreat);
@@ -354,7 +396,90 @@ export class Timeline extends ResultComponent {
 		}
 
 		this.chartToolbar.classList.toggle('hide', this.chartPicker.value == 'rotation');
-		this.dpsResourcesPlot.updateOptions(options);
+		const updated = this.dpsResourcesPlot.updateOptions(options);
+		if (players.length == 1) {
+			Promise.resolve(updated).then(() => this.applySeriesChoices(options.series.map((series: any) => series.name)));
+		}
+	}
+
+	private loadSeriesChoices() {
+		try {
+			const saved = JSON.parse(window.localStorage.getItem(seriesStorageKey) || '{}');
+			if (saved && typeof saved == 'object') {
+				this.seriesChoices = saved;
+			}
+		} catch (e) {
+			console.warn('Failed to load timeline series settings: ', e);
+		}
+	}
+
+	private saveSeriesChoices() {
+		try {
+			window.localStorage.setItem(seriesStorageKey, JSON.stringify(this.seriesChoices));
+		} catch (e) {
+			console.warn('Failed to save timeline series settings: ', e);
+		}
+	}
+
+	private isSeriesShown(name: string): boolean {
+		return this.seriesChoices[name] ?? name != 'Threat';
+	}
+
+	private applySeriesChoices(names: Array<string>) {
+		names.forEach(name => {
+			if (this.isSeriesShown(name)) {
+				this.dpsResourcesPlot.showSeries(name);
+			} else {
+				this.dpsResourcesPlot.hideSeries(name);
+			}
+		});
+	}
+
+	// DPS, Threat and Mana keep the solid line; resource traces are thin and
+	// dashed so they read as context behind the DPS line, as in WoWSims Forever.
+	private addSeriesStrokes(options: any) {
+		const isTrace = (series: any) => series.isResourceTrace === true;
+		options.stroke = {
+			curve: 'straight',
+			width: options.series.map((series: any) => (isTrace(series) ? 1 : 2)),
+			dashArray: options.series.map((series: any) => (isTrace(series) ? 4 : 0)),
+		};
+	}
+
+	// Returns one tooltip handler per series added.
+	private addResourceTraceSeries(unit: UnitMetrics, options: any): Array<TooltipHandler> {
+		const handlers: Array<TooltipHandler> = [];
+		traceResourceTypes.forEach(resourceType => {
+			const logs = unit.groupedResourceLogs[resourceType].filter(log => log.timestamp >= 0);
+			const maxValue = logs.reduce((max, log) => Math.max(max, log.valueBefore, log.valueAfter), 0);
+			if (logs.length == 0 || maxValue <= 0) {
+				return;
+			}
+			const name = resourceNames.get(resourceType)!;
+
+			options.colors.push(resourceColors.get(resourceType));
+			options.series.push({
+				name,
+				type: 'line',
+				isResourceTrace: true,
+				data: logs.map(log => {
+					return {
+						x: log.timestamp,
+						y: log.valueAfter,
+					};
+				}),
+			});
+			// Hidden: an energy bar and a combo point count share no scale.
+			options.yaxis.push({
+				seriesName: name,
+				show: false,
+				min: 0,
+				max: maxValue,
+			});
+
+			handlers.push((dataPointIndex: number) => this.resourceTooltip(logs[dataPointIndex], maxValue, false));
+		});
+		return handlers;
 	}
 
 	// The x range the DPS chart shows now, zoomed or not.
@@ -420,11 +545,12 @@ export class Timeline extends ResultComponent {
 		});
 	}
 
-	private addThreatYAxis(maxThreat: number, options: any) {
-		const axisMax = Math.ceil(maxThreat / 10000) * 10000;
+	private addThreatYAxis(maxThreat: number, options: any, opposite = false) {
+		const axisMax = Math.max(10000, Math.ceil(maxThreat / 10000) * 10000);
 		options.yaxis.push({
 			color: threatColor,
 			seriesName: 'Threat',
+			opposite,
 			min: 0,
 			max: axisMax,
 			tickAmount: 10,
@@ -534,22 +660,24 @@ export class Timeline extends ResultComponent {
 
 	// Returns a function for drawing the tooltip, or null if no series was added.
 	private addThreatSeries(unit: UnitMetrics, options: any, colorOverride: string): TooltipHandler | null {
+		const threatLogs = unit.threatLogs.filter(log => log.timestamp >= 0);
+		if (threatLogs.length == 0) {
+			return null;
+		}
 		options.colors.push(colorOverride || threatColor);
 		options.series.push({
 			name: 'Threat',
 			type: 'line',
-			data: unit.threatLogs
-				.filter(log => log.timestamp >= 0)
-				.map(log => {
-					return {
-						x: log.timestamp,
-						y: log.threatAfter,
-					};
-				}),
+			data: threatLogs.map(log => {
+				return {
+					x: log.timestamp,
+					y: log.threatAfter,
+				};
+			}),
 		});
 
 		return (dataPointIndex: number) => {
-			const log = unit.threatLogs[dataPointIndex];
+			const log = threatLogs[dataPointIndex];
 			return this.threatTooltip(log, true, unit, colorOverride);
 		};
 	}
