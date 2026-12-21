@@ -89,6 +89,96 @@ $threat-color: #b56d07;
 	}
 }
 
+.timeline-aura-legend {
+	display: flex;
+	flex-direction: column;
+	gap: map-get($spacers, 1);
+	margin-top: map-get($spacers, 2);
+
+	.timeline-aura-legend-header {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: map-get($spacers, 2);
+	}
+
+	.timeline-aura-legend-title {
+		font-weight: bold;
+	}
+
+	.timeline-aura-legend-hint {
+		font-size: 0.8rem;
+		color: var(--bs-gray-500);
+	}
+
+	.timeline-aura-group {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: map-get($spacers, 1);
+	}
+
+	.timeline-aura-group-label {
+		width: 5.5rem;
+		font-size: 0.8rem;
+		color: var(--bs-gray-500);
+	}
+
+	.timeline-aura-chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		padding: 0.15rem 0.5rem;
+		font-size: 0.8rem;
+		color: var(--bs-gray-500);
+		background: transparent;
+		border: 1px solid var(--bs-gray-700);
+		border-radius: 1rem;
+		opacity: 0.6;
+
+		&:hover {
+			opacity: 1;
+		}
+
+		&.active {
+			color: white;
+			border-color: var(--bs-gray-500);
+			opacity: 1;
+
+			.timeline-aura-swatch {
+				opacity: 0.8;
+			}
+		}
+	}
+
+	.timeline-aura-swatch {
+		width: 0.75rem;
+		height: 0.75rem;
+		border-radius: 2px;
+		opacity: 0.25;
+	}
+
+	.timeline-aura-icon {
+		width: 16px;
+		height: 16px;
+	}
+
+	.timeline-aura-uptime {
+		color: var(--bs-gray-500);
+	}
+
+	.timeline-aura-actions {
+		display: flex;
+		gap: map-get($spacers, 1);
+		margin-left: auto;
+	}
+
+	.timeline-aura-action {
+		padding: 0 0.25rem;
+		font-size: 0.8rem;
+	}
+}
+
 .timeline-tooltip {
 	text-align: start;
 	background: $tooltip-bg;

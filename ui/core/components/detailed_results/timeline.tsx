@@ -11,7 +11,7 @@ import { resourceNames } from '../../proto_utils/names.js';
 import { UnitMetrics } from '../../proto_utils/sim_result.js';
 import { orderedResourceTypes } from '../../proto_utils/utils.js';
 import { TypedEvent } from '../../typed_event.js';
-import { bucket, distinct, htmlDecode, maxIndex, stringComparator } from '../../utils.js';
+import { bucket, htmlDecode, maxIndex, stringComparator } from '../../utils.js';
 import { actionColors } from './color_settings.js';
 import { ResultComponent, ResultComponentConfig, SimResultData } from './result_component.js';
 
@@ -20,6 +20,27 @@ type TooltipHandler = (dataPointIndex: number) => string;
 const dpsColor = '#ed5653';
 const manaColor = '#2E93fA';
 const threatColor = '#b56d07';
+
+// Brighter colors for buff bands that are not major cooldowns, so they stay
+// readable over the dark chart background.
+const buffBandColors = ['#2e93fa', '#66da26', '#e91e63', '#ff9800', '#00e5ff', '#ffeb3b', '#ab47bc', '#8bc34a', '#f06292', '#4db6ac'];
+
+const auraBandsStorageKey = '__timeline_aura_bands__';
+
+// One entry in the buff legend under the DPS chart: every uptime window of
+// one aura, drawn as a shaded band when enabled.
+interface AuraBand {
+	key: string;
+	actionId: ActionId;
+	logs: Array<AuraUptimeLog>;
+	isCooldown: boolean;
+	color: string;
+	uptime: number; // Fraction of the fight.
+}
+
+function generatedBandColor(index: number): string {
+	return `hsl(${Math.round((index * 137.508) % 360)}, 70%, 55%)`;
+}
 
 export class Timeline extends ResultComponent {
 	private readonly dpsResourcesPlotElem: HTMLElement;
@@ -37,6 +58,15 @@ export class Timeline extends ResultComponent {
 	private hiddenIds: Array<ActionId>;
 	private hiddenIdsChangeEmitter;
 
+	private readonly auraLegendElem: HTMLElement;
+	private auraBands: Array<AuraBand>;
+	private auraBandsUnit: UnitMetrics | null;
+	// Explicit show/hide choices by aura key; auras without one fall back to
+	// "shown if it is a major cooldown", or to hidden after Clear. Kept in
+	// localStorage across sims.
+	private auraBandChoices: Record<string, boolean>;
+	private auraBandsCleared: boolean;
+
 	constructor(config: ResultComponentConfig) {
 		config.rootCssClass = 'timeline-root';
 		super(config);
@@ -44,6 +74,11 @@ export class Timeline extends ResultComponent {
 		this.rendered = false;
 		this.hiddenIds = [];
 		this.hiddenIdsChangeEmitter = new TypedEvent<void>();
+		this.auraBands = [];
+		this.auraBandsUnit = null;
+		this.auraBandChoices = {};
+		this.auraBandsCleared = false;
+		this.loadAuraBandSettings();
 
 		this.rootElem.appendChild(
 			<div className="timeline-disclaimer">
@@ -81,6 +116,9 @@ export class Timeline extends ResultComponent {
 				</div>
 			</div>,
 		);
+		// Outside the plots container: ApexCharts sizes the chart to that
+		// container's height, so a legend inside it would be drawn over.
+		this.rootElem.appendChild(<div className="timeline-aura-legend hide"></div>);
 
 		this.chartPicker = this.rootElem.getElementsByClassName('timeline-chart-picker')[0] as HTMLSelectElement;
 		this.chartPicker.addEventListener('change', () => {
@@ -94,6 +132,7 @@ export class Timeline extends ResultComponent {
 			this.updatePlot();
 		});
 
+		this.auraLegendElem = this.rootElem.getElementsByClassName('timeline-aura-legend')[0] as HTMLElement;
 		this.dpsResourcesPlotElem = this.rootElem.getElementsByClassName('dps-resources-plot')[0] as HTMLElement;
 		this.dpsResourcesPlot = new ApexCharts(this.dpsResourcesPlotElem, {
 			chart: {
@@ -239,8 +278,16 @@ export class Timeline extends ResultComponent {
 			tooltipHandlers.push(this.addThreatSeries(player, options, ''));
 			tooltipHandlers = tooltipHandlers.filter(handler => handler != null);
 
-			this.addMajorCooldownAnnotations(player, options);
+			this.auraBands = this.buildAuraBands(player, duration);
+			this.auraBandsUnit = player;
+			options.annotations = this.buildAnnotations(player);
+			this.renderAuraLegend();
+			this.auraLegendElem.classList.toggle('hide', this.chartPicker.value == 'rotation');
 		} else {
+			this.auraBands = [];
+			this.auraBandsUnit = null;
+			this.auraLegendElem.classList.add('hide');
+
 			if (this.chartPicker.value == 'rotation') {
 				this.chartPicker.value = 'dps';
 				return;
@@ -439,9 +486,68 @@ export class Timeline extends ResultComponent {
 		};
 	}
 
-	private addMajorCooldownAnnotations(unit: UnitMetrics, options: any) {
+	private loadAuraBandSettings() {
+		try {
+			const saved = JSON.parse(window.localStorage.getItem(auraBandsStorageKey) || '{}');
+			if (saved && typeof saved.choices == 'object') {
+				this.auraBandChoices = saved.choices;
+			}
+			this.auraBandsCleared = !!saved?.cleared;
+		} catch (e) {
+			console.warn('Failed to load timeline buff band settings: ', e);
+		}
+	}
+
+	private saveAuraBandSettings() {
+		try {
+			window.localStorage.setItem(auraBandsStorageKey, JSON.stringify({ choices: this.auraBandChoices, cleared: this.auraBandsCleared }));
+		} catch (e) {
+			console.warn('Failed to save timeline buff band settings: ', e);
+		}
+	}
+
+	private isAuraBandShown(band: AuraBand): boolean {
+		return this.auraBandChoices[band.key] ?? (band.isCooldown && !this.auraBandsCleared);
+	}
+
+	// Groups the unit's aura uptimes into one band per aura. Major cooldown
+	// auras come first and keep the colors they always had (sorted by name);
+	// auras that are up the whole fight (or almost never) are left out, such a
+	// band shows nothing.
+	private buildAuraBands(unit: UnitMetrics, duration: number): Array<AuraBand> {
+		const cooldownKeys = new Set(unit.majorCooldownAuraUptimeLogs.map(log => log.actionId!.toString()));
+
+		const logsByKey = new Map<string, Array<AuraUptimeLog>>();
+		unit.auraUptimeLogs.forEach(log => {
+			const key = log.actionId!.toString();
+			if (!logsByKey.has(key)) {
+				logsByKey.set(key, []);
+			}
+			logsByKey.get(key)!.push(log);
+		});
+
+		const bands: Array<Omit<AuraBand, 'color'>> = [];
+		logsByKey.forEach((logs, key) => {
+			const isCooldown = cooldownKeys.has(key);
+			const upSeconds = logs.reduce((sum, log) => sum + Math.max(0, Math.min(log.fadedAt, duration) - Math.max(log.gainedAt, 0)), 0);
+			const uptime = Math.min(1, upSeconds / duration);
+			if (!isCooldown && (uptime < 0.005 || uptime >= 0.999)) {
+				return;
+			}
+			bands.push({ key, actionId: logs[0].actionId!, logs, isCooldown, uptime });
+		});
+
+		const byName = (a: Omit<AuraBand, 'color'>, b: Omit<AuraBand, 'color'>) => stringComparator(a.actionId.name, b.actionId.name);
+		const cooldowns = bands.filter(band => band.isCooldown).sort(byName);
+		const buffs = bands.filter(band => !band.isCooldown).sort(byName);
+		return [
+			...cooldowns.map((band, i) => ({ ...band, color: actionColors[i] ?? generatedBandColor(i) })),
+			...buffs.map((band, i) => ({ ...band, color: buffBandColors[i] ?? generatedBandColor(i) })),
+		];
+	}
+
+	private buildAnnotations(unit: UnitMetrics): any {
 		const mcdLogs = unit.majorCooldownLogs;
-		const mcdAuraLogs = unit.majorCooldownAuraUptimeLogs;
 
 		// Figure out how much to vertically offset cooldown icons, for cooldowns
 		// used very close to each other. This is so the icons don't overlap.
@@ -450,22 +556,19 @@ export class Timeline extends ResultComponent {
 			(mcdLog, mcdIdx) => mcdLogs.filter((cdLog, cdIdx) => cdIdx < mcdIdx && cdLog.timestamp > mcdLog.timestamp - MAX_ALLOWED_DIST).length,
 		);
 
-		const distinctMcdAuras = distinct(mcdAuraLogs, (a, b) => a.actionId!.equalsIgnoringTag(b.actionId!));
-		// Sort by name so auras keep their same colors even if timings change.
-		distinctMcdAuras.sort((a, b) => stringComparator(a.actionId!.name, b.actionId!.name));
-		const mcdAuraColors = mcdAuraLogs.map(
-			mcdAuraLog => actionColors[distinctMcdAuras.findIndex(dAura => dAura.actionId!.equalsIgnoringTag(mcdAuraLog.actionId!))],
-		);
-
-		options.annotations = {
+		return {
 			position: 'back',
-			xaxis: mcdAuraLogs.map((log, i) => {
-				return {
-					x: log.gainedAt,
-					x2: log.fadedAt,
-					fillColor: mcdAuraColors[i],
-				};
-			}),
+			xaxis: this.auraBands
+				.filter(band => this.isAuraBandShown(band))
+				.flatMap(band =>
+					band.logs.map(log => {
+						return {
+							x: log.gainedAt,
+							x2: log.fadedAt,
+							fillColor: band.color,
+						};
+					}),
+				),
 			points: mcdLogs.map((log, i) => {
 				return {
 					x: log.timestamp,
@@ -479,6 +582,111 @@ export class Timeline extends ResultComponent {
 				};
 			}),
 		};
+	}
+
+	private toggleAuraBand(band: AuraBand) {
+		this.auraBandChoices[band.key] = !this.isAuraBandShown(band);
+		this.saveAuraBandSettings();
+		this.renderAuraLegend();
+		this.redrawAuraBands();
+	}
+
+	// Reset (cleared = false): back to cooldowns only. Clear (cleared = true):
+	// nothing shown, including auras of later sims until picked.
+	private resetAuraBands(cleared: boolean) {
+		this.auraBandChoices = {};
+		this.auraBandsCleared = cleared;
+		this.saveAuraBandSettings();
+		this.renderAuraLegend();
+		this.redrawAuraBands();
+	}
+
+	// Only the annotations change, so the zoom stays where it is. The redraw
+	// also re-measures the chart, which matters when the legend grew or shrank.
+	private redrawAuraBands() {
+		if (this.auraBandsUnit) {
+			this.dpsResourcesPlot.updateOptions({ annotations: this.buildAnnotations(this.auraBandsUnit) }, false, false);
+		}
+	}
+
+	private renderAuraLegend() {
+		this.auraLegendElem.innerText = '';
+		if (this.auraBands.length == 0) {
+			return;
+		}
+
+		// Different auras can share a name (e.g. Tricks of the Trade's application
+		// and threat transfer auras); add the id to tell those apart.
+		const nameCounts = new Map<string, number>();
+		this.auraBands.forEach(band => nameCounts.set(band.actionId.name, (nameCounts.get(band.actionId.name) || 0) + 1));
+		const bandLabel = (band: AuraBand) => {
+			const name = band.actionId.name || band.key;
+			if ((nameCounts.get(band.actionId.name) || 0) < 2) {
+				return name;
+			}
+			const id = band.actionId.spellId || band.actionId.itemId || band.actionId.otherId;
+			return `${name} (${id})`;
+		};
+
+		const makeChip = (band: AuraBand) => {
+			const shown = this.isAuraBandShown(band);
+			const chip = (
+				<button
+					type="button"
+					className={`timeline-aura-chip ${shown ? 'active' : ''}`}
+					title={`${shown ? 'Hide' : 'Show'} ${bandLabel(band)} on the chart`}>
+					<span className="timeline-aura-swatch" style={{ backgroundColor: band.color }}></span>
+					<img className="timeline-aura-icon" src={band.actionId.iconUrl} />
+					<span className="timeline-aura-name">{bandLabel(band)}</span>
+					<span className="timeline-aura-uptime">{`${Math.round(band.uptime * 100)}%`}</span>
+				</button>
+			) as HTMLButtonElement;
+			chip.addEventListener('click', () => this.toggleAuraBand(band));
+			return chip;
+		};
+
+		const cooldowns = this.auraBands.filter(band => band.isCooldown);
+		const buffs = this.auraBands.filter(band => !band.isCooldown);
+
+		const resetButton = (
+			<button type="button" className="btn btn-link btn-sm timeline-aura-action" title="Show only the cooldown bands">
+				Reset to default
+			</button>
+		) as HTMLButtonElement;
+		resetButton.addEventListener('click', () => this.resetAuraBands(false));
+		const clearButton = (
+			<button type="button" className="btn btn-link btn-sm timeline-aura-action" title="Hide every band">
+				Clear
+			</button>
+		) as HTMLButtonElement;
+		clearButton.addEventListener('click', () => this.resetAuraBands(true));
+
+		this.auraLegendElem.appendChild(
+			<div className="timeline-aura-legend-header">
+				<span className="timeline-aura-legend-title">Buff bands</span>
+				<span className="timeline-aura-legend-hint">Click a buff to show or hide its band. The % is its uptime in this iteration.</span>
+				<span className="timeline-aura-actions">
+					{resetButton}
+					{clearButton}
+				</span>
+			</div>,
+		);
+		if (cooldowns.length > 0) {
+			this.auraLegendElem.appendChild(
+				<div className="timeline-aura-group">
+					<span className="timeline-aura-group-label">Cooldowns</span>
+					{cooldowns.map(makeChip)}
+				</div>,
+			);
+		}
+		if (buffs.length > 0) {
+			this.auraLegendElem.appendChild(
+				<div className="timeline-aura-group">
+					<span className="timeline-aura-group-label">Buffs</span>
+					{buffs.map(makeChip)}
+				</div>,
+			);
+		}
 	}
 
 	private clearRotationChart() {
