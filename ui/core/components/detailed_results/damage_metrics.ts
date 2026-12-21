@@ -71,7 +71,6 @@ export class DamageMetricsTable extends MetricsTable<ActionMetrics> {
 				name: 'Casts',
 				tooltip: 'Casts',
 				getValue: (metric: ActionMetrics) => metric.casts,
-				diff: { precision: 1 },
 				fillCell: (metric: ActionMetrics, cellElem: HTMLElement) => {
 					cellElem.textContent = metric.casts.toFixed(1);
 					const landed = metric.landedHits || metric.casts;
@@ -96,7 +95,6 @@ export class DamageMetricsTable extends MetricsTable<ActionMetrics> {
 				name: 'Avg Cast',
 				tooltip: 'Damage / Casts',
 				getValue: (metric: ActionMetrics) => metric.avgCast,
-				diff: { precision: 1 },
 				fillCell: (metric: ActionMetrics, cellElem: HTMLElement) => {
 					cellElem.textContent = metric.avgCast.toFixed(1);
 					threatTooltip(metric, cellElem, metric.avgCastThreat);
@@ -106,7 +104,6 @@ export class DamageMetricsTable extends MetricsTable<ActionMetrics> {
 				name: 'Hits',
 				tooltip: 'Hits + Crits + Glances + Blocks',
 				getValue: (metric: ActionMetrics) => metric.landedHits,
-				diff: { precision: 1 },
 				fillCell: (metric: ActionMetrics, cellElem: HTMLElement) => {
 					cellElem.textContent = metric.landedHits.toFixed(1);
 					const landed = metric.landedHits || 1;
@@ -131,7 +128,6 @@ export class DamageMetricsTable extends MetricsTable<ActionMetrics> {
 				name: 'Avg Hit',
 				tooltip: 'Damage / (Hits + Crits + Glances + Blocks)',
 				getValue: (metric: ActionMetrics) => metric.avgHit,
-				diff: { precision: 1 },
 				fillCell: (metric: ActionMetrics, cellElem: HTMLElement) => {
 					cellElem.textContent = metric.avgHit.toFixed(1);
 					threatTooltip(metric, cellElem, metric.avgHitThreat);
@@ -141,14 +137,12 @@ export class DamageMetricsTable extends MetricsTable<ActionMetrics> {
 				name: 'Crit %',
 				tooltip: 'Crits / Swings',
 				getValue: (metric: ActionMetrics) => metric.critPercent,
-				diff: { precision: 2, percent: true },
 				getDisplayString: (metric: ActionMetrics) => metric.critPercent.toFixed(2) + '%',
 			},
 			{
 				name: 'Miss %',
 				tooltip: 'Misses / Swings',
 				getValue: (metric: ActionMetrics) => metric.missPercent + metric.dodgePercent + metric.parryPercent,
-				diff: { precision: 2, percent: true, lowerIsBetter: true },
 				fillCell: (metric: ActionMetrics, cellElem: HTMLElement) => {
 					const totalMiss = metric.missPercent + metric.dodgePercent + metric.parryPercent;
 					cellElem.textContent = totalMiss.toFixed(2) + '%';
@@ -172,7 +166,6 @@ export class DamageMetricsTable extends MetricsTable<ActionMetrics> {
 				name: 'DPET',
 				tooltip: 'Damage / Avg Cast Time',
 				getValue: (metric: ActionMetrics) => metric.dpet,
-				diff: { precision: 1 },
 				getDisplayString: (metric: ActionMetrics) => metric.dpet.toFixed(1),
 			},
 			{
@@ -180,7 +173,6 @@ export class DamageMetricsTable extends MetricsTable<ActionMetrics> {
 				tooltip: 'Threat / Encounter Duration',
 				columnClass: 'threat-metrics',
 				getValue: (metric: ActionMetrics) => metric.tps,
-				diff: { precision: 1 },
 				getDisplayString: (metric: ActionMetrics) => metric.tps.toFixed(1),
 			},
 			{
@@ -189,7 +181,6 @@ export class DamageMetricsTable extends MetricsTable<ActionMetrics> {
 				headerCellClass: 'text-body',
 				sort: ColumnSortType.Descending,
 				getValue: (metric: ActionMetrics) => metric.dps,
-				diff: { precision: 1 },
 				fillCell: (metric: ActionMetrics, cellElem: HTMLElement) => {
 					const span = document.createElement('span');
 					span.classList.add('text-success');
