@@ -43,6 +43,17 @@
 					margin: 0;
 				}
 			}
+
+			.fight-summary {
+				width: 100%;
+				margin-bottom: map.get($spacers, 1);
+				font-size: 0.875rem;
+				color: var(--bs-gray-400);
+
+				&.fight-summary-aoe {
+					color: var(--bs-warning);
+				}
+			}
 		}
 
 		.sim-sidebar-results {

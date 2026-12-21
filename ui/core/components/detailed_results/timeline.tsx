@@ -31,12 +31,12 @@ const seriesStorageKey = '__timeline_series__';
 
 // Resources drawn as faint dashed lines on the single player DPS chart, each
 // against its own hidden 0..max axis. Health and runes are left out: health
-// stays full for DPS specs, and rune counts would bury the chart.
+// stays full for DPS specs, and rune counts would bury the chart. No Focus:
+// only pets use it, and the timeline only shows players.
 const traceResourceTypes: Array<ResourceType> = [
 	ResourceType.ResourceTypeEnergy,
 	ResourceType.ResourceTypeRage,
 	ResourceType.ResourceTypeComboPoints,
-	ResourceType.ResourceTypeFocus,
 	ResourceType.ResourceTypeRunicPower,
 ];
 

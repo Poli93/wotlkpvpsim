@@ -171,6 +171,7 @@ export abstract class SimUI extends Component {
 				sim.setIterations(eventID, newValue);
 			},
 		}).rootElem;
+		this.addFightSummary();
 
 		const resultsViewerElem = this.rootElem.querySelector(
 			'.sim-sidebar-results',
@@ -193,6 +194,34 @@ export abstract class SimUI extends Component {
 				}
 			});
 		}
+	}
+
+	// One line above Simulate with the fight length and target count, so nobody sims AoE thinking it's single target (or the reverse).
+	private addFightSummary() {
+		const summary = document.createElement('div');
+		summary.classList.add('fight-summary', 'within-raid-sim-hide');
+		this.simActionsContainer.appendChild(summary);
+
+		const update = () => {
+			const encounter = this.sim.encounter;
+			const numTargets = encounter.targets.length;
+			const targets = `${numTargets} ${numTargets == 1 ? 'target' : 'targets'}`;
+			let length: string;
+			if (encounter.getUseHealth()) {
+				length = 'Health-based';
+			} else {
+				const total = Math.round(encounter.getDuration());
+				length = `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+				const variation = Math.round(encounter.getDurationVariation());
+				if (variation > 0) {
+					length += ` ±${variation}s`;
+				}
+			}
+			summary.textContent = `${length} · ${targets}`;
+			summary.classList.toggle('fight-summary-aoe', numTargets > 1);
+		};
+		update();
+		this.sim.encounter.changeEmitter.on(update);
 	}
 
 	addAction(name: string, cssClass: string, actFn: () => void): HTMLButtonElement {
