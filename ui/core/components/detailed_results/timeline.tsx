@@ -27,6 +27,11 @@ const buffBandColors = ['#2e93fa', '#66da26', '#e91e63', '#ff9800', '#00e5ff', '
 
 const auraBandsStorageKey = '__timeline_aura_bands__';
 
+// DPS chart toolbar steps, the same as WoWSims Forever's.
+const chartZoomStep = 1.2;
+const chartPanStepPx = 60;
+const chartMinRange = 0.5; // Seconds.
+
 // One entry in the buff legend under the DPS chart: every uptime window of
 // one aura, drawn as a shaded band when enabled.
 interface AuraBand {
@@ -67,6 +72,9 @@ export class Timeline extends ResultComponent {
 	private auraBandChoices: Record<string, boolean>;
 	private auraBandsCleared: boolean;
 
+	private readonly chartToolbar: HTMLElement;
+	private chartDuration: number;
+
 	constructor(config: ResultComponentConfig) {
 		config.rootCssClass = 'timeline-root';
 		super(config);
@@ -78,6 +86,7 @@ export class Timeline extends ResultComponent {
 		this.auraBandsUnit = null;
 		this.auraBandChoices = {};
 		this.auraBandsCleared = false;
+		this.chartDuration = 1;
 		this.loadAuraBandSettings();
 
 		this.rootElem.appendChild(
@@ -91,6 +100,7 @@ export class Timeline extends ResultComponent {
 						Note: You can move the timeline by holding <kbd>Shift</kbd> while scrolling, or by clicking and dragging.
 					</p>
 				</div>
+				<div className="timeline-chart-toolbar btn-group hide" attributes={{ role: 'group' }}></div>
 				<select className="timeline-chart-picker form-select">
 					<option className="rotation-option" value="rotation">
 						Rotation
@@ -120,8 +130,27 @@ export class Timeline extends ResultComponent {
 		// container's height, so a legend inside it would be drawn over.
 		this.rootElem.appendChild(<div className="timeline-aura-legend hide"></div>);
 
+		this.chartToolbar = this.rootElem.getElementsByClassName('timeline-chart-toolbar')[0] as HTMLElement;
+		const toolbarButtons: Array<{ label: string; icon: string; run: () => void }> = [
+			{ label: 'Reset zoom', icon: 'fa-arrows-rotate', run: () => this.setChartRange(0, this.chartDuration) },
+			{ label: 'Zoom out', icon: 'fa-magnifying-glass-minus', run: () => this.zoomChartBy(1 / chartZoomStep) },
+			{ label: 'Zoom in', icon: 'fa-magnifying-glass-plus', run: () => this.zoomChartBy(chartZoomStep) },
+			{ label: 'Pan left', icon: 'fa-chevron-left', run: () => this.panChartBy(-chartPanStepPx) },
+			{ label: 'Pan right', icon: 'fa-chevron-right', run: () => this.panChartBy(chartPanStepPx) },
+		];
+		toolbarButtons.forEach(button => {
+			const elem = (
+				<button type="button" className="btn btn-sm btn-outline-primary" title={button.label} attributes={{ 'aria-label': button.label }}>
+					<i className={`fas ${button.icon}`}></i>
+				</button>
+			) as HTMLButtonElement;
+			elem.addEventListener('click', button.run);
+			this.chartToolbar.appendChild(elem);
+		});
+
 		this.chartPicker = this.rootElem.getElementsByClassName('timeline-chart-picker')[0] as HTMLSelectElement;
 		this.chartPicker.addEventListener('change', () => {
+			this.chartToolbar.classList.toggle('hide', this.chartPicker.value == 'rotation');
 			if (this.chartPicker.value == 'rotation') {
 				this.dpsResourcesPlotElem.classList.add('hide');
 				this.rotationPlotElem.classList.remove('hide');
@@ -151,6 +180,7 @@ export class Timeline extends ResultComponent {
 			},
 			series: [], // Set dynamically
 			xaxis: {
+				type: 'numeric',
 				title: {
 					text: 'Time (s)',
 				},
@@ -211,10 +241,15 @@ export class Timeline extends ResultComponent {
 		}
 
 		const duration = this.resultData!.result.result.firstIterationDuration || 1;
+		this.chartDuration = duration;
 		const options: any = {
 			series: [],
 			colors: [],
 			xaxis: {
+				// Numeric, not ApexCharts' default category axis: zoomX() on a
+				// category axis turns a range starting below 1 into data point
+				// indices.
+				type: 'numeric',
 				min: 0,
 				max: duration,
 				tickAmount: 10,
@@ -318,7 +353,40 @@ export class Timeline extends ResultComponent {
 			}
 		}
 
+		this.chartToolbar.classList.toggle('hide', this.chartPicker.value == 'rotation');
 		this.dpsResourcesPlot.updateOptions(options);
+	}
+
+	// The x range the DPS chart shows now, zoomed or not.
+	private getChartRange(): [number, number] {
+		const globals = this.dpsResourcesPlot?.w?.globals;
+		const min = typeof globals?.minX == 'number' ? globals.minX : 0;
+		const max = typeof globals?.maxX == 'number' ? globals.maxX : this.chartDuration;
+		return [min, max];
+	}
+
+	// Clamped to the fight, keeping at least chartMinRange seconds on screen.
+	private setChartRange(min: number, max: number) {
+		const width = Math.min(Math.max(max - min, chartMinRange), this.chartDuration);
+		const start = Math.min(Math.max(min, 0), this.chartDuration - width);
+		this.dpsResourcesPlot.zoomX(start, start + width);
+	}
+
+	private zoomChartBy(factor: number) {
+		const [min, max] = this.getChartRange();
+		const center = (min + max) / 2;
+		const width = (max - min) / factor;
+		this.setChartRange(center - width / 2, center + width / 2);
+	}
+
+	private panChartBy(deltaPx: number) {
+		const [min, max] = this.getChartRange();
+		const gridWidth = this.dpsResourcesPlot?.w?.globals?.gridWidth;
+		if (!gridWidth) {
+			return;
+		}
+		const seconds = (deltaPx * (max - min)) / gridWidth;
+		this.setChartRange(min + seconds, max + seconds);
 	}
 
 	private addDpsYAxis(maxDps: number, options: any) {
