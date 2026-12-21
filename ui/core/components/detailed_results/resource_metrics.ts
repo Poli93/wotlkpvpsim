@@ -50,6 +50,7 @@ export class TypedResourceMetricsTable extends MetricsTable<ResourceMetrics> {
 				name: 'Casts',
 				tooltip: 'Casts',
 				getValue: (metric: ResourceMetrics) => metric.events,
+				diff: { precision: 1 },
 				getDisplayString: (metric: ResourceMetrics) => metric.events.toFixed(1),
 			},
 			{
@@ -57,30 +58,35 @@ export class TypedResourceMetricsTable extends MetricsTable<ResourceMetrics> {
 				tooltip: 'Gain',
 				sort: ColumnSortType.Descending,
 				getValue: (metric: ResourceMetrics) => metric.gain,
+				diff: { precision: 1 },
 				getDisplayString: (metric: ResourceMetrics) => metric.gain.toFixed(1),
 			},
 			{
 				name: 'Gain / s',
 				tooltip: 'Gain / Second',
 				getValue: (metric: ResourceMetrics) => metric.gainPerSecond,
+				diff: { precision: 1 },
 				getDisplayString: (metric: ResourceMetrics) => metric.gainPerSecond.toFixed(1),
 			},
 			{
 				name: 'Gain / 5s',
 				tooltip: 'Gain / Second * 5',
 				getValue: (metric: ResourceMetrics) => (metric.gainPerSecond * 5),
+				diff: { precision: 1 },
 				getDisplayString: (metric: ResourceMetrics) => (metric.gainPerSecond * 5).toFixed(1),
 			},
 			{
 				name: 'Avg Gain',
 				tooltip: 'Gain / Event',
 				getValue: (metric: ResourceMetrics) => metric.avgGain,
+				diff: { precision: 1 },
 				getDisplayString: (metric: ResourceMetrics) => metric.avgGain.toFixed(1),
 			},
 			{
 				name: 'Wasted Gain',
 				tooltip: 'Gain that was wasted because of resource cap.',
 				getValue: (metric: ResourceMetrics) => metric.wastedGain,
+				diff: { precision: 1, lowerIsBetter: true },
 				getDisplayString: (metric: ResourceMetrics) => metric.wastedGain.toFixed(1),
 			},
 		]);

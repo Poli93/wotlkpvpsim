@@ -52,12 +52,14 @@ export class HealingMetricsTable extends MetricsTable<ActionMetrics> {
 				name: 'Casts',
 				tooltip: 'Casts',
 				getValue: (metric: ActionMetrics) => metric.casts,
+				diff: { precision: 1 },
 				getDisplayString: (metric: ActionMetrics) => metric.casts.toFixed(1),
 			},
 			{
 				name: 'CPM',
 				tooltip: 'Casts / (Encounter Duration / 60 Seconds)',
 				getValue: (metric: ActionMetrics) => metric.castsPerMinute,
+				diff: { precision: 1 },
 				getDisplayString: (metric: ActionMetrics) => metric.castsPerMinute.toFixed(1),
 			},
 			{
@@ -70,12 +72,14 @@ export class HealingMetricsTable extends MetricsTable<ActionMetrics> {
 				name: 'HPM',
 				tooltip: 'Healing / Mana',
 				getValue: (metric: ActionMetrics) => metric.hpm,
+				diff: { precision: 1 },
 				getDisplayString: (metric: ActionMetrics) => metric.hpm.toFixed(1),
 			},
 			{
 				name: 'HPET',
 				tooltip: 'Healing / Avg Cast Time',
 				getValue: (metric: ActionMetrics) => metric.healingThroughput,
+				diff: { precision: 1 },
 				getDisplayString: (metric: ActionMetrics) => metric.healingThroughput.toFixed(1),
 			},
 			{
@@ -83,18 +87,21 @@ export class HealingMetricsTable extends MetricsTable<ActionMetrics> {
 				tooltip: 'Healing / Encounter Duration',
 				sort: ColumnSortType.Descending,
 				getValue: (metric: ActionMetrics) => metric.hps,
+				diff: { precision: 1 },
 				getDisplayString: (metric: ActionMetrics) => metric.hps.toFixed(1),
 			},
 			{
 				name: 'Overheal',
 				tooltip: 'Healer sims: % of the raw healing of this spell that landed on full health, or shielding that absorbed nothing',
 				getValue: (metric: ActionMetrics) => metric.overhealPercent,
+				diff: { precision: 1, percent: true, lowerIsBetter: true },
 				getDisplayString: (metric: ActionMetrics) => metric.overhealPercent.toFixed(1) + '%',
 			},
 			{
 				name: 'Avg Cast',
 				tooltip: 'Healing / Casts',
 				getValue: (metric: ActionMetrics) => metric.avgCastHealing,
+				diff: { precision: 1 },
 				getDisplayString: (metric: ActionMetrics) => metric.avgCastHealing.toFixed(1),
 			},
 			{
@@ -102,6 +109,7 @@ export class HealingMetricsTable extends MetricsTable<ActionMetrics> {
 				tooltip: 'Threat / Encounter Duration',
 				columnClass: 'threat-metrics',
 				getValue: (metric: ActionMetrics) => metric.tps,
+				diff: { precision: 1 },
 				getDisplayString: (metric: ActionMetrics) => metric.tps.toFixed(1),
 			},
 			{
@@ -109,12 +117,14 @@ export class HealingMetricsTable extends MetricsTable<ActionMetrics> {
 				tooltip: 'Threat / Casts',
 				columnClass: 'threat-metrics',
 				getValue: (metric: ActionMetrics) => metric.avgCastThreat,
+				diff: { precision: 1 },
 				getDisplayString: (metric: ActionMetrics) => metric.avgCastThreat.toFixed(1),
 			},
 			{
 				name: 'Crit %',
 				tooltip: 'Crits / Hits',
 				getValue: (metric: ActionMetrics) => metric.critPercent,
+				diff: { precision: 2, percent: true },
 				getDisplayString: (metric: ActionMetrics) => metric.critPercent.toFixed(2) + '%',
 			},
 		]);

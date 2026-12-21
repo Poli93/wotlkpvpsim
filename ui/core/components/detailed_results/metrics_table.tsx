@@ -1,6 +1,7 @@
 import { ActionMetrics, UnitMetrics, SimResult, SimResultFilter } from '../../proto_utils/sim_result.js';
 import { ActionId } from '../../proto_utils/action_id.js';
 import { EventID, TypedEvent } from '../../typed_event.js';
+import { formatDeltaTextElem } from '../../utils.js';
 
 import { ResultComponent, ResultComponentConfig, SimResultData } from './result_component.js';
 import tippy from 'tippy.js'
@@ -14,6 +15,16 @@ export enum ColumnSortType {
 	Descending,
 }
 
+// How a column shows its change against the reference run.
+export interface MetricsColumnDiff {
+	// Decimals of the change; match the column's own display.
+	precision: number,
+	// The column shows a percentage, so the change gets a '%' too.
+	percent?: boolean,
+	// A drop is good (miss %, overheal, wasted gain): color it green.
+	lowerIsBetter?: boolean,
+}
+
 export interface MetricsColumnConfig<T> {
 	name: string,
 	tooltip?: string,
@@ -23,10 +34,19 @@ export interface MetricsColumnConfig<T> {
 
 	getValue?: (metric: T) => number,
 
+	// Shows the change against the reference run in front of the value. Needs getValue.
+	diff?: MetricsColumnDiff,
+
 	// Either getDisplayString or fillCell must be specified.
 	getDisplayString?: (metric: T) => string,
 	fillCell?: (metric: T, cellElem: HTMLElement, rowElem: HTMLElement) => void,
 };
+
+interface KeyedGroup<T> {
+	key: string,
+	merged: T,
+	metrics: Array<T>,
+}
 
 export abstract class MetricsTable<T> extends ResultComponent {
 	private readonly columnConfigs: Array<MetricsColumnConfig<T>>;
@@ -35,6 +55,9 @@ export abstract class MetricsTable<T> extends ResultComponent {
 	protected readonly bodyElem: HTMLElement;
 
 	readonly onUpdate = new TypedEvent<void>('MetricsTableUpdate');
+
+	// Rows of the reference run by row key; null when no reference is set.
+	private referenceMetrics: Map<string, T> | null = null;
 
 	constructor(config: ResultComponentConfig, columnConfigs: Array<MetricsColumnConfig<T>>) {
 		super(config);
@@ -95,9 +118,10 @@ export abstract class MetricsTable<T> extends ResultComponent {
 		});
 	}
 
-	private addRow(metric: T): HTMLElement {
+	private addRow(metric: T, key: string): HTMLElement {
 		const rowElem = document.createElement('tr');
 		this.bodyElem.appendChild(rowElem);
+		const refMetric = this.referenceMetrics?.get(key);
 
 		this.columnConfigs.forEach(columnConfig => {
 			const cellElem = document.createElement('td');
@@ -111,29 +135,97 @@ export abstract class MetricsTable<T> extends ResultComponent {
 			} else {
 				throw new Error('Metrics column config does not provide content function: ' + columnConfig.name);
 			}
+			if (columnConfig.getValue) {
+				// Tablesorter reads this instead of the cell text, so the change in front of the value doesn't break sorting.
+				cellElem.dataset.text = String(columnConfig.getValue(metric));
+				if (columnConfig.diff && refMetric !== undefined) {
+					MetricsTable.prependDiff(cellElem, columnConfig.diff, columnConfig.getValue(refMetric), columnConfig.getValue(metric));
+				}
+			}
 			rowElem.appendChild(cellElem);
 		});
+
+		if (this.referenceMetrics && refMetric === undefined) {
+			const nameCell = rowElem.firstElementChild as HTMLElement | null;
+			const badge = document.createElement('span');
+			badge.className = 'metrics-table-new';
+			badge.textContent = 'new';
+			nameCell?.appendChild(badge);
+			tippy(badge, { content: 'Not in the reference run', ignoreAttributes: true });
+		}
 
 		this.customizeRowElem(metric, rowElem);
 		return rowElem;
 	}
 
-	private addGroup(metrics: Array<T>) {
-		if (metrics.length == 0) {
+	private static prependDiff(cellElem: HTMLElement, diff: MetricsColumnDiff, before: number, after: number) {
+		// Compare the values as displayed, so the change always matches the two shown numbers
+		// and a change that rounds away shows nothing instead of [+0.00] or [-0.00].
+		before = Number(before.toFixed(diff.precision));
+		after = Number(after.toFixed(diff.precision));
+		if (!isFinite(before) || !isFinite(after) || before == after) {
 			return;
 		}
+		const diffElem = document.createElement('span');
+		diffElem.className = 'metrics-table-diff';
+		formatDeltaTextElem(diffElem, before, after, diff.precision, diff.lowerIsBetter, false, false);
+		// Non-breaking space keeps the change and the value apart when the table is copied.
+		diffElem.textContent = `[${diffElem.textContent}${diff.percent ? '%' : ''}]\u00A0`;
+		cellElem.prepend(diffElem);
+	}
 
+	// Keys each group so the same row can be found in another run: a parent row by its group,
+	// a child row by its group and its own key. A counter splits repeats (two pets with one name).
+	private keyGroups(groups: Array<Array<T>>): Array<KeyedGroup<T>> {
+		const seen = new Map<string, number>();
+		return groups.map(metrics => {
+			const merged = this.mergeMetrics(metrics);
+			const base = this.metricKey(merged);
+			const n = seen.get(base) || 0;
+			seen.set(base, n + 1);
+			return { key: `${base}#${n}`, merged, metrics };
+		});
+	}
+
+	private childKey(groupKey: string, metric: T): string {
+		return `${groupKey}>${this.metricKey(metric)}`;
+	}
+
+	// Every row of the reference run, keyed like the rows of the current run. Each group
+	// registers its merged row even when it has one member, so a parent row still finds its
+	// match when the reference had fewer members (only the OH Berserk, say).
+	private buildReferenceMetrics(resultData: SimResultData): Map<string, T> | null {
+		if (!resultData.referenceResult) {
+			return null;
+		}
+		const refMetrics = new Map<string, T>();
+		try {
+			const refGroups = this.getGroupedMetrics({ ...resultData, result: resultData.referenceResult, referenceResult: null })
+				.filter(group => group.length > 0);
+			this.keyGroups(refGroups).forEach(group => {
+				refMetrics.set(group.key, group.merged);
+				group.metrics.forEach(metric => refMetrics.set(this.childKey(group.key, metric), metric));
+			});
+		} catch (e) {
+			// A reference that doesn't fit the current filter (another raid layout) shows no changes.
+			console.warn('Could not read the reference run for the detailed results', e);
+			return null;
+		}
+		return refMetrics;
+	}
+
+	private addGroup(group: KeyedGroup<T>) {
+		const metrics = group.metrics;
 		if (metrics.length == 1 && this.shouldCollapse(metrics[0])) {
-			this.addRow(metrics[0]);
+			this.addRow(metrics[0], this.childKey(group.key, metrics[0]));
 			return;
 		}
 
 		// Manually sort because tablesorter doesn't let us apply sorting to child rows.
 		this.sortMetrics(metrics);
 
-		const mergedMetrics = this.mergeMetrics(metrics);
-		const parentRow = this.addRow(mergedMetrics);
-		const childRows = metrics.map(metric => this.addRow(metric));
+		const parentRow = this.addRow(group.merged, group.key);
+		const childRows = metrics.map(metric => this.addRow(metric, this.childKey(group.key, metric)));
 		childRows.forEach(childRow => childRow.classList.add('child-metric'));
 
 		let expand = true;
@@ -152,6 +244,8 @@ export abstract class MetricsTable<T> extends ResultComponent {
 
 	onSimResult(resultData: SimResultData) {
 		this.bodyElem.textContent = '';
+		// Reference first: getGroupedMetrics may cache values for the run it last saw.
+		this.referenceMetrics = this.buildReferenceMetrics(resultData);
 		const groupedMetrics = this.getGroupedMetrics(resultData).filter(group => group.length > 0);
 		if (groupedMetrics.length == 0) {
 			this.rootElem.classList.add('hide');
@@ -161,7 +255,7 @@ export abstract class MetricsTable<T> extends ResultComponent {
 			this.rootElem.classList.remove('hide');
 		}
 
-		groupedMetrics.forEach(group => this.addGroup(group));
+		this.keyGroups(groupedMetrics).forEach(group => this.addGroup(group));
 		$(this.tableElem).trigger('update');
 		this.onUpdate.emit(resultData.eventID);
 	}
@@ -178,6 +272,21 @@ export abstract class MetricsTable<T> extends ResultComponent {
 	// Override this to provide custom merge behavior.
 	protected mergeMetrics(metrics: Array<T>): T {
 		return metrics[0];
+	}
+
+	// Names a row so the same row can be found in the reference run. Action, aura and
+	// resource rows go by unit and action id (tag included); player rows by unit index.
+	protected metricKey(metric: T): string {
+		const m = metric as any;
+		if (m.actionId instanceof ActionId) {
+			const unit = m.unit?.isPet ? m.unit.name : '';
+			const type = m.type !== undefined ? `|${m.type}` : '';
+			return `${unit}|${m.actionId.toString()}${type}`;
+		}
+		if (typeof m.unitIndex == 'number') {
+			return `unit|${m.unitIndex}`;
+		}
+		return '';
 	}
 
 	// Returns grouped metrics to display.

@@ -330,3 +330,22 @@ $spell-school-colors: (
 		opacity: .8;
 	}
 }
+
+// Change against the reference run, shown in front of a metrics table value.
+.metrics-table-diff {
+	font-size: 0.8em;
+	opacity: 0.85;
+	white-space: nowrap;
+}
+
+// Marks a row that the reference run doesn't have.
+.metrics-table-new {
+	margin-left: .5rem;
+	padding: 0 .3rem;
+	font-size: 0.7em;
+	text-transform: uppercase;
+	border: 1px solid $success;
+	border-radius: 3px;
+	color: $success;
+	vertical-align: middle;
+}

@@ -575,6 +575,7 @@ export class AuraMetrics {
 			actionId,
 			AuraMetricsProto.create({
 				uptimeSecondsAvg: Math.max(...auras.map(a => a.data.uptimeSecondsAvg)),
+				procsAvg: sum(auras.map(a => a.data.procsAvg)),
 			}),
 			firstAura.resultData);
 	}
