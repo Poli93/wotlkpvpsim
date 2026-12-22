@@ -14,11 +14,12 @@ type APLActionChangeTarget struct {
 }
 
 func (rot *APLRotation) newActionChangeTarget(config *proto.APLActionChangeTarget) APLActionImpl {
-	newTarget := rot.GetSourceUnit(config.NewTarget)
+	newTarget := rot.GetTargetUnit(config.NewTarget)
 	if newTarget.Get() == nil {
 		return nil
 	}
 	return &APLActionChangeTarget{
+		unit:      rot.unit,
 		newTarget: newTarget,
 	}
 }

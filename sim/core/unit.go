@@ -545,6 +545,7 @@ func (unit *Unit) startPull(sim *Simulation) {
 	if unit.Type == PlayerUnit {
 		unit.SetGCDTimer(sim, max(0, unit.GCD.ReadyAt()))
 	}
+	unit.Rotation.startTargetSwapChecks(sim)
 }
 
 func (unit *Unit) doneIteration(sim *Simulation) {

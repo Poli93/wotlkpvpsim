@@ -36,6 +36,9 @@ type APLRotation struct {
 	usesMovement bool
 	pollAction   *PendingAction
 
+	// Change Target lines, also checked while the GCD is busy (nil: none).
+	targetSwaps *aplTargetSwaps
+
 	// Validation warnings that occur during proto parsing.
 	// We return these back to the user for display in the UI.
 	curWarnings          []string
@@ -186,6 +189,8 @@ func (unit *Unit) newAPLRotation(config *proto.APLRotation) *APLRotation {
 			rotation.usesMovement = true
 		}
 	}
+
+	rotation.targetSwaps = rotation.newTargetSwaps()
 
 	// Restart Attack lines are also checked right before every melee swing, so their conditions can
 	// time a press against the swing about to land. Only those lines run there.

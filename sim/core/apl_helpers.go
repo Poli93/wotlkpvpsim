@@ -178,32 +178,80 @@ func (rot *APLRotation) GetAPLSpell(spellId *proto.ActionID) *Spell {
 	return spell
 }
 
-func (rot *APLRotation) GetTargetAPLSpell(spellId *proto.ActionID, targetUnit UnitReference) *Spell {
-	actionID := ProtoToActionID(spellId)
-	target := targetUnit.Get()
-	spell := target.GetSpell(actionID)
+// A spell known by a target. Looked up on each Get unless the target is fixed, because the
+// current target can change mid-fight (Change Target).
+type TargetSpellReference struct {
+	fixedSpell *Spell
 
-	if spell == nil {
-		rot.ValidationWarning("%s does not know spell %s", target.Label, actionID)
-	}
-	return spell
+	target   UnitReference
+	actionID ActionID
 }
 
-func (rot *APLRotation) GetAPLDot(targetUnit UnitReference, spellId *proto.ActionID) *Dot {
+// Get returns nil if the target doesn't know the spell.
+func (sr *TargetSpellReference) Get() *Spell {
+	if sr.fixedSpell != nil {
+		return sr.fixedSpell
+	}
+	target := sr.target.Get()
+	if target == nil {
+		return nil
+	}
+	return target.GetSpell(sr.actionID)
+}
+
+func (rot *APLRotation) GetTargetAPLSpell(spellId *proto.ActionID, targetUnit UnitReference) TargetSpellReference {
+	ref := TargetSpellReference{target: targetUnit, actionID: ProtoToActionID(spellId)}
+	target := targetUnit.Get()
+	if target == nil {
+		return ref
+	}
+
+	spell := ref.Get()
+	if spell == nil {
+		rot.ValidationWarning("%s does not know spell %s", target.Label, ref.actionID)
+	}
+	if targetUnit.fixedUnit != nil {
+		ref.fixedSpell = spell
+	}
+	return ref
+}
+
+// A DoT on a target. Looked up on each Get unless the target is fixed, because the current
+// target can change mid-fight (Change Target).
+type DotReference struct {
+	fixedDot *Dot
+
+	spell  *Spell
+	target UnitReference
+}
+
+// Get returns nil if the spell can't put its DoT on the target.
+func (dr *DotReference) Get() *Dot {
+	if dr.fixedDot != nil {
+		return dr.fixedDot
+	} else if dr.spell == nil {
+		return nil
+	}
+	target := dr.target.Get()
+	if target == nil {
+		return dr.spell.CurDot()
+	}
+	return dr.spell.Dot(target)
+}
+
+func (rot *APLRotation) GetAPLDot(targetUnit UnitReference, spellId *proto.ActionID) DotReference {
 	spell := rot.GetAPLSpell(spellId)
 
 	if spell == nil {
-		return nil
+		return DotReference{}
 	} else if spell.AOEDot() != nil {
-		return spell.AOEDot()
-	} else {
-		target := targetUnit.Get()
-		if target != nil {
-			return spell.Dot(target)
-		} else {
-			return spell.CurDot()
-		}
+		return DotReference{fixedDot: spell.AOEDot(), spell: spell}
+	} else if spell.dots == nil {
+		return DotReference{}
+	} else if targetUnit.fixedUnit != nil {
+		return DotReference{fixedDot: spell.Dot(targetUnit.fixedUnit), spell: spell, target: targetUnit}
 	}
+	return DotReference{spell: spell, target: targetUnit}
 }
 
 func (rot *APLRotation) GetAPLMultidotSpell(spellId *proto.ActionID) *Spell {
