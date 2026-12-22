@@ -568,7 +568,7 @@ export class RaidSimResultsManager {
 			content += this.buildResultsLine({
 				average: simResult.result.avgIterationDuration,
 				classes: this.getResultsLineClasses('dur'),
-			});
+			}).outerHTML;
 		}
 
 		return content;

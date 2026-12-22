@@ -206,15 +206,13 @@ export abstract class SimUI extends Component {
 			const encounter = this.sim.encounter;
 			const numTargets = encounter.targets.length;
 			const targets = `${numTargets} ${numTargets == 1 ? 'target' : 'targets'}`;
-			let length: string;
-			if (encounter.getUseHealth()) {
-				length = 'Health-based';
-			} else {
-				length = `${Math.round(encounter.getDuration())}s`;
-				const variation = Math.round(encounter.getDurationVariation());
-				if (variation > 0) {
-					length += ` ±${variation}s`;
-				}
+			let length = `${Math.round(encounter.getDuration())}s`;
+			const variation = Math.round(encounter.getDurationVariation());
+			if (variation > 0) {
+				length += ` ±${variation}s`;
+			}
+			if (encounter.hasHealthLimit()) {
+				length = `Until dead, max ${length}`;
 			}
 			summary.textContent = `${length} · ${targets}`;
 			summary.classList.toggle('fight-summary-aoe', numTargets > 1);

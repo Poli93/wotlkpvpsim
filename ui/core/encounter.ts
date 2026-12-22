@@ -116,6 +116,11 @@ export class Encounter {
 		this.executeProportionChangeEmitter.emit(eventID);
 	}
 
+	// Whether the targets' health can end the fight before its duration does.
+	hasHealthLimit(): boolean {
+		return this.useHealth && this.targets.some(target => target.stats[Stat.StatHealth] > 0);
+	}
+
 	matchesPreset(preset: PresetEncounter): boolean {
 		return preset.targets.length == this.targets.length && this.targets.every((t, i) => TargetProto.equals(t, preset.targets[i].target));
 	}

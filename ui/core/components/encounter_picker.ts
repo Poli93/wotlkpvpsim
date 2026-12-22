@@ -150,18 +150,17 @@ class AdvancedEncounterModal extends BaseModal {
 		const targetsElem = this.rootElem.getElementsByClassName('encounter-targets')[0] as HTMLElement;
 
 		addEncounterFieldPickers(header, this.encounter, true);
-		if (!simUI.isIndividualSim()) {
-			new BooleanPicker<Encounter>(header, encounter, {
-				label: 'Use Health',
-				labelTooltip: 'Uses a damage limit in place of a duration limit. Damage limit is equal to sum of all targets health.',
-				inline: true,
-				changedEvent: (encounter: Encounter) => encounter.changeEmitter,
-				getValue: (encounter: Encounter) => encounter.getUseHealth(),
-				setValue: (eventID: EventID, encounter: Encounter, newValue: boolean) => {
-					encounter.setUseHealth(eventID, newValue);
-				},
-			});
-		}
+		new BooleanPicker<Encounter>(header, encounter, {
+			label: 'Use Health',
+			labelTooltip:
+				'Ends the fight when the targets run out of health or when the Duration is over, whichever comes first. With several targets, their health is added up. Execute phases follow the health instead of the Execute Duration settings. Does nothing if no target has Health set.',
+			inline: true,
+			changedEvent: (encounter: Encounter) => encounter.changeEmitter,
+			getValue: (encounter: Encounter) => encounter.getUseHealth(),
+			setValue: (eventID: EventID, encounter: Encounter, newValue: boolean) => {
+				encounter.setUseHealth(eventID, newValue);
+			},
+		});
 		new ListPicker<Encounter, TargetProto>(targetsElem, this.encounter, {
 			extraCssClasses: ['targets-picker', 'mb-0'],
 			itemLabel: 'Target',
@@ -614,9 +613,6 @@ function addEncounterFieldPickers(rootElem: HTMLElement, encounter: Encounter, s
 		setValue: (eventID: EventID, encounter: Encounter, newValue: number) => {
 			encounter.setDuration(eventID, newValue);
 		},
-		enableWhen: obj => {
-			return !encounter.getUseHealth();
-		},
 	});
 	new NumberPicker(durationGroup, encounter, {
 		label: 'Duration +/-',
@@ -626,9 +622,6 @@ function addEncounterFieldPickers(rootElem: HTMLElement, encounter: Encounter, s
 		getValue: (encounter: Encounter) => encounter.getDurationVariation(),
 		setValue: (eventID: EventID, encounter: Encounter, newValue: number) => {
 			encounter.setDurationVariation(eventID, newValue);
-		},
-		enableWhen: obj => {
-			return !encounter.getUseHealth();
 		},
 	});
 
@@ -647,7 +640,7 @@ function addEncounterFieldPickers(rootElem: HTMLElement, encounter: Encounter, s
 				encounter.setExecuteProportion20(eventID, newValue / 100);
 			},
 			enableWhen: obj => {
-				return !encounter.getUseHealth();
+				return !encounter.hasHealthLimit();
 			},
 		});
 		new NumberPicker(executeGroup, encounter, {
@@ -660,7 +653,7 @@ function addEncounterFieldPickers(rootElem: HTMLElement, encounter: Encounter, s
 				encounter.setExecuteProportion25(eventID, newValue / 100);
 			},
 			enableWhen: obj => {
-				return !encounter.getUseHealth();
+				return !encounter.hasHealthLimit();
 			},
 		});
 		new NumberPicker(executeGroup, encounter, {
@@ -673,7 +666,7 @@ function addEncounterFieldPickers(rootElem: HTMLElement, encounter: Encounter, s
 				encounter.setExecuteProportion35(eventID, newValue / 100);
 			},
 			enableWhen: obj => {
-				return !encounter.getUseHealth();
+				return !encounter.hasHealthLimit();
 			},
 		});
 	}
@@ -713,7 +706,7 @@ function equalTargetsIgnoreInputs(target1: TargetProto | undefined, target2: Tar
 }
 
 const ALL_TARGET_STATS: Array<{ stat: Stat; tooltip: string; extraCssClasses: Array<string> }> = [
-	{ stat: Stat.StatHealth, tooltip: '', extraCssClasses: [] },
+	{ stat: Stat.StatHealth, tooltip: 'Only ends the fight if Use Health is turned on.', extraCssClasses: [] },
 	{ stat: Stat.StatArmor, tooltip: '', extraCssClasses: [] },
 	{ stat: Stat.StatArcaneResistance, tooltip: '', extraCssClasses: [] },
 	{ stat: Stat.StatFireResistance, tooltip: '', extraCssClasses: [] },

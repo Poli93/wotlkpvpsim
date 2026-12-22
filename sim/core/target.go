@@ -18,12 +18,11 @@ type Encounter struct {
 	ExecuteProportion_25 float64
 	ExecuteProportion_35 float64
 
+	// In a health fight, the sum of the targets' health; 0 otherwise. The fight ends once the
+	// targets have taken this much damage, or at its duration, whichever comes first.
 	EndFightAtHealth float64
-	// DamageTaken is used to track health fights instead of duration fights.
-	//  Once primary target has taken its health worth of damage, fight ends.
+	// Damage the targets have taken in the current iteration.
 	DamageTaken float64
-	// In health fight: set to true until we get something to base on
-	DurationIsEstimate bool
 
 	// Value to multiply by, for damage spells which are subject to the aoe cap.
 	aoeCapMultiplier float64
@@ -41,13 +40,10 @@ func NewEncounter(options *proto.Encounter) Encounter {
 		ExecuteProportion_35: max(options.ExecuteProportion_35, 0),
 		Targets:              []*Target{},
 	}
-	// If UseHealth is set, we use the sum of targets health.
+	// If UseHealth is set, we use the sum of targets health. Without any health set only the duration ends the fight.
 	if options.UseHealth {
 		for _, t := range options.Targets {
 			encounter.EndFightAtHealth += t.Stats[stats.Health]
-		}
-		if encounter.EndFightAtHealth == 0 {
-			encounter.EndFightAtHealth = 1 // default to something so we don't instantly end without anything.
 		}
 	}
 
@@ -62,12 +58,6 @@ func NewEncounter(options *proto.Encounter) Encounter {
 		target := NewTarget(&proto.Target{}, 0)
 		encounter.Targets = append(encounter.Targets, target)
 		encounter.TargetUnits = append(encounter.TargetUnits, &target.Unit)
-	}
-
-	if encounter.EndFightAtHealth > 0 {
-		// Until we pre-sim set duration to 10m
-		encounter.Duration = time.Minute * 10
-		encounter.DurationIsEstimate = true
 	}
 
 	encounter.updateAOECapMultiplier()

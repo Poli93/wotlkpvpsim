@@ -64,6 +64,9 @@ type Simulation struct {
 	endOfCombatDuration time.Duration
 	endOfCombatDamage   float64
 
+	// In a health fight, about how long the fight takes (from the presim); 0 while unknown.
+	healthFightEstimate time.Duration
+
 	minTrackerTime time.Duration
 	trackers       []*auraTracker
 
@@ -194,9 +197,7 @@ func runSimWithContext(ctx context.Context, rsr *proto.RaidSimRequest, progress 
 		}
 		// Use pre-sim as estimate for length of fight (when using health fight)
 		if sim.Encounter.EndFightAtHealth > 0 && presimResult != nil {
-			sim.BaseDuration = time.Duration(presimResult.AvgIterationDuration) * time.Second
-			sim.Duration = time.Duration(presimResult.AvgIterationDuration) * time.Second
-			sim.Encounter.DurationIsEstimate = false // we now have a pretty good value for duration
+			sim.healthFightEstimate = DurationFromSeconds(presimResult.AvgIterationDuration)
 		}
 	}
 
@@ -332,8 +333,9 @@ func (sim *Simulation) run() *proto.RaidSimResult {
 
 	sim.runOnce()
 	firstIterationDuration := sim.Duration
-	if sim.Encounter.EndFightAtHealth != 0 {
-		firstIterationDuration = sim.CurrentTime
+	if sim.Encounter.EndFightAtHealth > 0 && sim.healthFightEstimate == 0 {
+		// No presim to base the estimate on (this is the presim).
+		sim.healthFightEstimate = firstIterationDuration
 	}
 	totalDuration := firstIterationDuration
 
@@ -363,11 +365,7 @@ func (sim *Simulation) run() *proto.RaidSimResult {
 		sim.reseedRands(int64(i))
 
 		sim.runOnce()
-		iterDuration := sim.Duration
-		if sim.Encounter.EndFightAtHealth != 0 {
-			iterDuration = sim.CurrentTime
-		}
-		totalDuration += iterDuration
+		totalDuration += sim.Duration
 	}
 	result := &proto.RaidSimResult{
 		RaidMetrics:      sim.Raid.GetMetrics(),
@@ -423,14 +421,21 @@ var (
 // Reset will set sim back and erase all current state.
 // This is automatically called before every 'Run'.
 func (sim *Simulation) reset() {
-	if sim.Encounter.DurationIsEstimate && sim.CurrentTime != 0 {
-		sim.BaseDuration = sim.CurrentTime
-		sim.Encounter.DurationIsEstimate = false
-	}
 	sim.Duration = sim.BaseDuration
 	if sim.DurationVariation != 0 {
 		variation := sim.DurationVariation * 2
 		sim.Duration += time.Duration(sim.RandomFloat("sim duration")*float64(variation)) - sim.DurationVariation
+	}
+
+	// The duration ends the fight, and in a health fight so does the targets' health running out.
+	sim.endOfCombatDuration = sim.Duration
+	sim.endOfCombatDamage = math.MaxFloat64
+	if sim.Encounter.EndFightAtHealth > 0 {
+		sim.endOfCombatDamage = sim.Encounter.EndFightAtHealth
+		if sim.healthFightEstimate > 0 {
+			// Until Cleanup() knows the real length, Duration is the expected one.
+			sim.Duration = min(sim.Duration, sim.healthFightEstimate)
+		}
 	}
 
 	sim.pendingActions = sim.pendingActions[:0]
@@ -439,14 +444,6 @@ func (sim *Simulation) reset() {
 	sim.executePhase = 0
 	sim.nextExecutePhase()
 	sim.executePhaseCallbacks = nil
-
-	// Use duration as an end check if not using health.
-	sim.endOfCombatDuration = sim.Duration
-	sim.endOfCombatDamage = math.MaxFloat64
-	if sim.Encounter.EndFightAtHealth > 0 {
-		sim.endOfCombatDuration = NeverExpires
-		sim.endOfCombatDamage = sim.Encounter.EndFightAtHealth
-	}
 
 	sim.CurrentTime = 0
 	sim.hostileBatch.reset()
@@ -492,6 +489,14 @@ func (sim *Simulation) PrePull() {
 }
 
 func (sim *Simulation) Cleanup() {
+	if sim.targetsAreDead() {
+		// The fight ended at the killing blow. At least a second, so a kill on (or before) the
+		// pull doesn't divide by zero.
+		sim.Duration = max(sim.CurrentTime, time.Second)
+	} else {
+		sim.Duration = sim.endOfCombatDuration
+	}
+
 	// The last event loop will leave CurrentTime at some value close to but not
 	// quite at the Duration. Explicitly set this so that accesses to CurrentTime
 	// during the doneIteration phase will return the Duration value, which is
@@ -523,12 +528,17 @@ func (sim *Simulation) runPendingActions() {
 	}
 }
 
+// Whether a health fight is over because the targets' health ran out.
+func (sim *Simulation) targetsAreDead() bool {
+	return sim.Encounter.DamageTaken >= sim.endOfCombatDamage
+}
+
 func (sim *Simulation) Step() bool {
 	last := len(sim.pendingActions) - 1
 	pa := sim.pendingActions[last]
 
 	if pa.NextActionAt >= sim.minWeaponAttackTime && sim.minWeaponAttackTime <= sim.minTaskTime {
-		if sim.minWeaponAttackTime > sim.endOfCombatDuration || sim.Encounter.DamageTaken > sim.endOfCombatDamage {
+		if sim.minWeaponAttackTime > sim.endOfCombatDuration || sim.targetsAreDead() {
 			return true
 		}
 		sim.advanceWeaponAttacks()
@@ -536,7 +546,7 @@ func (sim *Simulation) Step() bool {
 	}
 
 	if pa.NextActionAt >= sim.minTaskTime {
-		if sim.minTaskTime > sim.endOfCombatDuration || sim.Encounter.DamageTaken > sim.endOfCombatDamage {
+		if sim.minTaskTime > sim.endOfCombatDuration || sim.targetsAreDead() {
 			return true
 		}
 		sim.advanceTasks()
@@ -548,7 +558,7 @@ func (sim *Simulation) Step() bool {
 		return false
 	}
 
-	if pa.NextActionAt > sim.endOfCombatDuration || sim.Encounter.DamageTaken > sim.endOfCombatDamage {
+	if pa.NextActionAt > sim.endOfCombatDuration || sim.targetsAreDead() {
 		return true
 	}
 
@@ -675,14 +685,18 @@ func (sim *Simulation) IsExecutePhase35() bool {
 
 func (sim *Simulation) GetRemainingDuration() time.Duration {
 	if sim.Encounter.EndFightAtHealth > 0 {
-		if !sim.Encounter.DurationIsEstimate || sim.CurrentTime < time.Second*5 {
-			return sim.Duration - sim.CurrentTime
+		timeLeft := sim.endOfCombatDuration - sim.CurrentTime
+		healthLeft := max(sim.Encounter.EndFightAtHealth-sim.Encounter.DamageTaken, 0)
+		if sim.healthFightEstimate > 0 {
+			expected := float64(sim.healthFightEstimate) * healthLeft / sim.Encounter.EndFightAtHealth
+			return min(timeLeft, time.Duration(expected))
 		}
-
-		// Estimate time remaining via avg dps
-		dps := sim.Encounter.DamageTaken / sim.CurrentTime.Seconds()
-		dur := time.Duration((sim.Encounter.EndFightAtHealth-sim.Encounter.DamageTaken)/dps) * time.Second
-		return dur
+		if sim.CurrentTime < time.Second*5 || sim.Encounter.DamageTaken <= 0 {
+			return timeLeft
+		}
+		// No estimate yet, so go by the DPS so far.
+		expected := float64(sim.CurrentTime) * healthLeft / sim.Encounter.DamageTaken
+		return time.Duration(min(float64(timeLeft), expected))
 	}
 	return sim.Duration - sim.CurrentTime
 }
@@ -690,7 +704,9 @@ func (sim *Simulation) GetRemainingDuration() time.Duration {
 // Returns the percentage of time remaining in the current iteration, as a value from 0-1.
 func (sim *Simulation) GetRemainingDurationPercent() float64 {
 	if sim.Encounter.EndFightAtHealth > 0 {
-		return 1.0 - sim.Encounter.DamageTaken/sim.Encounter.EndFightAtHealth
+		healthLeft := 1.0 - sim.Encounter.DamageTaken/sim.Encounter.EndFightAtHealth
+		timeLeft := float64(sim.endOfCombatDuration-sim.CurrentTime) / float64(sim.endOfCombatDuration)
+		return min(healthLeft, timeLeft)
 	}
 	return float64(sim.Duration-sim.CurrentTime) / float64(sim.Duration)
 }

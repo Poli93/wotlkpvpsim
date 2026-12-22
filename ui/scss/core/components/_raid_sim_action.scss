@@ -45,6 +45,9 @@
 	.results-sim-apm .topline-result-avg:after {
 		content: " APM";
 	}
+	.results-sim-dur .topline-result-avg:after {
+		content: "s fight";
+	}
 	.results-sim-dtps .topline-result-avg:after {
 		content: " DTPS";
 	}
