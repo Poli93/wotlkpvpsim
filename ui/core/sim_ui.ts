@@ -210,8 +210,7 @@ export abstract class SimUI extends Component {
 			if (encounter.getUseHealth()) {
 				length = 'Health-based';
 			} else {
-				const total = Math.round(encounter.getDuration());
-				length = `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+				length = `${Math.round(encounter.getDuration())}s`;
 				const variation = Math.round(encounter.getDurationVariation());
 				if (variation > 0) {
 					length += ` ±${variation}s`;
