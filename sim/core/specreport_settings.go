@@ -2,8 +2,10 @@ package core
 
 import (
 	"fmt"
+	"time"
 
 	"github.com/wowsims/wotlk/sim/core/proto"
+	"github.com/wowsims/wotlk/sim/core/stats"
 	googleProto "google.golang.org/protobuf/proto"
 )
 
@@ -86,6 +88,58 @@ func ProfileFromSettings(label string, phase int, s *proto.IndividualSimSettings
 	profile.BurstHPS = toFixed(bPlayer.Hps.Avg, storagePrecision)
 
 	return profile, nil
+}
+
+// MultiplierFromSettings reports a spec's always-on damage multipliers — the global one and the
+// per-school array — read off the character after advancing a real sim to settleTime.
+//
+// A sim is required, not just a built character: permanent auras apply their bonus in Aura.OnGain,
+// and some are only gained by the APL casting a spell. The DK's Blood Presence is the motivating
+// case — ChangePresence is reachable only from the presence spells' ApplyEffects, so a character
+// that has never acted reports 1.00 instead of 1.15 for it.
+//
+// Not captured: per-spell DamageMultiplier / DamageMultiplierAdditive. Notably the mage's Fire
+// Power is an additive term repeated on each fire spell rather than a school multiplier, so it is
+// invisible here. This is a slice of a spec's multiplier stack, not the whole of it.
+func MultiplierFromSettings(label string, s *proto.IndividualSimSettings, settleTime time.Duration) (float64, [stats.SchoolLen]float64, error) {
+	var schools [stats.SchoolLen]float64
+
+	if s.GetPlayer() == nil {
+		return 0, schools, fmt.Errorf("preset %q has no player", label)
+	}
+	if s.GetEncounter() == nil {
+		return 0, schools, fmt.Errorf("preset %q has no encounter", label)
+	}
+
+	raid := SinglePlayerRaidProto(
+		googleProto.Clone(s.GetPlayer()).(*proto.Player),
+		s.GetPartyBuffs(),
+		s.GetRaidBuffs(),
+		s.GetDebuffs(),
+	)
+	raid.Tanks = s.GetTanks()
+	raid.TargetDummies = s.GetTargetDummies()
+	ensurePartyCapacity(raid, 1+int(raid.TargetDummies))
+
+	sim := NewSim(&proto.RaidSimRequest{
+		Raid:       raid,
+		Encounter:  s.GetEncounter(),
+		SimOptions: &proto.SimOptions{Iterations: 1, RandomSeed: 1},
+	})
+	if len(sim.Raid.Parties) == 0 || len(sim.Raid.Parties[0].Players) == 0 {
+		return 0, schools, fmt.Errorf("preset %q produced no player", label)
+	}
+
+	sim.Reset()
+	sim.PrePull()
+	for sim.CurrentTime < settleTime {
+		if finished := sim.Step(); finished {
+			break
+		}
+	}
+
+	ps := &sim.Raid.Parties[0].Players[0].GetCharacter().PseudoStats
+	return ps.DamageDealtMultiplier, ps.SchoolDamageDealtMultiplier, nil
 }
 
 // ensurePartyCapacity pads raid.Parties with empty parties so it can hold neededSlots units
