@@ -425,8 +425,16 @@ export class Timeline extends ResultComponent {
 		return this.seriesChoices[name] ?? name != 'Threat';
 	}
 
+	// A result that arrives while the timeline is hidden (another results tab is open) draws no
+	// series, and ApexCharts' showSeries/hideSeries throw on a series it hasn't drawn. Opening the
+	// timeline tab calls render(), which applies the choices again.
 	private applySeriesChoices(names: Array<string>) {
 		names.forEach(name => {
+			// The selector ApexCharts uses to find the series (Series.getSeriesByName).
+			const elemName = name.replace(/[` ~!@#$%^&*()|+\=?;:'",.<>{}[\]\\/]/g, 'x');
+			if (!this.dpsResourcesPlotElem.querySelector(`.apexcharts-inner .apexcharts-series[seriesName='${elemName}']`)) {
+				return;
+			}
 			if (this.isSeriesShown(name)) {
 				this.dpsResourcesPlot.showSeries(name);
 			} else {
