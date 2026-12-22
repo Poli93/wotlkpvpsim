@@ -1,4 +1,5 @@
 import { FieldInfo, IMessageType } from '@protobuf-ts/runtime';
+import tippy from 'tippy.js';
 import { element } from 'tsx-vanilla';
 
 import { Player, Raid, RaidSimRequest, SimOptions } from '../../proto/api.js';
@@ -478,6 +479,9 @@ const collapsedLimit = 8;
 // "What changed" panel: the settings that differ from the reference run and whether the DPS
 // difference is significant.
 export class ReferenceChanges extends ResultComponent {
+	// The current/reference pair the user closed the panel for; shared by the panels on each tab.
+	private static dismissedPair: string | null = null;
+
 	private renderToken = 0;
 
 	constructor(config: ResultComponentConfig) {
@@ -494,11 +498,34 @@ export class ReferenceChanges extends ResultComponent {
 			return;
 		}
 
-		const changes = await diffSimRequests(resultData.referenceResult.request, resultData.result.request);
+		const ref = resultData.referenceResult;
+		const cur = resultData.result;
+		const pair = `${ref.raidMetrics.dps.avg}|${ref.raidMetrics.dps.stdev}|${cur.raidMetrics.dps.avg}|${cur.raidMetrics.dps.stdev}`;
+		// Right after "Use as reference" both are the same run: nothing to compare yet.
+		const sameRun = ref.raidMetrics.dps.avg == cur.raidMetrics.dps.avg && RaidSimRequest.equals(ref.request, cur.request);
+		if (sameRun || pair == ReferenceChanges.dismissedPair) {
+			this.rootElem.classList.add('hide');
+			this.rootElem.textContent = '';
+			return;
+		}
+
+		const changes = await diffSimRequests(ref.request, cur.request);
 		if (token != this.renderToken) {
 			return;
 		}
 		this.render(changes, zTest(resultData));
+
+		const close = (
+			<a href="javascript:void(0)" className="reference-changes-close" aria-label="Hide">
+				<i className="fas fa-times"></i>
+			</a>
+		) as HTMLElement;
+		close.addEventListener('click', () => {
+			ReferenceChanges.dismissedPair = pair;
+			this.rootElem.classList.add('hide');
+		});
+		tippy(close, { content: 'Hide until the next sim', ignoreAttributes: true });
+		this.rootElem.prepend(close);
 	}
 
 	private render(changes: Array<SettingChange>, test: { z: number, isDiff: boolean } | null) {

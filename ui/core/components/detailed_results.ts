@@ -501,13 +501,16 @@ export class EmbeddedDetailedResults extends DetailedResults {
 			}
 		});
 
-		simResultsManager.currentChangeEmitter.on(async () => {
+		const sendRunData = async () => {
 			const runData = simResultsManager.getRunData();
 			if (runData) {
 				await this.updateSettings();
 				await this.setSimRunData(runData);
 			}
-		});
+		};
+		simResultsManager.currentChangeEmitter.on(sendRunData);
+		// Setting, swapping or removing the reference changes the comparison shown here too.
+		simResultsManager.referenceChangeEmitter.on(sendRunData);
 	}
 
 	protected requestReplay(seed: bigint | null) {

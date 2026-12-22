@@ -418,3 +418,19 @@ $spell-school-colors: (
 	margin-top: .35rem;
 	opacity: 0.85;
 }
+
+.reference-changes-root {
+	position: relative;
+}
+
+.reference-changes-close {
+	position: absolute;
+	top: .35rem;
+	right: .6rem;
+	color: inherit;
+	opacity: 0.6;
+
+	&:hover {
+		opacity: 1;
+	}
+}

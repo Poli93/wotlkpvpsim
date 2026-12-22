@@ -139,6 +139,15 @@ export class RaidSimResultsManager {
 		].forEach(emitter => emitter.on(eventID => this.changeEmitter.emit(eventID)));
 	}
 
+	clearReference() {
+		if (!this.referenceData) {
+			return;
+		}
+		this.referenceData = null;
+		this.referenceChangeEmitter.emit(TypedEvent.nextEventID());
+		this.updateReference();
+	}
+
 	setSimProgress(progress: ProgressMetrics) {
 		this.simUI.resultsViewer.setContent(`
 			<div class="results-sim">
@@ -293,11 +302,7 @@ export class RaidSimResultsManager {
 		});
 
 		const simReferenceDeleteButton = this.simUI.resultsViewer.contentElem.getElementsByClassName('results-sim-reference-delete')[0] as HTMLSpanElement;
-		simReferenceDeleteButton.addEventListener('click', event => {
-			this.referenceData = null;
-			this.referenceChangeEmitter.emit(TypedEvent.nextEventID());
-			this.updateReference();
-		});
+		simReferenceDeleteButton.addEventListener('click', event => this.clearReference());
 		tippy(simReferenceDeleteButton, {
 			'content': 'Remove reference',
 			ignoreAttributes: true,
