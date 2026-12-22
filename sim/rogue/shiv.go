@@ -41,7 +41,7 @@ func (rogue *Rogue) registerShivSpell() {
 			result := spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMeleeSpecialNoBlockDodgeParryNoCrit)
 
 			if result.Landed() {
-				rogue.AddComboPoints(sim, 1, spell.ComboPointMetrics())
+				rogue.AddComboPoints(sim, target, 1, spell.ComboPointMetrics())
 
 				switch rogue.Options.OhImbue {
 				case proto.Rogue_Options_DeadlyPoison:

@@ -33,11 +33,11 @@ func (rogue *Rogue) registerKidneyShotSpell() {
 				Duration: time.Second * 20,
 			},
 			ModifyCast: func(sim *core.Simulation, spell *core.Spell, cast *core.Cast) {
-				spell.SetMetricsSplit(spell.Unit.ComboPoints())
+				spell.SetMetricsSplit(spell.Unit.FinisherComboPoints())
 			},
 		},
 		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return rogue.ComboPoints() > 0
+			return rogue.ComboPointsOn(target) > 0
 		},
 
 		DamageMultiplier: 1,
@@ -67,8 +67,8 @@ func (rogue *Rogue) registerKidneyShotSpell() {
 			rogue.BreakStealth(sim)
 			result := spell.CalcOutcome(sim, target, spell.OutcomeMeleeSpecialHit)
 			if result.Landed() {
-				numberOfTicks := 1 + rogue.ComboPoints()
-				//tickLength := time.Second * rogue.ComboPoints()
+				numberOfTicks := 1 + rogue.FinisherComboPoints()
+				//tickLength := time.Second * rogue.FinisherComboPoints()
 				dot := spell.Dot(target)
 				dot.Spell = spell
 				dot.NumberOfTicks = numberOfTicks

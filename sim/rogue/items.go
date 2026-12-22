@@ -169,7 +169,7 @@ func init() {
 				}
 
 				// Need to store the points because they get spent before OnSpellHit is called.
-				numPoints = rogue.ComboPoints()
+				numPoints = rogue.FinisherComboPoints()
 
 				if spell == rogue.SliceAndDice {
 					// SND won't call OnSpellHit, so we have to add the effect now.

@@ -45,7 +45,7 @@ func (rogue *Rogue) registerAmbushSpell() {
 			result := spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMeleeSpecialHitAndCrit)
 
 			if result.Landed() {
-				rogue.AddComboPoints(sim, 2, spell.ComboPointMetrics())
+				rogue.AddComboPoints(sim, target, 2, spell.ComboPointMetrics())
 			} else {
 				spell.IssueRefund(sim)
 			}

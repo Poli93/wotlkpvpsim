@@ -26,7 +26,7 @@ func (druid *Druid) registerFerociousBiteSpell() {
 			IgnoreHaste: true,
 		},
 		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return druid.ComboPoints() > 0
+			return druid.ComboPointsOn(target) > 0
 		},
 
 		BonusCritRating: 0 +
@@ -38,7 +38,7 @@ func (druid *Druid) registerFerociousBiteSpell() {
 		FlatThreatBonus:  78, // Warmane
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			comboPoints := float64(druid.ComboPoints())
+			comboPoints := float64(druid.FinisherComboPoints())
 			attackPower := spell.MeleeAttackPower()
 			excessEnergy := min(druid.CurrentEnergy(), 30)
 

@@ -68,7 +68,7 @@ func getRelentlessStrikesSpellID(talentPoints int32) int32 {
 	return 58420 + talentPoints
 }
 
-func (rogue *Rogue) makeFinishingMoveEffectApplier() func(sim *core.Simulation, numPoints int32) {
+func (rogue *Rogue) makeFinishingMoveEffectApplier() func(sim *core.Simulation, comboTarget *core.Unit, numPoints int32) {
 	ruthlessnessMetrics := rogue.NewComboPointMetrics(core.ActionID{SpellID: 14161})
 	relentlessStrikesMetrics := rogue.NewEnergyMetrics(core.ActionID{SpellID: getRelentlessStrikesSpellID(rogue.Talents.RelentlessStrikes)})
 	core.RecordProcRate(core.ProcRate{Chance: 0.2 * float64(rogue.Talents.Ruthlessness)})
@@ -78,10 +78,10 @@ func (rogue *Rogue) makeFinishingMoveEffectApplier() func(sim *core.Simulation, 
 		mayhemMetrics = rogue.NewComboPointMetrics(core.ActionID{SpellID: 70802})
 	}
 
-	return func(sim *core.Simulation, numPoints int32) {
+	return func(sim *core.Simulation, comboTarget *core.Unit, numPoints int32) {
 		if t := rogue.Talents.Ruthlessness; t > 0 {
 			if sim.RandomFloat("Ruthlessness") < 0.2*float64(t) {
-				rogue.AddComboPoints(sim, 1, ruthlessnessMetrics)
+				rogue.AddComboPoints(sim, comboTarget, 1, ruthlessnessMetrics)
 			}
 		}
 		if t := rogue.Talents.RelentlessStrikes; t > 0 {
@@ -91,7 +91,7 @@ func (rogue *Rogue) makeFinishingMoveEffectApplier() func(sim *core.Simulation, 
 		}
 		if mayhemMetrics != nil {
 			if sim.RandomFloat("Mayhem") < 0.13 {
-				rogue.AddComboPoints(sim, 3, mayhemMetrics)
+				rogue.AddComboPoints(sim, comboTarget, 3, mayhemMetrics)
 			}
 		}
 	}
@@ -345,7 +345,7 @@ func (rogue *Rogue) applySealFate() {
 			}
 
 			if icd.IsReady(sim) && sim.Proc(procChance, "Seal Fate") {
-				rogue.AddComboPoints(sim, 1, cpMetrics)
+				rogue.AddComboPoints(sim, result.Target, 1, cpMetrics)
 				icd.Use(sim)
 			}
 		},
@@ -371,7 +371,7 @@ func (rogue *Rogue) applyInitiative() {
 			if spell == rogue.Garrote || spell == rogue.Ambush {
 				if result.Landed() {
 					if sim.Proc(procChance, "Initiative") {
-						rogue.AddComboPoints(sim, 1, cpMetrics)
+						rogue.AddComboPoints(sim, result.Target, 1, cpMetrics)
 					}
 				}
 			}
@@ -682,7 +682,7 @@ func (rogue *Rogue) registerHonorAmongThieves() {
 
 	maybeProc := func(sim *core.Simulation) {
 		if icd.IsReady(sim) && sim.Proc(procChance, "honor of thieves") {
-			rogue.AddComboPoints(sim, 1, comboMetrics)
+			rogue.AddComboPoints(sim, rogue.CurrentTarget, 1, comboMetrics)
 			icd.Use(sim)
 		}
 	}

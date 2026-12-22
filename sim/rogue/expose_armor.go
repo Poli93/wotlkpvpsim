@@ -40,11 +40,11 @@ func (rogue *Rogue) registerExposeArmorSpell() {
 			},
 			IgnoreHaste: true,
 			ModifyCast: func(sim *core.Simulation, spell *core.Spell, cast *core.Cast) {
-				spell.SetMetricsSplit(spell.Unit.ComboPoints())
+				spell.SetMetricsSplit(spell.Unit.FinisherComboPoints())
 			},
 		},
 		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return rogue.ComboPoints() > 0
+			return rogue.ComboPointsOn(target) > 0
 		},
 
 		ThreatMultiplier: 1,
@@ -54,7 +54,7 @@ func (rogue *Rogue) registerExposeArmorSpell() {
 			result := spell.CalcOutcome(sim, target, spell.OutcomeMeleeSpecialHit)
 			if result.Landed() {
 				debuffAura := rogue.ExposeArmorAuras.Get(target)
-				duration := rogue.exposeArmorDurations[rogue.ComboPoints()] // combo points are spent at the cast
+				duration := rogue.exposeArmorDurations[rogue.FinisherComboPoints()] // combo points are spent at the cast
 				spell.AtHostileLanding(sim, target, func(sim *core.Simulation) {
 					debuffAura.Duration = duration
 					debuffAura.Activate(sim)

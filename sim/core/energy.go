@@ -20,6 +20,7 @@ type energyBar struct {
 	currentEnergy float64
 
 	comboPoints int32
+	comboTarget *Unit // The one target the combo points are on.
 
 	// List of energy levels that might affect APL decisions. E.g:
 	// [10, 15, 20, 30, 60, 85]
@@ -220,8 +221,30 @@ func (eb *energyBar) SpendEnergy(sim *Simulation, amount float64, metrics *Resou
 	eb.currentEnergy = newEnergy
 }
 
+// ComboPoints returns the combo points on the current target. Points stay on the target they were
+// built on: they can't be used on another one, and are lost once a point is added to another one.
 func (eb *energyBar) ComboPoints() int32 {
+	if eb.unit == nil {
+		return 0
+	}
+	return eb.ComboPointsOn(eb.unit.CurrentTarget)
+}
+
+func (eb *energyBar) ComboPointsOn(target *Unit) int32 {
+	if target != eb.comboTarget {
+		return 0
+	}
 	return eb.comboPoints
+}
+
+// FinisherComboPoints returns the combo points used by the finisher being cast, whichever target it is
+// cast on. A finisher can only be cast on the target with the points, but may land after a target swap.
+func (eb *energyBar) FinisherComboPoints() int32 {
+	return eb.comboPoints
+}
+
+func (eb *energyBar) ComboTarget() *Unit {
+	return eb.comboTarget
 }
 
 // Gives an immediate partial energy tick and restarts the tick timer.
@@ -236,7 +259,15 @@ func (eb *energyBar) ResetEnergyTick(sim *Simulation) {
 	sim.RescheduleTask(eb.nextEnergyTick)
 }
 
-func (eb *energyBar) AddComboPoints(sim *Simulation, pointsToAdd int32, metrics *ResourceMetrics) {
+func (eb *energyBar) AddComboPoints(sim *Simulation, target *Unit, pointsToAdd int32, metrics *ResourceMetrics) {
+	if target != eb.comboTarget {
+		if eb.comboPoints > 0 && sim.Log != nil {
+			eb.unit.Log(sim, "Lost %d combo points on %s", eb.comboPoints, eb.comboTarget.Label)
+		}
+		eb.comboPoints = 0
+		eb.comboTarget = target
+	}
+
 	newComboPoints := min(eb.comboPoints+pointsToAdd, 5)
 	metrics.AddEvent(float64(pointsToAdd), float64(newComboPoints-eb.comboPoints))
 
@@ -274,6 +305,7 @@ func (eb *energyBar) reset(sim *Simulation) {
 
 	eb.currentEnergy = eb.maxEnergy
 	eb.comboPoints = 0
+	eb.comboTarget = nil
 
 	if eb.unit.Type != PetUnit {
 		eb.enable(sim, sim.Environment.PrepullStartTime())

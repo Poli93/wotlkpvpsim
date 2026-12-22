@@ -970,7 +970,7 @@ const valueKindFactories: {[f in NonNullable<APLValueKind>]: ValueKindConfig<APL
 	'currentComboPoints': inputBuilder({
 		label: 'Combo Points',
 		submenu: ['Resources'],
-		shortDescription: 'Amount of currently available Combo Points.',
+		shortDescription: 'Amount of Combo Points on the current target.',
 		newValue: APLValueCurrentComboPoints.create,
 		fields: [],
 	}),

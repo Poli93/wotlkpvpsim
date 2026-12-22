@@ -54,7 +54,7 @@ func (rogue *Rogue) registerBackstabSpell() {
 			result := spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMeleeWeaponSpecialHitAndCrit)
 
 			if result.Landed() {
-				rogue.AddComboPoints(sim, 1, spell.ComboPointMetrics())
+				rogue.AddComboPoints(sim, target, 1, spell.ComboPointMetrics())
 				if dot := rogue.Rupture.Dot(target); hasGlyph && dot.IsActive() && dot.NumberOfTicks < dot.MaxStacks+3 {
 					dot.NumberOfTicks += 1
 					dot.RecomputeAuraDuration()

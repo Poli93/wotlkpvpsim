@@ -33,7 +33,7 @@ func (rogue *Rogue) registerPremeditation() {
 		},
 
 		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
-			rogue.AddComboPoints(sim, 2, comboMetrics)
+			rogue.AddComboPoints(sim, rogue.CurrentTarget, 2, comboMetrics)
 		},
 	})
 

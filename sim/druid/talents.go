@@ -262,7 +262,7 @@ func (druid *Druid) applyPrimalFury() {
 				if druid.IsMangle(spell) || druid.Shred.IsEqual(spell) || druid.Rake.IsEqual(spell) {
 					if result.Outcome.Matches(core.OutcomeCrit) {
 						if sim.Proc(procChance, "Primal Fury") {
-							druid.AddComboPoints(sim, 1, cpMetrics)
+							druid.AddComboPoints(sim, result.Target, 1, cpMetrics)
 						}
 					}
 				}

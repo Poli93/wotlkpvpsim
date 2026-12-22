@@ -69,7 +69,7 @@ func (rogue *Rogue) registerCheapShotSpell() {
 			result := spell.CalcAndDealOutcome(sim, target, spell.OutcomeMeleeSpecialHit)
 
 			if result.Landed() {
-				rogue.AddComboPoints(sim, 3, spell.ComboPointMetrics())
+				rogue.AddComboPoints(sim, target, 3, spell.ComboPointMetrics())
 				//rogue.cheapShotDebuffAuras.Get(target).Activate(sim) // Changed to DoT functionality instead
 				//dot := spell.Dot(target)
 				spell.Dot(target).Apply(sim)

@@ -31,7 +31,7 @@ func (druid *Druid) registerRipSpell() {
 			IgnoreHaste: true,
 		},
 		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return druid.ComboPoints() > 0
+			return druid.ComboPointsOn(target) > 0
 		},
 
 		BonusCritRating:  core.TernaryFloat64(druid.HasSetBonus(ItemSetMalfurionsBattlegear, 4), 5*core.CritRatingPerCritChance, 0.0),
@@ -48,7 +48,7 @@ func (druid *Druid) registerRipSpell() {
 			TickLength:    time.Second * 2,
 
 			OnSnapshot: func(sim *core.Simulation, target *core.Unit, dot *core.Dot, isRollover bool) {
-				cp := float64(druid.ComboPoints())
+				cp := float64(druid.FinisherComboPoints())
 				ap := dot.Spell.MeleeAttackPower()
 
 				dot.SnapshotBaseDamage = 36 + druid.ripComboPointCoeff()*cp + 0.01*cp*ap

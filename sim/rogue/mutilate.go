@@ -88,7 +88,7 @@ func (rogue *Rogue) registerMutilateSpell() {
 			result := spell.CalcOutcome(sim, target, spell.OutcomeMeleeSpecialHit) // Miss/Dodge/Parry/Hit
 
 			if result.Landed() {
-				rogue.AddComboPoints(sim, 2, spell.ComboPointMetrics())
+				rogue.AddComboPoints(sim, target, 2, spell.ComboPointMetrics())
 				// asdadladkla
 				rogue.mutilatePoisonPreRoll = false
 

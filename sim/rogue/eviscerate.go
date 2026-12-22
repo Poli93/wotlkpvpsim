@@ -27,11 +27,11 @@ func (rogue *Rogue) registerEviscerate() {
 			},
 			IgnoreHaste: true,
 			ModifyCast: func(sim *core.Simulation, spell *core.Spell, cast *core.Cast) {
-				spell.SetMetricsSplit(spell.Unit.ComboPoints())
+				spell.SetMetricsSplit(spell.Unit.FinisherComboPoints())
 			},
 		},
 		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return rogue.ComboPoints() > 0
+			return rogue.ComboPointsOn(target) > 0
 		},
 
 		BonusCritRating: core.TernaryFloat64(
@@ -45,7 +45,7 @@ func (rogue *Rogue) registerEviscerate() {
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			rogue.BreakStealth(sim)
-			comboPoints := rogue.ComboPoints()
+			comboPoints := rogue.FinisherComboPoints()
 			flatBaseDamage := 127 + 370*float64(comboPoints)
 			// tooltip implies 3..7% AP scaling, but testing shows it's fixed at 7% (3.4.0.46158)
 			apRatio := 0.07 * float64(comboPoints)

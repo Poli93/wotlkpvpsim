@@ -50,7 +50,7 @@ func (rogue *Rogue) registerGhostlyStrikeSpell() {
 			result := spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMeleeWeaponSpecialHitAndCrit)
 
 			if result.Landed() {
-				rogue.AddComboPoints(sim, 1, spell.ComboPointMetrics())
+				rogue.AddComboPoints(sim, target, 1, spell.ComboPointMetrics())
 			} else {
 				spell.IssueRefund(sim)
 			}

@@ -42,11 +42,11 @@ func (rogue *Rogue) registerEnvenom() {
 			},
 			IgnoreHaste: true,
 			ModifyCast: func(sim *core.Simulation, spell *core.Spell, cast *core.Cast) {
-				spell.SetMetricsSplit(spell.Unit.ComboPoints())
+				spell.SetMetricsSplit(spell.Unit.FinisherComboPoints())
 			},
 		},
 		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return rogue.ComboPoints() > 0 && rogue.DeadlyPoison.Dot(target).IsActive()
+			return rogue.ComboPointsOn(target) > 0 && rogue.DeadlyPoison.Dot(target).IsActive()
 		},
 
 		DamageMultiplier: 1 +
@@ -57,7 +57,7 @@ func (rogue *Rogue) registerEnvenom() {
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			rogue.BreakStealth(sim)
-			comboPoints := rogue.ComboPoints()
+			comboPoints := rogue.FinisherComboPoints()
 			// - the aura is active even if the attack fails to land
 			// - the aura is applied before the hit effect
 			// See: https://github.com/where-fore/rogue-wotlk/issues/32

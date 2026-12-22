@@ -410,7 +410,7 @@ func (ds *DruidSpell) IsEqual(s *core.Spell) bool {
 }
 
 func (druid *Druid) ApplyFinisher(sim *core.Simulation, spell *core.Spell) {
-	numPoints := druid.ComboPoints()
+	numPoints := druid.FinisherComboPoints()
 	druid.SpendComboPoints(sim, spell.ComboPointMetrics())
 
 	if druid.PredatoryStrikesApplier != nil {

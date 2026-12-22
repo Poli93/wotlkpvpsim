@@ -117,7 +117,7 @@ type Rogue struct {
 	QuickRecoveryMetrics *core.ResourceMetrics
 
 	costModifier               func(float64) float64
-	finishingMoveEffectApplier func(sim *core.Simulation, numPoints int32)
+	finishingMoveEffectApplier func(sim *core.Simulation, comboTarget *core.Unit, numPoints int32)
 }
 
 func (rogue *Rogue) GetCharacter() *core.Character {
@@ -141,9 +141,10 @@ func (rogue *Rogue) finisherFlags() core.SpellFlag {
 
 // Apply the effect of successfully casting a finisher to combo points
 func (rogue *Rogue) ApplyFinisher(sim *core.Simulation, spell *core.Spell) {
-	numPoints := rogue.ComboPoints()
+	numPoints := rogue.FinisherComboPoints()
+	comboTarget := rogue.ComboTarget()
 	rogue.SpendComboPoints(sim, spell.ComboPointMetrics())
-	rogue.finishingMoveEffectApplier(sim, numPoints)
+	rogue.finishingMoveEffectApplier(sim, comboTarget, numPoints)
 }
 
 func (rogue *Rogue) HasMajorGlyph(glyph proto.RogueMajorGlyph) bool {

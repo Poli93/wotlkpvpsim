@@ -93,7 +93,7 @@ func (rogue *Rogue) registerHemorrhageSpell() {
 			result := spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMeleeWeaponSpecialHitAndCrit)
 
 			if result.Landed() {
-				rogue.AddComboPoints(sim, 1, spell.ComboPointMetrics())
+				rogue.AddComboPoints(sim, target, 1, spell.ComboPointMetrics())
 				if len(hemoAuras) > 0 {
 					hemoAura := hemoAuras.Get(target)
 					hemoAura.Activate(sim)

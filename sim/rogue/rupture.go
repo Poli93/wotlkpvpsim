@@ -32,11 +32,11 @@ func (rogue *Rogue) registerRupture() {
 			},
 			IgnoreHaste: true,
 			ModifyCast: func(sim *core.Simulation, spell *core.Spell, cast *core.Cast) {
-				spell.SetMetricsSplit(spell.Unit.ComboPoints())
+				spell.SetMetricsSplit(spell.Unit.FinisherComboPoints())
 			},
 		},
 		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return rogue.ComboPoints() > 0
+			return rogue.ComboPointsOn(target) > 0
 		},
 
 		DamageMultiplier: 1 +
@@ -58,7 +58,7 @@ func (rogue *Rogue) registerRupture() {
 			TickLength:    time.Second * 2,
 
 			OnSnapshot: func(sim *core.Simulation, target *core.Unit, dot *core.Dot, _ bool) {
-				dot.SnapshotBaseDamage = rogue.RuptureDamage(rogue.ComboPoints())
+				dot.SnapshotBaseDamage = rogue.RuptureDamage(rogue.FinisherComboPoints())
 				attackTable := dot.Spell.Unit.AttackTables[target.UnitIndex]
 				dot.SnapshotCritChance = dot.Spell.PhysicalCritChance(attackTable)
 				dot.SnapshotAttackerMultiplier = dot.Spell.AttackerDamageMultiplier(attackTable)
@@ -72,7 +72,7 @@ func (rogue *Rogue) registerRupture() {
 			rogue.BreakStealth(sim)
 			result := spell.CalcOutcome(sim, target, spell.OutcomeMeleeSpecialHit)
 			if result.Landed() {
-				numberOfTicks := 3 + rogue.ComboPoints() + glyphTicks
+				numberOfTicks := 3 + rogue.FinisherComboPoints() + glyphTicks
 				dot := spell.Dot(target)
 				dot.Spell = spell
 				dot.NumberOfTicks = numberOfTicks

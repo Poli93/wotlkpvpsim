@@ -53,7 +53,7 @@ func (rogue *Rogue) registerSinisterStrikeSpell() {
 						points += 1
 					}
 				}
-				rogue.AddComboPoints(sim, points, spell.ComboPointMetrics())
+				rogue.AddComboPoints(sim, target, points, spell.ComboPointMetrics())
 			} else {
 				spell.IssueRefund(sim)
 			}

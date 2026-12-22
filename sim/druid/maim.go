@@ -27,7 +27,7 @@ func (druid *Druid) registerMaimSpell() {
 			},
 		},
 		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return druid.ComboPoints() > 0
+			return druid.ComboPointsOn(target) > 0
 		},
 
 		DamageMultiplier: 1,
@@ -35,7 +35,7 @@ func (druid *Druid) registerMaimSpell() {
 		ThreatMultiplier: 1,
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			comboPoints := float64(druid.ComboPoints())
+			comboPoints := float64(druid.FinisherComboPoints())
 			flatBaseDamage := 66 + 158*float64(comboPoints)
 
 			baseDamage := flatBaseDamage +
