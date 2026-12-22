@@ -79,6 +79,9 @@ export class SimResult {
 	private players: Array<UnitMetrics>;
 	private units: Array<UnitMetrics>;
 
+	// Set when this result replays one iteration of a full run (see Sim.runRaidSimReplay).
+	replayOf: SimResult | null = null;
+
 	private constructor(request: RaidSimRequest, result: RaidSimResult, raidMetrics: RaidMetrics, encounterMetrics: EncounterMetrics, logs: Array<SimLog>) {
 		this.request = request;
 		this.result = result;

@@ -82,6 +82,20 @@ func checkDist(t *testing.T, label string, single, merged *proto.DistributionMet
 			t.Errorf("%s: histogram bucket %d = %d, merged %d", label, k, v, merged.Hist[k])
 		}
 	}
+	if len(single.HistSeeds) != len(merged.HistSeeds) || len(single.HistDurations) != len(merged.HistDurations) {
+		t.Errorf("%s: histogram seeds/durations have %d/%d buckets, merged %d/%d", label,
+			len(single.HistSeeds), len(single.HistDurations), len(merged.HistSeeds), len(merged.HistDurations))
+	}
+	for k, v := range single.HistSeeds {
+		if merged.HistSeeds[k] != v {
+			t.Errorf("%s: histogram bucket %d seed = %d, merged %d", label, k, v, merged.HistSeeds[k])
+		}
+	}
+	for k, v := range single.HistDurations {
+		if !closeEnough(merged.HistDurations[k], v) {
+			t.Errorf("%s: histogram bucket %d duration = %v, merged %v", label, k, v, merged.HistDurations[k])
+		}
+	}
 	if single.AggregatorData.N != merged.AggregatorData.N {
 		t.Errorf("%s: n = %d, merged %d", label, single.AggregatorData.N, merged.AggregatorData.N)
 	}

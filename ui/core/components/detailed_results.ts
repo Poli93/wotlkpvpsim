@@ -291,10 +291,13 @@ export abstract class DetailedResults extends Component {
 			},
 			true,
 		);
-		const dpsHistogram = new DpsHistogram({
-			parent: this.rootElem.getElementsByClassName('dps-histogram')[0] as HTMLElement,
-			resultsEmitter: this.resultsEmitter,
-		});
+		const dpsHistogram = new DpsHistogram(
+			{
+				parent: this.rootElem.getElementsByClassName('dps-histogram')[0] as HTMLElement,
+				resultsEmitter: this.resultsEmitter,
+			},
+			seed => this.requestReplay(seed),
+		);
 
 		const damageTakenMetrics = new DamageTakenMetricsTable({
 			parent: this.rootElem.getElementsByClassName('combined-damage-taken-metrics')[0] as HTMLElement,
@@ -332,6 +335,9 @@ export abstract class DetailedResults extends Component {
 	}
 
 	abstract postMessage(update: DetailedResultsUpdate): Promise<void>;
+
+	// Asks the sim page to replay the iteration that ran on seed, or with null to go back to the full run.
+	protected abstract requestReplay(seed: bigint | null): void;
 
 	protected async setSimRunData(simRunData: SimRunData) {
 		this.latestRun = simRunData;
@@ -378,6 +384,7 @@ export abstract class DetailedResults extends Component {
 			case 'runData':
 				const runData = data.data.runData;
 				this.currentSimResult = await SimResult.fromProto(runData.run || SimRun.create());
+				this.currentSimResult.replayOf = runData.replayOf ? await SimResult.fromProto(runData.replayOf) : null;
 				this.referenceSimResult = runData.referenceRun ? await SimResult.fromProto(runData.referenceRun) : null;
 				this.updateResults();
 				break;
@@ -433,10 +440,15 @@ export class WindowedDetailedResults extends DetailedResults {
 	async postMessage(update: DetailedResultsUpdate): Promise<void> {
 		await this.handleMessage(update);
 	}
+
+	protected requestReplay(seed: bigint | null) {
+		window.opener?.postMessage({ replaySeed: seed == null ? null : seed.toString() }, '*');
+	}
 }
 
 export class EmbeddedDetailedResults extends DetailedResults {
 	private tabWindow: Window | null = null;
+	private readonly simResultsManager: RaidSimResultsManager;
 
 	constructor(parent: HTMLElement, simUI: SimUI, simResultsManager: RaidSimResultsManager) {
 		super(parent, simUI, simUI.cssScheme);
@@ -480,6 +492,15 @@ export class EmbeddedDetailedResults extends DetailedResults {
 			(window.opener || window.parent)!.postMessage('runOnce', '*');
 		});
 
+		this.simResultsManager = simResultsManager;
+		// Replay requests from the separate tab.
+		window.addEventListener('message', event => {
+			if (this.tabWindow && event.source === this.tabWindow && event.data && typeof event.data === 'object' && 'replaySeed' in event.data) {
+				const seed = event.data.replaySeed;
+				this.requestReplay(typeof seed === 'string' ? BigInt(seed) : null);
+			}
+		});
+
 		simResultsManager.currentChangeEmitter.on(async () => {
 			const runData = simResultsManager.getRunData();
 			if (runData) {
@@ -487,6 +508,14 @@ export class EmbeddedDetailedResults extends DetailedResults {
 				await this.setSimRunData(runData);
 			}
 		});
+	}
+
+	protected requestReplay(seed: bigint | null) {
+		if (seed == null) {
+			this.simResultsManager.showFullRun();
+		} else {
+			this.simResultsManager.replaySeed(seed);
+		}
 	}
 
 	async postMessage(update: DetailedResultsUpdate) {

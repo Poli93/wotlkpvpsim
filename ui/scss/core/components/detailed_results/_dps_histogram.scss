@@ -1,5 +1,67 @@
 .dps-histogram-root {
-	height: 25vh;
 	width: 90%;
 	margin: auto;
+}
+
+.dps-histogram-chart {
+	position: relative;
+	height: 25vh;
+}
+
+.dps-histogram-controls {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: map-get($spacers, 2);
+	margin-bottom: map-get($spacers, 2);
+
+	.dps-histogram-hint {
+		margin-right: auto;
+		color: $text-muted;
+		font-size: $font-size-sm;
+	}
+}
+
+.dps-histogram-replay {
+	padding: map-get($spacers, 2) map-get($spacers, 3);
+	margin-bottom: map-get($spacers, 2);
+	border: 1px solid $border-color;
+	border-left: 3px solid #ffd166;
+	background: rgba(0, 0, 0, 0.3);
+
+	.dps-histogram-replay-header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: map-get($spacers, 3);
+	}
+
+	.dps-histogram-replay-title {
+		font-weight: bold;
+	}
+
+	.dps-histogram-replay-subtitle,
+	.dps-histogram-replay-avg {
+		color: $text-muted;
+		font-size: $font-size-sm;
+	}
+
+	.dps-histogram-replay-buttons {
+		display: flex;
+		gap: map-get($spacers, 2);
+		flex-shrink: 0;
+	}
+
+	.dps-histogram-replay-table {
+		margin-top: map-get($spacers, 2);
+
+		td {
+			padding: map-get($spacers, 1) map-get($spacers, 3) map-get($spacers, 1) 0;
+			vertical-align: top;
+		}
+
+		td:first-child {
+			white-space: nowrap;
+		}
+	}
 }

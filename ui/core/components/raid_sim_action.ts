@@ -155,6 +155,31 @@ export class RaidSimResultsManager {
 		`);
 	}
 
+	// Replays the iteration that ran on seed, from the current full run (or the full run the current
+	// replay came from), so the detailed results show how that iteration played out.
+	async replaySeed(seed: bigint) {
+		const current = this.currentData?.simResult;
+		const fullRun = current?.replayOf ?? current;
+		if (!fullRun) {
+			return;
+		}
+		this.simUI.resultsViewer.setPending();
+		try {
+			await this.simUI.sim.runRaidSimReplay(TypedEvent.nextEventID(), fullRun, seed);
+		} catch (e) {
+			this.simUI.resultsViewer.hideAll();
+			this.simUI.handleCrash(e);
+		}
+	}
+
+	// Leaves a replay and shows its full run again.
+	showFullRun() {
+		const fullRun = this.currentData?.simResult.replayOf;
+		if (fullRun) {
+			this.setSimResult(TypedEvent.nextEventID(), fullRun);
+		}
+	}
+
 	setSimResult(eventID: EventID, simResult: SimResult) {
 		this.currentData = {
 			simResult: simResult,
@@ -171,6 +196,7 @@ export class RaidSimResultsManager {
 		this.simUI.resultsViewer.setContent(`
       <div class="results-sim">
 				${RaidSimResultsManager.makeToplineResultsContent(simResult)}
+				${simResult.replayOf ? `<div class="results-sim-replay">Replay of one iteration (seed ${simResult.request.simOptions?.randomSeed})</div>` : ''}
 				<div class="results-sim-reference">
 					<a
 						href="javascript:void(0)"
@@ -358,6 +384,7 @@ export class RaidSimResultsManager {
 		return SimRunData.create({
 			run: this.currentData.simResult.toProto(),
 			referenceRun: this.referenceData?.simResult.toProto(),
+			replayOf: this.currentData.simResult.replayOf?.toProto(),
 		});
 	}
 

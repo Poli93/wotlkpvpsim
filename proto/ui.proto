@@ -396,6 +396,9 @@ message SimRunData {
 
 	// The run stored as a reference, for comparison to the current run.
 	SimRun reference_run = 2;
+
+	// Set when run replays one iteration of this full run.
+	SimRun replay_of = 3;
 }
 
 // Sent by the sim to the detailed results page.

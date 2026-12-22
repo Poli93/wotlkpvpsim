@@ -294,6 +294,12 @@ message DistributionMetrics {
 
 	// Raw aggregate, so results from split (multi-core) sims can be merged exactly.
 	AggregatorData aggregator_data = 9;
+
+	// For each hist bucket: the seed of the first iteration that landed in it, so that
+	// iteration can be replayed (iteration i runs on random_seed + i).
+	map<int32, int64> hist_seeds = 10;
+	// For each hist bucket: the summed fight length in seconds of its iterations.
+	map<int32, double> hist_durations = 11;
 }
 
 // All the results for a single Unit (player, target, or pet).

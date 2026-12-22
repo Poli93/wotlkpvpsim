@@ -24,6 +24,10 @@ type DistributionMetrics struct {
 	minSeed int64
 	hist    map[int32]int32 // rounded DPS to count
 	sample  []float64
+
+	// Per hist bucket: the first iteration's seed, and the summed fight length in seconds.
+	histSeeds     map[int32]int64
+	histDurations map[int32]float64
 }
 
 func (distMetrics *DistributionMetrics) reset() {
@@ -42,17 +46,22 @@ func (distMetrics *DistributionMetrics) doneIteration(sim *Simulation) {
 		distMetrics.sample = append(distMetrics.sample, dps)
 	}
 
+	seed := sim.rand.GetSeed()
 	if dps > distMetrics.max {
 		distMetrics.max = dps
-		distMetrics.maxSeed = sim.rand.GetSeed()
+		distMetrics.maxSeed = seed
 	}
 	if dps <= distMetrics.min || distMetrics.min < 0 {
 		distMetrics.min = dps
-		distMetrics.minSeed = sim.rand.GetSeed()
+		distMetrics.minSeed = seed
 	}
 
 	dpsRounded := int32(math.Round(dps/10) * 10)
 	distMetrics.hist[dpsRounded]++
+	if _, ok := distMetrics.histSeeds[dpsRounded]; !ok {
+		distMetrics.histSeeds[dpsRounded] = seed
+	}
+	distMetrics.histDurations[dpsRounded] += sim.Duration.Seconds()
 }
 
 func (distMetrics *DistributionMetrics) ToProto() *proto.DistributionMetrics {
@@ -68,14 +77,19 @@ func (distMetrics *DistributionMetrics) ToProto() *proto.DistributionMetrics {
 		Hist:      distMetrics.hist,
 		AllValues: distMetrics.sample,
 
+		HistSeeds:     distMetrics.histSeeds,
+		HistDurations: distMetrics.histDurations,
+
 		AggregatorData: &proto.AggregatorData{N: int32(distMetrics.n), SumSq: distMetrics.sumSq},
 	}
 }
 
 func NewDistributionMetrics() DistributionMetrics {
 	return DistributionMetrics{
-		hist: make(map[int32]int32),
-		min:  -1,
+		hist:          make(map[int32]int32),
+		histSeeds:     make(map[int32]int64),
+		histDurations: make(map[int32]float64),
+		min:           -1,
 	}
 }
 

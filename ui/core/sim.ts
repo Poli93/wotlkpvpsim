@@ -580,6 +580,25 @@ export class Sim {
 		return simResult;
 	}
 
+	// Replays one iteration of fullRun: iteration i of a run uses seed randomSeed + i, so one
+	// iteration on that seed with fullRun's own request reproduces it exactly, logs included.
+	async runRaidSimReplay(eventID: EventID, fullRun: SimResult, seed: bigint): Promise<SimResult> {
+		await this.waitForInit();
+
+		const request = RaidSimRequest.clone(fullRun.request);
+		request.simOptions!.iterations = 1;
+		request.simOptions!.randomSeed = seed;
+		request.simOptions!.debugFirstIteration = true;
+		const result = await this.workerPool.raidSimAsync(request, () => { });
+		if (result.errorResult != "") {
+			throw new SimError(result.errorResult);
+		}
+		const simResult = await SimResult.makeNew(request, result);
+		simResult.replayOf = fullRun;
+		this.simResultEmitter.emit(eventID, simResult);
+		return simResult;
+	}
+
 	/*
 	 * Computes a player's stats for the setup at the time of this call. Unlike
 	 * player.getCurrentStats(), the result can't be overwritten by responses to

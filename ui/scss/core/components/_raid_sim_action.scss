@@ -83,6 +83,13 @@
 		}
 	}
 
+	.results-sim-replay {
+		margin-top: map-get($spacers, 1);
+		font-size: $font-size-sm;
+		font-weight: normal;
+		color: #ffd166;
+	}
+
 	.results-sim-reference {
 		margin-top: map-get($spacers, 2);
 		font-weight: normal;

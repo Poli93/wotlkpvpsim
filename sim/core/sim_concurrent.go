@@ -181,6 +181,21 @@ func mergeDist(base *proto.DistributionMetrics, add *proto.DistributionMetrics) 
 	for k, v := range add.Hist {
 		base.Hist[k] += v
 	}
+	// base holds the earlier iterations, so its seed stays the bucket's first.
+	if len(add.HistSeeds) > 0 && base.HistSeeds == nil {
+		base.HistSeeds = make(map[int32]int64, len(add.HistSeeds))
+	}
+	for k, v := range add.HistSeeds {
+		if _, ok := base.HistSeeds[k]; !ok {
+			base.HistSeeds[k] = v
+		}
+	}
+	if len(add.HistDurations) > 0 && base.HistDurations == nil {
+		base.HistDurations = make(map[int32]float64, len(add.HistDurations))
+	}
+	for k, v := range add.HistDurations {
+		base.HistDurations[k] += v
+	}
 	base.AllValues = append(base.AllValues, add.AllValues...)
 }
 
