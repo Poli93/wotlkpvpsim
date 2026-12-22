@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math"
 	"runtime/debug"
+	"slices"
 	"strings"
 	"time"
 
@@ -264,6 +265,12 @@ func (b *bulkSimRunner) generateCombos(ctx context.Context, player *proto.Player
 	}
 	baseItems := player.Equipment.Items
 
+	// Combinations: a dual wielder's worn weapons can also move to the other hand once a batch
+	// weapon takes one, so every hand order of the new and worn weapons gets simmed.
+	if b.Request.BulkSettings.Combinations {
+		distinctItemSlotCombos = append(distinctItemSlotCombos, bulkSimWornWeaponMoves(baseItems, distinctItemSlotCombos, canDualWield2H)...)
+	}
+
 	allCombos := generateAllEquipmentSubstitutions(ctx, baseItems, b.Request.BulkSettings.Combinations, distinctItemSlotCombos, canDualWield2H)
 
 	count := 0
@@ -271,6 +278,9 @@ func (b *bulkSimRunner) generateCombos(ctx context.Context, player *proto.Player
 		count++
 		if count > 1000000 {
 			panic("over 1 million combos, abandoning attempt")
+		}
+		if sub.leavesWornWeaponInBothHands(baseItems) {
+			continue
 		}
 		substitutedRequest, changeLog := createNewRequestWithSubstitution(b.Request.BaseSettings, sub, b.Request.BulkSettings, canDualWield2H)
 		if isValidEquipment(substitutedRequest.Raid.Parties[0].Players[0].Equipment, canDualWield2H) {
@@ -527,6 +537,13 @@ func generateAllEquipmentSubstitutions(_ context.Context, baseItems []*proto.Ite
 						if !comboChecker.HasCombo(item.Id, baseItems[slotid-1].Id) {
 							results <- &sub
 						}
+					case int(proto.ItemSlot_ItemSlotMainHand), int(proto.ItemSlot_ItemSlotOffHand):
+						results <- &sub
+						// A dual wielder can also move the weapon this one replaces to the other hand.
+						if moved := bulkSimWornWeaponMove(baseItems, proto.ItemSlot(slotid), item, canDualWield2H); moved != nil {
+							swapped := createReplacement(sub, moved)
+							results <- &swapped
+						}
 					default:
 						results <- &sub
 					}
@@ -607,6 +624,80 @@ func (es *equipmentSubstitution) hasValidWeaponPair(canDualWield2H bool) bool {
 		}
 	}
 	return bulkValidWeaponCombo(mainHandID, offHandID, canDualWield2H)
+}
+
+func bulkSimOtherHand(slot proto.ItemSlot) proto.ItemSlot {
+	if slot == proto.ItemSlot_ItemSlotMainHand {
+		return proto.ItemSlot_ItemSlotOffHand
+	}
+	return proto.ItemSlot_ItemSlotMainHand
+}
+
+// bulkSimIsDualWielding is true when the worn gear has a weapon in each hand (not a shield or a
+// held-in-off-hand item): only then can a worn weapon move to the other hand.
+func bulkSimIsDualWielding(baseItems []*proto.ItemSpec) bool {
+	mainHand, mhOk := ItemsByID()[baseItems[proto.ItemSlot_ItemSlotMainHand].GetId()]
+	offHand, ohOk := ItemsByID()[baseItems[proto.ItemSlot_ItemSlotOffHand].GetId()]
+	if !mhOk || !ohOk || mainHand.Type != proto.ItemType_ItemTypeWeapon || offHand.Type != proto.ItemType_ItemTypeWeapon {
+		return false
+	}
+	return offHand.WeaponType != proto.WeaponType_WeaponTypeShield && offHand.WeaponType != proto.WeaponType_WeaponTypeOffHand
+}
+
+// bulkSimWornWeaponMove returns the worn weapon in slot moved to the other hand, for a dual wielder
+// putting item in slot: so a new main hand is also tried with the old main hand in the off hand
+// (and a new off hand with the old off hand in the main hand), not only with the other worn weapon.
+// nil when the worn weapon can't go in the other hand, or the move only repeats another combination.
+func bulkSimWornWeaponMove(baseItems []*proto.ItemSpec, slot proto.ItemSlot, item *proto.ItemSpec, canDualWield2H bool) *itemWithSlot {
+	if !bulkSimIsDualWielding(baseItems) {
+		return nil
+	}
+	other := bulkSimOtherHand(slot)
+	worn := baseItems[slot]
+	// The same weapon in both hands, or a pair already simmed with the other worn weapon.
+	if worn.GetId() == item.GetId() || worn.GetId() == baseItems[other].GetId() {
+		return nil
+	}
+	wornData := ItemsByID()[worn.GetId()]
+	if !slices.Contains(bulkEligibleSlotsForItem(wornData, canDualWield2H), other) {
+		return nil
+	}
+	return &itemWithSlot{Item: worn, Slot: other, Index: -1}
+}
+
+// bulkSimWornWeaponMoves are the worn weapons as options for the other hand, for Combinations: a
+// dual wielder's, once any batch item goes in a hand.
+func bulkSimWornWeaponMoves(baseItems []*proto.ItemSpec, batch []*itemWithSlot, canDualWield2H bool) []*itemWithSlot {
+	if !slices.ContainsFunc(batch, func(is *itemWithSlot) bool {
+		return is.Slot == proto.ItemSlot_ItemSlotMainHand || is.Slot == proto.ItemSlot_ItemSlotOffHand
+	}) {
+		return nil
+	}
+	var moves []*itemWithSlot
+	for _, slot := range []proto.ItemSlot{proto.ItemSlot_ItemSlotMainHand, proto.ItemSlot_ItemSlotOffHand} {
+		if move := bulkSimWornWeaponMove(baseItems, slot, &proto.ItemSpec{}, canDualWield2H); move != nil {
+			moves = append(moves, move)
+		}
+	}
+	return moves
+}
+
+// leavesWornWeaponInBothHands is true when the substitution moves a worn weapon to the other hand
+// but keeps it in its own hand too (one copy can't be in both).
+func (es *equipmentSubstitution) leavesWornWeaponInBothHands(baseItems []*proto.ItemSpec) bool {
+	for _, repl := range es.Items {
+		if repl.Slot != proto.ItemSlot_ItemSlotMainHand && repl.Slot != proto.ItemSlot_ItemSlotOffHand {
+			continue
+		}
+		from := bulkSimOtherHand(repl.Slot)
+		if repl.Item != baseItems[from] {
+			continue
+		}
+		if !slices.ContainsFunc(es.Items, func(r *itemWithSlot) bool { return r.Slot == from }) {
+			return true
+		}
+	}
+	return false
 }
 
 // itemWithSlot pairs an item with its fixed item slot.

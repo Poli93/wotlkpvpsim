@@ -296,3 +296,66 @@ func TestBulkSimFillGems(t *testing.T) {
 		t.Errorf("the result's item shows gems %v, want the simmed %v", added.Gems, []int32{blue, meta})
 	}
 }
+
+const (
+	bulkTestOneHandC = 990005
+	bulkTestShield   = 990006
+)
+
+// The main hand / off hand pairs a batch sims, "main+off" by test weapon letter.
+func bulkTestWeaponPairs(t *testing.T, mainHand int32, offHand int32, batch []int32, combinations bool) []string {
+	addBulkTestWeapons()
+	addToDatabase(&proto.SimDatabase{Items: []*proto.SimItem{
+		{Id: bulkTestOneHandC, Type: proto.ItemType_ItemTypeWeapon, HandType: proto.HandType_HandTypeOneHand, WeaponType: proto.WeaponType_WeaponTypeSword},
+		{Id: bulkTestShield, Type: proto.ItemType_ItemTypeWeapon, HandType: proto.HandType_HandTypeOffHand, WeaponType: proto.WeaponType_WeaponTypeShield},
+	}})
+	names := map[int32]string{0: "-", bulkTestOneHandA: "A", bulkTestOneHandB: "B", bulkTestOneHandC: "C", bulkTestShield: "S", bulkTestTwoHandAxe: "2H"}
+
+	player := &proto.Player{Name: "p", Class: proto.Class_ClassRogue, Equipment: bulkTestEquipment(mainHand, offHand)}
+	var items []*proto.ItemSpec
+	for _, id := range batch {
+		items = append(items, &proto.ItemSpec{Id: id})
+	}
+	b := &bulkSimRunner{Request: &proto.BulkSimRequest{
+		BaseSettings: &proto.RaidSimRequest{Raid: &proto.Raid{Parties: []*proto.Party{{Players: []*proto.Player{player}}}}, SimOptions: &proto.SimOptions{}},
+		BulkSettings: &proto.BulkSettings{Items: items, Combinations: combinations},
+	}}
+	combos, err := b.generateCombos(context.Background(), player, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var pairs []string
+	for _, combo := range combos {
+		equipment := combo.req.Raid.Parties[0].Players[0].Equipment
+		pairs = append(pairs, names[equipment.Items[proto.ItemSlot_ItemSlotMainHand].Id]+"+"+names[equipment.Items[proto.ItemSlot_ItemSlotOffHand].Id])
+	}
+	return pairs
+}
+
+// A dual wielder's new weapon is also tried with the worn weapon it replaces moved to the other hand.
+func TestBulkSimWornWeaponMoves(t *testing.T) {
+	for _, tc := range []struct {
+		comment      string
+		mainHand     int32
+		offHand      int32
+		batch        []int32
+		combinations bool
+		want         []string
+	}{
+		{"one new one-hander", bulkTestOneHandA, bulkTestOneHandB, []int32{bulkTestOneHandC}, false,
+			[]string{"A+B", "C+B", "C+A", "A+C", "B+C"}},
+		{"one new one-hander, Combinations", bulkTestOneHandA, bulkTestOneHandB, []int32{bulkTestOneHandC}, true,
+			[]string{"A+B", "C+B", "C+C", "C+A", "B+C", "B+A", "A+C"}},
+		{"shield in the off hand: nothing moves", bulkTestOneHandA, bulkTestShield, []int32{bulkTestOneHandC}, false,
+			[]string{"A+S", "C+S", "A+C"}},
+		{"the batch weapon is the worn main hand", bulkTestOneHandA, bulkTestOneHandB, []int32{bulkTestOneHandA}, false,
+			[]string{"A+B", "A+B", "A+A", "B+A"}},
+		{"two of the same worn: no repeat", bulkTestOneHandA, bulkTestOneHandA, []int32{bulkTestOneHandC}, false,
+			[]string{"A+A", "C+A", "A+C"}},
+	} {
+		got := bulkTestWeaponPairs(t, tc.mainHand, tc.offHand, tc.batch, tc.combinations)
+		if fmt.Sprint(got) != fmt.Sprint(tc.want) {
+			t.Errorf("%s: weapon pairs %v, want %v", tc.comment, got, tc.want)
+		}
+	}
+}
