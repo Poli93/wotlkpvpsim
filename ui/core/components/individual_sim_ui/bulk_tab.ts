@@ -913,7 +913,7 @@ export class BulkTab extends SimTab {
 		new BooleanPicker<BulkTab>(settingsBlock.bodyElement, this, {
 			label: 'Fast Mode',
 			labelTooltip:
-				'Sims in stages: a quick check of every gear set, then only the ones that could still be the best get more iterations. A gear set is dropped only when it is statistically behind the leader, so fewer than 30 results can show. Every result shown reaches at least your iteration count. Off: every gear set gets the full precision.',
+				'Sims in stages: a quick check of every gear set, then only the ones that could still make the top 30 get more iterations. A gear set is dropped only when it is statistically behind the 30th best, so no gear set that belongs in the top 30 is left out. Every result shown reaches at least your iteration count. Off: every gear set gets the full precision.',
 			changedEvent: (obj: BulkTab) => this.itemsChangedEmitter,
 			getValue: obj => this.fastMode,
 			setValue: (id: EventID, obj: BulkTab, value: boolean) => {

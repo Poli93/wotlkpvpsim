@@ -173,6 +173,8 @@ async function runBulkSimStages(
 
 	const userIterations = plan.iterations;
 	const originalCount = candidates.length;
+	// The culling keeps every combination that could still be one of the rows shown.
+	const shownRows = Math.max(plan.maxResults, 1);
 
 	// Versions of a gear set (the gem pass) are settled first, whatever the batch's size or Fast Mode,
 	// with the low and medium stages' precision: they share the seeds, so the worse ones fall behind
@@ -187,17 +189,17 @@ async function runBulkSimStages(
 	}
 	candidates = bulkSimBestPerGearSet(candidates);
 
-	const legacy = !fastMode || bulkSimShouldUseLegacy(userIterations, candidates.length);
+	const legacy = !fastMode || bulkSimShouldUseLegacy(userIterations, candidates.length, shownRows);
 	for (const config of BULK_SIM_STAGE_CONFIGS) {
 		if (legacy && config.stage != BulkSimStage.BulkSimStageHigh) {
 			continue;
 		}
-		if (!bulkSimShouldRunStage(config, candidates.length)) {
+		if (!bulkSimShouldRunStage(config, candidates.length, shownRows)) {
 			continue;
 		}
 		const iterations = await runBulkSimStage(config, userIterations, baseline, candidates, extend);
 		if (config.maxSurvivors > 0) {
-			candidates = selectBulkSimSurvivors(candidates, baseline, iterations, config, originalCount);
+			candidates = selectBulkSimSurvivors(candidates, iterations, config, originalCount, shownRows);
 		}
 	}
 
@@ -265,7 +267,7 @@ function bulkSimStageMinIterations(config: BulkSimStageConfig, userIterations: n
 	return config.minIterations;
 }
 
-function bulkSimStageMaxSurvivors(config: BulkSimStageConfig, count: number): number {
+function bulkSimStageMaxSurvivors(config: BulkSimStageConfig, count: number, shownRows: number): number {
 	if (config.maxSurvivors == 0) {
 		return 0;
 	}
@@ -278,39 +280,40 @@ function bulkSimStageMaxSurvivors(config: BulkSimStageConfig, count: number): nu
 			reference = BULK_SIM_MEDIUM_STAGE_SURVIVOR_SCALE_REFERENCE;
 			break;
 		default:
-			return config.maxSurvivors;
+			return Math.max(config.maxSurvivors, shownRows);
 	}
-	if (count <= reference) {
-		return config.maxSurvivors;
+	let maxSurvivors = config.maxSurvivors;
+	if (count > reference) {
+		const scale = Math.sqrt(count / reference);
+		maxSurvivors = Math.max(maxSurvivors, Math.ceil(config.maxSurvivors * scale));
 	}
-	const scale = Math.sqrt(count / reference);
-	return Math.max(config.maxSurvivors, Math.ceil(config.maxSurvivors * scale));
+	return Math.max(maxSurvivors, shownRows);
 }
 
-function bulkSimShouldRunStage(config: BulkSimStageConfig, count: number): boolean {
-	const maxSurvivors = bulkSimStageMaxSurvivors(config, count);
+function bulkSimShouldRunStage(config: BulkSimStageConfig, count: number, shownRows: number): boolean {
+	const maxSurvivors = bulkSimStageMaxSurvivors(config, count, shownRows);
 	return maxSurvivors == 0 || count > maxSurvivors;
 }
 
-function bulkSimShouldUseLegacy(userIterations: number, count: number): boolean {
+function bulkSimShouldUseLegacy(userIterations: number, count: number, shownRows: number): boolean {
 	if (count < BULK_SIM_MIN_STAGED_COMBINATIONS) {
 		return true;
 	}
-	return bulkSimStagedIterationsUpperBound(userIterations, count) >= userIterations * count;
+	return bulkSimStagedIterationsUpperBound(userIterations, count, shownRows) >= userIterations * count;
 }
 
-function bulkSimStagedIterationsUpperBound(userIterations: number, count: number): number {
+function bulkSimStagedIterationsUpperBound(userIterations: number, count: number, shownRows: number): number {
 	let remaining = count;
 	let iterations = 0;
 	for (const config of BULK_SIM_STAGE_CONFIGS) {
 		if (config.stage == BulkSimStage.BulkSimStageHigh) {
 			break;
 		}
-		if (!bulkSimShouldRunStage(config, remaining)) {
+		if (!bulkSimShouldRunStage(config, remaining, shownRows)) {
 			continue;
 		}
 		iterations += bulkSimStageMinIterations(config, userIterations) * (remaining + 1);
-		remaining = Math.min(remaining, bulkSimStageMaxSurvivors(config, remaining));
+		remaining = Math.min(remaining, bulkSimStageMaxSurvivors(config, remaining, shownRows));
 	}
 	return iterations + userIterations * (remaining + 1);
 }
@@ -380,40 +383,36 @@ function bulkSimPairedDiff(a: BulkSimEntry, b: BulkSimEntry): { diff: number; st
 	return { diff: mean, stdErr: Math.sqrt(variance / n) };
 }
 
+// Keeps the combinations that could still be one of the rows shown: the best shownRows always, any
+// other unless it's statistically behind the cutoff, the last of those (selectBulkSimSurvivors in
+// bulksim_stages.go).
 function selectBulkSimSurvivors(
 	results: Array<BulkSimEntry>,
-	baseline: BulkSimEntry,
 	iterations: number,
 	config: BulkSimStageConfig,
 	originalCount: number,
+	shownRows: number,
 ): Array<BulkSimEntry> {
 	const intervalMultiplier = config.cullingCoefficient * bulkSimCombinationErrorMultiplier(originalCount);
 	// Big batches keep more, counted in gear sets: versions of one set don't make a batch bigger.
-	const maxSurvivors = bulkSimStageMaxSurvivors(config, bulkSimGearSetCount(results));
+	const maxSurvivors = bulkSimStageMaxSurvivors(config, bulkSimGearSetCount(results), shownRows);
 	results = cullBulkSimVersions(results, iterations, intervalMultiplier);
 	if (maxSurvivors == 0 || results.length <= maxSurvivors) {
 		return results;
 	}
 
-	let best = baseline;
-	for (const result of results) {
-		if (entryAvg(result) > entryAvg(best)) {
-			best = result;
-		}
-	}
-	const bestLowerBound = entryAvg(best) - bulkSimDpsError(entryScore(best), iterations) * intervalMultiplier;
+	// maxSurvivors is at least shownRows, so there's a cutoff and something past it.
+	const ranked = topBulkSimEntries(results, results.length);
+	const keep = Math.min(Math.max(config.minSurvivors, shownRows), ranked.length);
+	const cutoff = ranked[keep - 1];
+	const cutoffLowerBound = entryAvg(cutoff) - bulkSimDpsError(entryScore(cutoff), iterations) * intervalMultiplier;
 
-	let survivors = topBulkSimEntries(results, config.minSurvivors);
-	const kept = new Set(survivors);
-	for (const result of results) {
-		if (kept.has(result)) {
-			continue;
-		}
-		if (bulkSimIsCulled(result, best, bestLowerBound, iterations, intervalMultiplier)) {
+	let survivors = ranked.slice(0, keep);
+	for (const result of ranked.slice(keep)) {
+		if (bulkSimIsCulled(result, cutoff, cutoffLowerBound, iterations, intervalMultiplier)) {
 			continue;
 		}
 		survivors.push(result);
-		kept.add(result);
 	}
 
 	const softCap = maxSurvivors * BULK_SIM_SURVIVOR_SOFT_CAP_MULTIPLIER;

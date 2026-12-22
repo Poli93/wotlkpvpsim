@@ -218,14 +218,14 @@ func TestBulkSimStageMath(t *testing.T) {
 		count  int
 		want   int
 	}{
-		{low, 500, 100}, {low, 4000, 200}, {medium, 100, 25}, {medium, 400, 50}, {high, 400, 0},
+		{low, 500, 100}, {low, 4000, 200}, {medium, 100, 30}, {medium, 400, 50}, {high, 400, 0},
 	} {
-		if got := bulkSimStageMaxSurvivors(tc.config, tc.count); got != tc.want {
+		if got := bulkSimStageMaxSurvivors(tc.config, tc.count, 30); got != tc.want {
 			t.Errorf("max survivors of stage %v with %d combinations = %d, want %d", tc.config.stage, tc.count, got, tc.want)
 		}
 	}
-	if bulkSimShouldRunStage(low, 100) || !bulkSimShouldRunStage(low, 101) || !bulkSimShouldRunStage(high, 1) {
-		t.Errorf("wrong stages run: low runs above 100 combinations, high always")
+	if bulkSimShouldRunStage(low, 100, 30) || !bulkSimShouldRunStage(low, 101, 30) || !bulkSimShouldRunStage(high, 1, 30) || bulkSimShouldRunStage(medium, 30, 30) || !bulkSimShouldRunStage(medium, 31, 30) {
+		t.Errorf("wrong stages run: low runs above 100 combinations, medium above the 30 rows shown, high always")
 	}
 	if got := bulkSimStageMinIterations(high, 3000); got != 3000 {
 		t.Errorf("the high stage's minimum should be the user's iterations, got %d", got)
@@ -239,10 +239,10 @@ func TestBulkSimStageMath(t *testing.T) {
 		{19, true},
 		// Only the high stage would run, plus the equipped gear: 3000*26 >= 3000*25.
 		{25, true},
-		// Low 100*301 + medium 1000*101 + high 3000*26 = 209100, far under 3000*300.
+		// Low 100*301 + medium 1000*101 + high 3000*31 = 224100, far under 3000*300.
 		{300, false},
 	} {
-		if got := bulkSimShouldUseLegacy(3000, tc.count); got != tc.want {
+		if got := bulkSimShouldUseLegacy(3000, tc.count, 30); got != tc.want {
 			t.Errorf("legacy for %d combinations at 3000 iterations = %v, want %v", tc.count, got, tc.want)
 		}
 	}
@@ -290,9 +290,9 @@ func TestBulkSimStagedFindsTheBest(t *testing.T) {
 	}
 	run := runStagesFake(t, items, true, 1000, 101)
 
-	// 3 DPS apart, the quick check already gets it down to 20, so the medium stage has nothing to
-	// cull (it only runs with more than 25 left).
-	for _, stage := range []proto.BulkSimStage{proto.BulkSimStage_BulkSimStageLow, proto.BulkSimStage_BulkSimStageHigh} {
+	// 3 DPS apart, more than the 30 rows shown are still close after the quick check, so the medium
+	// stage culls too. (It already reaches 1000 iterations, so the high stage has nothing to add.)
+	for _, stage := range []proto.BulkSimStage{proto.BulkSimStage_BulkSimStageLow, proto.BulkSimStage_BulkSimStageMedium} {
 		if !slices.Contains(run.stages, stage) {
 			t.Errorf("stage %v didn't run, ran %v", stage, run.stages)
 		}
@@ -480,5 +480,31 @@ func TestBulkSimRanksHealersByHps(t *testing.T) {
 		if got := bulkSimRanksByHps(tc.player); got != tc.want {
 			t.Errorf("ranks %T by HPS = %v, want %v", tc.player.Spec, got, tc.want)
 		}
+	}
+}
+
+// Culling drops a gear set only when it's statistically behind the last row shown, so a big batch
+// still shows its true best 30 in order. (Culling against the leader kept only the top 20 here.)
+func TestBulkSimShowsTheTrueTop30(t *testing.T) {
+	var items []stagesFakeItem
+	for i := 0; i < 120; i++ {
+		// 20 DPS (0.2%) apart: far more than the noise, far less than the leader's lead over row 30.
+		items = append(items, stagesFakeItem{edge: float64(i) * 20, salt: uint64(i + 1)})
+	}
+	run := runStagesFake(t, items, true, 3000, 17)
+	if !slices.Contains(run.stages, proto.BulkSimStage_BulkSimStageLow) {
+		t.Errorf("the quick check didn't run, ran %v", run.stages)
+	}
+	rows := run.result.Results
+	if len(rows) != 30 {
+		t.Fatalf("got %d rows, want 30", len(rows))
+	}
+	for i, row := range rows {
+		if got, want := stagesRowHead(row), int32(bulkTestHeadBase+119-i); got != want {
+			t.Errorf("row %d is item %d, want %d", i, got, want)
+		}
+	}
+	if total, full := run.totalIterations(), int64(121*3000); total >= full {
+		t.Errorf("the stages simmed %d iterations, not fewer than everything at full (%d)", total, full)
 	}
 }

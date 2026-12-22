@@ -20,7 +20,8 @@ import (
 // combinations' per-iteration DPS can be compared pairwise, which cancels most of the noise they
 // share. That lets the batch:
 //  1. sim every combination a little (the low stage) and drop the ones statistically behind the
-//     leader,
+//     cutoff, the last row the results show (MoP culls against the leader, which hid real
+//     upgrades from the rows under the top few; Forever culls against the cutoff too),
 //  2. sim the rest more (medium) and drop again,
 //  3. bring the rest to the final precision (high), with the user's iteration count as the minimum,
 //  4. give the top results extra iterations until their order is settled (the finalist tie-break).
@@ -61,9 +62,9 @@ type bulkSimStageConfig struct {
 	// The high stage uses the user's iteration count instead, when it's set.
 	minIterations  int64
 	targetErrorPct float64
-	// The best this many always survive the stage.
+	// The best this many always survive the stage, and at least the rows the results show.
 	minSurvivors int
-	// 0: the stage keeps everything.
+	// 0: the stage keeps everything. Never under the rows the results show.
 	maxSurvivors       int
 	cullingCoefficient float64
 }
@@ -137,6 +138,8 @@ func runBulkSimStages(ctx context.Context, plan *bulkSimPlan, extend bulkSimExte
 	// Culling intervals are corrected for how many combinations the run started with, not how many
 	// are left: the survivors were picked by the same noisy numbers (MoP).
 	originalCount := len(candidates)
+	// The culling keeps every combination that could still be one of the rows shown.
+	shownRows := max(plan.maxResults, 1)
 
 	// Versions of a gear set (the page's gem pass) are settled first, whatever the batch's size or Fast
 	// Mode, with the low and medium stages' precision: they share the seeds, so the worse ones fall
@@ -154,12 +157,12 @@ func runBulkSimStages(ctx context.Context, plan *bulkSimPlan, extend bulkSimExte
 	}
 	candidates = bulkSimBestPerGearSet(candidates)
 
-	legacy := !plan.fastMode || bulkSimShouldUseLegacy(plan.iterations, len(candidates))
+	legacy := !plan.fastMode || bulkSimShouldUseLegacy(plan.iterations, len(candidates), shownRows)
 	for _, config := range bulkSimStageConfigs {
 		if legacy && config.stage != proto.BulkSimStage_BulkSimStageHigh {
 			continue
 		}
-		if !bulkSimShouldRunStage(config, len(candidates)) {
+		if !bulkSimShouldRunStage(config, len(candidates), shownRows) {
 			continue
 		}
 		iterations, err := runBulkSimStage(ctx, config, plan.iterations, baseline, candidates, extend)
@@ -167,7 +170,7 @@ func runBulkSimStages(ctx context.Context, plan *bulkSimPlan, extend bulkSimExte
 			return nil, nil, err
 		}
 		if config.maxSurvivors > 0 {
-			candidates = selectBulkSimSurvivors(candidates, baseline, iterations, config, originalCount)
+			candidates = selectBulkSimSurvivors(candidates, iterations, config, originalCount, shownRows)
 		}
 	}
 
@@ -250,8 +253,9 @@ func bulkSimStageMinIterations(config bulkSimStageConfig, userIterations int64) 
 	return config.minIterations
 }
 
-// How many combinations a stage keeps at most, before the soft cap. Big batches keep more.
-func bulkSimStageMaxSurvivors(config bulkSimStageConfig, count int) int {
+// How many combinations a stage keeps at most, before the soft cap. Big batches keep more, and a
+// stage always has room for the rows the results show.
+func bulkSimStageMaxSurvivors(config bulkSimStageConfig, count int, shownRows int) int {
 	if config.maxSurvivors == 0 {
 		return 0
 	}
@@ -262,42 +266,43 @@ func bulkSimStageMaxSurvivors(config bulkSimStageConfig, count int) int {
 	case proto.BulkSimStage_BulkSimStageMedium:
 		reference = bulkSimMediumStageSurvivorScaleReference
 	default:
-		return config.maxSurvivors
+		return max(config.maxSurvivors, shownRows)
 	}
-	if count <= reference {
-		return config.maxSurvivors
+	maxSurvivors := config.maxSurvivors
+	if count > reference {
+		scale := math.Sqrt(float64(count) / float64(reference))
+		maxSurvivors = max(maxSurvivors, int(math.Ceil(float64(config.maxSurvivors)*scale)))
 	}
-	scale := math.Sqrt(float64(count) / float64(reference))
-	return max(config.maxSurvivors, int(math.Ceil(float64(config.maxSurvivors)*scale)))
+	return max(maxSurvivors, shownRows)
 }
 
 // A culling stage only runs when there's more to cull than it would keep.
-func bulkSimShouldRunStage(config bulkSimStageConfig, count int) bool {
-	maxSurvivors := bulkSimStageMaxSurvivors(config, count)
+func bulkSimShouldRunStage(config bulkSimStageConfig, count int, shownRows int) bool {
+	maxSurvivors := bulkSimStageMaxSurvivors(config, count, shownRows)
 	return maxSurvivors == 0 || count > maxSurvivors
 }
 
 // Small batches, and ones where the culling stages wouldn't save iterations, only run the high
 // stage (MoP's "legacy" bulk sim).
-func bulkSimShouldUseLegacy(userIterations int64, count int) bool {
+func bulkSimShouldUseLegacy(userIterations int64, count int, shownRows int) bool {
 	if count < bulkSimMinStagedCombinations {
 		return true
 	}
-	return bulkSimStagedIterationsUpperBound(userIterations, count) >= userIterations*int64(count)
+	return bulkSimStagedIterationsUpperBound(userIterations, count, shownRows) >= userIterations*int64(count)
 }
 
-func bulkSimStagedIterationsUpperBound(userIterations int64, count int) int64 {
+func bulkSimStagedIterationsUpperBound(userIterations int64, count int, shownRows int) int64 {
 	remaining := count
 	var iterations int64
 	for _, config := range bulkSimStageConfigs {
 		if config.stage == proto.BulkSimStage_BulkSimStageHigh {
 			break
 		}
-		if !bulkSimShouldRunStage(config, remaining) {
+		if !bulkSimShouldRunStage(config, remaining, shownRows) {
 			continue
 		}
 		iterations += bulkSimStageMinIterations(config, userIterations) * int64(remaining+1)
-		remaining = min(remaining, bulkSimStageMaxSurvivors(config, remaining))
+		remaining = min(remaining, bulkSimStageMaxSurvivors(config, remaining, shownRows))
 	}
 	return iterations + userIterations*int64(remaining+1)
 }
@@ -371,33 +376,29 @@ func bulkSimPairedDiff(a *bulkSimEntry, b *bulkSimEntry) (diff float64, stdErr f
 	return mean, math.Sqrt(variance / count), true
 }
 
-// Keeps the combinations that could still plausibly be the best. The best minSurvivors by mean
-// always stay; any other stays unless it's further behind the leader (which can be the equipped
-// gear) than the culling interval. A soft cap keeps a stage from passing on everything when many
-// results are tied (MoP).
-func selectBulkSimSurvivors(results []*bulkSimEntry, baseline *bulkSimEntry, iterations int64, config bulkSimStageConfig, originalCount int) []*bulkSimEntry {
+// Keeps the combinations that could still plausibly be one of the rows shown. The best shownRows
+// (at least minSurvivors) by mean always stay; any other stays unless it's further behind the
+// cutoff, the last of those, than the culling interval. So a gear set is only dropped when it
+// statistically can't make the list, and every row shown is one of the true best. A soft cap keeps
+// a stage from passing on everything when many results are tied (MoP).
+func selectBulkSimSurvivors(results []*bulkSimEntry, iterations int64, config bulkSimStageConfig, originalCount int, shownRows int) []*bulkSimEntry {
 	intervalMultiplier := config.cullingCoefficient * bulkSimCombinationErrorMultiplier(originalCount)
 	// Big batches keep more, counted in gear sets: versions of one set don't make a batch bigger.
-	maxSurvivors := bulkSimStageMaxSurvivors(config, bulkSimGearSetCount(results))
+	maxSurvivors := bulkSimStageMaxSurvivors(config, bulkSimGearSetCount(results), shownRows)
 	results = cullBulkSimVersions(results, iterations, intervalMultiplier)
 	if maxSurvivors == 0 || len(results) <= maxSurvivors {
 		return results
 	}
 
-	best := baseline
-	for _, result := range results {
-		if result.avg() > best.avg() {
-			best = result
-		}
-	}
-	bestLowerBound := best.avg() - bulkSimDpsError(best.score(), iterations)*intervalMultiplier
+	// maxSurvivors is at least shownRows, so there's a cutoff and something past it.
+	ranked := topBulkSimEntries(results, len(results))
+	keep := min(max(config.minSurvivors, shownRows), len(ranked))
+	cutoff := ranked[keep-1]
+	cutoffLowerBound := cutoff.avg() - bulkSimDpsError(cutoff.score(), iterations)*intervalMultiplier
 
-	survivors := topBulkSimEntries(results, config.minSurvivors)
-	for _, result := range results {
-		if slices.Contains(survivors, result) {
-			continue
-		}
-		if bulkSimIsCulled(result, best, bestLowerBound, iterations, intervalMultiplier) {
+	survivors := slices.Clone(ranked[:keep])
+	for _, result := range ranked[keep:] {
+		if bulkSimIsCulled(result, cutoff, cutoffLowerBound, iterations, intervalMultiplier) {
 			continue
 		}
 		survivors = append(survivors, result)
@@ -459,8 +460,8 @@ func bulkSimGearSetCount(entries []*bulkSimEntry) int {
 	return len(gearSets)
 }
 
-// Whether a combination is far enough behind the leader to drop. Paired over the shared seeds when
-// possible, else comparing both confidence intervals.
+// Whether a combination is far enough behind best (the cutoff, or its gear set's best version) to
+// drop. Paired over the shared seeds when possible, else comparing both confidence intervals.
 func bulkSimIsCulled(result *bulkSimEntry, best *bulkSimEntry, bestLowerBound float64, iterations int64, intervalMultiplier float64) bool {
 	if _, pairedErr, ok := bulkSimPairedDiff(result, best); ok {
 		return best.avg()-result.avg() > pairedErr*intervalMultiplier*bulkSimPairedIntervalConservatism
