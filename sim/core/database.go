@@ -81,6 +81,7 @@ type Item struct {
 	Stats   stats.Stats // Stats applied to wearer
 	Quality proto.ItemQuality
 	SetName string // Empty string if not part of a set.
+	Unique  bool   // Unique-Equipped: two copies can't be worn together.
 
 	GemSockets  []proto.GemColor
 	SocketBonus stats.Stats
@@ -109,6 +110,7 @@ func ItemFromProto(pData *proto.SimItem) Item {
 		GemSockets:       pData.GemSockets,
 		SocketBonus:      stats.FromFloatArray(pData.SocketBonus),
 		SetName:          pData.SetName,
+		Unique:           pData.Unique,
 	}
 }
 

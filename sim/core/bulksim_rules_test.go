@@ -3,6 +3,7 @@ package core
 import (
 	"context"
 	"fmt"
+	"slices"
 	"testing"
 
 	"github.com/wowsims/wotlk/sim/core/proto"
@@ -309,7 +310,7 @@ func bulkTestWeaponPairs(t *testing.T, mainHand int32, offHand int32, batch []in
 		{Id: bulkTestOneHandC, Type: proto.ItemType_ItemTypeWeapon, HandType: proto.HandType_HandTypeOneHand, WeaponType: proto.WeaponType_WeaponTypeSword},
 		{Id: bulkTestShield, Type: proto.ItemType_ItemTypeWeapon, HandType: proto.HandType_HandTypeOffHand, WeaponType: proto.WeaponType_WeaponTypeShield},
 	}})
-	names := map[int32]string{0: "-", bulkTestOneHandA: "A", bulkTestOneHandB: "B", bulkTestOneHandC: "C", bulkTestShield: "S", bulkTestTwoHandAxe: "2H"}
+	names := map[int32]string{0: "-", bulkTestOneHandA: "A", bulkTestOneHandB: "B", bulkTestOneHandC: "C", bulkTestShield: "S", bulkTestTwoHandAxe: "2H", bulkTestUniqueA: "U", bulkTestUniqueHeroic: "Uh"}
 
 	player := &proto.Player{Name: "p", Class: proto.Class_ClassRogue, Equipment: bulkTestEquipment(mainHand, offHand)}
 	var items []*proto.ItemSpec
@@ -345,7 +346,7 @@ func TestBulkSimWornWeaponMoves(t *testing.T) {
 		{"one new one-hander", bulkTestOneHandA, bulkTestOneHandB, []int32{bulkTestOneHandC}, false,
 			[]string{"A+B", "C+B", "C+A", "A+C", "B+C"}},
 		{"one new one-hander, Combinations", bulkTestOneHandA, bulkTestOneHandB, []int32{bulkTestOneHandC}, true,
-			[]string{"A+B", "C+B", "C+C", "C+A", "B+C", "B+A", "A+C"}},
+			[]string{"A+B", "C+B", "C+A", "B+C", "B+A", "A+C"}},
 		{"shield in the off hand: nothing moves", bulkTestOneHandA, bulkTestShield, []int32{bulkTestOneHandC}, false,
 			[]string{"A+S", "C+S", "A+C"}},
 		{"the batch weapon is the worn main hand", bulkTestOneHandA, bulkTestOneHandB, []int32{bulkTestOneHandA}, false,
@@ -354,6 +355,68 @@ func TestBulkSimWornWeaponMoves(t *testing.T) {
 			[]string{"A+A", "C+A", "A+C"}},
 	} {
 		got := bulkTestWeaponPairs(t, tc.mainHand, tc.offHand, tc.batch, tc.combinations)
+		if fmt.Sprint(got) != fmt.Sprint(tc.want) {
+			t.Errorf("%s: weapon pairs %v, want %v", tc.comment, got, tc.want)
+		}
+	}
+}
+
+const (
+	bulkTestUniqueA      = 990007
+	bulkTestUniqueHeroic = 990008 // the heroic version of bulkTestUniqueA: another ID, the same name
+)
+
+func addBulkTestUniqueWeapons() {
+	addToDatabase(&proto.SimDatabase{Items: []*proto.SimItem{
+		{Id: bulkTestUniqueA, Name: "Unique Blade", Unique: true, Type: proto.ItemType_ItemTypeWeapon, HandType: proto.HandType_HandTypeOneHand, WeaponType: proto.WeaponType_WeaponTypeSword},
+		{Id: bulkTestUniqueHeroic, Name: "Unique Blade", Unique: true, Type: proto.ItemType_ItemTypeWeapon, HandType: proto.HandType_HandTypeOneHand, WeaponType: proto.WeaponType_WeaponTypeSword},
+	}})
+}
+
+// Unique-Equipped weapons aren't simmed in both hands, and one batch copy of a weapon fills one hand.
+func TestBulkSimUniqueWeapons(t *testing.T) {
+	addBulkTestWeapons()
+	addBulkTestUniqueWeapons()
+	for _, tc := range []struct {
+		comment  string
+		mainHand int32
+		offHand  int32
+		want     bool
+	}{
+		{"two copies of a unique weapon", bulkTestUniqueA, bulkTestUniqueA, false},
+		{"its normal and heroic versions", bulkTestUniqueA, bulkTestUniqueHeroic, false},
+		{"a unique weapon with another weapon", bulkTestUniqueA, bulkTestOneHandA, true},
+		{"two copies of a weapon that isn't unique", bulkTestOneHandA, bulkTestOneHandA, true},
+	} {
+		if got := isValidEquipment(bulkTestEquipment(tc.mainHand, tc.offHand), false); got != tc.want {
+			t.Errorf("%s: isValidEquipment = %v, want %v", tc.comment, got, tc.want)
+		}
+	}
+
+	for _, tc := range []struct {
+		comment      string
+		mainHand     int32
+		offHand      int32
+		batch        []int32
+		combinations bool
+		want         []string
+	}{
+		{"worn unique weapon added again", bulkTestUniqueA, bulkTestOneHandB, []int32{bulkTestUniqueA}, false,
+			[]string{"U+B", "U+B", "B+U"}},
+		{"unique weapon, Combinations", bulkTestOneHandA, bulkTestOneHandB, []int32{bulkTestUniqueA, bulkTestUniqueHeroic}, true,
+			[]string{"A+B", "U+B", "U+A", "Uh+B", "Uh+A", "B+U", "B+Uh", "B+A", "A+U", "A+Uh"}},
+		{"one copy of a one-hander, Combinations", bulkTestOneHandA, bulkTestOneHandB, []int32{bulkTestOneHandC}, true,
+			[]string{"A+B", "C+B", "C+A", "B+C", "B+A", "A+C"}},
+		{"two copies of a one-hander, Combinations", bulkTestOneHandA, bulkTestOneHandB, []int32{bulkTestOneHandC, bulkTestOneHandC}, true,
+			nil}, // checked below: C+C only from two copies
+	} {
+		got := bulkTestWeaponPairs(t, tc.mainHand, tc.offHand, tc.batch, tc.combinations)
+		if tc.want == nil {
+			if !slices.Contains(got, "C+C") {
+				t.Errorf("%s: two batch copies should be simmed in both hands, got %v", tc.comment, got)
+			}
+			continue
+		}
 		if fmt.Sprint(got) != fmt.Sprint(tc.want) {
 			t.Errorf("%s: weapon pairs %v, want %v", tc.comment, got, tc.want)
 		}

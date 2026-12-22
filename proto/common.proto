@@ -762,6 +762,9 @@ message SimItem {
 	double weapon_speed = 13;
 
 	string set_name = 14;
+
+	// Unique-Equipped: two copies can't be worn together (the batch sim checks it).
+	bool unique = 15;
 }
 
 // Extra enum for describing which items are eligible for an enchant, when

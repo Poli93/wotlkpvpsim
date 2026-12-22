@@ -462,6 +462,12 @@ func isValidEquipment(equipment *proto.EquipmentSpec, canDualWield2H bool) bool 
 	if !bulkValidWeaponCombo(equipment.Items[proto.ItemSlot_ItemSlotMainHand].GetId(), equipment.Items[proto.ItemSlot_ItemSlotOffHand].GetId(), canDualWield2H) {
 		return false
 	}
+	// Unique-Equipped weapons: not two copies (nor a normal and a heroic version) in both hands.
+	mh, ok1 := ItemsByID()[equipment.Items[proto.ItemSlot_ItemSlotMainHand].GetId()]
+	oh, ok2 := ItemsByID()[equipment.Items[proto.ItemSlot_ItemSlotOffHand].GetId()]
+	if ok1 && ok2 && mh.Unique && oh.Unique && (mh.ID == oh.ID || mh.Name == oh.Name) {
+		return false
+	}
 
 	// Validate trinkets/rings for duplicate IDs
 	if equipment.Items[proto.ItemSlot_ItemSlotFinger1].Id == equipment.Items[proto.ItemSlot_ItemSlotFinger2].Id && equipment.Items[proto.ItemSlot_ItemSlotFinger1].Id != 0 {
@@ -592,6 +598,11 @@ func shouldSkipCombo(baseItems []*proto.ItemSpec, item *proto.ItemSpec, slot pro
 func genSlotCombos(slot proto.ItemSlot, baseItems []*proto.ItemSpec, baseRepl equipmentSubstitution, replaceBySlot [][]*proto.ItemSpec, comboChecker SubstitutionComboChecker, results chan *equipmentSubstitution, canDualWield2H bool) {
 	// Iterate all items in this slot, add to the baseRepl, then descend to add all other item combos.
 	for _, item := range replaceBySlot[slot] {
+		// One batch item is one copy: it can't fill two slots (a one-hander in both hands). Every slot
+		// it fits shares its ItemSpec, so the same pointer means the same copy.
+		if slices.ContainsFunc(baseRepl.Items, func(repl *itemWithSlot) bool { return repl.Item == item }) {
+			continue
+		}
 		// Create a new equipment substitution from the current replacements plus the new item.
 		combo := createReplacement(baseRepl, &itemWithSlot{Slot: slot, Item: item})
 		// Skip weapon pairs that can't be wielded together (e.g. a two-hander with an off hand),
