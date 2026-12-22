@@ -112,7 +112,7 @@ type UnitMetrics struct {
 	// Aggregate values. These are updated after each iteration.
 	numItersDead int32
 	oomTimeSum   float64
-	agentCasts   int32 // total APL button presses across all iterations (for APM); never reset per-iteration
+	agentCasts   int32 // total presses by the rotation or a major cooldown across all iterations (for APM); never reset per-iteration
 	actions      map[ActionID]*ActionMetrics
 	resources    []*ResourceMetrics
 }
@@ -162,15 +162,16 @@ func (actionMetrics *ActionMetrics) ToProto(actionID ActionID) *proto.ActionMetr
 
 // Metric totals for a spell against a specific target, for the current iteration.
 type SpellMetrics struct {
-	Casts   int32
-	Misses  int32
-	Hits    int32
-	Crits   int32
-	Crushes int32
-	Dodges  int32
-	Glances int32
-	Parries int32
-	Blocks  int32
+	Casts       int32
+	ManualCasts int32 // Presses by the rotation or a major cooldown, one per press however many targets it hits.
+	Misses      int32
+	Hits        int32
+	Crits       int32
+	Crushes     int32
+	Dodges      int32
+	Glances     int32
+	Parries     int32
+	Blocks      int32
 
 	// Partial or full resists aren't tracked, at the moment, cp. applyResistances()
 
@@ -210,14 +211,15 @@ func (spellMetrics *SpellMetrics) removeOutcomes(outcomes SpellMetrics) {
 type TargetedActionMetrics struct {
 	UnitIndex int32
 
-	Casts   int32
-	Hits    int32
-	Crits   int32
-	Misses  int32
-	Dodges  int32
-	Parries int32
-	Blocks  int32
-	Glances int32
+	Casts       int32
+	ManualCasts int32
+	Hits        int32
+	Crits       int32
+	Misses      int32
+	Dodges      int32
+	Parries     int32
+	Blocks      int32
+	Glances     int32
 
 	Damage    float64
 	Threat    float64
@@ -245,6 +247,8 @@ func (tam *TargetedActionMetrics) ToProto() *proto.TargetedActionMetrics {
 		Shielding:  tam.Shielding,
 		Overheal:   tam.Overheal,
 		CastTimeMs: float64(tam.CastTime.Milliseconds()),
+
+		ManualCasts: tam.ManualCasts,
 	}
 }
 
@@ -373,6 +377,7 @@ func (unitMetrics *UnitMetrics) addSpellMetrics(spell *Spell, actionID ActionID,
 	for i, spellTargetMetrics := range spellMetrics {
 		tam := &actionMetrics.Targets[i]
 		tam.Casts += spellTargetMetrics.Casts
+		tam.ManualCasts += spellTargetMetrics.ManualCasts
 		tam.Misses += spellTargetMetrics.Misses
 		tam.Hits += spellTargetMetrics.Hits
 		tam.Crits += spellTargetMetrics.Crits

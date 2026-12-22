@@ -230,7 +230,7 @@ func (unit *Unit) newAPLRotation(config *proto.APLRotation) *APLRotation {
 			}
 			if !found {
 				unit.RegisterPrepullAction(-1*time.Second, func(sim *Simulation) {
-					prepotSpell.Cast(sim, nil)
+					prepotSpell.CastByHand(sim, nil)
 				})
 			}
 		}

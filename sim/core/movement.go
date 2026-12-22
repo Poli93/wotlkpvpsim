@@ -143,7 +143,8 @@ func registerMovementAction(unit *Unit, sim *Simulation, speed float64, endPosit
 	if unit.movementAction != nil {
 		unit.movementAction.cancel(sim)
 	} else {
-		unit.moveSpell.Cast(sim, unit.CurrentTarget)
+		// A walk from standing is one press. Turning a walk under way, or re-planning it at a new speed, is none.
+		unit.moveSpell.CastByHand(sim, unit.CurrentTarget)
 		unit.AutoAttacks.onMovementStart(sim)
 	}
 

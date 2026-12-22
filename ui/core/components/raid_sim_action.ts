@@ -73,6 +73,7 @@ export interface ResultMetrics {
 	dur: string,
 	hps: string,
 	tps: string,
+	apm: string,
 	tto: string,
 }
 
@@ -110,6 +111,7 @@ export class RaidSimResultsManager {
 		dur: 'results-sim-dur',
 		hps: 'results-sim-hps',
 		tps: 'results-sim-tps',
+		apm: 'results-sim-apm',
 		tto: 'results-sim-tto',
 	}
 
@@ -244,6 +246,7 @@ export class RaidSimResultsManager {
 		setResultTooltip('results-sim-teamshare', `<p>Your share of the healer team's HPS.</p>${team.map(healer =>
 			`<div>${healer.name}: ${healer.hps.toFixed(0)} HPS (${(healer.rawHps > 0 ? (1 - healer.hps / healer.rawHps) * 100 : 0).toFixed(0)}% overheal)</div>`).join('')}`);
 		setResultTooltip('results-sim-tps', 'Threat Per Second');
+		setResultTooltip('results-sim-apm', 'Actions Per Minute: the spells, abilities and items the rotation uses by hand per minute, plus the walks it starts. Abilities that queue for the next swing, such as Heroic Strike or Maul, count once when pressed. Procs, auto attacks, item swaps, raid cooldowns cast on you (such as Bloodlust or Power Infusion) and pets are not counted.');
 		setResultTooltip('results-sim-dtps', 'Damage Taken Per Second');
 		setResultTooltip('results-sim-tmi', `
 			<p>Theck-Meloree Index (TMI)</p>
@@ -329,6 +332,7 @@ export class RaidSimResultsManager {
 			this.formatToplineResult(`.${RaidSimResultsManager.resultMetricClasses['dpasp']} .results-reference-diff`, res => res.getPlayers()[0]!.dpasp, 2);
 			this.formatToplineResult(`.${RaidSimResultsManager.resultMetricClasses['tto']} .results-reference-diff`, res => res.getPlayers()[0]!.tto, 2);
 			this.formatToplineResult(`.${RaidSimResultsManager.resultMetricClasses['tps']} .results-reference-diff`, res => res.getPlayers()[0]!.tps, 2);
+			this.formatToplineResult(`.${RaidSimResultsManager.resultMetricClasses['apm']} .results-reference-diff`, res => res.getPlayers()[0]!.actionsPerMinute(), 2);
 			this.formatToplineResult(`.${RaidSimResultsManager.resultMetricClasses['dtps']} .results-reference-diff`, res => res.getPlayers()[0]!.dtps, 2, true);
 			this.formatToplineResult(`.${RaidSimResultsManager.resultMetricClasses['tmi']} .results-reference-diff`, res => res.getPlayers()[0]!.tmi, 2, true);
 			this.formatToplineResult(`.${RaidSimResultsManager.resultMetricClasses['cod']} .results-reference-diff`, res => res.getPlayers()[0]!.chanceOfDeath, 1, true);
@@ -456,6 +460,10 @@ export class RaidSimResultsManager {
 					classes: this.getResultsLineClasses('tps'),
 				}).outerHTML;
 				content += this.buildResultsLine({
+					average: playerMetrics.actionsPerMinute(),
+					classes: this.getResultsLineClasses('apm'),
+				}).outerHTML;
+				content += this.buildResultsLine({
 					average: dtpsMetrics.avg,
 					stdev: dtpsMetrics.stdev,
 					classes: this.getResultsLineClasses('dtps'),
@@ -482,6 +490,10 @@ export class RaidSimResultsManager {
 						classes: this.getResultsLineClasses('tps'),
 					}).outerHTML;
 				}
+				content += this.buildResultsLine({
+					average: playerMetrics.actionsPerMinute(filter),
+					classes: this.getResultsLineClasses('apm'),
+				}).outerHTML;
 
 				const targetActions = simResult.getTargets(filter)[0].actions.map(action => action.forTarget(filter));
 				if (targetActions.length > 0) {

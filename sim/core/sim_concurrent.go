@@ -336,6 +336,7 @@ func mergeAction(base *proto.ActionMetrics, add *proto.ActionMetrics) {
 		bt.Shielding += at.Shielding
 		bt.Overheal += at.Overheal
 		bt.CastTimeMs += at.CastTimeMs
+		bt.ManualCasts += at.ManualCasts
 	}
 }
 

@@ -95,5 +95,8 @@ func (priest *Priest) newMindSearSpell(numTicksIdx int32) *core.Spell {
 		baseDamage := sim.Roll(212, 228) + miseryCoeff*spell.SpellPower()
 		return spell.CalcPeriodicDamage(sim, target, baseDamage, spell.OutcomeExpectedMagicCrit)
 	}
-	return priest.GetOrRegisterSpell(config)
+	mindSear := priest.GetOrRegisterSpell(config)
+	// The ticks carry Mind Sear's metrics, so its presses show there too.
+	mindSear.CreditPressesTo(mindSearTickSpell)
+	return mindSear
 }

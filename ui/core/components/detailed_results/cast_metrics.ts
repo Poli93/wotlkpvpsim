@@ -29,6 +29,13 @@ export class CastMetricsTable extends MetricsTable<ActionMetrics> {
 				getDisplayString: (metric: ActionMetrics) => metric.castsPerMinute.toFixed(1),
 				diff: { precision: 1 },
 			},
+			{
+				name: 'APM',
+				tooltip: 'This action\'s share of APM: the times per minute the rotation presses it. Procs, swings and casts other spells make count 0; an ability queued for the next swing counts its press, not its swing.',
+				getValue: (metric: ActionMetrics) => metric.manualCastsPerMinute,
+				getDisplayString: (metric: ActionMetrics) => metric.manualCastsPerMinute.toFixed(2),
+				diff: { precision: 2 },
+			},
 		]);
 	}
 

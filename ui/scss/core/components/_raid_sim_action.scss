@@ -42,6 +42,9 @@
 	.results-sim-tps .topline-result-avg:after {
 		content: " TPS";
 	}
+	.results-sim-apm .topline-result-avg:after {
+		content: " APM";
+	}
 	.results-sim-dtps .topline-result-avg:after {
 		content: " DTPS";
 	}

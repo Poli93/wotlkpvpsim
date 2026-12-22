@@ -241,7 +241,7 @@ func (action *APLActionMultihot) IsReady(sim *Simulation) bool {
 	return best != nil
 }
 func (action *APLActionMultihot) Execute(sim *Simulation) {
-	action.spell.Cast(sim, action.nextTarget)
+	action.spell.CastByHand(sim, action.nextTarget)
 }
 func (action *APLActionMultihot) String() string {
 	return fmt.Sprintf("Multihot(%s)", action.spell.ActionID)

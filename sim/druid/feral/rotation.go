@@ -91,7 +91,7 @@ func (cat *FeralDruid) checkReplaceMaul(sim *core.Simulation, mhSwingSpell *core
 	}
 
 	if cat.wantMaul(sim) {
-		cat.MaulQueueSpell.Cast(sim, cat.CurrentTarget)
+		cat.MaulQueueSpell.CastByHand(sim, cat.CurrentTarget)
 	}
 
 	return cat.TryMaul(sim, mhSwingSpell)
@@ -201,10 +201,10 @@ func (cat *FeralDruid) shiftBearCat(sim *core.Simulation, powershift bool) bool 
 
 	cat.lastShift = sim.CurrentTime
 	if toCat {
-		return cat.CatForm.Cast(sim, nil)
+		return cat.CatForm.CastByHand(sim, nil)
 	} else {
-		cat.BearForm.Cast(sim, nil)
-		// Bundle Enrage if available
+		cat.BearForm.CastByHand(sim, nil)
+		// Bundle Enrage if available. It is in the Bear Form macro, so it adds no press.
 		if cat.Enrage.IsReady(sim) {
 			cat.Enrage.Cast(sim, nil)
 		}
@@ -216,7 +216,7 @@ func (cat *FeralDruid) flowerCast(sim *core.Simulation) {
 	cat.readyToGift = false
 	cat.LeaveFormWithThreat(sim)
 
-	if !cat.GiftOfTheWild.Cast(sim, &cat.Unit) {
+	if !cat.GiftOfTheWild.CastByHand(sim, &cat.Unit) {
 		panic("gotw cast failed")
 	}
 	// With /stopattack: no caster melee swings, and the held cat swing goes
@@ -349,7 +349,7 @@ func (cat *FeralDruid) doTigersFury(sim *core.Simulation) {
 	}
 
 	leewayTime := max(cat.GCD.TimeToReady(sim), cat.latency)
-	cat.TigersFury.Cast(sim, nil)
+	cat.TigersFury.CastByHand(sim, nil)
 	if cat.Rotation.RotationType != proto.FeralDruid_Rotation_SingleTarget {
 		// Kick gcd loop, also need to account for any gcd 'left'
 		// otherwise it breaks gcd logic
@@ -509,9 +509,9 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) (bool, time.Duration) {
 	switch d.kind {
 	case catCast:
 		if d.noTarget {
-			d.spell.Cast(sim, nil)
+			d.spell.CastByHand(sim, nil)
 		} else {
-			d.spell.Cast(sim, cat.CurrentTarget)
+			d.spell.CastByHand(sim, cat.CurrentTarget)
 		}
 		if d.spell == cat.Berserk {
 			cat.UpdateMajorCooldowns()

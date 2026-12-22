@@ -125,7 +125,7 @@ func checkUnit(t *testing.T, label string, single, merged *proto.UnitMetrics) {
 		}
 		for i, tgt := range a.Targets {
 			mt := m.Targets[i]
-			if tgt.Casts != mt.Casts || tgt.Hits != mt.Hits || tgt.Crits != mt.Crits || tgt.Misses != mt.Misses || !closeEnough(tgt.Damage, mt.Damage) {
+			if tgt.Casts != mt.Casts || tgt.ManualCasts != mt.ManualCasts || tgt.Hits != mt.Hits || tgt.Crits != mt.Crits || tgt.Misses != mt.Misses || !closeEnough(tgt.Damage, mt.Damage) {
 				t.Errorf("%s: action %s target %d differs: %v vs %v", label, a.Id, i, tgt, mt)
 			}
 		}

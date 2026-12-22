@@ -101,27 +101,27 @@ func (cat *FeralDruid) doAoeRotation(sim *core.Simulation) (bool, time.Duration)
 		}
 	} else {
 		if ffNow {
-			cat.FaerieFire.Cast(sim, cat.CurrentTarget)
+			cat.FaerieFire.CastByHand(sim, cat.CurrentTarget)
 			return false, 0
 		} else if berserkNow {
-			cat.Berserk.Cast(sim, nil)
+			cat.Berserk.CastByHand(sim, nil)
 			cat.UpdateMajorCooldowns()
 			return false, 0
 		} else if roarNow {
 			if cat.SavageRoar.CanCast(sim, cat.CurrentTarget) {
-				cat.SavageRoar.Cast(sim, nil)
+				cat.SavageRoar.CastByHand(sim, nil)
 				return false, 0
 			}
 			timeToNextAction = time.Duration((cat.CurrentSavageRoarCost() - curEnergy) * float64(core.EnergyTickDuration))
 		} else if mangleNow && !waitForFf {
 			if cat.MangleCat.CanCast(sim, cat.CurrentTarget) {
-				cat.MangleCat.Cast(sim, cat.CurrentTarget)
+				cat.MangleCat.CastByHand(sim, cat.CurrentTarget)
 				return false, 0
 			}
 			timeToNextAction = time.Duration((cat.CurrentMangleCatCost() - curEnergy) * float64(core.EnergyTickDuration))
 		} else if rakeNow && !waitForFf {
 			if cat.Rake.CanCast(sim, cat.CurrentTarget) {
-				cat.Rake.Cast(sim, cat.CurrentTarget)
+				cat.Rake.CastByHand(sim, cat.CurrentTarget)
 				return false, 0
 			}
 			timeToNextAction = time.Duration((cat.CurrentRakeCost() - curEnergy) * float64(core.EnergyTickDuration))
@@ -129,7 +129,7 @@ func (cat *FeralDruid) doAoeRotation(sim *core.Simulation) (bool, time.Duration)
 			cat.readyToGift = true
 		} else {
 			if excessE > cat.CurrentSwipeCatCost() || isClearcast {
-				cat.SwipeCat.Cast(sim, cat.CurrentTarget)
+				cat.SwipeCat.CastByHand(sim, cat.CurrentTarget)
 				return false, 0
 			}
 			timeToNextAction = time.Duration((cat.CurrentSwipeCatCost() - excessE) * float64(core.EnergyTickDuration))

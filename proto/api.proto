@@ -232,6 +232,10 @@ message TargetedActionMetrics {
 
 	// Total time spent casting this action, in milliseconds, either from hard casts, GCD, or channeling.
 	double cast_time_ms = 14;
+
+	// # of times the rotation or a major cooldown pressed this action on this target, so procs, swings and
+	// spells cast by other spells never count. A cleave counts once, on the target it was pressed on.
+	int32 manual_casts = 16;
 }
 
 message AuraMetrics {
@@ -323,8 +327,8 @@ message UnitMetrics {
 	// Chance (0-1) representing probability of death. Used for tank sims.
 	double chance_of_death = 12;
 
-	// Total agent-initiated casts (APL button presses) summed across all iterations.
-	// Excludes procs, auto-attacks, and resource events. Used for actions-per-minute.
+	// Total button presses by the rotation or a major cooldown, summed across all iterations: the
+	// actions' manual_casts plus presses on spells that keep no metrics. Used for actions-per-minute.
 	int32 agent_casts = 18;
 
 	repeated ActionMetrics actions = 5;

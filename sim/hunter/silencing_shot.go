@@ -48,7 +48,8 @@ func (hunter *Hunter) registerSilencingShotSpell() {
 				OnAction: func(sim *core.Simulation) {
 					// Need to check in case Readiness caused a shift in timing.
 					if hunter.SilencingShot.IsReady(sim) && hunter.Hardcast.Expires <= sim.CurrentTime {
-						hunter.SilencingShot.Cast(sim, target)
+						// The player presses it again the moment it is ready, so it counts toward APM.
+						hunter.SilencingShot.CastByHand(sim, target)
 					}
 				},
 			})

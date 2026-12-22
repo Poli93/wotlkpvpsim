@@ -36,7 +36,7 @@ func (action *APLActionCastSpell) Execute(sim *Simulation) {
 // Autocast Other Cooldowns list, so log their use here like autocast does; the results
 // timeline draws its cooldown icons and aura bands from this log line.
 func castAPLSpell(sim *Simulation, spell *Spell, target *Unit) bool {
-	if !spell.Cast(sim, target) {
+	if !spell.CastByHand(sim, target) {
 		return false
 	}
 	if sim.Log != nil && spell.Flags.Matches(SpellFlagMCD) {
@@ -170,7 +170,7 @@ func (action *APLActionMultidot) IsReady(sim *Simulation) bool {
 	return false
 }
 func (action *APLActionMultidot) Execute(sim *Simulation) {
-	action.spell.Cast(sim, action.nextTarget)
+	action.spell.CastByHand(sim, action.nextTarget)
 }
 func (action *APLActionMultidot) String() string {
 	return fmt.Sprintf("Multidot(%s)", action.spell.ActionID)
@@ -267,7 +267,7 @@ func (action *APLActionMultishield) IsReady(sim *Simulation) bool {
 	return false
 }
 func (action *APLActionMultishield) Execute(sim *Simulation) {
-	action.spell.Cast(sim, action.nextTarget)
+	action.spell.CastByHand(sim, action.nextTarget)
 }
 func (action *APLActionMultishield) String() string {
 	return fmt.Sprintf("Multishield(%s)", action.spell.ActionID)

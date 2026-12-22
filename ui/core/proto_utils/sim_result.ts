@@ -426,6 +426,16 @@ export class UnitMetrics {
 		return this.dps.avg * this.duration;
 	}
 
+	// The actions with button presses by the rotation on the filtered target, the ones APM counts.
+	apmActions(filter?: SimResultFilter): Array<ActionMetrics> {
+		return this.actions.map(action => action.forTarget(filter)).filter(action => action.manualCasts != 0);
+	}
+
+	// Actions per minute: the rotation's button presses on the filtered target, pets left out.
+	actionsPerMinute(filter?: SimResultFilter): number {
+		return sum(this.apmActions(filter).map(action => action.manualCastsPerMinute));
+	}
+
 	getPlayerAndPetActions(): Array<ActionMetrics> {
 		return this.actions.concat(this.pets.map(pet => pet.getPlayerAndPetActions()).flat());
 	}
@@ -757,6 +767,15 @@ export class ActionMetrics {
 		return this.combinedMetrics.castsPerMinute;
 	}
 
+	// Presses by the rotation or a major cooldown, per iteration.
+	get manualCasts() {
+		return this.combinedMetrics.manualCasts;
+	}
+
+	get manualCastsPerMinute() {
+		return this.combinedMetrics.manualCastsPerMinute;
+	}
+
 	get avgCastTimeMs() {
 		return this.combinedMetrics.avgCastTimeMs;
 	}
@@ -1038,6 +1057,14 @@ export class TargetedActionMetrics {
 		return this.casts / (this.duration / 60);
 	}
 
+	get manualCasts() {
+		return this.data.manualCasts / this.iterations;
+	}
+
+	get manualCastsPerMinute() {
+		return this.manualCasts / (this.duration / 60);
+	}
+
 	get avgCastTimeMs() {
 		return this.data.castTimeMs / this.iterations / this.casts;
 	}
@@ -1162,6 +1189,7 @@ export class TargetedActionMetrics {
 				shielding: sum(actions.map(a => a.data.shielding)),
 				overheal: sum(actions.map(a => a.data.overheal)),
 				castTimeMs: sum(actions.map(a => a.data.castTimeMs)),
+				manualCasts: sum(actions.map(a => a.data.manualCasts)),
 			}));
 	}
 }

@@ -239,4 +239,6 @@ func (hunter *Hunter) registerExplosiveTrapSpell(timer *core.Timer) {
 			}
 		},
 	})
+	// The weave keeps no metrics: its press shows on Explosive Trap, the trap it lays.
+	hunter.TrapWeaveSpell.CreditPressesTo(hunter.ExplosiveTrap)
 }

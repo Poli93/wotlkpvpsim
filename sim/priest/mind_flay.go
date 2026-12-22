@@ -85,7 +85,7 @@ func (priest *Priest) newMindFlaySpell(numTicksIdx int32) *core.Spell {
 	painAndSufferingSpell := priest.getPainAndSufferingSpell()
 	mindFlayTickSpell := priest.getMindFlayTickSpell(numTicksIdx)
 
-	return priest.RegisterSpell(core.SpellConfig{
+	mindFlay := priest.RegisterSpell(core.SpellConfig{
 		ActionID:    core.ActionID{SpellID: 48156}.WithTag(numTicksIdx),
 		SpellSchool: core.SpellSchoolShadow,
 		ProcMask:    core.ProcMaskSpellDamage,
@@ -143,4 +143,7 @@ func (priest *Priest) newMindFlaySpell(numTicksIdx int32) *core.Spell {
 			}
 		},
 	})
+	// The ticks carry Mind Flay's metrics, so its presses show there too.
+	mindFlay.CreditPressesTo(mindFlayTickSpell)
+	return mindFlay
 }

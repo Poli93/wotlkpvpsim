@@ -147,9 +147,9 @@ func (mcd *MajorCooldown) tryActivateHelper(sim *Simulation, character *Characte
 
 	if shouldActivate {
 		if mcd.Spell.Flags.Matches(SpellFlagHelpful) {
-			mcd.Spell.Cast(sim, &character.Unit)
+			mcd.Spell.CastByHand(sim, &character.Unit)
 		} else {
-			mcd.Spell.Cast(sim, character.CurrentTarget)
+			mcd.Spell.CastByHand(sim, character.CurrentTarget)
 		}
 
 		mcd.numUsages++

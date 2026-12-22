@@ -102,6 +102,7 @@ type Spell struct {
 	SpellMetrics      []SpellMetrics
 	splitSpellMetrics [][]SpellMetrics // Used to split metrics by some condition.
 	casts             int              // Sum of casts on all targets, for efficient CPM calculation
+	pressCredit       *Spell           // The spell whose metrics count this spell's presses, when not its own.
 
 	// Healing encounters: this iteration's direct heals of the spell (raw, overheal included), for the
 	// incoming heal estimate other healers see while it's being cast (healing_encounter.go IncomingHeals).
@@ -566,14 +567,42 @@ func (spell *Spell) applyEffects(sim *Simulation, target *Unit) {
 	spell.SpellMetrics[target.UnitIndex].Casts++
 	spell.casts++
 
-	// Count agent-initiated rotational presses for APM. APL-castable spells (including
-	// off-GCD on-next-swing abilities like Heroic Strike/Cleave/Maul) carry SpellFlagAPL;
-	// procs, auto-attacks, and resource events do not, so they're naturally excluded.
-	if spell.Flags.Matches(SpellFlagAPL) {
-		spell.Unit.Metrics.agentCasts++
-	}
-
 	spell.ApplyEffects(sim, target, spell)
+}
+
+// Casts this spell as a button press of the rotation or a major cooldown, and counts the press when the cast
+// starts. Procs, swings and spells that other spells cast call Cast directly and count no press.
+func (spell *Spell) CastByHand(sim *Simulation, target *Unit) bool {
+	if !spell.Cast(sim, target) {
+		return false
+	}
+	spell.CountManualCast(target)
+	return true
+}
+
+// Counts one press the player makes by hand on this spell, for APM. A spell that keeps no metrics credits the
+// spell CreditPressesTo named, so the press shows on the row the results list it under. Without one it counts
+// nowhere: such spells are the raid's external cooldowns (Bloodlust, Power Infusion), which the sim casts as
+// the player's major cooldowns but nobody in the player's seat presses.
+func (spell *Spell) CountManualCast(target *Unit) {
+	if target == nil {
+		target = spell.Unit.CurrentTarget
+	}
+	credited := spell
+	if spell.pressCredit != nil {
+		credited = spell.pressCredit
+	}
+	if target == nil || credited.Flags.Matches(SpellFlagNoMetrics) {
+		return
+	}
+	credited.SpellMetrics[target.UnitIndex].ManualCasts++
+	spell.Unit.Metrics.agentCasts++
+}
+
+// Shows the presses of this spell on another spell's row: for a pressed spell that keeps no metrics of its
+// own, such as a channel whose ticks carry them.
+func (spell *Spell) CreditPressesTo(other *Spell) {
+	spell.pressCredit = other
 }
 
 func (spell *Spell) ApplyAOEThreatIgnoreMultipliers(threatAmount float64) {

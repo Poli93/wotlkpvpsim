@@ -211,9 +211,7 @@ func (spell *Spell) dropPrepullResult(isPeriodic bool, result *SpellResult) {
 		metrics.TotalCastTime -= metrics.TotalCastTime / time.Duration(metrics.Casts)
 		metrics.Casts--
 		spell.casts--
-		if spell.Flags.Matches(SpellFlagAPL) {
-			spell.Unit.Metrics.agentCasts--
-		}
+		// The press stays: APM counts every press the rotation makes, the prepull ones included.
 	}
 }
 
