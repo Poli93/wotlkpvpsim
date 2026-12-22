@@ -307,6 +307,12 @@ func (hunter *Hunter) applyMeleeWeaveDelay(sim *core.Simulation) {
 	if !hunter.usesLegacyMeleeWeave() {
 		return
 	}
+	// The hunter stands at melee range and the weave is implied: every swing stands for a step in and a step
+	// back out, the two walks a rotation with Move actions presses. (A hunter set at range steps through
+	// SwitchToMelee / SwitchToRanged, which count their own walks.)
+	if hunter.rangedDistance <= 5 {
+		hunter.CountWalksByHand(2)
+	}
 	// Per-swing spacing: the next melee is weaponSpeed + reaction after this one.
 	hunter.AutoAttacks.DelayMeleeBy(sim, hunter.WeaveReactionTime)
 	// Walk-out: after a melee the player has to step back to range, so the next
@@ -425,6 +431,9 @@ func (hunter *Hunter) SwitchToMelee(sim *core.Simulation) {
 	// 2. Flip the flags to enable Melee and disable Ranged
 	hunter.AutoAttacks.AutoSwingRanged = false
 	hunter.AutoAttacks.AutoSwingMelee = true
+	if hunter.DistanceFromTarget != 5 {
+		hunter.CountWalksByHand(1) // the step into melee range
+	}
 	hunter.DistanceFromTarget = 5
 
 	// 3. Restart the swing timer.
@@ -449,6 +458,9 @@ func (hunter *Hunter) SwitchToRanged(sim *core.Simulation) {
 	hunter.AutoAttacks.CancelAutoSwing(sim)
 	hunter.AutoAttacks.AutoSwingMelee = false
 	hunter.AutoAttacks.AutoSwingRanged = true
+	if hunter.DistanceFromTarget != hunter.rangedDistance {
+		hunter.CountWalksByHand(1) // the step back out to range
+	}
 	hunter.DistanceFromTarget = hunter.rangedDistance
 
 	// 3. Restart the swing timer for Auto Shot.

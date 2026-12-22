@@ -32,9 +32,10 @@ export class CastMetricsTable extends MetricsTable<ActionMetrics> {
 			{
 				name: 'APM',
 				tooltip: 'This action\'s share of APM: the times per minute the rotation presses it. Procs, swings and casts other spells make count 0; an ability queued for the next swing counts its press, not its swing.',
-				getValue: (metric: ActionMetrics) => metric.manualCastsPerMinute,
-				getDisplayString: (metric: ActionMetrics) => metric.manualCastsPerMinute.toFixed(2),
-				diff: { precision: 2 },
+				// Pets press their own buttons, which APM leaves out: their rows stay blank.
+				getValue: (metric: ActionMetrics) => metric.unit?.isPet ? 0 : metric.manualCastsPerMinute,
+				getDisplayString: (metric: ActionMetrics) => metric.unit?.isPet ? '' : metric.manualCastsPerMinute.toFixed(2),
+				// Informative, not better or worse: no reference diff.
 			},
 		]);
 	}
@@ -47,7 +48,8 @@ export class CastMetricsTable extends MetricsTable<ActionMetrics> {
 		}
 		const player = players[0];
 
-		const actions = player.actions.filter(action => action.casts != 0).map(action => action.forTarget(resultData.filter));
+		// Walks a weave implies have presses but no casts; keep them so the APM column adds up.
+		const actions = player.actions.filter(action => action.casts != 0 || action.manualCasts != 0).map(action => action.forTarget(resultData.filter));
 		const actionGroups = ActionMetrics.groupById(actions);
 		const petGroups = player.pets.map(pet => pet.actions.filter(action => action.casts != 0).map(action => action.forTarget(resultData.filter)));
 

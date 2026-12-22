@@ -208,6 +208,8 @@ func (hunter *Hunter) registerExplosiveTrapSpell(timer *core.Timer) {
 			if sim.CurrentTime < 0 {
 				hunter.mayMoveAt = sim.CurrentTime
 			}
+			// The run to the trap spot and back: two walks.
+			hunter.CountWalksByHand(2)
 
 			// Assume we started running after the most recent ranged auto, so that time
 			// can be subtracted from the run in.

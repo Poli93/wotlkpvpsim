@@ -139,6 +139,17 @@ func (unit *Unit) FinalizeMovement(sim *Simulation) {
 	unit.OnMovement(sim, unit.DistanceFromTarget, MovementEnd)
 }
 
+// Counts walks the rotation makes outside the movement model, such as a hunter's melee weave, which steps the unit
+// between ranges without a Move action. Each counts toward APM like a walk from standing, on the Moving row.
+func (unit *Unit) CountWalksByHand(walks int) {
+	if unit.moveSpell == nil {
+		return
+	}
+	for range walks {
+		unit.moveSpell.CountManualCast(unit.CurrentTarget)
+	}
+}
+
 func registerMovementAction(unit *Unit, sim *Simulation, speed float64, endPosition float64, endTime time.Duration) {
 	if unit.movementAction != nil {
 		unit.movementAction.cancel(sim)

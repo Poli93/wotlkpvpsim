@@ -87,7 +87,9 @@ export interface ResultMetricCategories {
 export interface ResultsLineArgs {
 	average: Number,
 	stdev?: Number,
-	classes?: string
+	classes?: string,
+	// Informative only, like APM: no "vs reference" line.
+	noReference?: boolean,
 }
 
 export class RaidSimResultsManager {
@@ -332,7 +334,6 @@ export class RaidSimResultsManager {
 			this.formatToplineResult(`.${RaidSimResultsManager.resultMetricClasses['dpasp']} .results-reference-diff`, res => res.getPlayers()[0]!.dpasp, 2);
 			this.formatToplineResult(`.${RaidSimResultsManager.resultMetricClasses['tto']} .results-reference-diff`, res => res.getPlayers()[0]!.tto, 2);
 			this.formatToplineResult(`.${RaidSimResultsManager.resultMetricClasses['tps']} .results-reference-diff`, res => res.getPlayers()[0]!.tps, 2);
-			this.formatToplineResult(`.${RaidSimResultsManager.resultMetricClasses['apm']} .results-reference-diff`, res => res.getPlayers()[0]!.actionsPerMinute(), 2);
 			this.formatToplineResult(`.${RaidSimResultsManager.resultMetricClasses['dtps']} .results-reference-diff`, res => res.getPlayers()[0]!.dtps, 2, true);
 			this.formatToplineResult(`.${RaidSimResultsManager.resultMetricClasses['tmi']} .results-reference-diff`, res => res.getPlayers()[0]!.tmi, 2, true);
 			this.formatToplineResult(`.${RaidSimResultsManager.resultMetricClasses['cod']} .results-reference-diff`, res => res.getPlayers()[0]!.chanceOfDeath, 1, true);
@@ -462,6 +463,7 @@ export class RaidSimResultsManager {
 				content += this.buildResultsLine({
 					average: playerMetrics.actionsPerMinute(),
 					classes: this.getResultsLineClasses('apm'),
+					noReference: true,
 				}).outerHTML;
 				content += this.buildResultsLine({
 					average: dtpsMetrics.avg,
@@ -493,6 +495,7 @@ export class RaidSimResultsManager {
 				content += this.buildResultsLine({
 					average: playerMetrics.actionsPerMinute(filter),
 					classes: this.getResultsLineClasses('apm'),
+					noReference: true,
 				}).outerHTML;
 
 				const targetActions = simResult.getTargets(filter)[0].actions.map(action => action.forTarget(filter));
@@ -589,9 +592,9 @@ export class RaidSimResultsManager {
 						(<i class="fas fa-plus-minus fa-xs"></i>${args.stdev.toFixed()})
 					</span>` : ''
 			}
-				<div class="results-reference hide">
+				${args.noReference ? '' : `<div class="results-reference hide">
 					<span class="results-reference-diff"></span> vs reference
-				</div>
+				</div>`}
 			</div>
 		`;
 
