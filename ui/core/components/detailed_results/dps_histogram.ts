@@ -104,7 +104,7 @@ export class DpsHistogram extends ResultComponent {
 								const lines = [`${count} ${count == 1 ? 'iteration' : 'iterations'}`];
 								const duration = damageMetrics.histDurations[bucket];
 								if (duration) {
-									lines.push(`Average fight length: ${(duration / count).toFixed(1)} s`);
+									lines.push(`Average fight length: ${(duration / count).toFixed(1)}s`);
 								}
 								return lines;
 							},
@@ -174,7 +174,7 @@ export class DpsHistogram extends ResultComponent {
 				<tbody>
 					<tr>
 						<td>Fight length</td>
-						<td>${replay.firstIterationDuration.toFixed(1)} s <span class="dps-histogram-replay-avg">(avg ${fullRun.duration.toFixed(1)} s)</span></td>
+						<td>${replay.firstIterationDuration.toFixed(1)}s <span class="dps-histogram-replay-avg">(avg ${fullRun.duration.toFixed(1)}s)</span></td>
 					</tr>
 				</tbody>
 			</table>
