@@ -57,7 +57,10 @@
 		}
 
 		.sim-sidebar-results {
+			position: relative;
 			min-height: 25vh;
+			// Room for the Results link in the bottom corner. Same on top, so the result stays centered.
+			padding: 2rem 0;
 			display: flex;
 			justify-content: center;
 			align-items: center;

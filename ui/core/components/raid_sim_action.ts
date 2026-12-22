@@ -227,6 +227,9 @@ export class RaidSimResultsManager {
 						</a>
 					</div>
 				</div>
+				<a href="javascript:void(0)" class="results-open-breakdown" role="button">
+					Results<i class="fas fa-arrow-right"></i>
+				</a>
       </div>
     `);
 
@@ -312,6 +315,10 @@ export class RaidSimResultsManager {
 			'content': 'Remove reference',
 			ignoreAttributes: true,
 		});
+
+		this.simUI.resultsViewer.contentElem.querySelector('.results-open-breakdown')!.addEventListener('click', () =>
+			this.simUI.rootElem.querySelector<HTMLElement>('.sim-tabs .nav-link[data-bs-target="#detailed-results-tab-tab"]')?.click(),
+		);
 
 		this.updateReference();
 	}

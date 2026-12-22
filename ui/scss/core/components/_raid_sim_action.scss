@@ -96,6 +96,18 @@
 		color: #ffd166;
 	}
 
+	// In the bottom right corner of .sim-sidebar-results. Not named results-sim-*: those are bold.
+	.results-open-breakdown {
+		position: absolute;
+		right: 0;
+		bottom: 0;
+		display: inline-flex;
+		align-items: center;
+		gap: map-get($spacers, 2);
+		font-size: $btn-font-size;
+		font-weight: normal;
+	}
+
 	.results-sim-reference {
 		margin-top: map-get($spacers, 2);
 		font-weight: normal;
