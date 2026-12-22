@@ -2,6 +2,7 @@ import { Spec } from '../../proto/common.js';
 
 import { ResultComponent, ResultComponentConfig, SimResultData } from './result_component.js';
 import { RaidSimResultsManager } from '../../components/raid_sim_action.js';
+import { ReferenceChanges } from './reference_changes.js';
 
 export class ToplineResults extends ResultComponent {
 	constructor(config: ResultComponentConfig) {
@@ -9,6 +10,9 @@ export class ToplineResults extends ResultComponent {
 		super(config);
 
 		this.rootElem.classList.add('results-sim');
+
+		// The settings that differ from the reference run, shown under the topline numbers.
+		new ReferenceChanges({ parent: config.parent, resultsEmitter: config.resultsEmitter });
 	}
 
 	onSimResult(resultData: SimResultData) {

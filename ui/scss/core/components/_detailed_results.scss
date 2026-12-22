@@ -349,3 +349,72 @@ $spell-school-colors: (
 	color: $success;
 	vertical-align: middle;
 }
+
+// Columns that only mean something against a reference run (Δ DPS).
+.damage-metrics-root:not(.metrics-has-reference) .metrics-reference-only,
+:not(.metrics-has-reference) > .metrics-table .metrics-reference-only {
+	display: none;
+}
+
+.metrics-table-change-none {
+	opacity: 0.5;
+}
+
+// "What changed vs the reference" panel above the tables.
+.reference-changes-root {
+	flex-basis: 100%;
+	width: 100%;
+	margin: .5rem 0 1rem;
+	padding: .5rem .75rem;
+	border: $border-default;
+	border-radius: 4px;
+	background-color: rgba(0, 0, 0, 0.25);
+	font-size: .9rem;
+	text-align: left;
+}
+
+.reference-changes-title {
+	font-weight: bold;
+	margin-bottom: .25rem;
+}
+
+.reference-changes-list {
+	list-style: none;
+	margin: 0 0 .25rem;
+	padding: 0;
+	columns: 2 26rem;
+	column-gap: 2rem;
+
+	li {
+		break-inside: avoid;
+		padding: .05rem 0;
+	}
+}
+
+.reference-changes-section {
+	opacity: 0.6;
+	margin-right: .4rem;
+}
+
+.reference-changes-name {
+	margin-right: .4rem;
+}
+
+.reference-changes-before {
+	opacity: 0.7;
+	text-decoration: line-through;
+}
+
+.reference-changes-arrow {
+	margin: 0 .35rem;
+	opacity: 0.6;
+}
+
+.reference-changes-after {
+	color: $success;
+}
+
+.reference-changes-noise {
+	margin-top: .35rem;
+	opacity: 0.85;
+}

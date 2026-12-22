@@ -189,6 +189,13 @@ export class DamageMetricsTable extends MetricsTable<ActionMetrics> {
 					threatTooltip(metric, cellElem, metric.tps);
 				},
 			},
+			{
+				name: 'Δ DPS',
+				tooltip: 'DPS change against the reference run. The top-level rows add up to the total DPS change.',
+				columnClass: 'metrics-reference-only',
+				getValue: (metric: ActionMetrics) => metric.dps,
+				diff: { precision: 1, only: true, missingAsZero: true },
+			},
 		]);
 	}
 

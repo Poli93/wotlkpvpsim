@@ -23,6 +23,11 @@ export interface MetricsColumnDiff {
 	percent?: boolean,
 	// A drop is good (miss %, overheal, wasted gain): color it green.
 	lowerIsBetter?: boolean,
+	// The column shows only the change, and only while a reference is set (give it
+	// columnClass 'metrics-reference-only' to hide it otherwise).
+	only?: boolean,
+	// A row missing from the reference counts as 0 there (DPS of a new ability), instead of showing nothing.
+	missingAsZero?: boolean,
 }
 
 export interface MetricsColumnConfig<T> {
@@ -128,6 +133,11 @@ export abstract class MetricsTable<T> extends ResultComponent {
 			if (columnConfig.columnClass) {
 				cellElem.classList.add(columnConfig.columnClass);
 			}
+			if (columnConfig.diff?.only) {
+				this.fillChangeCell(cellElem, columnConfig, metric, refMetric);
+				rowElem.appendChild(cellElem);
+				return;
+			}
 			if (columnConfig.fillCell) {
 				columnConfig.fillCell(metric, cellElem, rowElem);
 			} else if (columnConfig.getDisplayString) {
@@ -156,6 +166,33 @@ export abstract class MetricsTable<T> extends ResultComponent {
 
 		this.customizeRowElem(metric, rowElem);
 		return rowElem;
+	}
+
+	private fillChangeCell(cellElem: HTMLElement, columnConfig: MetricsColumnConfig<T>, metric: T, refMetric: T | undefined) {
+		const diff = columnConfig.diff!;
+		if (!this.referenceMetrics || !columnConfig.getValue) {
+			return;
+		}
+		const before = refMetric !== undefined ? columnConfig.getValue(refMetric) : diff.missingAsZero ? 0 : NaN;
+		const after = columnConfig.getValue(metric);
+		if (!isFinite(before) || !isFinite(after)) {
+			cellElem.dataset.text = '0';
+			return;
+		}
+		// Rounded like the values the other columns show, so the changes add up the way they read.
+		const roundedBefore = Number(before.toFixed(diff.precision));
+		const roundedAfter = Number(after.toFixed(diff.precision));
+		const delta = roundedAfter - roundedBefore;
+		cellElem.dataset.text = String(delta);
+		if (Number(delta.toFixed(diff.precision)) == 0) {
+			cellElem.textContent = (0).toFixed(diff.precision);
+			cellElem.classList.add('metrics-table-change-none');
+			return;
+		}
+		formatDeltaTextElem(cellElem, roundedBefore, roundedAfter, diff.precision, diff.lowerIsBetter, false, false);
+		if (diff.percent) {
+			cellElem.textContent += '%';
+		}
 	}
 
 	private static prependDiff(cellElem: HTMLElement, diff: MetricsColumnDiff, before: number, after: number) {
@@ -246,6 +283,7 @@ export abstract class MetricsTable<T> extends ResultComponent {
 		this.bodyElem.textContent = '';
 		// Reference first: getGroupedMetrics may cache values for the run it last saw.
 		this.referenceMetrics = this.buildReferenceMetrics(resultData);
+		this.rootElem.classList.toggle('metrics-has-reference', this.referenceMetrics != null);
 		const groupedMetrics = this.getGroupedMetrics(resultData).filter(group => group.length > 0);
 		if (groupedMetrics.length == 0) {
 			this.rootElem.classList.add('hide');
