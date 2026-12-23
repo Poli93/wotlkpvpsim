@@ -2,6 +2,8 @@
   // Same as sim header
   position: sticky;
   top: -1px;
+  // Keeps the open menu above positioned elements in the sidebar, like the results
+  z-index: 1;
   height: calc($sim-header-height + 1px);
 	border-bottom: $border-default;
 
