@@ -169,6 +169,13 @@ func (aura *Aura) IsActive() bool {
 }
 
 func (aura *Aura) Refresh(sim *Simulation) {
+	oldExpires := aura.expires
+	aura.refresh(sim)
+	aura.logNewExpires(sim, oldExpires)
+}
+
+// Refresh without a log line, for Activate, which logs the new expiry itself.
+func (aura *Aura) refresh(sim *Simulation) {
 	if aura.Duration == NeverExpires {
 		aura.expires = NeverExpires
 	} else {
@@ -222,8 +229,26 @@ func (aura *Aura) RemoveStack(sim *Simulation) {
 	aura.SetStacks(sim, aura.stacks-1)
 }
 
-func (aura *Aura) UpdateExpires(newExpires time.Duration) {
+func (aura *Aura) UpdateExpires(sim *Simulation, newExpires time.Duration) {
+	oldExpires := aura.expires
 	aura.expires = newExpires
+	aura.logNewExpires(sim, oldExpires)
+}
+
+// Logs an expiry that moved while the aura was up. The UI's Replay tab reads these lines for its timers.
+func (aura *Aura) logNewExpires(sim *Simulation, oldExpires time.Duration) {
+	if sim.Log == nil || !aura.active || aura.expires == oldExpires || aura.expires == NeverExpires || aura.ActionID.IsEmptyAction() {
+		return
+	}
+	aura.Unit.Log(sim, "Aura extended: %s%s", aura.ActionID, aura.expiresLogSuffix())
+}
+
+// The end of the log lines of an aura that starts or is refreshed: when it runs out, on the log's own clock.
+func (aura *Aura) expiresLogSuffix() string {
+	if aura.expires == NeverExpires {
+		return ""
+	}
+	return fmt.Sprintf(" (expires at %0.2f)", aura.expires.Seconds())
 }
 
 // The amount of time this aura has been active.
@@ -551,10 +576,10 @@ restart:
 func (aura *Aura) Activate(sim *Simulation) {
 	aura.metrics.Procs++
 	if aura.IsActive() {
+		aura.refresh(sim)
 		if sim.Log != nil && !aura.ActionID.IsEmptyAction() {
-			aura.Unit.Log(sim, "Aura refreshed: %s", aura.ActionID)
+			aura.Unit.Log(sim, "Aura refreshed: %s%s", aura.ActionID, aura.expiresLogSuffix())
 		}
-		aura.Refresh(sim)
 		return
 	}
 
@@ -579,7 +604,7 @@ func (aura *Aura) Activate(sim *Simulation) {
 
 	aura.active = true
 	aura.startTime = sim.CurrentTime
-	aura.Refresh(sim)
+	aura.refresh(sim)
 
 	if aura.Duration != NeverExpires {
 		aura.activeIndex = int32(len(aura.Unit.activeAuras))
@@ -632,7 +657,7 @@ func (aura *Aura) Activate(sim *Simulation) {
 	}
 
 	if sim.Log != nil && !aura.ActionID.IsEmptyAction() {
-		aura.Unit.Log(sim, "Aura gained: %s", aura.ActionID)
+		aura.Unit.Log(sim, "Aura gained: %s%s", aura.ActionID, aura.expiresLogSuffix())
 	}
 
 	// don't invoke possible callbacks until the internal state is consistent

@@ -551,34 +551,34 @@ export class AuraEventLog extends SimLog {
 	readonly isGained: boolean;
 	readonly isFaded: boolean;
 	readonly isRefreshed: boolean;
+	// The expiry of an aura that is up moved, without the aura being applied again (e.g. Glyph of Shred on Rip).
+	readonly isExtended: boolean;
+	// When the aura runs out if nothing changes, null if it fades here or never runs out.
+	readonly expiresAt: number | null;
 
-	constructor(params: SimLogParams, isGained: boolean, isFaded: boolean, isRefreshed: boolean) {
+	constructor(params: SimLogParams, event: string, expiresAt: number | null) {
 		super(params);
-		this.isGained = isGained;
-		this.isFaded = isFaded;
-		this.isRefreshed = isRefreshed;
+		this.isGained = event == 'gained';
+		this.isFaded = event == 'faded';
+		this.isRefreshed = event == 'refreshed';
+		this.isExtended = event == 'extended';
+		this.expiresAt = expiresAt;
 	}
 
 	toString(includeTimestamp = true): string {
-		return `${this.toStringPrefix(includeTimestamp)} Aura ${
-			this.isGained ? 'gained' : this.isFaded ? 'faded' : 'refreshed'
-		}: ${this.newActionIdLink()}.`;
+		const event = this.isGained ? 'gained' : this.isFaded ? 'faded' : this.isRefreshed ? 'refreshed' : 'extended';
+		const timer = this.expiresAt == null ? '' : ` (${(this.expiresAt - this.timestamp).toFixed(2)}s left)`;
+		return `${this.toStringPrefix(includeTimestamp)} Aura ${event}: ${this.newActionIdLink()}${timer}.`;
 	}
 
 	static parse(params: SimLogParams): Promise<AuraEventLog> | null {
-		const match = params.raw.match(/Aura ((gained)|(faded)|(refreshed)): (.*)/);
-		if (match && match[5]) {
-			return ActionId.fromLogString(match[5])
+		const match = params.raw.match(/Aura (gained|faded|refreshed|extended): (.*?)(?: \(expires at (-?[0-9.]+)\))?$/);
+		if (match && match[2]) {
+			return ActionId.fromLogString(match[2])
 				.fill(params.source?.index)
 				.then(aura => {
 					params.actionId = aura;
-					const event = match[1];
-					return new AuraEventLog(
-						params,
-						event == 'gained',
-						event == 'faded',
-						event == 'refreshed',
-					);
+					return new AuraEventLog(params, match[1], match[3] ? parseFloat(match[3]) : null);
 				});
 		} else {
 			return null;
@@ -621,12 +621,15 @@ export class AuraUptimeLog extends SimLog {
 	readonly gainedAt: number;
 	readonly fadedAt: number;
 	readonly stacksChange: Array<AuraStacksChangeLog>;
+	// The events that set when the aura runs out: gaining or refreshing it, then each one that moved its expiry.
+	readonly expiryChange: Array<AuraEventLog>;
 
-	constructor(params: SimLogParams, fadedAt: number, stacksChange: Array<AuraStacksChangeLog>) {
+	constructor(params: SimLogParams, fadedAt: number, stacksChange: Array<AuraStacksChangeLog>, expiryChange: Array<AuraEventLog>) {
 		super(params);
 		this.gainedAt = params.timestamp;
 		this.fadedAt = fadedAt;
 		this.stacksChange = stacksChange;
+		this.expiryChange = expiryChange;
 	}
 
 	static fromLogs(
@@ -637,7 +640,9 @@ export class AuraUptimeLog extends SimLog {
 		const unmatchedGainedLogs: Array<{
 			gained: AuraEventLog;
 			stacks: Array<AuraStacksChangeLog>;
+			expiries: Array<AuraEventLog>;
 		}> = [];
+		const startUptime = (log: AuraEventLog) => unmatchedGainedLogs.push({ gained: log, stacks: [], expiries: log.expiresAt == null ? [] : [log] });
 		const uptimeLogs: Array<AuraUptimeLog> = [];
 
 		logs.forEach((log: SimLog) => {
@@ -662,7 +667,7 @@ export class AuraUptimeLog extends SimLog {
 			}
 
 			if (log.isGained) {
-				unmatchedGainedLogs.push({ gained: log, stacks: [] });
+				startUptime(log);
 				return;
 			}
 
@@ -673,7 +678,11 @@ export class AuraUptimeLog extends SimLog {
 				console.warn('Unmatched aura faded log: ' + log.actionId!.name);
 				return;
 			}
-			const { gained: gainedLog, stacks: stacksChangeLogs } = unmatchedGainedLogs.splice(
+			if (log.isExtended) {
+				unmatchedGainedLogs[matchingGainedIdx].expiries.push(log);
+				return;
+			}
+			const { gained: gainedLog, stacks: stacksChangeLogs, expiries } = unmatchedGainedLogs.splice(
 				matchingGainedIdx,
 				1,
 			)[0];
@@ -691,17 +700,18 @@ export class AuraUptimeLog extends SimLog {
 					},
 					log.timestamp,
 					stacksChangeLogs,
+					expiries,
 				),
 			);
 
 			if (log.isRefreshed) {
-				unmatchedGainedLogs.push({ gained: log, stacks: [] });
+				startUptime(log);
 			}
 		});
 
 		// Auras active at the end won't have a faded log, so need to add them separately.
 		unmatchedGainedLogs.forEach(unmatchedLog => {
-			const { gained: gainedLog, stacks: stacksChangeLogs } = unmatchedLog;
+			const { gained: gainedLog, stacks: stacksChangeLogs, expiries } = unmatchedLog;
 			uptimeLogs.push(
 				new AuraUptimeLog(
 					{
@@ -715,6 +725,7 @@ export class AuraUptimeLog extends SimLog {
 					},
 					encounterDuration,
 					stacksChangeLogs,
+					expiries,
 				),
 			);
 		});

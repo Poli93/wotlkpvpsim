@@ -58,7 +58,7 @@ func (rogue *Rogue) registerBackstabSpell() {
 				if dot := rogue.Rupture.Dot(target); hasGlyph && dot.IsActive() && dot.NumberOfTicks < dot.MaxStacks+3 {
 					dot.NumberOfTicks += 1
 					dot.RecomputeAuraDuration()
-					dot.UpdateExpires(dot.ExpiresAt() + dot.TickLength)
+					dot.UpdateExpires(sim, dot.ExpiresAt()+dot.TickLength)
 				}
 			} else {
 				spell.IssueRefund(sim)

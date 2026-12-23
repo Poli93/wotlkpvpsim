@@ -91,12 +91,12 @@ func (dk *Deathknight) registerScourgeStrikeSpell() {
 					// Extend FF by 3
 					if dk.FrostFeverSpell.Dot(target).IsActive() && dk.FrostFeverExtended[target.Index] < 3 {
 						dk.FrostFeverExtended[target.Index]++
-						dk.FrostFeverSpell.Dot(target).UpdateExpires(dk.FrostFeverSpell.Dot(target).ExpiresAt() + 3*time.Second)
+						dk.FrostFeverSpell.Dot(target).UpdateExpires(sim, dk.FrostFeverSpell.Dot(target).ExpiresAt()+3*time.Second)
 					}
 					// Extend BP by 3
 					if dk.BloodPlagueSpell.Dot(target).IsActive() && dk.BloodPlagueExtended[target.Index] < 3 {
 						dk.BloodPlagueExtended[target.Index]++
-						dk.BloodPlagueSpell.Dot(target).UpdateExpires(dk.BloodPlagueSpell.Dot(target).ExpiresAt() + 3*time.Second)
+						dk.BloodPlagueSpell.Dot(target).UpdateExpires(sim, dk.BloodPlagueSpell.Dot(target).ExpiresAt()+3*time.Second)
 					}
 				}
 			}

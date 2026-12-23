@@ -46,6 +46,9 @@ export interface ReplayAura {
 	readonly start: number;
 	end: number;
 	readonly stacks: Array<Sample>;
+	// Each time the expiry was set: from `time` on the aura runs out at `expiresAt`, out of `duration` seconds in all.
+	// Empty for an aura that never runs out by itself.
+	readonly expiries: Array<{ readonly time: number; readonly expiresAt: number; readonly duration: number }>;
 }
 
 // Auras in columns: slots[i] holds the auras shown in place i, in time order, never two at once.
@@ -275,17 +278,27 @@ function buildAuras(logs: ReadonlyArray<AuraUptimeLog>, runStart: number, firstP
 		.forEach(log => {
 			if (!log.actionId?.name || !log.actionId.iconUrl) return;
 			const key = log.actionId.toString();
+			// Auras of the setup are logged at 0.00, ahead of the prepull's negative times.
+			const start = log.logIndex < firstPrepullLog ? runStart : log.gainedAt;
 			const stacks = log.stacksChange.map(change => ({ time: change.timestamp, value: change.newStacks }));
+			const expiries: ReplayAura['expiries'] = [];
+			for (const change of log.expiryChange) {
+				const time = change == log.expiryChange[0] ? start : change.timestamp;
+				// An extension late in the aura leaves less than the full time, so it keeps the longer one.
+				const duration = Math.max(change.expiresAt! - change.timestamp, expiries[expiries.length - 1]?.duration ?? 0);
+				expiries.push({ time, expiresAt: change.expiresAt!, duration });
+			}
+			// The sim takes an aura off at its next event, so the log can have it fade a little after it ran out.
+			const end = Math.min(log.fadedAt, expiries[expiries.length - 1]?.expiresAt ?? Infinity);
 			// A refresh ends one uptime log and starts the next at the same time.
 			const previous = latest.get(key);
 			if (previous && log.gainedAt - previous.end < LOG_STEP) {
-				previous.end = Math.max(previous.end, log.fadedAt);
+				previous.end = Math.max(previous.end, end);
 				previous.stacks.push(...stacks);
+				previous.expiries.push(...expiries);
 				return;
 			}
-			// Auras of the setup are logged at 0.00, ahead of the prepull's negative times.
-			const start = log.logIndex < firstPrepullLog ? runStart : log.gainedAt;
-			const aura = { actionId: log.actionId, start, end: log.fadedAt, stacks };
+			const aura = { actionId: log.actionId, start, end, stacks, expiries };
 			auras.push(aura);
 			latest.set(key, aura);
 		});
@@ -428,6 +441,15 @@ export function auraAt(slot: ReadonlyArray<ReplayAura>, time: number): ReplayAur
 export function stacksAt(aura: ReplayAura, time: number): number {
 	const count = countUntil(aura.stacks, time, sampleTime);
 	return count ? aura.stacks[count - 1].value : 0;
+}
+
+// The seconds left on an aura as the game would show them at `time`, not knowing of later refreshes, and the part of
+// its duration that is left. Null for an aura that never runs out by itself.
+export function timerAt(aura: ReplayAura, time: number): { left: number; fraction: number } | null {
+	const expiry = aura.expiries[countUntil(aura.expiries, time, change => change.time) - 1];
+	if (!expiry) return null;
+	const left = Math.max(0, expiry.expiresAt - time);
+	return { left, fraction: Math.min(1, left / expiry.duration) };
 }
 
 // The latest tick of a damage over time effect at `time`, or null before the first.

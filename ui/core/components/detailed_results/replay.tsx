@@ -23,6 +23,7 @@ import {
 	stepCast,
 	targetHealthAt,
 	tickAt,
+	timerAt,
 } from './replay_model.js';
 import { ResultComponent, ResultComponentConfig, SimResultData } from './result_component.js';
 
@@ -38,7 +39,7 @@ const MAX_ROWS = 4;
 const MAX_BUSY = 4;
 
 const MAX_AURAS = 10;
-// Seconds before an aura ends in which its icon blinks.
+// Seconds before an aura runs out in which its icon blinks and its timer shows tenths.
 const AURA_ENDING = 3;
 
 // Damage over time effects beside the target, and the seconds a tick takes to fade.
@@ -56,12 +57,27 @@ const fmtTime = (time: number) => {
 	const minutes = Math.floor(abs / 60);
 	return `${time < 0 ? '-' : ''}${minutes}:${(Math.floor((abs - minutes * 60) * 10) / 10).toFixed(1).padStart(4, '0')}`;
 };
+const fmtTimer = (left: number) => {
+	if (left < AURA_ENDING) return left.toFixed(1);
+	const seconds = Math.ceil(left);
+	return seconds < 60 ? String(seconds) : `${Math.floor(seconds / 60)}m`;
+};
 const fmtDamage = (damage: number) => (damage >= 10000 ? `${(damage / 1000).toFixed(1)}k` : String(Math.round(damage)));
 
 // Writes only what changed, as every frame goes through here.
 const setText = (elem: HTMLElement, text: string) => {
 	if (elem.textContent != text) elem.textContent = text;
 };
+
+interface AuraPlace {
+	readonly icon: HTMLAnchorElement;
+	readonly swipe: HTMLElement;
+	readonly timer: HTMLElement;
+	readonly stacks: HTMLElement;
+	shown: ReplayAura | null;
+	// How far around the swipe is, in whole degrees.
+	degrees: number;
+}
 
 interface Bar {
 	readonly root: HTMLElement;
@@ -90,22 +106,24 @@ function setBar(bar: Bar, fraction: number, text: string) {
 class AuraRow {
 	readonly root = (<div className="replay-auras"></div>) as HTMLElement;
 	private readonly more = (<span className="replay-auras-more"></span>) as HTMLElement;
-	private readonly places: Array<{ icon: HTMLAnchorElement; stacks: HTMLElement; shown: ReplayAura | null }> = [];
+	private readonly places: Array<AuraPlace> = [];
 	private row: ReplayAuraRow = { slots: [] };
-	private runEnd = 0;
 
-	setRow(row: ReplayAuraRow, runEnd: number) {
+	setRow(row: ReplayAuraRow) {
 		this.row = row;
-		this.runEnd = runEnd;
 		this.places.length = 0;
 		row.slots.slice(0, MAX_AURAS).forEach(() => {
+			const swipe = (<span className="replay-aura-swipe"></span>) as HTMLElement;
+			const timer = (<span className="replay-aura-timer"></span>) as HTMLElement;
 			const stacks = (<span className="replay-aura-stacks"></span>) as HTMLElement;
 			const icon = (
 				<a className="replay-icon replay-aura" target="_blank">
+					{swipe}
+					{timer}
 					{stacks}
 				</a>
 			) as HTMLAnchorElement;
-			this.places.push({ icon, stacks, shown: null });
+			this.places.push({ icon, swipe, timer, stacks, shown: null, degrees: 0 });
 		});
 		this.root.replaceChildren(...this.places.map(place => place.icon), this.more);
 	}
@@ -127,7 +145,15 @@ class AuraRow {
 			}
 			const stacks = stacksAt(aura, time);
 			setText(place.stacks, stacks > 1 ? String(stacks) : '');
-			place.icon.classList.toggle('replay-aura-ending', aura.end - time < AURA_ENDING && aura.end < this.runEnd - 0.05);
+
+			const timer = timerAt(aura, time);
+			setText(place.timer, timer ? fmtTimer(timer.left) : '');
+			place.icon.classList.toggle('replay-aura-ending', timer != null && timer.left < AURA_ENDING);
+			const degrees = timer ? Math.round((1 - timer.fraction) * 360) : 0;
+			if (degrees != place.degrees) {
+				place.degrees = degrees;
+				place.swipe.style.setProperty('--elapsed', `${degrees}deg`);
+			}
 		});
 		const hidden = this.row.slots.slice(MAX_AURAS).filter(slot => auraAt(slot, time)).length;
 		setText(this.more, hidden ? `+${hidden}` : '');
@@ -377,9 +403,9 @@ export class ReplayTab extends ResultComponent {
 			this.resourceElem.replaceChildren(...this.resourceBars.map(({ bar }) => bar.root));
 			this.comboElem.classList.toggle('hide', run.comboPoints == null);
 
-			this.buffs.setRow(run.buffs, run.end);
-			this.ownDebuffs.setRow(run.ownDebuffs, run.end);
-			this.raidDebuffs.setRow(run.raidDebuffs, run.end);
+			this.buffs.setRow(run.buffs);
+			this.ownDebuffs.setRow(run.ownDebuffs);
+			this.raidDebuffs.setRow(run.raidDebuffs);
 			this.dots = run.dots.slice(0, MAX_DOTS).map(dot => {
 				const icon = (<div className="replay-icon"></div>) as HTMLElement;
 				dot.actionId.setBackground(icon);

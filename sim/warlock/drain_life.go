@@ -81,7 +81,7 @@ func (warlock *Warlock) registerDrainLifeSpell() {
 				spell.SpellMetrics[target.UnitIndex].Hits--
 				dot := spell.Dot(target)
 				dot.Apply(sim)
-				dot.UpdateExpires(dot.ExpiresAt())
+				dot.UpdateExpires(sim, dot.ExpiresAt())
 
 				warlock.everlastingAfflictionRefresh(sim, target)
 			}

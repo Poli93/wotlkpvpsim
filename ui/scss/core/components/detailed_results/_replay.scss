@@ -238,8 +238,44 @@ $replay-panel: #0b0c0f;
 		visibility: hidden;
 	}
 
-	.replay-aura-ending {
+	// On a phone the icons go on more lines, as one line would make them narrower than their timers.
+	@media (max-width: 575px) {
+		.replay-auras,
+		.replay-raid-debuffs .replay-auras {
+			flex-wrap: wrap;
+			height: auto;
+		}
+
+		.replay-aura,
+		.replay-raid-debuffs .replay-aura {
+			flex: 0 0 1.6rem;
+			height: 1.6rem;
+		}
+	}
+
+	// The dark part grows clockwise as the aura runs out.
+	.replay-aura-swipe {
+		position: absolute;
+		inset: 0;
+		background: conic-gradient(rgba(0, 0, 0, 0.6) var(--elapsed, 0deg), transparent 0);
+	}
+
+	// Blinks the icon, not the numbers on it.
+	.replay-aura-ending .replay-aura-swipe {
 		animation: replay-ending 0.5s ease-in-out infinite alternate;
+	}
+
+	.replay-aura-timer {
+		position: absolute;
+		top: 0;
+		left: 50%;
+		transform: translateX(-50%);
+		color: $replay-gold;
+		font-size: 0.8rem;
+		font-weight: bold;
+		line-height: 1.1;
+		font-variant-numeric: tabular-nums;
+		text-shadow: 1px 1px 1px black, -1px -1px 1px black, 1px -1px 1px black, -1px 1px 1px black;
 	}
 
 	.replay-aura-stacks {
@@ -448,6 +484,6 @@ $replay-panel: #0b0c0f;
 
 @keyframes replay-ending {
 	to {
-		opacity: 0.35;
+		background-color: rgba(0, 0, 0, 0.65);
 	}
 }
