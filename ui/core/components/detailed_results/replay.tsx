@@ -130,7 +130,8 @@ function setBar(bar: Bar, fraction: number, text: string) {
 // How visible something that happened at `then` still is, from 1 to 0.
 const fade = (now: number, then: number, seconds: number) => Math.max(0, Math.min(1, 1 - (now - then) / seconds));
 
-// Aura icons with fixed places, so an icon doesn't move while its aura is up.
+// Aura icons in the order they went up, closing the gap when one drops off. Empty places stay at the
+// end, so the row keeps its height.
 class AuraRow {
 	readonly root = (<div className="replay-auras"></div>) as HTMLElement;
 	private readonly places: Array<AuraPlace> = [];
@@ -157,10 +158,12 @@ class AuraRow {
 	}
 
 	paint(time: number) {
+		let changed = false;
 		this.places.forEach((place, i) => {
 			const aura = auraAt(this.row.slots[i] ?? [], time);
 			if (aura != place.shown) {
 				place.shown = aura;
+				changed = true;
 				place.icon.classList.toggle('replay-aura-empty', aura == null);
 				if (aura) {
 					aura.actionId.setBackgroundAndHref(place.icon);
@@ -183,6 +186,12 @@ class AuraRow {
 				place.swipe.style.setProperty('--elapsed', `${degrees}deg`);
 			}
 		});
+		if (changed) this.sortPlaces();
+	}
+
+	private sortPlaces() {
+		const startOf = (place: AuraPlace) => place.shown?.start ?? Number.MAX_VALUE;
+		[...this.places].sort((a, b) => startOf(a) - startOf(b)).forEach((place, i) => (place.icon.style.order = String(i)));
 	}
 }
 

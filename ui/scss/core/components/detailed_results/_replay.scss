@@ -45,6 +45,8 @@ $replay-panel: #0b0c0f;
 		> .replay-auras {
 			grid-row: 1;
 			align-self: end;
+			// The first line sits on the frame and more lines go above it.
+			flex-wrap: wrap-reverse;
 		}
 
 		> .replay-frame {
