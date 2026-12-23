@@ -17,6 +17,7 @@ import {
 	walkSummary,
 	yardsRange,
 } from './movement_model.js';
+import { PlaybackControls } from './playback_controls.js';
 
 const SPEEDS = [0.5, 1, 2, 4];
 // Seconds of the fight the strip shows around the playhead; 0 = the whole fight.
@@ -64,10 +65,8 @@ export class MovementTab extends ResultComponent {
 	private readonly iconsElem: HTMLElement;
 	private readonly stripCanvas: HTMLCanvasElement;
 	private readonly stripTip: HTMLElement;
-	private readonly playButton: HTMLButtonElement;
-	private readonly speedButtons: Array<HTMLButtonElement>;
+	private readonly playback: PlaybackControls;
 	private readonly windowButtons: Array<HTMLButtonElement>;
-	private readonly slider: HTMLInputElement;
 	private readonly timeElem: HTMLElement;
 	private readonly distanceElem: HTMLElement;
 	private readonly zoneElem: HTMLElement;
@@ -75,12 +74,8 @@ export class MovementTab extends ResultComponent {
 
 	private run: MovementRun | null = null;
 	private targetName = 'Target';
-	private time = 0;
-	private playing = false;
-	private speed = 1;
 	private windowSeconds = DEFAULT_WINDOW;
 	private zoomIndex = 0;
-	private frame: number | null = null;
 	private dragging = false;
 
 	constructor(config: ResultComponentConfig) {
@@ -94,18 +89,10 @@ export class MovementTab extends ResultComponent {
 			</div>
 		) as HTMLElement;
 
-		this.playButton = (
-			<button className="btn btn-sm btn-outline-primary movement-play" title="Play / pause">
-				<i className="fas fa-play"></i>
-			</button>
-		) as HTMLButtonElement;
-		this.speedButtons = SPEEDS.map(
-			speed => (<button className="btn btn-sm btn-outline-primary">{`${speed}x`}</button>) as HTMLButtonElement,
-		);
+		this.playback = new PlaybackControls({ host: this.rootElem, speeds: SPEEDS, paint: () => this.paint() });
 		this.windowButtons = WINDOWS.map(
 			seconds => (<button className="btn btn-sm btn-outline-primary">{seconds ? `${seconds}s` : 'Full'}</button>) as HTMLButtonElement,
 		);
-		this.slider = (<input type="range" className="form-range movement-slider" min="0" max="1" step="0.01" />) as HTMLInputElement;
 		this.timeElem = (<span className="movement-time"></span>) as HTMLElement;
 		this.distanceElem = (<span className="movement-distance"></span>) as HTMLElement;
 		this.zoneElem = (<span className="movement-zone"></span>) as HTMLElement;
@@ -145,14 +132,14 @@ export class MovementTab extends ResultComponent {
 				</p>
 				{this.fieldWrap}
 				<div className="movement-controls">
-					{this.playButton}
-					<div className="btn-group">{this.speedButtons}</div>
+					{this.playback.playButton}
+					<div className="btn-group">{this.playback.speedButtons}</div>
 					{this.timeElem}
 					{this.distanceElem}
 					{this.zoneElem}
 					{this.summaryElem}
 				</div>
-				{this.slider}
+				{this.playback.slider}
 				<div className="movement-strip-controls">
 					<span className="movement-legend">
 						{(['melee', 'autoShot', 'other'] as Array<CastKind>).map(kind => (
@@ -179,13 +166,6 @@ export class MovementTab extends ResultComponent {
 		this.rootElem.appendChild(this.emptyElem);
 		this.rootElem.appendChild(this.bodyElem);
 
-		this.playButton.addEventListener('click', () => this.togglePlaying());
-		this.speedButtons.forEach((button, i) =>
-			button.addEventListener('click', () => {
-				this.speed = SPEEDS[i];
-				this.updateButtons();
-			}),
-		);
 		this.windowButtons.forEach((button, i) =>
 			button.addEventListener('click', () => {
 				this.windowSeconds = WINDOWS[i];
@@ -194,7 +174,6 @@ export class MovementTab extends ResultComponent {
 				this.paint();
 			}),
 		);
-		this.slider.addEventListener('input', () => this.setTime(parseFloat(this.slider.value)));
 		this.zoomInButton.addEventListener('click', () => this.setZoom(this.zoomIndex + 1));
 		this.zoomOutButton.addEventListener('click', () => this.setZoom(this.zoomIndex - 1));
 
@@ -219,7 +198,7 @@ export class MovementTab extends ResultComponent {
 	}
 
 	onSimResult(resultData: SimResultData) {
-		this.stop();
+		this.playback.stop();
 		this.stripTip.classList.add('hide');
 		const players = resultData.result.getPlayers(resultData.filter);
 		const player = players[0];
@@ -231,9 +210,7 @@ export class MovementTab extends ResultComponent {
 		this.targetName = (targets[0] || resultData.result.getTargets()[0])?.name || 'Target';
 
 		if (this.run) {
-			this.time = this.run.start;
-			this.slider.min = String(this.run.start);
-			this.slider.max = String(this.run.end);
+			this.playback.setRun(this.run.start, this.run.end);
 			const { walks, seconds } = walkSummary(this.run.tracks[0]);
 			this.summaryElem.textContent = `${walks} walks, ${seconds.toFixed(1)}s moving (${((seconds / this.run.end) * 100).toFixed(1)}%)`;
 		}
@@ -256,51 +233,7 @@ export class MovementTab extends ResultComponent {
 		this.zoomInButton.disabled = this.zoomIndex == ZOOMS.length - 1;
 		this.zoomOutButton.disabled = this.zoomIndex == 0;
 		this.zoomLabel.textContent = `${ZOOMS[this.zoomIndex]}x`;
-		this.speedButtons.forEach((button, i) => button.classList.toggle('active', SPEEDS[i] == this.speed));
 		this.windowButtons.forEach((button, i) => button.classList.toggle('active', WINDOWS[i] == this.windowSeconds));
-		this.playButton.innerHTML = `<i class="fas fa-${this.playing ? 'pause' : 'play'}"></i>`;
-	}
-
-	private togglePlaying() {
-		if (!this.run) return;
-		if (this.playing) {
-			this.stop();
-			return;
-		}
-		if (this.time >= this.run.end) this.time = this.run.start;
-		this.playing = true;
-		this.updateButtons();
-		let last: number | null = null;
-		const step = (now: number) => {
-			if (!this.playing || !this.run) return;
-			// A hidden tab (another tab picked) holds the time where it was.
-			if (this.rootElem.offsetParent == null) {
-				this.stop();
-				return;
-			}
-			if (last != null) this.time = Math.min(this.run.end, this.time + ((now - last) / 1000) * this.speed);
-			last = now;
-			this.paint();
-			if (this.time >= this.run.end) {
-				this.stop();
-				return;
-			}
-			this.frame = requestAnimationFrame(step);
-		};
-		this.frame = requestAnimationFrame(step);
-	}
-
-	private stop() {
-		this.playing = false;
-		if (this.frame != null) cancelAnimationFrame(this.frame);
-		this.frame = null;
-		this.updateButtons();
-	}
-
-	private setTime(time: number) {
-		if (!this.run) return;
-		this.time = Math.max(this.run.start, Math.min(this.run.end, time));
-		this.paint();
 	}
 
 	// The seconds the strip shows, around the playhead and inside the run.
@@ -308,7 +241,7 @@ export class MovementTab extends ResultComponent {
 		const run = this.run!;
 		const length = run.end - run.start;
 		if (!this.windowSeconds || this.windowSeconds >= length) return [run.start, run.end];
-		let from = this.time - this.windowSeconds / 2;
+		let from = this.playback.time - this.windowSeconds / 2;
 		from = Math.max(run.start, Math.min(run.end - this.windowSeconds, from));
 		return [from, from + this.windowSeconds];
 	}
@@ -318,7 +251,7 @@ export class MovementTab extends ResultComponent {
 		const rect = this.stripCanvas.getBoundingClientRect();
 		const [from, to] = this.stripWindow();
 		const fraction = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
-		this.setTime(from + fraction * (to - from));
+		this.playback.setTime(from + fraction * (to - from));
 	}
 
 	// Names the cast nearest the pointer on the strip, with when it went off and where the player stood.
@@ -358,11 +291,10 @@ export class MovementTab extends ResultComponent {
 		const run = this.run;
 		if (!run || this.rootElem.offsetParent == null) return;
 
-		const yards = run.tracks.map(track => positionAt(track, this.time));
+		const yards = run.tracks.map(track => positionAt(track, this.playback.time));
 		const player = run.tracks[0];
-		const moving = isMovingAt(player, this.time);
-		this.slider.value = String(this.time);
-		this.timeElem.textContent = fmtTime(this.time);
+		const moving = isMovingAt(player, this.playback.time);
+		this.timeElem.textContent = fmtTime(this.playback.time);
 		this.distanceElem.textContent = `${player.name}: ${fmtYards(yards[0])}`;
 		this.zoneElem.textContent = `${inMeleeRange(yards[0]) ? 'In melee range' : 'At range'}${moving ? ', walking' : ''}`;
 		this.zoneElem.classList.toggle('in-melee', inMeleeRange(yards[0]));
@@ -464,8 +396,8 @@ export class MovementTab extends ResultComponent {
 	// The player's casts under way and the ones that just went off, as icons left of its dot.
 	private placeIcons(run: MovementRun, x: number, y: number) {
 		const shown: Array<{ cast: MovementCast; opacity: number; progress: number | null }> = [
-			...castsUnderWay(run, this.time).map(cast => ({ cast, opacity: 1, progress: (this.time - cast.start) / (cast.end - cast.start) })),
-			...castsGoneOff(run, this.time, ICON_FADE).map(cast => ({ cast, opacity: 1 - (this.time - cast.end) / ICON_FADE, progress: null })),
+			...castsUnderWay(run, this.playback.time).map(cast => ({ cast, opacity: 1, progress: (this.playback.time - cast.start) / (cast.end - cast.start) })),
+			...castsGoneOff(run, this.playback.time, ICON_FADE).map(cast => ({ cast, opacity: 1 - (this.playback.time - cast.end) / ICON_FADE, progress: null })),
 		].slice(0, MAX_ICONS);
 
 		this.iconsElem.replaceChildren(
@@ -598,7 +530,7 @@ export class MovementTab extends ResultComponent {
 		}
 
 		// Playhead.
-		const px = xOf(this.time);
+		const px = xOf(this.playback.time);
 		ctx.strokeStyle = textColor;
 		ctx.beginPath();
 		ctx.moveTo(px, top - 4);

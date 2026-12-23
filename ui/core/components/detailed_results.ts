@@ -13,6 +13,7 @@ import { HealingMetricsTable } from './detailed_results/healing_metrics';
 import { LogRunner } from './detailed_results/log_runner';
 import { MovementTab } from './detailed_results/movement';
 import { PlayerDamageMetricsTable } from './detailed_results/player_damage';
+import { ReplayTab } from './detailed_results/replay';
 import { ResourceMetricsTable } from './detailed_results/resource_metrics';
 import { SimResultData } from './detailed_results/result_component';
 import { ResultsFilter } from './detailed_results/results_filter';
@@ -114,6 +115,19 @@ const layoutHTML = `
 					aria-controls="timelineTab"
 					aria-selected="false"
 				>Timeline</a>
+			</li>
+			<li class="nav-item dr-tab-tab" role="presentation">
+				<a
+					id="replayTabTab"
+					class="nav-link"
+					data-bs-toggle="tab"
+					data-bs-target="#replayTab"
+					type="button"
+					role="tab"
+					aria-controls="replayTab"
+					aria-selected="false"
+				>Replay</a>
+			</li>
 			<li class="nav-item dr-tab-tab" role="presentation">
 				<a
 					id="movementTabTab"
@@ -214,6 +228,12 @@ const layoutHTML = `
 		<div id="timelineTab" class="tab-pane dr-tab-content timeline-content fade">
 			<div class="dr-row">
 				<div class="timeline">
+				</div>
+			</div>
+		</div>
+		<div id="replayTab" class="tab-pane dr-tab-content replay-content fade">
+			<div class="dr-row">
+				<div class="replay">
 				</div>
 			</div>
 		</div>
@@ -329,6 +349,11 @@ export abstract class DetailedResults extends Component {
 			resultsEmitter: this.resultsEmitter,
 		});
 		document.getElementById('timelineTabTab')?.addEventListener('click', event => timeline.render());
+
+		new ReplayTab({
+			parent: this.rootElem.getElementsByClassName('replay')[0] as HTMLElement,
+			resultsEmitter: this.resultsEmitter,
+		});
 
 		new MovementTab({
 			parent: this.rootElem.getElementsByClassName('movement')[0] as HTMLElement,

@@ -1,0 +1,453 @@
+$replay-gold: #ffd100;
+$replay-edge: #7d6b42;
+$replay-panel: #0b0c0f;
+
+.replay-root {
+	width: 100%;
+
+	.replay-empty {
+		padding: map-get($spacers, 3) 0;
+		color: $text-muted;
+	}
+
+	.replay-hint {
+		margin: map-get($spacers, 2) 0 0;
+		color: $text-muted;
+		font-size: $font-size-sm;
+	}
+
+	.replay-icon {
+		display: block;
+		padding: 0;
+		border: 1px solid black;
+		border-radius: 3px;
+		background-color: $replay-panel;
+		background-size: cover;
+		background-position: center;
+	}
+
+	// The two unit frames.
+	.replay-frames {
+		display: flex;
+		justify-content: space-between;
+		align-items: flex-start;
+		gap: map-get($spacers, 3);
+	}
+
+	.replay-side {
+		flex: 0 1 22rem;
+		min-width: 0;
+	}
+
+	.replay-frame {
+		position: relative;
+		display: flex;
+		align-items: center;
+	}
+
+	.replay-target .replay-frame,
+	.replay-target .replay-auras {
+		flex-direction: row-reverse;
+	}
+
+	.replay-portrait {
+		flex: 0 0 auto;
+		z-index: 1;
+		width: 4.5rem;
+		height: 4.5rem;
+		border: 3px solid $replay-edge;
+		border-radius: 50%;
+		background-color: $replay-panel;
+		background-size: cover;
+		background-position: center;
+	}
+
+	.replay-frame-bars {
+		flex: 1 1 auto;
+		min-width: 0;
+		min-height: 4rem;
+		margin-left: -1rem;
+		padding: 0.25rem 0.35rem 0.35rem 1.35rem;
+		border: 2px solid $replay-edge;
+		border-radius: 4px;
+		background: $replay-panel;
+	}
+
+	.replay-target .replay-frame-bars {
+		margin-left: 0;
+		margin-right: -1rem;
+		padding: 0.25rem 1.35rem 0.35rem 0.35rem;
+	}
+
+	// On a phone the bars need the room of the portraits and the ticks.
+	@media (max-width: 575px) {
+		.replay-frames {
+			gap: map-get($spacers, 1);
+		}
+
+		.replay-portrait {
+			display: none;
+		}
+
+		.replay-frame-bars,
+		.replay-target .replay-frame-bars {
+			margin: 0;
+			padding: 0.25rem 0.35rem 0.35rem;
+		}
+	}
+
+	.replay-frame-name {
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+		text-align: center;
+		font-size: $font-size-sm;
+		line-height: 1.3;
+	}
+
+	.replay-target .replay-frame-name {
+		color: $replay-gold;
+	}
+
+	.replay-bar {
+		position: relative;
+		height: 1.05rem;
+		margin-top: 2px;
+		overflow: hidden;
+		border-radius: 2px;
+		background: #26282e;
+	}
+
+	.replay-bar-fill {
+		position: absolute;
+		inset: 0;
+		transform-origin: left;
+		filter: brightness(0.75);
+
+		// The light edge along the top of the game's bars.
+		&::after {
+			content: '';
+			position: absolute;
+			inset: 0;
+			background: linear-gradient(rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 55%);
+		}
+	}
+
+	.replay-bar-text {
+		position: absolute;
+		inset: 0;
+		color: white;
+		font-size: 0.75rem;
+		line-height: 1.05rem;
+		text-align: center;
+		text-shadow: 1px 1px 1px black;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.replay-combo {
+		display: flex;
+		justify-content: center;
+		gap: 5px;
+		margin-top: 4px;
+	}
+
+	.replay-combo-point {
+		width: 0.8rem;
+		height: 0.8rem;
+		border: 1px solid $replay-edge;
+		border-radius: 50%;
+
+		&.active {
+			background: radial-gradient(circle at 35% 30%, #ff8d73, #c81e10 70%);
+		}
+	}
+
+	.replay-middle {
+		position: relative;
+		flex: 1 1 8rem;
+		align-self: stretch;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.replay-dots {
+		position: absolute;
+		top: 0;
+		right: 0;
+	}
+
+	.replay-dot {
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		gap: 4px;
+		height: 1.5rem;
+		font-size: 0.8rem;
+		font-variant-numeric: tabular-nums;
+
+		.replay-icon {
+			width: 1.25rem;
+			height: 1.25rem;
+		}
+
+		&.replay-crit {
+			color: $replay-gold;
+			font-weight: bold;
+		}
+	}
+
+	@media (max-width: 575px) {
+		.replay-dots {
+			display: none;
+		}
+	}
+
+	.replay-clock {
+		text-align: center;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.replay-time {
+		font-size: 1.6rem;
+		line-height: 1.2;
+	}
+
+	.replay-dps {
+		min-height: 1.5em;
+		color: $text-muted;
+		font-size: $font-size-sm;
+	}
+
+	.replay-auras {
+		display: flex;
+		align-items: flex-end;
+		gap: 3px;
+		height: 2rem;
+		margin-bottom: map-get($spacers, 1);
+	}
+
+	.replay-aura {
+		position: relative;
+		flex: 0 1 1.9rem;
+		min-width: 0;
+		height: 1.9rem;
+	}
+
+	.replay-aura-empty {
+		visibility: hidden;
+	}
+
+	.replay-aura-ending {
+		animation: replay-ending 0.5s ease-in-out infinite alternate;
+	}
+
+	.replay-aura-stacks {
+		position: absolute;
+		right: 1px;
+		bottom: -2px;
+		color: white;
+		font-size: 0.75rem;
+		text-shadow: 1px 1px 1px black, -1px -1px 1px black;
+	}
+
+	.replay-auras-more {
+		color: $text-muted;
+		font-size: $font-size-sm;
+	}
+
+	.replay-raid-debuffs {
+		display: none;
+		margin-top: map-get($spacers, 1);
+
+		.replay-auras {
+			height: 1.5rem;
+		}
+
+		.replay-aura {
+			flex-basis: 1.4rem;
+			height: 1.4rem;
+			opacity: 0.8;
+		}
+	}
+
+	&.show-raid-debuffs .replay-raid-debuffs {
+		display: block;
+	}
+
+	// The strip of casts.
+	.replay-strip {
+		position: relative;
+		overflow: hidden;
+		margin: map-get($spacers, 3) 0 map-get($spacers, 2);
+		padding: 8px 0 4px;
+		border: 1px solid $border-color;
+		border-radius: 4px;
+		background: $replay-panel;
+	}
+
+	.replay-now {
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		width: 2px;
+		background: $replay-gold;
+		opacity: 0.7;
+		pointer-events: none;
+	}
+
+	.replay-lane {
+		position: relative;
+	}
+
+	.replay-lane-gcd {
+		height: 74px;
+	}
+
+	.replay-lane-auto {
+		display: none;
+		opacity: 0.75;
+	}
+
+	&.show-autos .replay-lane-auto {
+		display: block;
+	}
+
+	.replay-track {
+		position: absolute;
+		top: 0;
+		left: 0;
+		will-change: transform;
+	}
+
+	.replay-cast {
+		position: absolute;
+
+		.replay-icon {
+			width: 26px;
+			height: 26px;
+		}
+	}
+
+	.replay-lane-gcd .replay-cast .replay-icon {
+		width: 40px;
+		height: 40px;
+	}
+
+	.replay-cast-busy {
+		height: 5px;
+		margin-top: 2px;
+		overflow: hidden;
+		border-radius: 1px;
+		background: #5b616e;
+	}
+
+	.replay-cast-casting {
+		height: 100%;
+		background: #d9a520;
+	}
+
+	.replay-cast-result {
+		position: absolute;
+		top: 49px;
+		left: 20px;
+		visibility: hidden;
+		transform: translateX(-50%);
+		color: white;
+		font-size: 0.8rem;
+		line-height: 1.5rem;
+		white-space: nowrap;
+	}
+
+	// Off the GCD there is no room for numbers. They are in the icon's tooltip.
+	.replay-lane-press .replay-cast-result,
+	.replay-lane-auto .replay-cast-result {
+		display: none;
+	}
+
+	.replay-landed .replay-cast-result {
+		visibility: visible;
+	}
+
+	.replay-crit .replay-cast-result {
+		color: $replay-gold;
+		font-size: 1rem;
+		font-weight: bold;
+	}
+
+	.replay-avoided.replay-landed .replay-cast-result {
+		color: $text-muted;
+	}
+
+	.replay-avoided.replay-landed .replay-icon,
+	.replay-cancelled .replay-icon {
+		filter: grayscale(1) brightness(0.6);
+	}
+
+	.replay-cast-bar {
+		width: min(100%, 24rem);
+		height: 1.25rem;
+		margin: 0 auto;
+		border: 1px solid $border-color;
+
+		.replay-bar-fill {
+			background: #5b616e;
+		}
+
+		.replay-bar-text {
+			line-height: 1.15rem;
+		}
+
+		&.casting .replay-bar-fill {
+			background: #f0b429;
+		}
+	}
+
+	.replay-slider {
+		margin-top: map-get($spacers, 2);
+	}
+
+	.replay-marks {
+		position: relative;
+	}
+
+	.replay-mark {
+		position: absolute;
+		width: 18px;
+		height: 18px;
+		transform: translateX(-50%);
+	}
+
+	.replay-execute {
+		position: absolute;
+		top: 0;
+		bottom: -1rem;
+		border-left: 1px dashed $text-muted;
+		color: $text-muted;
+		font-size: 0.7rem;
+		line-height: 1;
+
+		span {
+			padding-left: 3px;
+		}
+	}
+
+	.replay-controls {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: map-get($spacers, 2);
+	}
+
+	.replay-toggles {
+		display: flex;
+		gap: map-get($spacers, 2);
+		margin-left: auto;
+	}
+}
+
+@keyframes replay-ending {
+	to {
+		opacity: 0.35;
+	}
+}
