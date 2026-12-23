@@ -2,7 +2,6 @@
 import { element, fragment } from 'tsx-vanilla';
 
 import { ResourceType } from '../../proto/api.js';
-import { defaultTargetIcon } from '../../proto_utils/action_id.js';
 import { resourceColors, resourceNames } from '../../proto_utils/names.js';
 import { PlaybackControls } from './playback_controls.js';
 import {
@@ -10,20 +9,28 @@ import {
 	buildReplayRun,
 	busyCastAt,
 	castRange,
-	damageAt,
+	healthAt,
+	latestHits,
+	petAt,
 	ReplayAura,
+	ReplayAuraBar,
 	ReplayAuraRow,
 	ReplayCast,
 	ReplayDot,
+	ReplayHit,
 	ReplayLane,
+	ReplayPet,
 	ReplayResource,
 	ReplayRun,
+	ReplayTarget,
 	resourceAt,
 	stacksAt,
 	stepCast,
+	targetAt,
 	targetHealthAt,
 	tickAt,
 	timerAt,
+	totalAt,
 } from './replay_model.js';
 import { ResultComponent, ResultComponentConfig, SimResultData } from './result_component.js';
 
@@ -32,23 +39,41 @@ const SPEEDS = [0.25, 0.5, 1, 2, 4];
 // The strip: pixels a second takes up, and the room right of the "now" line, where a new icon appears.
 const PX_PER_SECOND = 70;
 const NOW_MARGIN = 64;
-// Icons off the GCD, in pixels with their gap, and the most lines of them in a lane.
+// Icons off the GCD, in pixels with their gap, the height of a line of them with their numbers, and the most lines in a lane.
 const SMALL_ICON = 30;
+const SMALL_ROW = 38;
 const MAX_ROWS = 4;
 // The longest cast that can still show with its icon already out of the strip.
 const MAX_BUSY = 4;
 
-const MAX_AURAS = 10;
 // Seconds before an aura runs out in which its icon blinks and its timer shows tenths.
 const AURA_ENDING = 3;
 
 // Damage over time effects beside the target, and the seconds a tick takes to fade.
 const MAX_DOTS = 4;
 const TICK_FADE = 2;
+// Hits taken beside the player, and the seconds one takes to fade.
+const MAX_HITS_TAKEN = 4;
+const HIT_TAKEN_FADE = 4;
+
+// Small frames under the player's and the target's.
+const MAX_PETS = 4;
+const MAX_OTHER_TARGETS = 4;
+
+const MAX_RUNES = 6;
+const RUNE_CLASSES: Partial<Record<ResourceType, string>> = {
+	[ResourceType.ResourceTypeBloodRune]: 'replay-rune-blood',
+	[ResourceType.ResourceTypeFrostRune]: 'replay-rune-frost',
+	[ResourceType.ResourceTypeUnholyRune]: 'replay-rune-unholy',
+	[ResourceType.ResourceTypeDeathRune]: 'replay-rune-death',
+};
 
 // Cooldown marks over the time slider: the most rows of them, and their size with the gap.
 const MAX_MARK_ROWS = 4;
 const MARK_ICON = 20;
+
+// The height of a line of aura bars, with the gap.
+const AURA_BAR_ROW = 20;
 
 const LANES: Array<ReplayLane> = ['gcd', 'press', 'auto'];
 
@@ -102,17 +127,20 @@ function setBar(bar: Bar, fraction: number, text: string) {
 	setText(bar.text, text);
 }
 
-// A row of aura icons with fixed places, so an icon doesn't move while its aura is up.
+// How visible something that happened at `then` still is, from 1 to 0.
+const fade = (now: number, then: number, seconds: number) => Math.max(0, Math.min(1, 1 - (now - then) / seconds));
+
+// Aura icons with fixed places, so an icon doesn't move while its aura is up.
 class AuraRow {
 	readonly root = (<div className="replay-auras"></div>) as HTMLElement;
-	private readonly more = (<span className="replay-auras-more"></span>) as HTMLElement;
 	private readonly places: Array<AuraPlace> = [];
 	private row: ReplayAuraRow = { slots: [] };
 
-	setRow(row: ReplayAuraRow) {
+	// With room for at least `minPlaces`, so rows that take turns here have the same height.
+	setRow(row: ReplayAuraRow, minPlaces = 0) {
 		this.row = row;
 		this.places.length = 0;
-		row.slots.slice(0, MAX_AURAS).forEach(() => {
+		for (let i = 0; i < Math.max(row.slots.length, minPlaces); i++) {
 			const swipe = (<span className="replay-aura-swipe"></span>) as HTMLElement;
 			const timer = (<span className="replay-aura-timer"></span>) as HTMLElement;
 			const stacks = (<span className="replay-aura-stacks"></span>) as HTMLElement;
@@ -124,13 +152,13 @@ class AuraRow {
 				</a>
 			) as HTMLAnchorElement;
 			this.places.push({ icon, swipe, timer, stacks, shown: null, degrees: 0 });
-		});
-		this.root.replaceChildren(...this.places.map(place => place.icon), this.more);
+		}
+		this.root.replaceChildren(...this.places.map(place => place.icon));
 	}
 
 	paint(time: number) {
 		this.places.forEach((place, i) => {
-			const aura = auraAt(this.row.slots[i], time);
+			const aura = auraAt(this.row.slots[i] ?? [], time);
 			if (aura != place.shown) {
 				place.shown = aura;
 				place.icon.classList.toggle('replay-aura-empty', aura == null);
@@ -155,8 +183,115 @@ class AuraRow {
 				place.swipe.style.setProperty('--elapsed', `${degrees}deg`);
 			}
 		});
-		const hidden = this.row.slots.slice(MAX_AURAS).filter(slot => auraAt(slot, time)).length;
-		setText(this.more, hidden ? `+${hidden}` : '');
+	}
+}
+
+// The latest hits, newest first, each fading out.
+class HitList {
+	readonly root = (<div className="replay-hits"></div>) as HTMLElement;
+	private readonly lines: Array<{ root: HTMLElement; icon: HTMLElement; text: HTMLElement; shown: ReplayHit | null }> = [];
+
+	constructor(count: number, private readonly fadeSeconds: number) {
+		for (let i = 0; i < count; i++) {
+			const icon = (<div className="replay-icon"></div>) as HTMLElement;
+			const text = (<span></span>) as HTMLElement;
+			const root = (
+				<div className="replay-dot">
+					{icon}
+					{text}
+				</div>
+			) as HTMLElement;
+			this.lines.push({ root, icon, text, shown: null });
+		}
+		this.root.append(...this.lines.map(line => line.root));
+	}
+
+	paint(hits: ReadonlyArray<ReplayHit>, time: number) {
+		const latest = latestHits(hits, time, this.lines.length);
+		this.lines.forEach((line, i) => {
+			const hit = latest[i] ?? null;
+			line.root.style.opacity = String(hit ? fade(time, hit.time, this.fadeSeconds) : 0);
+			if (hit == line.shown) return;
+			line.shown = hit;
+			if (!hit) return;
+			hit.actionId.setBackground(line.icon);
+			line.root.title = hit.actionId.name;
+			setText(line.text, hit.avoided || fmtDamage(hit.amount));
+			line.root.classList.toggle('replay-crit', hit.crit);
+		});
+	}
+}
+
+// A small frame with the pet that is in its place at the time.
+class PetFrame {
+	readonly root: HTMLElement;
+	private readonly icon = (<div className="replay-icon"></div>) as HTMLElement;
+	private readonly name = (<div className="replay-frame-name"></div>) as HTMLElement;
+	private readonly bar = makeBar('');
+	private readonly hits = new HitList(1, TICK_FADE);
+	private shown: ReplayPet | null = null;
+
+	constructor(private readonly place: ReadonlyArray<ReplayPet>) {
+		this.root = (
+			<div className="replay-pet replay-pet-empty">
+				{this.icon}
+				<div className="replay-pet-bars">
+					{this.name}
+					{this.bar.root}
+				</div>
+				{this.hits.root}
+			</div>
+		) as HTMLElement;
+	}
+
+	paint(time: number) {
+		const pet = petAt(this.place, time);
+		if (pet != this.shown) {
+			this.shown = pet;
+			this.root.classList.toggle('replay-pet-empty', pet == null);
+			if (pet) {
+				this.icon.style.backgroundImage = pet.iconUrl ? `url('${pet.iconUrl}')` : '';
+				this.bar.root.classList.toggle('hide', pet.resource == null);
+				if (pet.resource) {
+					this.bar.fill.style.background = resourceColors.get(pet.resource.type)!;
+					this.bar.root.title = resourceNames.get(pet.resource.type)!;
+				}
+			}
+		}
+		if (!pet) return;
+		const count = totalAt(pet.count, time);
+		setText(this.name, count > 1 ? `${pet.name} ×${count}` : pet.name);
+		if (pet.resource) {
+			const value = resourceAt(pet.resource, time);
+			setBar(this.bar, value / pet.resource.max, `${Math.round(value)} / ${Math.round(pet.resource.max)}`);
+		}
+		this.hits.paint(pet.hits, time);
+	}
+}
+
+// A small frame of an enemy that isn't the current target, with the player's debuffs on it.
+class OtherTargetFrame {
+	readonly root: HTMLElement;
+	private readonly name = (<div className="replay-frame-name"></div>) as HTMLElement;
+	private readonly auras = new AuraRow();
+	private shown: ReplayTarget | null = null;
+
+	constructor(private readonly minPlaces: number) {
+		this.root = (
+			<div className="replay-other-target">
+				{this.name}
+				{this.auras.root}
+			</div>
+		) as HTMLElement;
+	}
+
+	paint(target: ReplayTarget, time: number) {
+		if (target != this.shown) {
+			this.shown = target;
+			setText(this.name, target.name);
+			this.auras.setRow(target.ownAuras, this.minPlaces);
+		}
+		this.auras.paint(time);
 	}
 }
 
@@ -183,7 +318,7 @@ class CastLane {
 		this.track.replaceChildren();
 		if (!isGcd) {
 			const rows = casts.reduce((max, cast) => Math.max(max, cast.row + 1), 1);
-			this.root.style.height = `${rows * SMALL_ICON}px`;
+			this.root.style.height = `${rows * SMALL_ROW}px`;
 		}
 	}
 
@@ -215,11 +350,20 @@ class CastLane {
 	private makeItem(cast: ReplayCast): CastItem {
 		const icon = (<a className="replay-icon" target="_blank"></a>) as HTMLAnchorElement;
 		cast.actionId.setBackgroundAndHref(icon);
-		const resultText = cast.avoided || (cast.damage > 0 ? fmtDamage(cast.damage) : '');
+		const resultText = cast.avoided || (cast.amount > 0 ? fmtDamage(cast.amount) : '');
 		const result = (<span className="replay-cast-result">{resultText}</span>) as HTMLElement;
-		icon.title = [fmtTime(cast.start), cast.actionId.name, cast.completed ? '' : 'cancelled', resultText, cast.crit ? 'crit' : ''].filter(Boolean).join(' · ');
+		icon.title = [
+			fmtTime(cast.start),
+			cast.actionId.name,
+			cast.completed ? '' : 'cancelled',
+			resultText,
+			cast.crit ? 'crit' : '',
+			cast.overheal >= 1 ? `${fmtDamage(cast.overheal)} overheal` : '',
+		]
+			.filter(Boolean)
+			.join(' · ');
 		const root = (
-			<div className="replay-cast" style={{ left: `${cast.start * PX_PER_SECOND}px`, top: cast.lane == 'gcd' ? '' : `${cast.row * SMALL_ICON}px` }}>
+			<div className="replay-cast" style={{ left: `${cast.start * PX_PER_SECOND}px`, top: cast.lane == 'gcd' ? '' : `${cast.row * SMALL_ROW}px` }}>
 				{icon}
 				{cast.busy > 0 ? (
 					<div className="replay-cast-busy" style={{ width: `${Math.max(2, cast.busy * PX_PER_SECOND - 3)}px` }}>
@@ -230,9 +374,86 @@ class CastLane {
 			</div>
 		) as HTMLElement;
 		root.classList.toggle('replay-crit', cast.crit);
+		root.classList.toggle('replay-heal', cast.isHeal);
 		root.classList.toggle('replay-avoided', cast.avoided != '');
 		root.classList.toggle('replay-cancelled', !cast.completed);
 		return { cast, root, landed: false };
+	}
+}
+
+interface AuraBarItem {
+	readonly bar: ReplayAuraBar;
+	readonly root: HTMLElement;
+	readonly label: HTMLElement;
+	readonly time: HTMLElement;
+}
+
+// Bars that grow while an aura is up, on the same track as the casts. The name stays in view.
+class AuraBarLane {
+	readonly root: HTMLElement;
+	private readonly track = (<div className="replay-track"></div>) as HTMLElement;
+	private readonly items = new Map<number, AuraBarItem>();
+	private bars: ReadonlyArray<ReplayAuraBar> = [];
+
+	constructor() {
+		this.root = (<div className="replay-lane replay-lane-auras">{this.track}</div>) as HTMLElement;
+	}
+
+	setBars(bars: ReadonlyArray<ReplayAuraBar>) {
+		this.bars = bars;
+		this.items.clear();
+		this.track.replaceChildren();
+		this.root.style.height = `${bars.reduce((max, bar) => Math.max(max, bar.row + 1), 0) * AURA_BAR_ROW}px`;
+	}
+
+	paint(time: number, width: number) {
+		const nowX = width - NOW_MARGIN;
+		const from = time - nowX / PX_PER_SECOND;
+		this.bars.forEach((bar, i) => {
+			let item = this.items.get(i);
+			if (bar.start > time || bar.end < from) {
+				if (item) {
+					item.root.remove();
+					this.items.delete(i);
+				}
+				return;
+			}
+			if (!item) {
+				item = this.makeItem(bar);
+				this.items.set(i, item);
+				this.track.appendChild(item.root);
+			}
+			const until = Math.min(bar.end, time);
+			item.root.style.width = `${(until - bar.start) * PX_PER_SECOND}px`;
+			item.label.style.transform = `translateX(${Math.max(0, from - bar.start) * PX_PER_SECOND}px)`;
+			setText(item.time, `${(until - bar.start).toFixed(1)}s`);
+		});
+		this.track.style.transform = `translateX(${nowX - time * PX_PER_SECOND}px)`;
+	}
+
+	private makeItem(bar: ReplayAuraBar): AuraBarItem {
+		const icon = (<span className="replay-icon"></span>) as HTMLElement;
+		bar.actionId.setBackground(icon);
+		const time = (<span></span>) as HTMLElement;
+		const label = (
+			<div className="replay-aura-bar-label">
+				{icon}
+				<span>{bar.name}</span>
+				{time}
+			</div>
+		) as HTMLElement;
+		const root = (
+			<div
+				className={`replay-aura-bar ${bar.isDebuff ? 'replay-aura-bar-debuff' : ''}`}
+				title={`${bar.name} · ${(bar.end - bar.start).toFixed(1)}s from ${fmtTime(bar.start)}`}
+				style={{ left: `${bar.start * PX_PER_SECOND}px`, top: `${bar.row * AURA_BAR_ROW}px` }}>
+				{bar.refreshes.map(refresh => (
+					<div className="replay-aura-refresh" style={{ left: `${(refresh - bar.start) * PX_PER_SECOND}px` }}></div>
+				))}
+				{label}
+			</div>
+		) as HTMLElement;
+		return { bar, root, label, time };
 	}
 }
 
@@ -245,22 +466,34 @@ export class ReplayTab extends ResultComponent {
 	private readonly playerHealth = makeBar(resourceColors.get(ResourceType.ResourceTypeHealth)!);
 	private readonly resourceElem = (<div></div>) as HTMLElement;
 	private resourceBars: Array<{ resource: ReplayResource; bar: Bar }> = [];
+	private readonly runesElem = (<div className="replay-runes"></div>) as HTMLElement;
+	private runes: Array<{ resource: ReplayResource; pips: Array<HTMLElement> }> = [];
 	private readonly buffs = new AuraRow();
+	private readonly petsElem = (<div className="replay-pets"></div>) as HTMLElement;
+	private pets: Array<PetFrame> = [];
+	private readonly hitsTaken = new HitList(MAX_HITS_TAKEN, HIT_TAKEN_FADE);
 
+	private readonly targetPortrait = (<div className="replay-portrait"></div>) as HTMLElement;
 	private readonly targetName = (<div className="replay-frame-name"></div>) as HTMLElement;
 	private readonly targetHealth = makeBar(resourceColors.get(ResourceType.ResourceTypeHealth)!);
 	private readonly comboElem = (<div className="replay-combo"></div>) as HTMLElement;
 	private readonly comboPoints: Array<HTMLElement>;
-	private readonly ownDebuffs = new AuraRow();
-	private readonly raidDebuffs = new AuraRow();
+	private readonly ownAuras = new AuraRow();
+	private readonly otherAuras = new AuraRow();
+	private readonly otherTargetsElem = (<div className="replay-other-targets"></div>) as HTMLElement;
+	private readonly moreTargets = (<div className="replay-more-targets"></div>) as HTMLElement;
+	private otherTargets: Array<OtherTargetFrame> = [];
+	private shownTarget: ReplayTarget | null = null;
 
 	private readonly dotsElem = (<div className="replay-dots"></div>) as HTMLElement;
 	private dots: Array<{ dot: ReplayDot; root: HTMLElement; amount: HTMLElement }> = [];
 
 	private readonly timeElem = (<div className="replay-time"></div>) as HTMLElement;
 	private readonly dpsElem = (<div className="replay-dps"></div>) as HTMLElement;
+	private readonly dtpsElem = (<div className="replay-dps"></div>) as HTMLElement;
 	private readonly stripElem: HTMLElement;
 	private readonly lanes: Record<ReplayLane, CastLane> = { gcd: new CastLane('gcd'), press: new CastLane('press'), auto: new CastLane('auto') };
+	private readonly auraBars = new AuraBarLane();
 	private readonly castBar = makeBar('');
 	private readonly marksElem = (<div className="replay-marks"></div>) as HTMLElement;
 	private readonly playback: PlaybackControls;
@@ -276,17 +509,14 @@ export class ReplayTab extends ResultComponent {
 		this.comboElem.append(...this.comboPoints);
 		this.castBar.root.classList.add('replay-cast-bar');
 
-		const targetPortrait = (<div className="replay-portrait"></div>) as HTMLElement;
-		targetPortrait.style.backgroundImage = `url('${defaultTargetIcon}')`;
-
 		const previousButton = this.makeStepButton('fa-step-backward', 'Previous cast', -1);
 		const nextButton = this.makeStepButton('fa-step-forward', 'Next cast', 1);
-		const autosButton = this.makeToggle('Autos and procs', 'Show auto attacks and procs on the strip', 'show-autos');
-		const debuffsButton = this.makeToggle('Raid debuffs', "Show debuffs that aren't yours", 'show-raid-debuffs');
+		const autosButton = this.makeToggle('Autos and Auras', 'Show auto attacks, procs and how long your buffs and debuffs last on the strip', 'show-autos');
 
 		this.stripElem = (
 			<div className="replay-strip">
 				{LANES.map(lane => this.lanes[lane].root)}
+				{this.auraBars.root}
 				<div className="replay-now" style={{ right: `${NOW_MARGIN}px` }}></div>
 			</div>
 		) as HTMLElement;
@@ -303,27 +533,34 @@ export class ReplayTab extends ResultComponent {
 								{this.playerName}
 								{this.playerHealth.root}
 								{this.resourceElem}
+								{this.runesElem}
 							</div>
 						</div>
+						{this.petsElem}
 					</div>
 					<div className="replay-middle">
 						<div className="replay-clock">
 							{this.timeElem}
 							{this.dpsElem}
+							{this.dtpsElem}
 						</div>
+						{this.hitsTaken.root}
 						{this.dotsElem}
 					</div>
 					<div className="replay-side replay-target">
-						{this.ownDebuffs.root}
+						{this.ownAuras.root}
 						<div className="replay-frame">
-							{targetPortrait}
+							{this.targetPortrait}
 							<div className="replay-frame-bars">
 								{this.targetName}
 								{this.targetHealth.root}
 								{this.comboElem}
 							</div>
 						</div>
-						<div className="replay-raid-debuffs">{this.raidDebuffs.root}</div>
+						<div className="replay-under-target">
+							<div className="replay-other-auras">{this.otherAuras.root}</div>
+							{this.otherTargetsElem}
+						</div>
 					</div>
 				</div>
 				{this.stripElem}
@@ -337,15 +574,13 @@ export class ReplayTab extends ResultComponent {
 					{this.playback.playButton}
 					{nextButton}
 					<div className="btn-group">{this.playback.speedButtons}</div>
-					<div className="replay-toggles">
-						{autosButton}
-						{debuffsButton}
-					</div>
+					{autosButton}
 				</div>
 				<p className="replay-hint">
 					Shows the same single iteration as the timeline. Casts slide left at a steady pace: the bar under an icon is its cast and GCD, and
-					a gap between bars is time not spent casting. Smaller icons are off the GCD.
-					Ticks of damage over time effects show beside the target.
+					a gap between bars is time not spent casting. Smaller icons are off the GCD. The bars under Autos and Auras are your buffs, and in red
+					your debuffs on enemies: a white line is a refresh.
+					Ticks of damage and healing over time effects show beside the target, and hits you take beside the player.
 				</p>
 			</div>
 		) as HTMLElement;
@@ -375,7 +610,7 @@ export class ReplayTab extends ResultComponent {
 
 	private makeToggle(label: string, title: string, rootClass: string): HTMLElement {
 		const button = (
-			<button className="btn btn-sm btn-outline-primary" title={title}>
+			<button className="btn btn-sm btn-outline-primary replay-toggle" title={title}>
 				{label}
 			</button>
 		) as HTMLElement;
@@ -396,16 +631,35 @@ export class ReplayTab extends ResultComponent {
 			this.playerName.className = `replay-frame-name text-${player.classColor}`;
 			this.playerName.textContent = player.name;
 			this.playerPortrait.style.backgroundImage = `url('${player.iconUrl}')`;
-			this.targetName.textContent = run.targetName;
 
 			this.resourceBars = run.resources.map(resource => ({ resource, bar: makeBar(resourceColors.get(resource.type)!) }));
 			this.resourceBars.forEach(({ resource, bar }) => (bar.root.title = resourceNames.get(resource.type)!));
 			this.resourceElem.replaceChildren(...this.resourceBars.map(({ bar }) => bar.root));
 			this.comboElem.classList.toggle('hide', run.comboPoints == null);
 
+			this.runes = run.runes.map(resource => {
+				// Two places for each type, and death runes only as they are ready.
+				const isDeath = resource.type == ResourceType.ResourceTypeDeathRune;
+				const pips = [...new Array(isDeath ? MAX_RUNES : 2)].map(() => (<span className={`replay-rune ${RUNE_CLASSES[resource.type]}`}></span>) as HTMLElement);
+				return { resource, pips };
+			});
+			this.runesElem.replaceChildren(
+				...this.runes.map(({ resource, pips }) => (<div title={`${resourceNames.get(resource.type)}s ready`}>{pips}</div>) as HTMLElement),
+			);
+			this.runesElem.classList.toggle('hide', this.runes.length == 0);
+
 			this.buffs.setRow(run.buffs);
-			this.ownDebuffs.setRow(run.ownDebuffs);
-			this.raidDebuffs.setRow(run.raidDebuffs);
+			this.pets = run.pets.slice(0, MAX_PETS).map(place => new PetFrame(place));
+			this.petsElem.replaceChildren(...this.pets.map(pet => pet.root));
+
+			this.shownTarget = null;
+			const otherCount = run.isHealer ? 0 : run.targets.length - 1;
+			const minPlaces = Math.max(...run.targets.map(target => target.ownAuras.slots.length));
+			this.otherTargets = [...new Array(Math.min(otherCount, MAX_OTHER_TARGETS))].map(() => new OtherTargetFrame(minPlaces));
+			const hiddenCount = otherCount - this.otherTargets.length;
+			setText(this.moreTargets, hiddenCount ? `${hiddenCount} more target${hiddenCount > 1 ? 's' : ''}` : '');
+			this.otherTargetsElem.replaceChildren(...this.otherTargets.map(target => target.root), this.moreTargets);
+
 			this.dots = run.dots.slice(0, MAX_DOTS).map(dot => {
 				const icon = (<div className="replay-icon"></div>) as HTMLElement;
 				dot.actionId.setBackground(icon);
@@ -420,6 +674,7 @@ export class ReplayTab extends ResultComponent {
 			});
 			this.dotsElem.replaceChildren(...this.dots.map(({ root }) => root));
 			LANES.forEach(lane => this.lanes[lane].setCasts(run.lanes[lane], lane == 'gcd'));
+			this.auraBars.setBars(run.auraBars);
 			this.buildMarks(run);
 			this.playback.setRun(run.start, run.end);
 		}
@@ -462,8 +717,18 @@ export class ReplayTab extends ResultComponent {
 					</div>
 				) as HTMLElement,
 		);
+		const died =
+			run.diedAt == null
+				? []
+				: [
+						(
+							<div className="replay-execute replay-died" style={{ left: leftOf(run.diedAt) }}>
+								<span>Died</span>
+							</div>
+						) as HTMLElement,
+				  ];
 		this.marksElem.style.height = `${Math.max(1, lastInRow.length) * MARK_ICON}px`;
-		this.marksElem.replaceChildren(...executes, ...cooldowns);
+		this.marksElem.replaceChildren(...executes, ...died, ...cooldowns);
 	}
 
 	private showRun() {
@@ -478,11 +743,13 @@ export class ReplayTab extends ResultComponent {
 		const time = this.playback.time;
 
 		setText(this.timeElem, fmtTime(time));
-		setText(this.dpsElem, time >= 1 ? `${Math.round(damageAt(run, time) / time).toLocaleString()} DPS` : '');
+		const perSecond = (total: number, unit: string) => `${Math.round(total / time).toLocaleString()} ${unit}`;
+		setText(this.dpsElem, time >= 1 ? perSecond(totalAt(run.done, time), run.isHealer ? 'HPS' : 'DPS') : '');
+		setText(this.dtpsElem, time >= 1 && run.hitsTaken.length ? perSecond(totalAt(run.damageTaken, time), 'DTPS') : '');
 
 		if (run.health) {
-			const health = resourceAt(run.health, time);
-			setBar(this.playerHealth, health / run.health.max, `${Math.round(health)} / ${Math.round(run.health.max)}`);
+			const { value, max } = healthAt(run.health, time);
+			setBar(this.playerHealth, value / max, `${Math.round(value)} / ${Math.round(max)}`);
 		} else {
 			setBar(this.playerHealth, 1, '');
 		}
@@ -490,32 +757,67 @@ export class ReplayTab extends ResultComponent {
 			const value = resourceAt(resource, time);
 			setBar(bar, value / resource.max, `${Math.round(value)} / ${Math.round(resource.max)}`);
 		});
+		this.runes.forEach(({ resource, pips }) => {
+			const ready = resourceAt(resource, time);
+			pips.forEach((pip, i) => pip.classList.toggle('active', i < ready));
+		});
 		if (run.comboPoints) {
-			const points = resourceAt(run.comboPoints, time);
+			const points = totalAt(run.comboPoints, time);
 			this.comboPoints.forEach((elem, i) => elem.classList.toggle('active', i < points));
 		}
-		const targetHealth = targetHealthAt(run, time);
-		setBar(this.targetHealth, targetHealth, `${(targetHealth * 100).toFixed(1)}%`);
+		this.pets.forEach(pet => pet.paint(time));
+		this.hitsTaken.paint(run.hitsTaken, time);
+		this.paintTarget(run, time);
 
 		this.dots.forEach(({ dot, root, amount }) => {
 			const tick = tickAt(dot, time);
-			const left = tick ? 1 - (time - tick.time) / TICK_FADE : 0;
-			root.style.opacity = String(Math.max(0, Math.min(1, left)));
-			if (!tick || left <= 0) return;
+			const left = tick ? fade(time, tick.time, TICK_FADE) : 0;
+			root.style.opacity = String(left);
+			if (!tick || left == 0) return;
 			setText(amount, fmtDamage(tick.amount));
 			root.classList.toggle('replay-crit', tick.crit);
 		});
 
 		this.buffs.paint(time);
-		this.ownDebuffs.paint(time);
-		if (this.rootElem.classList.contains('show-raid-debuffs')) this.raidDebuffs.paint(time);
 
 		const width = this.stripElem.clientWidth;
 		this.lanes.gcd.paint(time, width);
 		this.lanes.press.paint(time, width);
-		if (this.rootElem.classList.contains('show-autos')) this.lanes.auto.paint(time, width);
+		if (this.rootElem.classList.contains('show-autos')) {
+			this.lanes.auto.paint(time, width);
+			this.auraBars.paint(time, width);
+		}
 
 		this.paintCastBar(run, time);
+	}
+
+	private paintTarget(run: ReplayRun, time: number) {
+		const current = targetAt(run, time);
+		const target = run.targets[current];
+		if (!target) return;
+		if (target != this.shownTarget) {
+			this.shownTarget = target;
+			setText(this.targetName, target.name);
+			this.targetName.classList.toggle('replay-friend', !target.isEnemy);
+			this.targetPortrait.style.backgroundImage = `url('${target.iconUrl}')`;
+			const mostPlaces = (rowOf: (target: ReplayTarget) => ReplayAuraRow) => Math.max(...run.targets.map(target => rowOf(target).slots.length));
+			this.ownAuras.setRow(target.ownAuras, mostPlaces(target => target.ownAuras));
+			this.otherAuras.setRow(target.otherAuras, mostPlaces(target => target.otherAuras));
+		}
+		if (target.health) {
+			const { value, max } = healthAt(target.health, time);
+			setBar(this.targetHealth, value / max, `${Math.round(value)} / ${Math.round(max)}`);
+		} else if (target.isEnemy) {
+			const health = targetHealthAt(run, time);
+			setBar(this.targetHealth, health, `${(health * 100).toFixed(1)}%`);
+		} else {
+			setBar(this.targetHealth, 1, '');
+		}
+		this.ownAuras.paint(time);
+		this.otherAuras.paint(time);
+
+		const others = run.targets.filter((_, i) => i != current);
+		this.otherTargets.forEach((frame, i) => frame.paint(others[i], time));
 	}
 
 	private paintCastBar(run: ReplayRun, time: number) {

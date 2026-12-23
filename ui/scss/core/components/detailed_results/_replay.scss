@@ -27,16 +27,38 @@ $replay-panel: #0b0c0f;
 	}
 
 	// The two unit frames.
+	// In rows, so the frames stand level: auras, then the frames, then what is under them.
 	.replay-frames {
-		display: flex;
-		justify-content: space-between;
-		align-items: flex-start;
-		gap: map-get($spacers, 3);
+		display: grid;
+		grid-template-columns: minmax(0, 22rem) minmax(8rem, 1fr) minmax(0, 22rem);
+		column-gap: map-get($spacers, 3);
 	}
 
 	.replay-side {
-		flex: 0 1 22rem;
-		min-width: 0;
+		display: contents;
+
+		> * {
+			grid-column: 1;
+			min-width: 0;
+		}
+
+		> .replay-auras {
+			grid-row: 1;
+			align-self: end;
+		}
+
+		> .replay-frame {
+			grid-row: 2;
+		}
+
+		> .replay-pets,
+		> .replay-under-target {
+			grid-row: 3;
+		}
+	}
+
+	.replay-target > * {
+		grid-column: 3;
 	}
 
 	.replay-frame {
@@ -82,7 +104,8 @@ $replay-panel: #0b0c0f;
 	// On a phone the bars need the room of the portraits and the ticks.
 	@media (max-width: 575px) {
 		.replay-frames {
-			gap: map-get($spacers, 1);
+			grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+			column-gap: map-get($spacers, 1);
 		}
 
 		.replay-portrait {
@@ -107,6 +130,10 @@ $replay-panel: #0b0c0f;
 
 	.replay-target .replay-frame-name {
 		color: $replay-gold;
+
+		&.replay-friend {
+			color: #7ddc6c;
+		}
 	}
 
 	.replay-bar {
@@ -162,31 +189,142 @@ $replay-panel: #0b0c0f;
 		}
 	}
 
+	.replay-runes {
+		display: flex;
+		justify-content: center;
+		gap: 10px;
+		min-height: 1rem;
+		margin-top: 4px;
+
+		> div {
+			display: flex;
+			gap: 4px;
+		}
+	}
+
+	.replay-rune {
+		width: 0.85rem;
+		height: 0.85rem;
+		border: 1px solid $replay-edge;
+		border-radius: 50%;
+
+		&.active {
+			background: radial-gradient(circle at 35% 30%, white, var(--rune) 45%);
+		}
+	}
+
+	.replay-rune-blood {
+		--rune: #d2281e;
+	}
+
+	.replay-rune-frost {
+		--rune: #2f93e6;
+	}
+
+	.replay-rune-unholy {
+		--rune: #43b02a;
+	}
+
+	.replay-rune-death {
+		--rune: #a43fd0;
+
+		&:not(.active) {
+			display: none;
+		}
+	}
+
+	.replay-pet {
+		display: flex;
+		align-items: center;
+		gap: map-get($spacers, 1);
+		margin-top: map-get($spacers, 1);
+
+		> .replay-icon {
+			flex: 0 0 auto;
+			width: 2rem;
+			height: 2rem;
+		}
+	}
+
+	.replay-pet-empty {
+		visibility: hidden;
+	}
+
+	.replay-pet-bars {
+		flex: 0 1 11rem;
+		min-width: 0;
+
+		.replay-frame-name {
+			text-align: left;
+		}
+
+		.replay-bar {
+			height: 0.8rem;
+			margin-top: 0;
+		}
+
+		.replay-bar-text {
+			font-size: 0.65rem;
+			line-height: 0.8rem;
+		}
+	}
+
+	.replay-other-target {
+		display: flex;
+		flex-direction: row-reverse;
+		align-items: center;
+		gap: map-get($spacers, 2);
+		margin-top: map-get($spacers, 1);
+		padding: 2px 6px;
+		border: 1px solid $replay-edge;
+		border-radius: 3px;
+		background: $replay-panel;
+
+		.replay-frame-name {
+			flex: 0 1 auto;
+		}
+	}
+
+	.replay-more-targets {
+		color: $text-muted;
+		font-size: $font-size-sm;
+		text-align: right;
+	}
+
 	.replay-middle {
 		position: relative;
-		flex: 1 1 8rem;
-		align-self: stretch;
+		grid-column: 2;
+		grid-row: 1 / 4;
+		min-height: 6.5rem;
 		display: flex;
 		align-items: center;
 		justify-content: center;
 	}
 
+	.replay-middle .replay-hits,
 	.replay-dots {
 		position: absolute;
 		top: 0;
+	}
+
+	.replay-middle .replay-hits {
+		left: 0;
+	}
+
+	.replay-dots {
 		right: 0;
 	}
 
 	.replay-dot {
 		display: flex;
 		align-items: center;
-		justify-content: flex-end;
 		gap: 4px;
 		height: 1.5rem;
 		font-size: 0.8rem;
 		font-variant-numeric: tabular-nums;
 
 		.replay-icon {
+			flex: 0 0 auto;
 			width: 1.25rem;
 			height: 1.25rem;
 		}
@@ -197,7 +335,12 @@ $replay-panel: #0b0c0f;
 		}
 	}
 
+	.replay-dots .replay-dot {
+		justify-content: flex-end;
+	}
+
 	@media (max-width: 575px) {
+		.replay-middle .replay-hits,
 		.replay-dots {
 			display: none;
 		}
@@ -221,16 +364,15 @@ $replay-panel: #0b0c0f;
 
 	.replay-auras {
 		display: flex;
-		align-items: flex-end;
+		flex-wrap: wrap;
 		gap: 3px;
-		height: 2rem;
+		min-height: 2rem;
 		margin-bottom: map-get($spacers, 1);
 	}
 
 	.replay-aura {
 		position: relative;
-		flex: 0 1 1.9rem;
-		min-width: 0;
+		flex: 0 0 1.9rem;
 		height: 1.9rem;
 	}
 
@@ -238,17 +380,11 @@ $replay-panel: #0b0c0f;
 		visibility: hidden;
 	}
 
-	// On a phone the icons go on more lines, as one line would make them narrower than their timers.
 	@media (max-width: 575px) {
-		.replay-auras,
-		.replay-raid-debuffs .replay-auras {
-			flex-wrap: wrap;
-			height: auto;
-		}
-
 		.replay-aura,
-		.replay-raid-debuffs .replay-aura {
-			flex: 0 0 1.6rem;
+		.replay-other-auras .replay-aura,
+		.replay-other-target .replay-aura {
+			flex-basis: 1.6rem;
 			height: 1.6rem;
 		}
 	}
@@ -287,28 +423,31 @@ $replay-panel: #0b0c0f;
 		text-shadow: 1px 1px 1px black, -1px -1px 1px black;
 	}
 
-	.replay-auras-more {
-		color: $text-muted;
-		font-size: $font-size-sm;
+	.replay-other-target .replay-auras {
+		flex: 1 1 0;
+		min-height: 0;
+		margin: 0;
 	}
 
-	.replay-raid-debuffs {
-		display: none;
+	.replay-other-auras {
 		margin-top: map-get($spacers, 1);
 
 		.replay-auras {
-			height: 1.5rem;
+			min-height: 0;
+			margin-bottom: 0;
 		}
 
 		.replay-aura {
-			flex-basis: 1.4rem;
-			height: 1.4rem;
 			opacity: 0.8;
 		}
 	}
 
-	&.show-raid-debuffs .replay-raid-debuffs {
-		display: block;
+	.replay-other-auras,
+	.replay-other-target {
+		.replay-aura {
+			flex-basis: 1.6rem;
+			height: 1.6rem;
+		}
 	}
 
 	// The strip of casts.
@@ -340,13 +479,59 @@ $replay-panel: #0b0c0f;
 		height: 74px;
 	}
 
-	.replay-lane-auto {
+	.replay-lane-auto,
+	.replay-lane-auras {
 		display: none;
+	}
+
+	.replay-lane-auto .replay-icon {
 		opacity: 0.75;
 	}
 
-	&.show-autos .replay-lane-auto {
+	&.show-autos .replay-lane-auto,
+	&.show-autos .replay-lane-auras {
 		display: block;
+	}
+
+	.replay-lane-auras {
+		margin-top: map-get($spacers, 1);
+	}
+
+	.replay-aura-bar {
+		position: absolute;
+		height: 18px;
+		overflow: hidden;
+		border-radius: 2px;
+		background: #2c5a86;
+	}
+
+	.replay-aura-bar-debuff {
+		background: #8a2f2a;
+	}
+
+	.replay-aura-bar-label {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		width: max-content;
+		color: white;
+		font-size: 0.7rem;
+		line-height: 18px;
+		white-space: nowrap;
+		font-variant-numeric: tabular-nums;
+
+		.replay-icon {
+			width: 18px;
+			height: 18px;
+		}
+	}
+
+	.replay-aura-refresh {
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		width: 2px;
+		background: rgba(255, 255, 255, 0.7);
 	}
 
 	.replay-track {
@@ -395,14 +580,12 @@ $replay-panel: #0b0c0f;
 		white-space: nowrap;
 	}
 
-	// Off the GCD there is no room for numbers. They are in the icon's tooltip.
-	.replay-lane-press .replay-cast-result,
-	.replay-lane-auto .replay-cast-result {
-		display: none;
-	}
-
 	.replay-landed .replay-cast-result {
 		visibility: visible;
+	}
+
+	.replay-heal .replay-cast-result {
+		color: #7ddc6c;
 	}
 
 	.replay-crit .replay-cast-result {
@@ -413,6 +596,16 @@ $replay-panel: #0b0c0f;
 
 	.replay-avoided.replay-landed .replay-cast-result {
 		color: $text-muted;
+	}
+
+	// Off the GCD the number stands over the lower edge of its icon.
+	.replay-lane-press .replay-cast-result,
+	.replay-lane-auto .replay-cast-result {
+		top: 21px;
+		left: 13px;
+		font-size: 0.7rem;
+		line-height: 1;
+		text-shadow: 1px 1px 1px black, -1px -1px 1px black, 1px -1px 1px black, -1px 1px 1px black;
 	}
 
 	.replay-avoided.replay-landed .replay-icon,
@@ -468,6 +661,11 @@ $replay-panel: #0b0c0f;
 		}
 	}
 
+	.replay-died {
+		border-color: $danger;
+		color: $danger;
+	}
+
 	.replay-controls {
 		display: flex;
 		align-items: center;
@@ -475,9 +673,7 @@ $replay-panel: #0b0c0f;
 		gap: map-get($spacers, 2);
 	}
 
-	.replay-toggles {
-		display: flex;
-		gap: map-get($spacers, 2);
+	.replay-toggle {
 		margin-left: auto;
 	}
 }

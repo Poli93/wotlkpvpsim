@@ -231,6 +231,9 @@ export class SimLog {
 					CastCompletedLog.parse(params) ||
 					StatChangeLog.parse(params) ||
 					MovementLog.parse(params) ||
+					TargetChangedLog.parse(params) ||
+					PetSummonLog.parse(params) ||
+					AbsorbLog.parse(params) ||
 					Promise.resolve(new SimLog(params))
 				);
 			}),
@@ -271,6 +274,18 @@ export class SimLog {
 
 	isMovement(): this is MovementLog {
 		return this instanceof MovementLog;
+	}
+
+	isTargetChanged(): this is TargetChangedLog {
+		return this instanceof TargetChangedLog;
+	}
+
+	isPetSummon(): this is PetSummonLog {
+		return this instanceof PetSummonLog;
+	}
+
+	isAbsorb(): this is AbsorbLog {
+		return this instanceof AbsorbLog;
 	}
 
 	// Group events that happen at the same time.
@@ -758,6 +773,8 @@ export class AuraUptimeLog extends SimLog {
 
 export class ResourceChangedLog extends SimLog {
 	readonly resourceType: ResourceType;
+	// What was gained or spent, also the part of a gain that was over the maximum.
+	readonly amount: number;
 	readonly valueBefore: number;
 	readonly valueAfter: number;
 	readonly isSpend: boolean;
@@ -765,12 +782,14 @@ export class ResourceChangedLog extends SimLog {
 	constructor(
 		params: SimLogParams,
 		resourceType: ResourceType,
+		amount: number,
 		valueBefore: number,
 		valueAfter: number,
 		isSpend: boolean,
 	) {
 		super(params);
 		this.resourceType = resourceType;
+		this.amount = amount;
 		this.valueBefore = valueBefore;
 		this.valueAfter = valueAfter;
 		this.isSpend = isSpend;
@@ -810,19 +829,20 @@ export class ResourceChangedLog extends SimLog {
 
 	static parse(params: SimLogParams): Promise<ResourceChangedLog> | null {
 		const match = params.raw.match(
-			/((Gained)|(Spent)) \d+\.?\d* ((health)|(mana)|(energy)|(focus)|(rage)|(combo points)|(runic power)|(blood rune)|(frost rune)|(unholy rune)|(death rune)) from (.*) \((\d+\.?\d*) --> (\d+\.?\d*)\)/,
+			/((Gained)|(Spent)) (\d+\.?\d*) ((health)|(mana)|(energy)|(focus)|(rage)|(combo points)|(runic power)|(blood rune)|(frost rune)|(unholy rune)|(death rune)) from (.*) \((\d+\.?\d*) --> (\d+\.?\d*)\)/,
 		);
 		if (match) {
-			const resourceType = stringToResourceType(match[4]);
-			return ActionId.fromLogString(match[16])
+			const resourceType = stringToResourceType(match[5]);
+			return ActionId.fromLogString(match[17])
 				.fill(params.source?.index)
 				.then(cause => {
 					params.actionId = cause;
 					return new ResourceChangedLog(
 						params,
 						resourceType,
-						parseFloat(match[17]),
+						parseFloat(match[4]),
 						parseFloat(match[18]),
+						parseFloat(match[19]),
 						match[1] == 'Spent',
 					);
 				});
@@ -1197,5 +1217,60 @@ export class MovementLog extends SimLog {
 			return Promise.resolve(new MovementLog(params, yards, yards, 0));
 		}
 		return null;
+	}
+}
+
+// The unit made another enemy its target ("Changing target to Target 2").
+export class TargetChangedLog extends SimLog {
+	// The index of the new target in the encounter.
+	readonly targetIndex: number;
+
+	constructor(params: SimLogParams, targetIndex: number) {
+		super(params);
+		this.targetIndex = targetIndex;
+	}
+
+	static parse(params: SimLogParams): Promise<TargetChangedLog> | null {
+		const match = params.raw.match(/] Changing target to Target (\d+)/);
+		return match ? Promise.resolve(new TargetChangedLog(params, parseInt(match[1]) - 1)) : null;
+	}
+}
+
+// A pet, the source of the log, came or went.
+export class PetSummonLog extends SimLog {
+	readonly isSummon: boolean;
+
+	constructor(params: SimLogParams, isSummon: boolean) {
+		super(params);
+		this.isSummon = isSummon;
+	}
+
+	static parse(params: SimLogParams): Promise<PetSummonLog> | null {
+		const match = params.raw.match(/] Pet (summoned|dismissed)/);
+		return match ? Promise.resolve(new PetSummonLog(params, match[1] == 'summoned')) : null;
+	}
+}
+
+// A shield on the unit took damage ("{SpellID: 48066} absorbed 7789.831 (2787.151 left).").
+export class AbsorbLog extends SimLog {
+	readonly amount: number;
+	// What the shield still holds.
+	readonly left: number;
+
+	constructor(params: SimLogParams, amount: number, left: number) {
+		super(params);
+		this.amount = amount;
+		this.left = left;
+	}
+
+	static parse(params: SimLogParams): Promise<AbsorbLog> | null {
+		const match = params.raw.match(/] ({.*}) absorbed (\d+\.?\d*) \((\d+\.?\d*) left/);
+		if (!match) return null;
+		return ActionId.fromLogString(match[1])
+			.fill(params.source?.index)
+			.then(actionId => {
+				params.actionId = actionId;
+				return new AbsorbLog(params, parseFloat(match[2]), parseFloat(match[3]));
+			});
 	}
 }

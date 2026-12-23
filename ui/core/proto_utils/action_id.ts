@@ -89,6 +89,10 @@ export class ActionId {
 				baseName = 'Incoming HPS';
 				iconUrl = 'https://wow.zamimg.com/images/wow/icons/large/spell_holy_renew.jpg';
 				break;
+			case OtherAction.OtherActionIncomingDamage:
+				baseName = 'Raid Damage';
+				iconUrl = 'https://wow.zamimg.com/images/wow/icons/large/spell_fire_selfdestruct.jpg';
+				break;
 			case OtherAction.OtherActionBloodRuneGain:
 				baseName = 'Blood Rune Gain';
 				iconUrl = 'https://wow.zamimg.com/images/wow/icons/medium/spell_deathknight_deathstrike.jpg';
