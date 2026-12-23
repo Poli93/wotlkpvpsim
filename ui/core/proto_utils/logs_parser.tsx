@@ -230,6 +230,7 @@ export class SimLog {
 					CastBeganLog.parse(params) ||
 					CastCompletedLog.parse(params) ||
 					StatChangeLog.parse(params) ||
+					MovementLog.parse(params) ||
 					Promise.resolve(new SimLog(params))
 				);
 			}),
@@ -266,6 +267,10 @@ export class SimLog {
 
 	isStatChange(): this is StatChangeLog {
 		return this instanceof StatChangeLog;
+	}
+
+	isMovement(): this is MovementLog {
+		return this instanceof MovementLog;
 	}
 
 	// Group events that happen at the same time.
@@ -1148,5 +1153,38 @@ export class StatChangeLog extends SimLog {
 		} else {
 			return null;
 		}
+	}
+}
+
+// A walk the unit started ("Walking from X to Y yards over Ns"), or the end of one ("Stopped walking at X yards",
+// with toYards == fromYards and no duration). Distances are yards from the unit's target.
+export class MovementLog extends SimLog {
+	readonly fromYards: number;
+	readonly toYards: number;
+	// Seconds the walk takes, 0 for a stop.
+	readonly duration: number;
+
+	constructor(params: SimLogParams, fromYards: number, toYards: number, duration: number) {
+		super(params);
+		this.fromYards = fromYards;
+		this.toYards = toYards;
+		this.duration = duration;
+	}
+
+	get isStop(): boolean {
+		return this.duration == 0 && this.fromYards == this.toYards;
+	}
+
+	static parse(params: SimLogParams): Promise<MovementLog> | null {
+		const walk = params.raw.match(/] Walking from (-?\d+\.?\d*) to (-?\d+\.?\d*) yards over (\d+\.?\d*)s/);
+		if (walk) {
+			return Promise.resolve(new MovementLog(params, parseFloat(walk[1]), parseFloat(walk[2]), parseFloat(walk[3])));
+		}
+		const stop = params.raw.match(/] Stopped walking at (-?\d+\.?\d*) yards/);
+		if (stop) {
+			const yards = parseFloat(stop[1]);
+			return Promise.resolve(new MovementLog(params, yards, yards, 0));
+		}
+		return null;
 	}
 }

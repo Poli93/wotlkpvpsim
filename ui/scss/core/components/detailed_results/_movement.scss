@@ -1,0 +1,133 @@
+.movement-root {
+	width: 100%;
+
+	.movement-empty {
+		padding: map-get($spacers, 3) 0;
+		color: $text-muted;
+	}
+
+	.movement-intro {
+		margin-bottom: map-get($spacers, 2);
+	}
+
+	.movement-field {
+		position: relative;
+		width: 100%;
+	}
+
+	.movement-field-canvas,
+	.movement-strip-canvas {
+		display: block;
+	}
+
+	.movement-strip-canvas {
+		cursor: pointer;
+		touch-action: none;
+	}
+
+	.movement-icons {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+	}
+
+	.movement-icon {
+		position: absolute;
+		width: 20px;
+		height: 20px;
+		border: 1px solid;
+		overflow: hidden;
+	}
+
+	.movement-icon-progress {
+		position: absolute;
+		left: 0;
+		bottom: 0;
+		height: 3px;
+		background: #ffd166;
+	}
+
+	.movement-controls,
+	.movement-strip-controls {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: map-get($spacers, 3);
+		margin: map-get($spacers, 2) 0;
+	}
+
+	.movement-time {
+		min-width: 5rem;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.movement-distance {
+		min-width: 9rem;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.movement-zone.in-melee {
+		color: #ed5653;
+	}
+
+	.movement-summary {
+		margin-left: auto;
+		color: $text-muted;
+		font-size: $font-size-sm;
+	}
+
+	.movement-slider {
+		width: 100%;
+	}
+
+	.movement-legend {
+		display: flex;
+		flex-wrap: wrap;
+		gap: map-get($spacers, 3);
+		margin-right: auto;
+		font-size: $font-size-sm;
+	}
+
+	.movement-legend-item {
+		display: inline-flex;
+		align-items: center;
+		gap: map-get($spacers, 1);
+	}
+
+	.movement-legend-dot {
+		display: inline-block;
+		width: 0.6rem;
+		height: 0.6rem;
+		border-radius: 50%;
+	}
+
+	.movement-legend-hollow {
+		border: 1px solid $text-muted;
+	}
+
+	.movement-strip {
+		position: relative;
+	}
+
+	.movement-strip-tip {
+		position: absolute;
+		top: 0;
+		padding: 2px 6px;
+		white-space: nowrap;
+		font-size: $font-size-sm;
+		background: rgba(0, 0, 0, 0.85);
+		border: 1px solid $border-color;
+		pointer-events: none;
+	}
+
+	.movement-hint {
+		margin-top: map-get($spacers, 1);
+		color: $text-muted;
+		font-size: $font-size-sm;
+	}
+
+	.movement-window-label {
+		font-size: $font-size-sm;
+		color: $text-muted;
+	}
+}

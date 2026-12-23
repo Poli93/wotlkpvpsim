@@ -135,6 +135,9 @@ func (unit *Unit) FinalizeMovement(sim *Simulation) {
 	unit.UpdatePosition(sim)
 	unit.moveAura.Deactivate(sim)
 	unit.AutoAttacks.onMovementEnd(sim)
+	if sim.Log != nil {
+		unit.Log(sim, "Stopped walking at %.2f yards", unit.DistanceFromTarget)
+	}
 
 	unit.OnMovement(sim, unit.DistanceFromTarget, MovementEnd)
 }
@@ -179,6 +182,10 @@ func registerMovementAction(unit *Unit, sim *Simulation, speed float64, endPosit
 		}
 	}
 
+	// The results page's Movement tab draws each walk from this line and the stop that ends it.
+	if sim.Log != nil {
+		unit.Log(sim, "Walking from %.2f to %.2f yards over %.3fs", movementAction.srcPosition, endPosition, (endTime - sim.CurrentTime).Seconds())
+	}
 	unit.OnMovement(sim, unit.DistanceFromTarget, MovementStart)
 	unit.movementAction = movementAction
 	sim.AddPendingAction(&movementAction.PendingAction)

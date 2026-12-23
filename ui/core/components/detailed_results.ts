@@ -11,6 +11,7 @@ import { DamageTakenMetricsTable } from './detailed_results/damage_taken_metrics
 import { DpsHistogram } from './detailed_results/dps_histogram';
 import { HealingMetricsTable } from './detailed_results/healing_metrics';
 import { LogRunner } from './detailed_results/log_runner';
+import { MovementTab } from './detailed_results/movement';
 import { PlayerDamageMetricsTable } from './detailed_results/player_damage';
 import { ResourceMetricsTable } from './detailed_results/resource_metrics';
 import { SimResultData } from './detailed_results/result_component';
@@ -115,6 +116,18 @@ const layoutHTML = `
 				>Timeline</a>
 			<li class="nav-item dr-tab-tab" role="presentation">
 				<a
+					id="movementTabTab"
+					class="nav-link"
+					data-bs-toggle="tab"
+					data-bs-target="#movementTab"
+					type="button"
+					role="tab"
+					aria-controls="movementTab"
+					aria-selected="false"
+				>Movement</a>
+			</li>
+			<li class="nav-item dr-tab-tab" role="presentation">
+				<a
 					id="logTabTab"
 					class="nav-link"
 					data-bs-toggle="tab"
@@ -201,6 +214,12 @@ const layoutHTML = `
 		<div id="timelineTab" class="tab-pane dr-tab-content timeline-content fade">
 			<div class="dr-row">
 				<div class="timeline">
+				</div>
+			</div>
+		</div>
+		<div id="movementTab" class="tab-pane dr-tab-content movement-content fade">
+			<div class="dr-row">
+				<div class="movement">
 				</div>
 			</div>
 		</div>
@@ -310,6 +329,11 @@ export abstract class DetailedResults extends Component {
 			resultsEmitter: this.resultsEmitter,
 		});
 		document.getElementById('timelineTabTab')?.addEventListener('click', event => timeline.render());
+
+		new MovementTab({
+			parent: this.rootElem.getElementsByClassName('movement')[0] as HTMLElement,
+			resultsEmitter: this.resultsEmitter,
+		});
 
 		const log = new LogRunner({
 			parent: this.rootElem.getElementsByClassName('log')[0] as HTMLElement,
