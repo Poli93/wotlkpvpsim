@@ -586,6 +586,10 @@ $replay-panel: #0b0c0f;
 		visibility: visible;
 	}
 
+	.replay-upcoming {
+		opacity: 0.4;
+	}
+
 	.replay-heal .replay-cast-result {
 		color: #7ddc6c;
 	}
@@ -631,6 +635,20 @@ $replay-panel: #0b0c0f;
 
 		&.casting .replay-bar-fill {
 			background: #f0b429;
+		}
+	}
+
+	.replay-swings {
+		width: min(100%, 24rem);
+		margin: 0 auto;
+
+		.replay-bar {
+			height: 0.9rem;
+		}
+
+		.replay-bar-text {
+			font-size: 0.7rem;
+			line-height: 0.9rem;
 		}
 	}
 

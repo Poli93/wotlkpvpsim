@@ -265,6 +265,8 @@ type WeaponAttack struct {
 	curSwingSpeed    float64
 	curSwingDuration time.Duration
 
+	loggedTimer loggedSwingTimer
+
 	// Whether this weapon is currently scheduled in sim.weaponAttacks. A weapon can be
 	// unscheduled while AutoAttacks are enabled, e.g. when out of range.
 	enabled bool
@@ -577,6 +579,10 @@ func (aa *AutoAttacks) finalize() {
 }
 
 func (aa *AutoAttacks) reset(sim *Simulation) {
+	aa.mh.loggedTimer = loggedSwingTimer{}
+	aa.oh.loggedTimer = loggedSwingTimer{}
+	aa.ranged.loggedTimer = loggedSwingTimer{}
+
 	if !aa.AutoSwingMelee && !aa.AutoSwingRanged {
 		return
 	}

@@ -13,6 +13,7 @@ import { orderedResourceTypes } from '../../proto_utils/utils.js';
 import { TypedEvent } from '../../typed_event.js';
 import { bucket, htmlDecode, maxIndex, stringComparator } from '../../utils.js';
 import { actionColors } from './color_settings.js';
+import { fmtTime } from './replay.js';
 import { ResultComponent, ResultComponentConfig, SimResultData } from './result_component.js';
 
 type TooltipHandler = (dataPointIndex: number) => string;
@@ -44,6 +45,12 @@ const traceResourceTypes: Array<ResourceType> = [
 const chartZoomStep = 1.2;
 const chartPanStepPx = 60;
 const chartMinRange = 0.5; // Seconds.
+
+// The most a mouse can move while pressed for it to be a click and not a drag, in pixels.
+const maxClickMove = 4;
+// The room a "Watch from" button takes above and beside the click.
+const watchButtonHeight = 34;
+const watchButtonWidth = 170;
 
 // One entry in the buff legend under the DPS chart: every uptime window of
 // one aura, drawn as a shaded band when enabled.
@@ -92,9 +99,14 @@ export class Timeline extends ResultComponent {
 	// series name. Unset means shown, except Threat. Kept in localStorage.
 	private seriesChoices: Record<string, boolean>;
 
-	constructor(config: ResultComponentConfig) {
+	// The line at the clicked moment, with the button that opens it in the Replay tab.
+	private watchMarker: HTMLElement | null = null;
+	private readonly onWatch: (time: number) => void;
+
+	constructor(config: ResultComponentConfig, onWatch: (time: number) => void) {
 		config.rootCssClass = 'timeline-root';
 		super(config);
+		this.onWatch = onWatch;
 		this.resultData = null;
 		this.rendered = false;
 		this.hiddenIds = [];
@@ -116,7 +128,8 @@ export class Timeline extends ResultComponent {
 						Timeline data visualizes only 1 sim iteration.
 					</p>
 					<p>
-						Note: You can move the timeline by holding <kbd>Shift</kbd> while scrolling, or by clicking and dragging.
+						Note: You can move the timeline by holding <kbd>Shift</kbd> while scrolling, or by clicking and dragging. Click a moment to watch it in the
+						Replay tab.
 					</p>
 				</div>
 				<div className="timeline-chart-toolbar btn-group hide" attributes={{ role: 'group' }}></div>
@@ -244,6 +257,73 @@ export class Timeline extends ResultComponent {
 			const walk = (x - startX) * 3; //scroll-fast
 			this.rotationTimeline.scrollLeft = scrollLeft - walk;
 		};
+
+		this.addWatchClicks(this.rotationTimeline, event => {
+			const x = event.clientX - this.rotationTimeline.getBoundingClientRect().left + this.rotationTimeline.scrollLeft;
+			return { x, time: x / this.timeToPxValue(1) };
+		});
+		this.addWatchClicks(this.dpsResourcesPlotElem, event => {
+			const globals = this.dpsResourcesPlot?.w?.globals;
+			if (!globals?.gridWidth) return null;
+			const x = event.clientX - this.dpsResourcesPlotElem.getBoundingClientRect().left;
+			const part = (x - globals.translateX) / globals.gridWidth;
+			const [min, max] = this.getChartRange();
+			return part < 0 || part > 1 ? null : { x, time: min + part * (max - min) };
+		});
+	}
+
+	// Has a click on `plot` mark that moment. `momentAt` gives its time, and its place from the plot's left edge.
+	private addWatchClicks(plot: HTMLElement, momentAt: (event: MouseEvent) => { x: number; time: number } | null) {
+		plot.classList.add('timeline-watchable');
+		let downX = 0;
+		let downY = 0;
+		// Captured, as the chart keeps its mouse events to itself.
+		plot.addEventListener(
+			'mousedown',
+			event => {
+				downX = event.pageX;
+				downY = event.pageY;
+				if (!this.watchMarker?.contains(event.target as Node)) this.removeWatchMarker();
+			},
+			true,
+		);
+		plot.addEventListener(
+			'click',
+			event => {
+				if (this.watchMarker?.contains(event.target as Node)) return;
+				if (Math.abs(event.pageX - downX) > maxClickMove || Math.abs(event.pageY - downY) > maxClickMove) return;
+				// The Replay tab shows one player at a time.
+				if (this.resultData?.result.getPlayers(this.resultData.filter).length != 1) return;
+				const moment = momentAt(event);
+				if (!moment || moment.time > this.chartDuration) return;
+				this.showWatchMarker(plot, moment.x, event.clientY - plot.getBoundingClientRect().top, moment.time);
+			},
+			true,
+		);
+	}
+
+	private showWatchMarker(plot: HTMLElement, x: number, y: number, time: number) {
+		this.removeWatchMarker();
+		const button = (
+			<button type="button" className="btn btn-sm btn-primary timeline-watch-button" style={{ top: `${Math.max(0, y - watchButtonHeight)}px` }}>
+				<i className="fas fa-play me-1"></i>
+				{`Watch from ${fmtTime(time)}`}
+			</button>
+		) as HTMLElement;
+		button.addEventListener('click', () => this.onWatch(time));
+		this.watchMarker = (
+			<div className="timeline-watch" style={{ left: `${x}px` }}>
+				{button}
+			</div>
+		) as HTMLElement;
+		// On the line's left side when there is no room on its right.
+		this.watchMarker.classList.toggle('timeline-watch-left', x - plot.scrollLeft + watchButtonWidth > plot.clientWidth);
+		plot.appendChild(this.watchMarker);
+	}
+
+	private removeWatchMarker() {
+		this.watchMarker?.remove();
+		this.watchMarker = null;
 	}
 
 	onSimResult(resultData: SimResultData) {
@@ -259,6 +339,7 @@ export class Timeline extends ResultComponent {
 			return;
 		}
 
+		this.removeWatchMarker();
 		const duration = this.resultData!.result.result.firstIterationDuration || 1;
 		this.chartDuration = duration;
 		const options: any = {
@@ -500,6 +581,7 @@ export class Timeline extends ResultComponent {
 
 	// Clamped to the fight, keeping at least chartMinRange seconds on screen.
 	private setChartRange(min: number, max: number) {
+		this.removeWatchMarker();
 		const width = Math.min(Math.max(max - min, chartMinRange), this.chartDuration);
 		const start = Math.min(Math.max(min, 0), this.chartDuration - width);
 		this.dpsResourcesPlot.zoomX(start, start + width);

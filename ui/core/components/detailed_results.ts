@@ -343,14 +343,21 @@ export abstract class DetailedResults extends Component {
 			resultsEmitter: this.resultsEmitter,
 		});
 
-		const timeline = new Timeline({
-			parent: this.rootElem.getElementsByClassName('timeline')[0] as HTMLElement,
-			cssScheme: cssScheme,
-			resultsEmitter: this.resultsEmitter,
-		});
+		const timeline = new Timeline(
+			{
+				parent: this.rootElem.getElementsByClassName('timeline')[0] as HTMLElement,
+				cssScheme: cssScheme,
+				resultsEmitter: this.resultsEmitter,
+			},
+			time => {
+				const replayTabTab = document.getElementById('replayTabTab')!;
+				replayTabTab.addEventListener('shown.bs.tab', () => replayTab.playFrom(time), { once: true });
+				replayTabTab.click();
+			},
+		);
 		document.getElementById('timelineTabTab')?.addEventListener('click', event => timeline.render());
 
-		new ReplayTab({
+		const replayTab = new ReplayTab({
 			parent: this.rootElem.getElementsByClassName('replay')[0] as HTMLElement,
 			resultsEmitter: this.resultsEmitter,
 		});

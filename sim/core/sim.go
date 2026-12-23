@@ -525,6 +525,9 @@ func (sim *Simulation) runPendingActions() {
 		if finished := sim.Step(); finished {
 			return
 		}
+		if sim.Log != nil {
+			sim.logSwingTimers()
+		}
 	}
 }
 

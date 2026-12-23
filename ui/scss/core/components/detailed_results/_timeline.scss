@@ -64,6 +64,30 @@ $threat-color: #b56d07;
 	flex-grow: 1;
 }
 
+.timeline-watchable {
+	position: relative;
+}
+
+// The clicked moment, with the button that plays the fight from there.
+.timeline-watch {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	z-index: 3;
+	border-left: 2px solid #ffd100;
+}
+
+.timeline-watch-button {
+	position: absolute;
+	left: 4px;
+	white-space: nowrap;
+
+	.timeline-watch-left & {
+		right: 6px;
+		left: auto;
+	}
+}
+
 .timeline-plot > div {
 	margin: auto;
 }

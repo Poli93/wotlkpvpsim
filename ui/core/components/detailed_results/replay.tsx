@@ -22,10 +22,12 @@ import {
 	ReplayPet,
 	ReplayResource,
 	ReplayRun,
+	ReplaySwingTimer,
 	ReplayTarget,
 	resourceAt,
 	stacksAt,
 	stepCast,
+	swingAt,
 	targetAt,
 	targetHealthAt,
 	tickAt,
@@ -36,9 +38,9 @@ import { ResultComponent, ResultComponentConfig, SimResultData } from './result_
 
 const SPEEDS = [0.25, 0.5, 1, 2, 4];
 
-// The strip: pixels a second takes up, and the room right of the "now" line, where a new icon appears.
+// The strip: pixels a second takes up, and the room right of the "now" line, where the next casts show.
 const PX_PER_SECOND = 70;
-const NOW_MARGIN = 64;
+const aheadWidth = (width: number) => Math.min(300, width * 0.3);
 // Icons off the GCD, in pixels with their gap, the height of a line of them with their numbers, and the most lines in a lane.
 const SMALL_ICON = 30;
 const SMALL_ROW = 38;
@@ -77,7 +79,7 @@ const AURA_BAR_ROW = 20;
 
 const LANES: Array<ReplayLane> = ['gcd', 'press', 'auto'];
 
-const fmtTime = (time: number) => {
+export const fmtTime = (time: number) => {
 	const abs = Math.abs(time);
 	const minutes = Math.floor(abs / 60);
 	return `${time < 0 ? '-' : ''}${minutes}:${(Math.floor((abs - minutes * 60) * 10) / 10).toFixed(1).padStart(4, '0')}`;
@@ -308,6 +310,7 @@ interface CastItem {
 	readonly cast: ReplayCast;
 	readonly root: HTMLElement;
 	landed: boolean;
+	upcoming: boolean;
 }
 
 // One line of the strip. Its icons stand still on a track that slides left, and only those in view exist.
@@ -316,8 +319,11 @@ class CastLane {
 	private readonly track = (<div className="replay-track"></div>) as HTMLElement;
 	private readonly items = new Map<number, CastItem>();
 	private casts: ReadonlyArray<ReplayCast> = [];
+	// Procs aren't planned, so autos and procs only show once they happen.
+	private readonly showsUpcoming: boolean;
 
 	constructor(lane: ReplayLane) {
+		this.showsUpcoming = lane != 'auto';
 		this.root = (<div className={`replay-lane replay-lane-${lane}`}>{this.track}</div>) as HTMLElement;
 	}
 
@@ -332,8 +338,10 @@ class CastLane {
 	}
 
 	paint(time: number, width: number) {
-		const nowX = width - NOW_MARGIN;
-		const [first, last] = castRange(this.casts, time - nowX / PX_PER_SECOND - MAX_BUSY, time);
+		const ahead = aheadWidth(width);
+		const nowX = width - ahead;
+		const until = this.showsUpcoming ? time + ahead / PX_PER_SECOND : time;
+		const [first, last] = castRange(this.casts, time - nowX / PX_PER_SECOND - MAX_BUSY, until);
 		this.items.forEach((item, index) => {
 			if (index < first || index >= last) {
 				item.root.remove();
@@ -351,6 +359,11 @@ class CastLane {
 			if (landed != item.landed) {
 				item.landed = landed;
 				item.root.classList.toggle('replay-landed', landed);
+			}
+			const upcoming = item.cast.start > time;
+			if (upcoming != item.upcoming) {
+				item.upcoming = upcoming;
+				item.root.classList.toggle('replay-upcoming', upcoming);
 			}
 		}
 		this.track.style.transform = `translateX(${nowX - time * PX_PER_SECOND}px)`;
@@ -386,7 +399,7 @@ class CastLane {
 		root.classList.toggle('replay-heal', cast.isHeal);
 		root.classList.toggle('replay-avoided', cast.avoided != '');
 		root.classList.toggle('replay-cancelled', !cast.completed);
-		return { cast, root, landed: false };
+		return { cast, root, landed: false, upcoming: false };
 	}
 }
 
@@ -416,7 +429,7 @@ class AuraBarLane {
 	}
 
 	paint(time: number, width: number) {
-		const nowX = width - NOW_MARGIN;
+		const nowX = width - aheadWidth(width);
 		const from = time - nowX / PX_PER_SECOND;
 		this.bars.forEach((bar, i) => {
 			let item = this.items.get(i);
@@ -503,7 +516,10 @@ export class ReplayTab extends ResultComponent {
 	private readonly stripElem: HTMLElement;
 	private readonly lanes: Record<ReplayLane, CastLane> = { gcd: new CastLane('gcd'), press: new CastLane('press'), auto: new CastLane('auto') };
 	private readonly auraBars = new AuraBarLane();
+	private readonly nowElem = (<div className="replay-now"></div>) as HTMLElement;
 	private readonly castBar = makeBar('');
+	private readonly swingsElem = (<div className="replay-swings"></div>) as HTMLElement;
+	private swings: Array<{ timer: ReplaySwingTimer; bar: Bar }> = [];
 	private readonly marksElem = (<div className="replay-marks"></div>) as HTMLElement;
 	private readonly playback: PlaybackControls;
 
@@ -526,7 +542,7 @@ export class ReplayTab extends ResultComponent {
 			<div className="replay-strip">
 				{LANES.map(lane => this.lanes[lane].root)}
 				{this.auraBars.root}
-				<div className="replay-now" style={{ right: `${NOW_MARGIN}px` }}></div>
+				{this.nowElem}
 			</div>
 		) as HTMLElement;
 
@@ -574,6 +590,7 @@ export class ReplayTab extends ResultComponent {
 				</div>
 				{this.stripElem}
 				{this.castBar.root}
+				{this.swingsElem}
 				<div className="replay-slider">
 					{this.marksElem}
 					{this.playback.slider}
@@ -586,10 +603,10 @@ export class ReplayTab extends ResultComponent {
 					{autosButton}
 				</div>
 				<p className="replay-hint">
-					Shows the same single iteration as the timeline. Casts slide left at a steady pace: the bar under an icon is its cast and GCD, and
-					a gap between bars is time not spent casting. Smaller icons are off the GCD. The bars under Autos and Auras are your buffs, and in red
-					your debuffs on enemies: a white line is a refresh.
-					Ticks of damage and healing over time effects show beside the target, and hits you take beside the player.
+					Shows the same single iteration as the timeline. Casts slide left at a steady pace: the bar under an icon is its cast and GCD. The
+					dimmed ones right of the line come next. Smaller icons are off the GCD. The bars below the strip are the GCD and the swing timers. The
+					bars under Autos and Auras are your buffs, and in red your debuffs on enemies: a white line is a refresh. Ticks of damage and healing
+					over time effects show beside the target, and hits you take beside the player.
 				</p>
 			</div>
 		) as HTMLElement;
@@ -600,6 +617,15 @@ export class ReplayTab extends ResultComponent {
 		// Also repaints when the tab is shown, as its size goes from 0 to the real one.
 		new ResizeObserver(() => this.paint()).observe(this.rootElem);
 		this.showRun();
+	}
+
+	// Plays the fight on from `time`. The tab has to be on screen.
+	playFrom(time: number) {
+		// The page can be scrolled far down from the tab it was on. The row of tabs stays on top of it.
+		const tabs = this.rootElem.closest('.dr-root')?.querySelector('.dr-toolbar');
+		this.rootElem.style.scrollMarginTop = `${tabs?.getBoundingClientRect().bottom ?? 0}px`;
+		this.rootElem.scrollIntoView();
+		this.playback.playFrom(time);
 	}
 
 	private makeStepButton(icon: string, title: string, direction: 1 | -1): HTMLElement {
@@ -684,6 +710,8 @@ export class ReplayTab extends ResultComponent {
 			this.dotsElem.replaceChildren(...this.dots.map(({ root }) => root));
 			LANES.forEach(lane => this.lanes[lane].setCasts(run.lanes[lane], lane == 'gcd'));
 			this.auraBars.setBars(run.auraBars);
+			this.swings = run.swingTimers.map(timer => ({ timer, bar: makeBar('#8a9bb0') }));
+			this.swingsElem.replaceChildren(...this.swings.map(({ bar }) => bar.root));
 			this.buildMarks(run);
 			this.playback.setRun(run.start, run.end);
 		}
@@ -790,6 +818,7 @@ export class ReplayTab extends ResultComponent {
 		this.buffs.paint(time);
 
 		const width = this.stripElem.clientWidth;
+		this.nowElem.style.right = `${aheadWidth(width)}px`;
 		this.lanes.gcd.paint(time, width);
 		this.lanes.press.paint(time, width);
 		if (this.rootElem.classList.contains('show-autos')) {
@@ -798,6 +827,10 @@ export class ReplayTab extends ResultComponent {
 		}
 
 		this.paintCastBar(run, time);
+		this.swings.forEach(({ timer, bar }) => {
+			const swing = swingAt(timer, time);
+			setBar(bar, swing?.fraction ?? 0, swing ? `${timer.name} ${swing.left.toFixed(1)}s` : timer.name);
+		});
 	}
 
 	private paintTarget(run: ReplayRun, time: number) {

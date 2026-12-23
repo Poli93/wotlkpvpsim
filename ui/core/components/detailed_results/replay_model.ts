@@ -3,7 +3,7 @@
 import { ResourceType } from '../../proto/api.js';
 import { OtherAction, Stat } from '../../proto/common.js';
 import { ActionId, defaultTargetIcon } from '../../proto_utils/action_id.js';
-import { AuraUptimeLog, CastLog, DamageDealtLog, Entity, ResourceChangedLog, SimLog } from '../../proto_utils/logs_parser.js';
+import { AuraUptimeLog, CastLog, DamageDealtLog, Entity, ResourceChangedLog, SimLog, SwingTimerLog } from '../../proto_utils/logs_parser.js';
 import { SimResult, SimResultFilter, UnitMetrics } from '../../proto_utils/sim_result.js';
 import { isHealingSpec } from '../../proto_utils/utils.js';
 
@@ -116,6 +116,13 @@ export interface ReplayAuraBar {
 	readonly row: number;
 }
 
+// The swing timer of one of the player's weapons.
+export interface ReplaySwingTimer {
+	readonly name: string;
+	// Each time the timer moved: from `time` on the next swing is due at `nextAt`, out of `duration` seconds between swings.
+	readonly changes: ReadonlyArray<{ readonly time: number; readonly nextAt: number; readonly duration: number }>;
+}
+
 export interface ReplayMark {
 	readonly actionId: ActionId;
 	readonly time: number;
@@ -144,6 +151,8 @@ export interface ReplayRun {
 	readonly buffs: ReplayAuraRow;
 	// By start time.
 	readonly auraBars: ReadonlyArray<ReplayAuraBar>;
+	// One for each weapon that swings.
+	readonly swingTimers: ReadonlyArray<ReplaySwingTimer>;
 	// Pets that aren't out at the same time share a place.
 	readonly pets: ReadonlyArray<ReadonlyArray<ReplayPet>>;
 	readonly targets: ReadonlyArray<ReplayTarget>;
@@ -511,6 +520,17 @@ function buildCasts(
 	return casts.filter(cast => !parts.has(cast)).sort((a, b) => a.start - b.start);
 }
 
+// The melee weapons first, main hand on top.
+const SWING_ORDER = ['Main-hand', 'Off-hand', 'Ranged'];
+
+function buildSwingTimers(player: UnitMetrics): Array<ReplaySwingTimer> {
+	const logs = player.logs.filter((log): log is SwingTimerLog => log.isSwingTimer());
+	return SWING_ORDER.map(name => ({
+		name,
+		changes: logs.filter(log => log.weapon == name).map(log => ({ time: log.timestamp, nextAt: log.nextAt, duration: log.duration })),
+	})).filter(({ changes }) => changes.length > 0);
+}
+
 function buildDots(player: UnitMetrics, isHealer: boolean): Array<ReplayDot> {
 	const dots = new Map<string, { actionId: ActionId; ticks: Array<{ time: number; amount: number; crit: boolean }>; total: number }>();
 	for (const log of player.damageDealtLogs) {
@@ -797,6 +817,7 @@ export function buildReplayRun(result: SimResult, filter: SimResultFilter, rowSe
 		comboPoints: buildComboPoints(player, pinned.length == 1 ? pinned[0].index : null),
 		buffs: { slots: assignPlaces(buffs) },
 		auraBars,
+		swingTimers: buildSwingTimers(player),
 		pets: buildPets(player, start, end, firstPrepullLog),
 		targets,
 		targetChanges,
@@ -865,6 +886,15 @@ export function timerAt(aura: ReplayAura, time: number): { left: number; fractio
 	if (!expiry) return null;
 	const left = Math.max(0, expiry.expiresAt - time);
 	return { left, fraction: Math.min(1, left / expiry.duration) };
+}
+
+// The seconds until the next swing at `time`, and how far the timer is, from 0 to 1. A swing that is due but can't land yet
+// (out of range, attacks stopped) waits at 1. Null while the weapon has no timer.
+export function swingAt(timer: ReplaySwingTimer, time: number): { left: number; fraction: number } | null {
+	const change = timer.changes[countUntil(timer.changes, time, change => change.time) - 1];
+	if (!change || change.duration <= 0) return null;
+	const left = Math.max(0, change.nextAt - time);
+	return { left, fraction: Math.max(0, 1 - left / change.duration) };
 }
 
 // The latest tick of a damage over time effect at `time`, or null before the first.

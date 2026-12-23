@@ -61,6 +61,13 @@ export class PlaybackControls {
 		this.config.paint();
 	}
 
+	// The host has to be on screen.
+	playFrom(time: number) {
+		this.stop();
+		this.moveTo(time);
+		this.play();
+	}
+
 	stop() {
 		this.playing = false;
 		if (this.frame != null) cancelAnimationFrame(this.frame);

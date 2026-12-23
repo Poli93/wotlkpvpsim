@@ -234,6 +234,7 @@ export class SimLog {
 					TargetChangedLog.parse(params) ||
 					PetSummonLog.parse(params) ||
 					AbsorbLog.parse(params) ||
+					SwingTimerLog.parse(params) ||
 					Promise.resolve(new SimLog(params))
 				);
 			}),
@@ -286,6 +287,10 @@ export class SimLog {
 
 	isAbsorb(): this is AbsorbLog {
 		return this instanceof AbsorbLog;
+	}
+
+	isSwingTimer(): this is SwingTimerLog {
+		return this instanceof SwingTimerLog;
 	}
 
 	// Group events that happen at the same time.
@@ -1248,6 +1253,26 @@ export class PetSummonLog extends SimLog {
 	static parse(params: SimLogParams): Promise<PetSummonLog> | null {
 		const match = params.raw.match(/] Pet (summoned|dismissed)/);
 		return match ? Promise.resolve(new PetSummonLog(params, match[1] == 'summoned')) : null;
+	}
+}
+
+// A weapon's swing timer moved ("[DEBUG] Main-hand swing timer: next at 12.345, every 2.600s").
+export class SwingTimerLog extends SimLog {
+	readonly weapon: string;
+	// When the next swing is due, and the full time between two swings.
+	readonly nextAt: number;
+	readonly duration: number;
+
+	constructor(params: SimLogParams, weapon: string, nextAt: number, duration: number) {
+		super(params);
+		this.weapon = weapon;
+		this.nextAt = nextAt;
+		this.duration = duration;
+	}
+
+	static parse(params: SimLogParams): Promise<SwingTimerLog> | null {
+		const match = params.raw.match(/] \[DEBUG\] (Main-hand|Off-hand|Ranged) swing timer: next at (-?[\d.]+), every ([\d.]+)s/);
+		return match ? Promise.resolve(new SwingTimerLog(params, match[1], parseFloat(match[2]), parseFloat(match[3]))) : null;
 	}
 }
 
