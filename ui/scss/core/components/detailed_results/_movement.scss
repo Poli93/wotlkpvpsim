@@ -13,6 +13,8 @@
 	.movement-field {
 		position: relative;
 		width: 100%;
+		// Zoomed in, a unit (and the icons beside the player) can stand outside the view.
+		overflow: hidden;
 	}
 
 	.movement-field-canvas,
@@ -29,6 +31,26 @@
 		position: absolute;
 		inset: 0;
 		pointer-events: none;
+	}
+
+	.movement-zoom {
+		position: absolute;
+		top: map-get($spacers, 2);
+		right: map-get($spacers, 2);
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: map-get($spacers, 1);
+
+		.btn {
+			width: 2rem;
+			padding: 0.15rem 0;
+		}
+	}
+
+	.movement-zoom-label {
+		color: $text-muted;
+		font-size: $font-size-sm;
 	}
 
 	.movement-icon {

@@ -22,6 +22,8 @@ const SPEEDS = [0.5, 1, 2, 4];
 // Seconds of the fight the strip shows around the playhead; 0 = the whole fight.
 const WINDOWS = [5, 15, 60, 0];
 const DEFAULT_WINDOW = 0;
+// The circle view's zoom steps, centred on the target. 1 fits the farthest anyone stands in the run.
+const ZOOMS = [1, 1.5, 2, 3, 4, 6, 8];
 
 // Seconds a cast's icon stays beside the player after it went off, fading out, and the most icons shown at once.
 const ICON_FADE = 1.5;
@@ -46,7 +48,7 @@ const TARGET_COLOR = '#e0283a';
 const MELEE_FILL = 'rgba(224, 40, 58, 0.18)';
 
 const fmtYards = (yards: number) => `${yards.toFixed(yards < 10 ? 2 : 1)} yd`;
-const fmtTime = (time: number) => `${time.toFixed(2)} s`;
+const fmtTime = (time: number) => `${time.toFixed(2)}s`;
 
 // Each unit gets a bearing of its own around the target, alternating left and right of straight up.
 const bearing = (index: number): number => -Math.PI / 2 + (index % 2 == 1 ? 1 : -1) * Math.ceil(index / 2) * (Math.PI / 5);
@@ -55,6 +57,9 @@ export class MovementTab extends ResultComponent {
 	private readonly emptyElem: HTMLElement;
 	private readonly bodyElem: HTMLElement;
 	private readonly fieldWrap: HTMLElement;
+	private readonly zoomInButton: HTMLButtonElement;
+	private readonly zoomOutButton: HTMLButtonElement;
+	private readonly zoomLabel: HTMLElement;
 	private readonly fieldCanvas: HTMLCanvasElement;
 	private readonly iconsElem: HTMLElement;
 	private readonly stripCanvas: HTMLCanvasElement;
@@ -74,6 +79,7 @@ export class MovementTab extends ResultComponent {
 	private playing = false;
 	private speed = 1;
 	private windowSeconds = DEFAULT_WINDOW;
+	private zoomIndex = 0;
 	private frame: number | null = null;
 	private dragging = false;
 
@@ -106,10 +112,26 @@ export class MovementTab extends ResultComponent {
 		this.summaryElem = (<span className="movement-summary"></span>) as HTMLElement;
 		this.fieldCanvas = (<canvas className="movement-field-canvas"></canvas>) as HTMLCanvasElement;
 		this.iconsElem = (<div className="movement-icons"></div>) as HTMLElement;
+		this.zoomInButton = (
+			<button className="btn btn-sm btn-outline-primary" title="Zoom in">
+				<i className="fas fa-plus"></i>
+			</button>
+		) as HTMLButtonElement;
+		this.zoomOutButton = (
+			<button className="btn btn-sm btn-outline-primary" title="Zoom out">
+				<i className="fas fa-minus"></i>
+			</button>
+		) as HTMLButtonElement;
+		this.zoomLabel = (<span className="movement-zoom-label"></span>) as HTMLElement;
 		this.fieldWrap = (
 			<div className="movement-field">
 				{this.fieldCanvas}
 				{this.iconsElem}
+				<div className="movement-zoom">
+					{this.zoomInButton}
+					{this.zoomOutButton}
+					{this.zoomLabel}
+				</div>
 			</div>
 		) as HTMLElement;
 		this.stripCanvas = (<canvas className="movement-strip-canvas"></canvas>) as HTMLCanvasElement;
@@ -173,6 +195,8 @@ export class MovementTab extends ResultComponent {
 			}),
 		);
 		this.slider.addEventListener('input', () => this.setTime(parseFloat(this.slider.value)));
+		this.zoomInButton.addEventListener('click', () => this.setZoom(this.zoomIndex + 1));
+		this.zoomOutButton.addEventListener('click', () => this.setZoom(this.zoomIndex - 1));
 
 		this.stripCanvas.addEventListener('pointerdown', event => {
 			this.dragging = true;
@@ -211,7 +235,7 @@ export class MovementTab extends ResultComponent {
 			this.slider.min = String(this.run.start);
 			this.slider.max = String(this.run.end);
 			const { walks, seconds } = walkSummary(this.run.tracks[0]);
-			this.summaryElem.textContent = `${walks} walks, ${seconds.toFixed(1)} s moving (${((seconds / this.run.end) * 100).toFixed(1)}%)`;
+			this.summaryElem.textContent = `${walks} walks, ${seconds.toFixed(1)}s moving (${((seconds / this.run.end) * 100).toFixed(1)}%)`;
 		}
 		this.showRun();
 	}
@@ -222,7 +246,16 @@ export class MovementTab extends ResultComponent {
 		this.paint();
 	}
 
+	private setZoom(index: number) {
+		this.zoomIndex = Math.max(0, Math.min(ZOOMS.length - 1, index));
+		this.updateButtons();
+		this.paint();
+	}
+
 	private updateButtons() {
+		this.zoomInButton.disabled = this.zoomIndex == ZOOMS.length - 1;
+		this.zoomOutButton.disabled = this.zoomIndex == 0;
+		this.zoomLabel.textContent = `${ZOOMS[this.zoomIndex]}x`;
 		this.speedButtons.forEach((button, i) => button.classList.toggle('active', SPEEDS[i] == this.speed));
 		this.windowButtons.forEach((button, i) => button.classList.toggle('active', WINDOWS[i] == this.windowSeconds));
 		this.playButton.innerHTML = `<i class="fas fa-${this.playing ? 'pause' : 'play'}"></i>`;
@@ -313,7 +346,7 @@ export class MovementTab extends ResultComponent {
 		const yards = positionAt(player, best.end);
 		const parts = [`${fmtTime(best.end)}`, best.actionId.name || KIND_LABELS[best.kind], fmtYards(yards)];
 		if (isMovingAt(player, best.end, true)) parts.push('while walking');
-		if (best.castTime > 0) parts.push(`${best.castTime.toFixed(2)} s cast`);
+		if (best.castTime > 0) parts.push(`${best.castTime.toFixed(2)}s cast`);
 		if (!best.completed) parts.push('cancelled');
 		this.stripTip.textContent = parts.join(' · ');
 		this.stripTip.classList.remove('hide');
@@ -361,7 +394,7 @@ export class MovementTab extends ResultComponent {
 		const cy = height / 2;
 		// One scale for the whole run: the farthest anyone stands in it.
 		const reach = run.reach;
-		const scale = (Math.min(width, height) / 2 - 28) / (reach * 1.12);
+		const scale = ((Math.min(width, height) / 2 - 28) / (reach * 1.12)) * ZOOMS[this.zoomIndex];
 		ctx.font = '12px sans-serif';
 		ctx.textBaseline = 'middle';
 
