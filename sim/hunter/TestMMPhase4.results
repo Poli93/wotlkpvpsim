@@ -46,1033 +46,1033 @@ character_stats_results: {
 dps_results: {
  key: "TestMMPhase4-AllItems-Ahn'KaharBloodHunter'sBattlegear"
  value: {
-  dps: 12707.99623
-  tps: 11689.34585
+  dps: 12675.72311
+  tps: 11657.07272
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-Althor'sAbacus-50359"
  value: {
-  dps: 13416.02962
-  tps: 12401.89704
+  dps: 13381.59814
+  tps: 12367.46555
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-Althor'sAbacus-50366"
  value: {
-  dps: 13416.02962
-  tps: 12401.89704
+  dps: 13381.59814
+  tps: 12367.46555
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-AshtongueTalismanofSwiftness-32487"
  value: {
-  dps: 13514.64872
-  tps: 12494.16539
+  dps: 13480.21724
+  tps: 12459.73391
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-AustereEarthsiegeDiamond"
  value: {
-  dps: 13646.42732
-  tps: 12606.12445
+  dps: 13612.54454
+  tps: 12572.24167
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-Bandit'sInsignia-40371"
  value: {
-  dps: 13643.6897
-  tps: 12618.66889
+  dps: 13609.23516
+  tps: 12584.21435
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-BaubleofTrueBlood-50354"
  value: {
-  dps: 13522.71717
-  tps: 12502.79402
+  dps: 13486.13125
+  tps: 12466.2081
   hps: 102.02409
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-BaubleofTrueBlood-50726"
  value: {
-  dps: 13550.98603
-  tps: 12529.54804
+  dps: 13513.80067
+  tps: 12492.36268
   hps: 102.02409
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-BeamingEarthsiegeDiamond"
  value: {
-  dps: 13737.69284
-  tps: 12696.55828
+  dps: 13702.40677
+  tps: 12661.27221
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-Beast-tamer'sShoulders-30892"
  value: {
-  dps: 12942.06782
-  tps: 11893.41177
+  dps: 12910.27918
+  tps: 11861.62313
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-BlackBowoftheBetrayer-32336"
  value: {
-  dps: 11264.27814
-  tps: 10232.83477
+  dps: 11229.47771
+  tps: 10198.03434
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-BlackBruise-50035"
  value: {
-  dps: 12712.29799
-  tps: 11696.44974
+  dps: 12679.53577
+  tps: 11663.68751
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-BlackBruise-50692"
  value: {
-  dps: 12694.37772
-  tps: 11679.74884
+  dps: 12661.61549
+  tps: 11646.98661
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-BlessedGarboftheUndeadSlayer"
  value: {
-  dps: 9587.63845
-  tps: 8731.40863
+  dps: 9570.45412
+  tps: 8714.2243
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-BlessedRegaliaofUndeadCleansing"
  value: {
-  dps: 9299.98981
-  tps: 8458.45827
+  dps: 9282.4143
+  tps: 8440.88276
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-BracingEarthsiegeDiamond"
  value: {
-  dps: 13646.42732
-  tps: 12355.09012
+  dps: 13612.54454
+  tps: 12321.88499
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-Bryntroll,theBoneArbiter-50415"
  value: {
-  dps: 14052.02668
-  tps: 13010.32911
+  dps: 14017.06431
+  tps: 12975.36675
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-Bryntroll,theBoneArbiter-50709"
  value: {
-  dps: 14052.02668
-  tps: 13010.32911
+  dps: 14017.06431
+  tps: 12975.36675
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-ChaoticSkyflareDiamond"
  value: {
-  dps: 14041.45654
-  tps: 13001.15367
+  dps: 14006.48753
+  tps: 12966.18466
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-CorpseTongueCoin-50349"
  value: {
-  dps: 13416.02962
-  tps: 12401.89704
+  dps: 13381.59814
+  tps: 12367.46555
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-CorpseTongueCoin-50352"
  value: {
-  dps: 13416.02962
-  tps: 12401.89704
+  dps: 13381.59814
+  tps: 12367.46555
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-CorrodedSkeletonKey-50356"
  value: {
-  dps: 13416.02962
-  tps: 12401.89704
+  dps: 13381.59814
+  tps: 12367.46555
   hps: 64
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-CryptstalkerBattlegear"
  value: {
-  dps: 9878.08623
-  tps: 8936.52588
+  dps: 9860.04876
+  tps: 8918.48841
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-DarkmoonCard:Berserker!-42989"
  value: {
-  dps: 13627.75948
-  tps: 12613.6269
+  dps: 13592.631
+  tps: 12578.49841
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-DarkmoonCard:Death-42990"
  value: {
-  dps: 13642.46414
-  tps: 12628.46862
+  dps: 13607.58379
+  tps: 12593.58826
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-DarkmoonCard:Greatness-44255"
  value: {
-  dps: 13783.22034
-  tps: 12756.15006
+  dps: 13747.52397
+  tps: 12720.45369
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-Death'sChoice-47464"
  value: {
-  dps: 14078.11004
-  tps: 13036.28649
+  dps: 14043.02015
+  tps: 13001.1966
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-DeathKnight'sAnguish-38212"
  value: {
-  dps: 13559.90896
-  tps: 12545.77637
+  dps: 13525.06749
+  tps: 12510.93491
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-Deathbringer'sWill-50362"
  value: {
-  dps: 13798.67157
-  tps: 12772.56488
+  dps: 13763.92611
+  tps: 12737.81942
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-Defender'sCode-40257"
  value: {
-  dps: 13416.02962
-  tps: 12401.89704
+  dps: 13381.59814
+  tps: 12367.46555
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-DestructiveSkyflareDiamond"
  value: {
-  dps: 13690.84729
-  tps: 12650.54442
+  dps: 13656.87185
+  tps: 12616.56898
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-DislodgedForeignObject-50348"
  value: {
-  dps: 13793.00907
-  tps: 12781.14662
+  dps: 13756.06507
+  tps: 12744.20262
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-DislodgedForeignObject-50353"
  value: {
-  dps: 13799.27714
-  tps: 12787.09009
+  dps: 13762.22678
+  tps: 12750.03973
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-EffulgentSkyflareDiamond"
  value: {
-  dps: 13646.42732
-  tps: 12606.12445
+  dps: 13612.54454
+  tps: 12572.24167
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-EmberSkyflareDiamond"
  value: {
-  dps: 13700.04824
-  tps: 12658.9289
+  dps: 13665.51264
+  tps: 12624.3933
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-EmpoweredDeathbringer-49297"
  value: {
-  dps: 14052.02668
-  tps: 13010.32911
+  dps: 14017.06431
+  tps: 12975.36675
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-EnigmaticSkyflareDiamond"
  value: {
-  dps: 13686.7566
-  tps: 12646.45373
+  dps: 13652.79787
+  tps: 12612.49499
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-EnigmaticStarflareDiamond"
  value: {
-  dps: 13684.9574
-  tps: 12644.65452
+  dps: 13651.00226
+  tps: 12610.69939
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-EphemeralSnowflake-50260"
  value: {
-  dps: 13714.2493
-  tps: 12703.51779
+  dps: 13677.90034
+  tps: 12667.16883
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-EssenceofGossamer-37220"
  value: {
-  dps: 13416.02962
-  tps: 12401.89704
+  dps: 13381.59814
+  tps: 12367.46555
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-EternalEarthsiegeDiamond"
  value: {
-  dps: 13646.42732
-  tps: 12606.12445
+  dps: 13612.54454
+  tps: 12572.24167
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-ExtractofNecromanticPower-40373"
  value: {
-  dps: 13669.45781
-  tps: 12655.46725
+  dps: 13634.41974
+  tps: 12620.42917
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-EyeoftheBroodmother-45308"
  value: {
-  dps: 13584.29375
-  tps: 12570.16116
+  dps: 13549.39289
+  tps: 12535.26031
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-Figurine-SapphireOwl-42413"
  value: {
-  dps: 13536.92424
-  tps: 12520.30761
+  dps: 13501.17032
+  tps: 12484.55369
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-ForethoughtTalisman-40258"
  value: {
-  dps: 13416.02962
-  tps: 12401.89704
+  dps: 13381.59814
+  tps: 12367.46555
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-ForgeEmber-37660"
  value: {
-  dps: 13557.66362
-  tps: 12543.53104
+  dps: 13522.89362
+  tps: 12508.76104
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-ForlornSkyflareDiamond"
  value: {
-  dps: 13646.42732
-  tps: 12606.12445
+  dps: 13612.54454
+  tps: 12572.24167
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-ForlornStarflareDiamond"
  value: {
-  dps: 13646.42732
-  tps: 12606.12445
+  dps: 13612.54454
+  tps: 12572.24167
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-FuryoftheFiveFlights-40431"
  value: {
-  dps: 13695.54741
-  tps: 12663.44353
+  dps: 13661.11592
+  tps: 12629.01205
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-FuturesightRune-38763"
  value: {
-  dps: 13416.02962
-  tps: 12401.89704
+  dps: 13381.59814
+  tps: 12367.46555
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-Gladiator'sPursuit"
  value: {
-  dps: 10583.43652
-  tps: 9658.48415
+  dps: 10562.08371
+  tps: 9637.13134
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-GlowingTwilightScale-54573"
  value: {
-  dps: 13416.02962
-  tps: 12401.89704
+  dps: 13381.59814
+  tps: 12367.46555
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-GlowingTwilightScale-54589"
  value: {
-  dps: 13416.02962
-  tps: 12401.89704
+  dps: 13381.59814
+  tps: 12367.46555
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-GnomishLightningGenerator-41121"
  value: {
-  dps: 13615.42191
-  tps: 12601.42803
+  dps: 13580.61345
+  tps: 12566.61957
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-Gronnstalker'sArmor"
  value: {
-  dps: 7586.38625
-  tps: 6792.61563
+  dps: 7575.12212
+  tps: 6781.3515
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-Heartpierce-49982"
  value: {
-  dps: 14136.98343
-  tps: 13089.8868
+  dps: 14102.02106
+  tps: 13054.92444
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-Heartpierce-50641"
  value: {
-  dps: 14138.81045
-  tps: 13091.59772
+  dps: 14103.84809
+  tps: 13056.63536
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-IllustrationoftheDragonSoul-40432"
  value: {
-  dps: 13416.02962
-  tps: 12401.89704
+  dps: 13381.59814
+  tps: 12367.46555
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-ImpassiveSkyflareDiamond"
  value: {
-  dps: 13686.7566
-  tps: 12646.45373
+  dps: 13652.79787
+  tps: 12612.49499
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-ImpassiveStarflareDiamond"
  value: {
-  dps: 13684.9574
-  tps: 12644.65452
+  dps: 13651.00226
+  tps: 12610.69939
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-IncisorFragment-37723"
  value: {
-  dps: 13591.08984
-  tps: 12568.75607
+  dps: 13556.33601
+  tps: 12534.00224
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-InsightfulEarthsiegeDiamond"
  value: {
-  dps: 13834.51843
-  tps: 12794.11106
+  dps: 13796.9094
+  tps: 12756.50202
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-InvigoratingEarthsiegeDiamond"
  value: {
-  dps: 13683.77221
-  tps: 12641.03106
+  dps: 13649.88943
+  tps: 12607.14828
   hps: 16.3306
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-LastWord-50179"
  value: {
-  dps: 14052.02668
-  tps: 13010.32911
+  dps: 14017.06431
+  tps: 12975.36675
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-LastWord-50708"
  value: {
-  dps: 14052.02668
-  tps: 13010.32911
+  dps: 14017.06431
+  tps: 12975.36675
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-Lavanthor'sTalisman-37872"
  value: {
-  dps: 13416.00711
-  tps: 12401.87453
+  dps: 13381.57562
+  tps: 12367.44304
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-MajesticDragonFigurine-40430"
  value: {
-  dps: 13416.02962
-  tps: 12401.89704
+  dps: 13381.59814
+  tps: 12367.46555
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-MeteoriteWhetstone-37390"
  value: {
-  dps: 13812.1718
-  tps: 12802.88555
+  dps: 13776.36138
+  tps: 12767.07512
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-NevermeltingIceCrystal-50259"
  value: {
-  dps: 13646.94354
-  tps: 12633.81118
+  dps: 13611.43496
+  tps: 12598.3026
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-Nibelung-49992"
  value: {
-  dps: 14242.63422
-  tps: 13192.34589
+  dps: 14206.2461
+  tps: 13155.95777
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-Nibelung-50648"
  value: {
-  dps: 14266.92301
-  tps: 13214.8201
+  dps: 14230.19388
+  tps: 13178.09097
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-OfferingofSacrifice-37638"
  value: {
-  dps: 13416.02962
-  tps: 12401.89704
+  dps: 13381.59814
+  tps: 12367.46555
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-PersistentEarthshatterDiamond"
  value: {
-  dps: 13676.6589
-  tps: 12634.38218
+  dps: 13642.77612
+  tps: 12600.4994
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-PersistentEarthsiegeDiamond"
  value: {
-  dps: 13683.77221
-  tps: 12641.03106
+  dps: 13649.88943
+  tps: 12607.14828
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-PetrifiedScarab-21685"
  value: {
-  dps: 13416.02962
-  tps: 12401.89704
+  dps: 13381.59814
+  tps: 12367.46555
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-PetrifiedTwilightScale-54571"
  value: {
-  dps: 13416.02962
-  tps: 12401.89704
+  dps: 13381.59814
+  tps: 12367.46555
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-PetrifiedTwilightScale-54591"
  value: {
-  dps: 13416.02962
-  tps: 12401.89704
+  dps: 13381.59814
+  tps: 12367.46555
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-PowerfulEarthshatterDiamond"
  value: {
-  dps: 13646.42732
-  tps: 12606.12445
+  dps: 13612.54454
+  tps: 12572.24167
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-PowerfulEarthsiegeDiamond"
  value: {
-  dps: 13646.42732
-  tps: 12606.12445
+  dps: 13612.54454
+  tps: 12572.24167
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-PurifiedShardoftheGods"
  value: {
-  dps: 13416.02962
-  tps: 12401.89704
+  dps: 13381.59814
+  tps: 12367.46555
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-RagingDeathbringer-49500"
  value: {
-  dps: 14052.02668
-  tps: 13010.32911
+  dps: 14017.06431
+  tps: 12975.36675
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-ReignoftheDead-47316"
  value: {
-  dps: 13428.54833
-  tps: 12414.26874
+  dps: 13394.20054
+  tps: 12379.92095
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-ReignoftheDead-47477"
  value: {
-  dps: 13430.88162
-  tps: 12416.60203
+  dps: 13396.53383
+  tps: 12382.25424
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-RelentlessEarthsiegeDiamond"
  value: {
-  dps: 14052.02668
-  tps: 13010.32911
+  dps: 14017.06431
+  tps: 12975.36675
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-RevitalizingSkyflareDiamond"
  value: {
-  dps: 13695.91122
-  tps: 12654.82298
+  dps: 13660.90057
+  tps: 12619.81232
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-RuneofRepulsion-40372"
  value: {
-  dps: 13416.02962
-  tps: 12401.89704
+  dps: 13381.59814
+  tps: 12367.46555
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-ScourgestalkerBattlegear"
  value: {
-  dps: 10295.13201
-  tps: 9361.65941
+  dps: 10276.5159
+  tps: 9343.0433
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-SealofthePantheon-36993"
  value: {
-  dps: 13416.02962
-  tps: 12401.89704
+  dps: 13381.59814
+  tps: 12367.46555
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-Shadowmourne-49623"
  value: {
-  dps: 14292.84759
-  tps: 13251.15002
+  dps: 14257.26548
+  tps: 13215.56791
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-ShinyShardoftheGods"
  value: {
-  dps: 13564.51327
-  tps: 12541.81661
+  dps: 13526.43733
+  tps: 12503.74067
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-Sindragosa'sFlawlessFang-50361"
  value: {
-  dps: 13416.02962
-  tps: 12401.89704
+  dps: 13381.59814
+  tps: 12367.46555
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-SliverofPureIce-50339"
  value: {
-  dps: 13534.38028
-  tps: 12521.05094
+  dps: 13497.46332
+  tps: 12484.13398
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-SliverofPureIce-50346"
  value: {
-  dps: 13562.88945
-  tps: 12548.96068
+  dps: 13524.86
+  tps: 12510.93123
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-SoulPreserver-37111"
  value: {
-  dps: 13416.02962
-  tps: 12401.89704
+  dps: 13381.59814
+  tps: 12367.46555
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-SouloftheDead-40382"
  value: {
-  dps: 13630.60575
-  tps: 12617.71294
+  dps: 13594.93208
+  tps: 12582.03927
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-SparkofLife-37657"
  value: {
-  dps: 13713.85166
-  tps: 12700.17238
+  dps: 13676.07325
+  tps: 12662.39397
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-SphereofRedDragon'sBlood-37166"
  value: {
-  dps: 13591.49621
-  tps: 12568.15789
+  dps: 13556.74839
+  tps: 12533.41007
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-StormshroudArmor"
  value: {
-  dps: 8956.89108
-  tps: 8125.8347
+  dps: 8944.2366
+  tps: 8113.18021
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-SwiftSkyflareDiamond"
  value: {
-  dps: 13683.77221
-  tps: 12641.03106
+  dps: 13649.88943
+  tps: 12607.14828
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-SwiftStarflareDiamond"
  value: {
-  dps: 13676.6589
-  tps: 12634.38218
+  dps: 13642.77612
+  tps: 12600.4994
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-SwiftWindfireDiamond"
  value: {
-  dps: 13664.2106
-  tps: 12622.74664
+  dps: 13630.32782
+  tps: 12588.86386
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-TalismanofTrollDivinity-37734"
  value: {
-  dps: 13416.02962
-  tps: 12401.89704
+  dps: 13381.59814
+  tps: 12367.46555
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-TearsoftheVanquished-47215"
  value: {
-  dps: 13551.19939
-  tps: 12530.83676
+  dps: 13515.75965
+  tps: 12495.39702
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-TheFistsofFury"
  value: {
-  dps: 12784.43635
-  tps: 11766.91812
+  dps: 12751.47331
+  tps: 11733.95509
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-TheGeneral'sHeart-45507"
  value: {
-  dps: 13416.02962
-  tps: 12401.89704
+  dps: 13381.59814
+  tps: 12367.46555
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-TheTwinBladesofAzzinoth"
  value: {
-  dps: 12989.32801
-  tps: 11971.35803
+  dps: 12956.24778
+  tps: 11938.2778
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-ThunderingSkyflareDiamond"
  value: {
-  dps: 13792.33451
-  tps: 12758.79711
+  dps: 13757.54914
+  tps: 12724.01174
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-TinyAbominationinaJar-50351"
  value: {
-  dps: 13416.27654
-  tps: 12402.14395
+  dps: 13381.84505
+  tps: 12367.71247
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-TinyAbominationinaJar-50706"
  value: {
-  dps: 13416.27654
-  tps: 12402.14395
+  dps: 13381.84505
+  tps: 12367.71247
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-TirelessSkyflareDiamond"
  value: {
-  dps: 13646.42732
-  tps: 12606.12445
+  dps: 13612.54454
+  tps: 12572.24167
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-TirelessStarflareDiamond"
  value: {
-  dps: 13646.42732
-  tps: 12606.12445
+  dps: 13612.54454
+  tps: 12572.24167
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-TomeofArcanePhenomena-36972"
  value: {
-  dps: 13587.14594
-  tps: 12577.1553
+  dps: 13552.25933
+  tps: 12542.26869
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-TrenchantEarthshatterDiamond"
  value: {
-  dps: 13646.42732
-  tps: 12606.12445
+  dps: 13612.54454
+  tps: 12572.24167
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-TrenchantEarthsiegeDiamond"
  value: {
-  dps: 13646.42732
-  tps: 12606.12445
+  dps: 13612.54454
+  tps: 12572.24167
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-UndeadSlayer'sBlessedArmor"
  value: {
-  dps: 9422.99638
-  tps: 8574.82403
+  dps: 9409.71501
+  tps: 8561.54265
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-Val'anyr,HammerofAncientKings-46017"
  value: {
-  dps: 12914.19472
-  tps: 11901.84879
+  dps: 12879.63282
+  tps: 11867.28689
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-Windrunner'sPursuit"
  value: {
-  dps: 10755.54314
-  tps: 9785.80301
+  dps: 10735.36304
+  tps: 9765.6229
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-WingedTalisman-37844"
  value: {
-  dps: 13481.59892
-  tps: 12465.87472
+  dps: 13445.99344
+  tps: 12430.26924
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-Zod'sRepeatingLongbow-50034"
  value: {
-  dps: 13076.15363
-  tps: 12042.08824
+  dps: 13046.43892
+  tps: 12012.37353
  }
 }
 dps_results: {
  key: "TestMMPhase4-AllItems-Zod'sRepeatingLongbow-50638"
  value: {
-  dps: 13495.14099
-  tps: 12462.15477
+  dps: 13465.69437
+  tps: 12432.70815
  }
 }
 dps_results: {
  key: "TestMMPhase4-Average-Default"
  value: {
-  dps: 14087.7081
-  tps: 13049.54002
+  dps: 14051.96488
+  tps: 13013.7968
  }
 }
 dps_results: {
  key: "TestMMPhase4-Burst-Default"
  value: {
-  dps: 17823.08165
-  tps: 16537.10571
+  dps: 17773.07951
+  tps: 16487.10357
  }
 }
 dps_results: {
  key: "TestMMPhase4-Settings-Dwarf-p4_mm-Basic-mm-FullBuffs-LongMultiTarget"
  value: {
-  dps: 23127.19232
-  tps: 23172.57995
+  dps: 23091.31434
+  tps: 23136.70197
  }
 }
 dps_results: {
  key: "TestMMPhase4-Settings-Dwarf-p4_mm-Basic-mm-FullBuffs-LongSingleTarget"
  value: {
-  dps: 13961.01353
-  tps: 12973.59019
+  dps: 13926.02833
+  tps: 12938.605
  }
 }
 dps_results: {
  key: "TestMMPhase4-Settings-Dwarf-p4_mm-Basic-mm-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 16252.12688
-  tps: 15099.3251
+  dps: 16203.48921
+  tps: 15050.68743
  }
 }
 dps_results: {
  key: "TestMMPhase4-Settings-Dwarf-p4_mm-Basic-mm-NoBuffs-LongMultiTarget"
  value: {
-  dps: 12810.70006
-  tps: 14130.17058
+  dps: 12814.34677
+  tps: 14133.81729
  }
 }
 dps_results: {
  key: "TestMMPhase4-Settings-Dwarf-p4_mm-Basic-mm-NoBuffs-LongSingleTarget"
  value: {
-  dps: 7492.22806
-  tps: 7177.54961
+  dps: 7495.89176
+  tps: 7181.21331
  }
 }
 dps_results: {
  key: "TestMMPhase4-Settings-Dwarf-p4_mm-Basic-mm-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 8789.62097
-  tps: 8373.36373
+  dps: 8774.90175
+  tps: 8358.64452
  }
 }
 dps_results: {
  key: "TestMMPhase4-Settings-Dwarf-p4_mm-Basic-mm_advanced-FullBuffs-LongMultiTarget"
  value: {
-  dps: 25886.43488
-  tps: 25952.09778
+  dps: 25848.95697
+  tps: 25914.61987
  }
 }
 dps_results: {
  key: "TestMMPhase4-Settings-Dwarf-p4_mm-Basic-mm_advanced-FullBuffs-LongSingleTarget"
  value: {
-  dps: 14369.69692
-  tps: 13376.15465
+  dps: 14332.43676
+  tps: 13338.89449
  }
 }
 dps_results: {
  key: "TestMMPhase4-Settings-Dwarf-p4_mm-Basic-mm_advanced-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 17790.93551
-  tps: 16614.67059
+  dps: 17738.17674
+  tps: 16561.91183
  }
 }
 dps_results: {
  key: "TestMMPhase4-Settings-Dwarf-p4_mm-Basic-mm_advanced-NoBuffs-LongMultiTarget"
  value: {
-  dps: 14608.69701
-  tps: 15974.38106
+  dps: 14610.3392
+  tps: 15976.02325
  }
 }
 dps_results: {
  key: "TestMMPhase4-Settings-Dwarf-p4_mm-Basic-mm_advanced-NoBuffs-LongSingleTarget"
  value: {
-  dps: 7745.77872
-  tps: 7425.28161
+  dps: 7747.52025
+  tps: 7427.02314
  }
 }
 dps_results: {
  key: "TestMMPhase4-Settings-Dwarf-p4_mm-Basic-mm_advanced-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 9849.90154
-  tps: 9432.19641
+  dps: 9825.55383
+  tps: 9407.8487
  }
 }
 dps_results: {
  key: "TestMMPhase4-Settings-Orc-p4_mm-Basic-mm-FullBuffs-LongMultiTarget"
  value: {
-  dps: 23274.44296
-  tps: 23264.05274
+  dps: 23238.66857
+  tps: 23228.27835
  }
 }
 dps_results: {
  key: "TestMMPhase4-Settings-Orc-p4_mm-Basic-mm-FullBuffs-LongSingleTarget"
  value: {
-  dps: 14052.02668
-  tps: 13010.32911
+  dps: 14017.06431
+  tps: 12975.36675
  }
 }
 dps_results: {
  key: "TestMMPhase4-Settings-Orc-p4_mm-Basic-mm-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 16432.34094
-  tps: 15210.85314
+  dps: 16383.71351
+  tps: 15162.22571
  }
 }
 dps_results: {
  key: "TestMMPhase4-Settings-Orc-p4_mm-Basic-mm-NoBuffs-LongMultiTarget"
  value: {
-  dps: 12892.07847
-  tps: 14213.06296
+  dps: 12896.01608
+  tps: 14217.00056
  }
 }
 dps_results: {
  key: "TestMMPhase4-Settings-Orc-p4_mm-Basic-mm-NoBuffs-LongSingleTarget"
  value: {
-  dps: 7528.67032
-  tps: 7193.21577
+  dps: 7533.01428
+  tps: 7197.55972
  }
 }
 dps_results: {
  key: "TestMMPhase4-Settings-Orc-p4_mm-Basic-mm-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 8878.36245
-  tps: 8437.04716
+  dps: 8863.64323
+  tps: 8422.32794
  }
 }
 dps_results: {
  key: "TestMMPhase4-Settings-Orc-p4_mm-Basic-mm_advanced-FullBuffs-LongMultiTarget"
  value: {
-  dps: 26013.72032
-  tps: 26041.25861
+  dps: 25976.89708
+  tps: 26004.43536
  }
 }
 dps_results: {
  key: "TestMMPhase4-Settings-Orc-p4_mm-Basic-mm_advanced-FullBuffs-LongSingleTarget"
  value: {
-  dps: 14433.72107
-  tps: 13386.30014
+  dps: 14397.17398
+  tps: 13349.75305
  }
 }
 dps_results: {
  key: "TestMMPhase4-Settings-Orc-p4_mm-Basic-mm_advanced-FullBuffs-ShortSingleTarget"
  value: {
-  dps: 17982.53907
-  tps: 16736.01779
+  dps: 17929.78031
+  tps: 16683.25903
  }
 }
 dps_results: {
  key: "TestMMPhase4-Settings-Orc-p4_mm-Basic-mm_advanced-NoBuffs-LongMultiTarget"
  value: {
-  dps: 14670.76584
-  tps: 16022.50526
+  dps: 14673.5002
+  tps: 16025.23962
  }
 }
 dps_results: {
  key: "TestMMPhase4-Settings-Orc-p4_mm-Basic-mm_advanced-NoBuffs-LongSingleTarget"
  value: {
-  dps: 7798.90277
-  tps: 7457.62466
+  dps: 7801.39215
+  tps: 7460.11404
  }
 }
 dps_results: {
  key: "TestMMPhase4-Settings-Orc-p4_mm-Basic-mm_advanced-NoBuffs-ShortSingleTarget"
  value: {
-  dps: 9946.89432
-  tps: 9503.19794
+  dps: 9922.54661
+  tps: 9478.85024
  }
 }
 dps_results: {
  key: "TestMMPhase4-SwitchInFrontOfTarget-Default"
  value: {
-  dps: 14034.35659
-  tps: 13081.19354
+  dps: 13999.50783
+  tps: 13046.34478
  }
 }
