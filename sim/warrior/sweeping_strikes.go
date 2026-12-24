@@ -38,7 +38,7 @@ func (warrior *Warrior) registerSweepingStrikesCD() {
 			aura.SetStacks(sim, 5)
 		},
 		OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			if aura.GetStacks() == 0 || result.Damage <= 0 || !spell.ProcMask.Matches(core.ProcMaskMelee) {
+			if aura.GetStacks() == 0 || sim.GetNumActiveTargets() < 2 || result.Damage <= 0 || !spell.ProcMask.Matches(core.ProcMaskMelee) {
 				return
 			}
 
@@ -77,7 +77,7 @@ func (warrior *Warrior) registerSweepingStrikesCD() {
 			},
 		},
 		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return sim.GetNumTargets() > 1
+			return sim.GetNumActiveTargets() > 1
 		},
 
 		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {

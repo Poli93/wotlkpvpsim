@@ -32,7 +32,7 @@ func (mage *Mage) registerLivingBombSpell() {
 			baseDamage := 690 + (1.5/3.5)*spell.SpellPower()
 			baseDamage *= sim.Encounter.AOECapMultiplier()
 			mage.livingBombExplosionRefunded = false // Master of Elements: one refund per explosion
-			for _, aoeTarget := range sim.Encounter.TargetUnits {
+			for _, aoeTarget := range sim.Encounter.ActiveTargetUnits {
 				spell.CalcAndDealDamage(sim, aoeTarget, baseDamage, spell.OutcomeMagicHitAndCrit)
 			}
 		},
@@ -74,7 +74,9 @@ func (mage *Mage) registerLivingBombSpell() {
 			Aura: core.Aura{
 				Label: "LivingBomb",
 				OnExpire: func(aura *core.Aura, sim *core.Simulation) {
-					livingBombExplosionSpell.Cast(sim, aura.Unit)
+					if aura.Unit.IsEnabled() { // no explosion if the target died or left
+						livingBombExplosionSpell.Cast(sim, aura.Unit)
+					}
 				},
 			},
 

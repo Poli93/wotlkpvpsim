@@ -76,7 +76,7 @@ func (priest *Priest) newMindSearSpell(numTicksIdx int32) *core.Spell {
 		TickLength:          time.Second,
 		AffectedByCastSpeed: true,
 		OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
-			for _, aoeTarget := range sim.Encounter.TargetUnits {
+			for _, aoeTarget := range sim.Encounter.ActiveTargetUnits {
 				if aoeTarget != target {
 					mindSearTickSpell.Cast(sim, aoeTarget)
 					mindSearTickSpell.SpellMetrics[target.UnitIndex].Casts -= 1

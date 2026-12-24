@@ -14,6 +14,11 @@ type Encounter struct {
 	Targets           []*Target
 	TargetUnits       []*Unit
 
+	// The targets that can be hit right now, in the order of TargetUnits. All of them, unless the
+	// encounter has targets that come and go (see target_lifecycle.go).
+	ActiveTargetUnits []*Unit
+	onTargetAppear    []func(sim *Simulation, target *Unit)
+
 	ExecuteProportion_20 float64
 	ExecuteProportion_25 float64
 	ExecuteProportion_35 float64
@@ -60,6 +65,7 @@ func NewEncounter(options *proto.Encounter) Encounter {
 		encounter.TargetUnits = append(encounter.TargetUnits, &target.Unit)
 	}
 
+	encounter.ActiveTargetUnits = append([]*Unit{}, encounter.TargetUnits...)
 	encounter.updateAOECapMultiplier()
 
 	return encounter
@@ -69,7 +75,7 @@ func (encounter *Encounter) AOECapMultiplier() float64 {
 	return encounter.aoeCapMultiplier
 }
 func (encounter *Encounter) updateAOECapMultiplier() {
-	encounter.aoeCapMultiplier = min(10/float64(len(encounter.Targets)), 1)
+	encounter.aoeCapMultiplier = min(10/float64(max(len(encounter.ActiveTargetUnits), 1)), 1)
 }
 
 func (encounter *Encounter) doneIteration(sim *Simulation) {
@@ -98,6 +104,8 @@ type Target struct {
 	Unit
 
 	AI TargetAI
+
+	outOfReach bool // still fighting, but too far away to hit (see target_lifecycle.go)
 }
 
 func NewTarget(options *proto.Target, targetIndex int32) *Target {
@@ -154,6 +162,7 @@ func NewTarget(options *proto.Target, targetIndex int32) *Target {
 func (target *Target) Reset(sim *Simulation) {
 	pvpMode := target.PseudoStats.PvpMode // (Idan) (Is this necessary?)
 	target.Unit.reset(sim, nil)
+	target.outOfReach = false
 	target.PseudoStats.PvpMode = pvpMode // (Idan) (Is this necessary?)
 	target.SetGCDTimer(sim, 0)
 	if target.AI != nil {
@@ -161,12 +170,16 @@ func (target *Target) Reset(sim *Simulation) {
 	}
 }
 
+// NextTarget returns the next active target, going back to the first one after the last. That is the target
+// itself if no other is active.
 func (target *Target) NextTarget() *Target {
-	nextIndex := target.Index + 1
-	if nextIndex >= target.Env.GetNumTargets() {
-		nextIndex = 0
+	numTargets := target.Env.GetNumTargets()
+	for i := int32(1); i < numTargets; i++ {
+		if next := target.Env.GetTarget((target.Index + i) % numTargets); next.IsActive() {
+			return next
+		}
 	}
-	return target.Env.GetTarget(nextIndex)
+	return target
 }
 
 func (target *Target) GetMetricsProto() *proto.UnitMetrics {

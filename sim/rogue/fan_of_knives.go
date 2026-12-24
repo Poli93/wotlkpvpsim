@@ -65,7 +65,7 @@ func (rogue *Rogue) registerFanOfKnives() {
 		ApplyEffects: func(sim *core.Simulation, unit *core.Unit, spell *core.Spell) {
 			rogue.BreakStealth(sim)
 
-			for i, aoeTarget := range sim.Encounter.TargetUnits {
+			for i, aoeTarget := range sim.Encounter.ActiveTargetUnits {
 				baseDamage := mhSpell.Unit.MHWeaponDamage(sim, mhSpell.MeleeAttackPower())
 				baseDamage *= sim.Encounter.AOECapMultiplier()
 				mhResults[i] = mhSpell.CalcDamage(sim, aoeTarget, baseDamage, mhSpell.OutcomeMeleeWeaponSpecialHitAndCrit)
@@ -73,17 +73,17 @@ func (rogue *Rogue) registerFanOfKnives() {
 
 			// 2. Calculate all OH hits BEFORE dealing any MH damage (reverted)
 			// This snapshots the target's debuff state before MH procs can trigger
-			for i, aoeTarget := range sim.Encounter.TargetUnits {
+			for i, aoeTarget := range sim.Encounter.ActiveTargetUnits {
 				baseDamage := ohSpell.Unit.OHWeaponDamage(sim, ohSpell.MeleeAttackPower())
 				baseDamage *= sim.Encounter.AOECapMultiplier()
 				ohResults[i] = ohSpell.CalcDamage(sim, aoeTarget, baseDamage, ohSpell.OutcomeMeleeWeaponSpecialHitAndCrit)
 			}
 
-			for i := range sim.Encounter.TargetUnits {
+			for i := range sim.Encounter.ActiveTargetUnits {
 				mhSpell.DealDamage(sim, mhResults[i])
 			}
 
-			for i := range sim.Encounter.TargetUnits {
+			for i := range sim.Encounter.ActiveTargetUnits {
 				ohSpell.DealDamage(sim, ohResults[i])
 			}
 		},

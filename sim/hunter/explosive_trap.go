@@ -56,7 +56,7 @@ func (hunter *Hunter) registerExplosiveTrapSpell(timer *core.Timer) {
 					baseDamage := 90 + 0.1*dot.Spell.RangedAttackPower(target)
 
 					hunter.ExplosiveTrap.DamageMultiplierAdditive += bonusPeriodicDamageMultiplier
-					for _, aoeTarget := range sim.Encounter.TargetUnits {
+					for _, aoeTarget := range sim.Encounter.ActiveTargetUnits {
 						// 49065 has "Cannot miss" + "No Avoidance": ticks never miss.
 						if hasGlyph {
 							hunter.ExplosiveTrap.CalcAndDealPeriodicDamage(sim, aoeTarget, baseDamage, hunter.ExplosiveTrap.OutcomeMeleeSpecialCritOnly)
@@ -116,7 +116,7 @@ func (hunter *Hunter) registerExplosiveTrapSpell(timer *core.Timer) {
 			OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
 				baseDamage := 90 + 0.1*dot.Spell.RangedAttackPower(target)
 				dot.Spell.DamageMultiplierAdditive += bonusPeriodicDamageMultiplier
-				for _, aoeTarget := range sim.Encounter.TargetUnits {
+				for _, aoeTarget := range sim.Encounter.ActiveTargetUnits {
 					// 49065 has "Cannot miss" + "No Avoidance": ticks never miss.
 					if hasGlyph {
 						dot.Spell.CalcAndDealPeriodicDamage(sim, aoeTarget, baseDamage, dot.Spell.OutcomeMeleeSpecialCritOnly)
@@ -130,7 +130,7 @@ func (hunter *Hunter) registerExplosiveTrapSpell(timer *core.Timer) {
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			triggerTrap := func() {
-				for _, aoeTarget := range sim.Encounter.TargetUnits {
+				for _, aoeTarget := range sim.Encounter.ActiveTargetUnits {
 					baseDamage := sim.Roll(523, 671) + 0.1*spell.RangedAttackPower(aoeTarget)
 					baseDamage *= sim.Encounter.AOECapMultiplier()
 					// Initial hit is also 49065 ("Cannot miss"): crit roll only, no miss/block.

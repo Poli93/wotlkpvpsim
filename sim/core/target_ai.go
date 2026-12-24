@@ -115,7 +115,8 @@ func GetPresetTargetWithID(id int32) *PresetTarget {
 	return nil
 }
 
-func AddPresetEncounter(name string, targetPaths []string) {
+// AddPresetEncounter returns the added encounter, to set its duration on it.
+func AddPresetEncounter(name string, targetPaths []string) *proto.PresetEncounter {
 	if len(targetPaths) == 0 {
 		log.Fatalf("Encounter must have targets!")
 	}
@@ -141,8 +142,10 @@ func AddPresetEncounter(name string, targetPaths []string) {
 		}
 	}
 
-	PresetEncounters = append(PresetEncounters, &proto.PresetEncounter{
+	encounter := &proto.PresetEncounter{
 		Path:    path,
 		Targets: targetProtos,
-	})
+	}
+	PresetEncounters = append(PresetEncounters, encounter)
+	return encounter
 }

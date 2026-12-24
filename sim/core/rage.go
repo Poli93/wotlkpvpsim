@@ -205,7 +205,7 @@ func (rb *rageBar) doneIteration() {
 		rageGainSpell.SpellMetrics[0].Casts += resourceMetrics.EventsForCurrentIteration()
 		// Energize threat is split over every mob in combat (TC threatAssist), measured on Warmane.
 		rageGainSpell.ApplyAOEThreatIgnoreMultipliers(resourceMetrics.ActualGainForCurrentIteration() * ThreatPerRageGained /
-			float64(rb.unit.Env.GetNumTargets()))
+			float64(rb.unit.Env.GetNumActiveTargets()))
 	}
 }
 

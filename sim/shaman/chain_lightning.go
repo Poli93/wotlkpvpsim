@@ -43,6 +43,7 @@ func (shaman *Shaman) newChainLightningSpell(isLightningOverload bool) *core.Spe
 
 	spellConfig.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 		bounceCoeff := 1.0
+		numHits := min(numHits, sim.GetNumActiveTargets())
 		curTarget := target
 		for hitIndex := int32(0); hitIndex < numHits; hitIndex++ {
 			baseDamage := dmgBonus + sim.Roll(973, 1111) + spellCoeff*spell.SpellPower()

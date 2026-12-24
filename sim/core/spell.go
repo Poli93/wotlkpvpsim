@@ -496,6 +496,10 @@ func (spell *Spell) CanCast(sim *Simulation, target *Unit) bool {
 		return false
 	}
 
+	if target != nil && target.isGoneTarget() {
+		return false
+	}
+
 	if spell.ExtraCastCondition != nil && !spell.ExtraCastCondition(sim, target) {
 		//if sim.Log != nil {
 		//	sim.Log("Cant cast because of extra condition")
@@ -606,9 +610,8 @@ func (spell *Spell) CreditPressesTo(other *Spell) {
 }
 
 func (spell *Spell) ApplyAOEThreatIgnoreMultipliers(threatAmount float64) {
-	numTargets := spell.Unit.Env.GetNumTargets()
-	for i := int32(0); i < numTargets; i++ {
-		spell.SpellMetrics[i].TotalThreat += threatAmount
+	for _, target := range spell.Unit.Env.Encounter.ActiveTargetUnits {
+		spell.SpellMetrics[target.UnitIndex].TotalThreat += threatAmount
 	}
 }
 func (spell *Spell) ApplyAOEThreat(threatAmount float64) {
@@ -623,7 +626,7 @@ func (spell *Spell) ApplySplitThreat(sim *Simulation, threatAmount float64) {
 	if sim.CurrentTime < 0 {
 		return
 	}
-	spell.ApplyAOEThreat(threatAmount / float64(spell.Unit.Env.GetNumTargets()))
+	spell.ApplyAOEThreat(threatAmount / float64(spell.Unit.Env.GetNumActiveTargets()))
 }
 
 func (spell *Spell) finalizeExpectedDamage(result *SpellResult) {

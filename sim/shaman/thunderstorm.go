@@ -47,7 +47,7 @@ func (shaman *Shaman) registerThunderstormSpell() {
 
 			if shaman.thunderstormInRange {
 				dmgFromSP := 0.172 * spell.SpellPower()
-				for _, aoeTarget := range sim.Encounter.TargetUnits {
+				for _, aoeTarget := range sim.Encounter.ActiveTargetUnits {
 					baseDamage := sim.Roll(1450, 1656) + dmgFromSP
 					baseDamage *= sim.Encounter.AOECapMultiplier()
 					spell.CalcAndDealDamage(sim, aoeTarget, baseDamage, spell.OutcomeMagicHitAndCrit)

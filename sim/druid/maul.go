@@ -40,6 +40,7 @@ func (druid *Druid) registerMaulSpell() {
 
 			// Warmane lands Maul on its next hostile batch step (core/hostile_batch.go): a crit that lands after a
 			// shift to Cat Form gets Predatory Instincts (Maul.CritMultiplier is swapped with the form, talents.go).
+			numHits := min(numHits, sim.GetNumActiveTargets())
 			curTarget := target
 			for hitIndex := int32(0); hitIndex < numHits; hitIndex++ {
 				baseDamage := druid.maulFlatBaseDamage() +

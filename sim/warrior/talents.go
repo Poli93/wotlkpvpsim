@@ -966,6 +966,7 @@ func (warrior *Warrior) RegisterBladestormCD() {
 				target := warrior.CurrentTarget
 				spell := dot.Spell
 
+				numHits := min(numHits, sim.GetNumActiveTargets())
 				curTarget := target
 				for hitIndex := int32(0); hitIndex < numHits; hitIndex++ {
 					baseDamage := 0 +

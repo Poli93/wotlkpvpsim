@@ -46,7 +46,7 @@ func (shaman *Shaman) registerFireElementalTotem() {
 			shaman.setTotemOfWrathActive(sim, false)
 
 			shaman.MagmaTotem.AOEDot().Cancel(sim)
-			searingTotemDot := shaman.SearingTotem.Dot(shaman.CurrentTarget)
+			searingTotemDot := shaman.SearingTotem.Dot(sim.GetTargetUnit(0))
 			if searingTotemDot != nil {
 				searingTotemDot.Cancel(sim)
 			}

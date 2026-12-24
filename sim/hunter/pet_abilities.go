@@ -265,7 +265,7 @@ func (hp *HunterPet) newDemoralizingScreech() *core.Spell {
 		APRatio: 0.07,
 		OnSpellHitDealt: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			if result.Landed() {
-				for _, aoeTarget := range sim.Encounter.TargetUnits {
+				for _, aoeTarget := range sim.Encounter.ActiveTargetUnits {
 					debuffs.Get(aoeTarget).Activate(sim)
 				}
 			}
@@ -823,7 +823,7 @@ func (hp *HunterPet) newSporeCloud() *core.Spell {
 			},
 			OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
 				dot.CalcAndDealPeriodicSnapshotDamage(sim, target, dot.OutcomeTick)
-				for _, aoeTarget := range sim.Encounter.TargetUnits {
+				for _, aoeTarget := range sim.Encounter.ActiveTargetUnits {
 					dot.CalcAndDealPeriodicSnapshotDamage(sim, aoeTarget, dot.OutcomeTick)
 				}
 			},
@@ -831,7 +831,7 @@ func (hp *HunterPet) newSporeCloud() *core.Spell {
 
 		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
 			spell.AOEDot().Apply(sim)
-			for _, target := range spell.Unit.Env.Encounter.TargetUnits {
+			for _, target := range spell.Unit.Env.Encounter.ActiveTargetUnits {
 				debuffs.Get(target).Activate(sim)
 			}
 		},

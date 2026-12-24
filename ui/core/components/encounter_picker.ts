@@ -4,7 +4,7 @@ import { HealingEncounterPicker } from './healing_encounter_picker.js';
 import { ListItemPickerConfig, ListPicker } from '../components/list_picker.js';
 import { NumberPicker } from '../components/number_picker.js';
 import * as Mechanics from '../constants/mechanics.js';
-import { Encounter } from '../encounter.js';
+import { Encounter, equalTargetsIgnoreInputs } from '../encounter.js';
 import { IndividualSimUI } from '../individual_sim_ui.js';
 import { InputType, MobType, SpellSchool, Stat, Target, Target as TargetProto, TargetInput } from '../proto/common.js';
 import { statNames } from '../proto_utils/names.js';
@@ -47,7 +47,7 @@ export class EncounterPicker extends Component {
 				getValue: (encounter: Encounter) => presetTargets.findIndex(pe => equalTargetsIgnoreInputs(encounter.primaryTarget, pe.target)),
 				setValue: (eventID: EventID, encounter: Encounter, newValue: number) => {
 					if (newValue != -1) {
-						encounter.applyPresetTarget(eventID, presetTargets[newValue], 0);
+						encounter.applyPresetBoss(eventID, presetTargets[newValue], modEncounter.sim.db.getAllPresetEncounters());
 					}
 				},
 			});
@@ -674,6 +674,7 @@ function addEncounterFieldPickers(rootElem: HTMLElement, encounter: Encounter, s
 
 function makeTargetInputsPicker(parent: HTMLElement, encounter: Encounter, targetIndex: number): ListPicker<Encounter, TargetInput> {
 	return new ListPicker<Encounter, TargetInput>(parent, encounter, {
+		extraCssClasses: ['target-inputs-picker'],
 		itemLabel: 'Target Input',
 		changedEvent: (encounter: Encounter) => encounter.targetsChangeEmitter,
 		getValue: (encounter: Encounter) => encounter.targets[targetIndex].targetInputs,
@@ -689,20 +690,10 @@ function makeTargetInputsPicker(parent: HTMLElement, encounter: Encounter, targe
 			index: number,
 			config: ListItemPickerConfig<Encounter, TargetInput>,
 		) => new TargetInputPicker(parent, encounter, targetIndex, index, config),
-		hideUi: true,
+		// The boss decides which inputs there are, so only their values can be changed.
+		allowedActions: [],
+		inlineMenuBar: true,
 	});
-}
-
-function equalTargetsIgnoreInputs(target1: TargetProto | undefined, target2: TargetProto | undefined): boolean {
-	if ((target1 == null) != (target2 == null)) {
-		return false;
-	}
-	if (target1 == null) {
-		return true;
-	}
-	const modTarget2 = TargetProto.clone(target2!);
-	modTarget2.targetInputs = target1.targetInputs;
-	return TargetProto.equals(target1, modTarget2);
 }
 
 const ALL_TARGET_STATS: Array<{ stat: Stat; tooltip: string; extraCssClasses: Array<string> }> = [

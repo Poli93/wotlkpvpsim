@@ -116,6 +116,12 @@ func (shaman *Shaman) registerTotemOfWrathSpell() {
 		shaman.setTotemOfWrathActive(sim, true)
 	}
 	shaman.TotemOfWrath = shaman.RegisterSpell(config)
+
+	shaman.Env.RegisterOnTargetAppear(func(sim *core.Simulation, target *core.Unit) {
+		if shaman.totemOfWrathActive {
+			core.TotemOfWrathDebuff(target).Activate(sim)
+		}
+	})
 }
 
 // setTotemOfWrathActive turns this shaman's Totem of Wrath effects (the raid spell power buff and

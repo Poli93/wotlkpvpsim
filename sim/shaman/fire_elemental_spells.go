@@ -64,7 +64,7 @@ func (fireElemental *FireElemental) registerFireNova() {
 		ThreatMultiplier: 1,
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			for _, aoeTarget := range sim.Encounter.TargetUnits {
+			for _, aoeTarget := range sim.Encounter.ActiveTargetUnits {
 				// Warmane: base roll 1021-1173 , coeff 1.0
 				baseDamage := sim.Roll(1021, 1173) + spell.SpellPower()
 				baseDamage *= sim.Encounter.AOECapMultiplier()
@@ -99,7 +99,7 @@ func (fireElemental *FireElemental) registerFireShieldAura() {
 				// TODO is this the right affect should it be Capped?
 				// TODO these are approximation, from base SP
 				dmgFromSP := 0.032 * dot.Spell.SpellPower()
-				for _, aoeTarget := range sim.Encounter.TargetUnits {
+				for _, aoeTarget := range sim.Encounter.ActiveTargetUnits {
 					baseDamage := sim.Roll(95, 97) + dmgFromSP
 					//baseDamage *= sim.Encounter.AOECapMultiplier()
 					dot.Spell.CalcAndDealDamage(sim, aoeTarget, baseDamage, dot.Spell.OutcomeMagicCrit)

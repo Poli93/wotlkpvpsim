@@ -725,6 +725,12 @@ message PresetTarget {
 message PresetEncounter {
 	string path = 1;
 	repeated PresetTarget targets = 2;
+
+	// If set, selecting this encounter also sets the fight's duration, in seconds.
+	double duration = 3;
+
+	// If set (with a duration), selecting this encounter also removes the execute phases.
+	bool no_execute_phase = 4;
 }
 
 message ItemSpec {

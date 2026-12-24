@@ -243,8 +243,10 @@ func (env *Environment) reset(sim *Simulation) {
 	for _, target := range env.Encounter.Targets {
 		target.Reset(sim)
 	}
+	env.Encounter.updateActiveTargets()
 
 	env.Raid.reset(sim)
+	env.Encounter.moveRaidOffInactive(sim)
 }
 
 // The maximum possible duration for any iteration.

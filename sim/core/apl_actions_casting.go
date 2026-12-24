@@ -157,8 +157,8 @@ func (action *APLActionMultidot) IsReady(sim *Simulation) bool {
 			}
 		}
 	} else {
-		for i := int32(0); i < action.maxDots; i++ {
-			target := sim.Encounter.TargetUnits[i]
+		for i := int32(0); i < min(action.maxDots, sim.GetNumActiveTargets()); i++ {
+			target := sim.Encounter.ActiveTargetUnits[i]
 			dot := action.spell.Dot(target)
 			// A DoT on its way to the hostile batch step counts as up, with the duration it will land with.
 			if (!dot.IsActiveOrPending() || dot.RemainingDurationOrPending(sim) < maxOverlap) && action.spell.CanCast(sim, target) {

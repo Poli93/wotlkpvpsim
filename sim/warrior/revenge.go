@@ -97,7 +97,7 @@ func (warrior *Warrior) registerRevengeSpell(cdTimer *core.Timer) {
 				spell.IssueRefund(sim)
 			}
 
-			if extraHit {
+			if extraHit && sim.GetNumActiveTargets() > 1 {
 				if sim.RandomFloat("Revenge Target Roll") <= 0.5*float64(warrior.Talents.ImprovedRevenge) {
 					otherTarget := sim.Environment.NextTargetUnit(target)
 					baseDamage := sim.Roll(1636, 1998) + 0.31*spell.MeleeAttackPower()

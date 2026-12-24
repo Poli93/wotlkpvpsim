@@ -61,6 +61,9 @@ func (unit *Unit) SetGCDTimer(sim *Simulation, gcdReadyAt time.Duration) {
 // Call this to stop the GCD loop for a unit.
 // This is mostly used for pets that get summoned / expire.
 func (unit *Unit) CancelGCDTimer(sim *Simulation) {
+	if unit.gcdAction == nil { // a target without an AI
+		return
+	}
 	unit.gcdAction.Cancel(sim)
 }
 

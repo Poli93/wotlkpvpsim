@@ -97,14 +97,14 @@ func (shaman *Shaman) registerMagmaTotemSpell() {
 			OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
 				baseDamage := 371 + 0.1*dot.Spell.SpellPower()
 				baseDamage *= sim.Encounter.AOECapMultiplier()
-				for _, aoeTarget := range sim.Encounter.TargetUnits {
+				for _, aoeTarget := range sim.Encounter.ActiveTargetUnits {
 					dot.Spell.CalcAndDealDamage(sim, aoeTarget, baseDamage, dot.Spell.OutcomeMagicHitAndCrit)
 				}
 			},
 		},
 
 		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
-			shaman.SearingTotem.Dot(shaman.CurrentTarget).Cancel(sim)
+			shaman.SearingTotem.Dot(sim.GetTargetUnit(0)).Cancel(sim)
 			shaman.FireElemental.Disable(sim)
 			shaman.setTotemOfWrathActive(sim, false)
 			spell.AOEDot().Apply(sim)

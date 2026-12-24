@@ -66,6 +66,10 @@ func (druid *Druid) registerStarfallSpell() {
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			result := spell.CalcAndDealOutcome(sim, target, spell.OutcomeMagicHit)
 			if result.Landed() {
+				// One star a tick on a single target, two with more around.
+				ticks := core.TernaryInt32(sim.GetNumActiveTargets() > 1, 20, 10)
+				spell.Dot(target).NumberOfTicks = ticks
+				druid.StarfallSplash.Dot(target).NumberOfTicks = ticks
 				spell.Dot(target).Apply(sim)
 				druid.StarfallSplash.Dot(target).Apply(sim)
 			}
@@ -86,7 +90,7 @@ func (druid *Druid) registerStarfallSpell() {
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			baseDamage := 101 + 0.13*spell.SpellPower()
 			baseDamage *= sim.Encounter.AOECapMultiplier()
-			for _, aoeTarget := range sim.Encounter.TargetUnits {
+			for _, aoeTarget := range sim.Encounter.ActiveTargetUnits {
 				spell.CalcAndDealDamage(sim, aoeTarget, baseDamage, spell.OutcomeMagicHitAndCrit)
 			}
 		},

@@ -31,8 +31,8 @@ func (druid *Druid) registerDemoralizingRoarSpell() {
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			// Warmane: 77 per cast in total, split over the targets it hits.
-			spell.FlatThreatBonus = 77 / float64(len(sim.Encounter.TargetUnits))
-			for _, aoeTarget := range sim.Encounter.TargetUnits {
+			spell.FlatThreatBonus = 77 / float64(len(sim.Encounter.ActiveTargetUnits))
+			for _, aoeTarget := range sim.Encounter.ActiveTargetUnits {
 				result := spell.CalcAndDealOutcome(sim, aoeTarget, spell.OutcomeMagicHit)
 				if result.Landed() {
 					druid.DemoralizingRoarAuras.Get(aoeTarget).Activate(sim)

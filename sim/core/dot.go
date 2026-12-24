@@ -291,6 +291,10 @@ func (dot *Dot) basePeriodicOptions() PeriodicActionOptions {
 	return PeriodicActionOptions{
 		//Priority: ActionPriorityDOT,
 		OnAction: func(sim *Simulation) {
+			if dot.Unit.isGoneTarget() { // applied by something that was on its way when the target left
+				dot.Cancel(sim)
+				return
+			}
 			if dot.lastTickTime != sim.CurrentTime {
 				dot.TickCount++
 				dot.TickOnce(sim)
@@ -299,7 +303,7 @@ func (dot *Dot) basePeriodicOptions() PeriodicActionOptions {
 		CleanUp: func(sim *Simulation) {
 			// In certain cases, the last tick and the dot aura expiration can happen in
 			// different orders, so we might need to apply the last tick.
-			if dot.tickAction != nil && dot.tickAction.NextActionAt == sim.CurrentTime {
+			if dot.tickAction != nil && dot.tickAction.NextActionAt == sim.CurrentTime && !dot.Unit.isGoneTarget() {
 				if dot.lastTickTime != sim.CurrentTime {
 					dot.TickCount++
 					dot.TickOnce(sim)

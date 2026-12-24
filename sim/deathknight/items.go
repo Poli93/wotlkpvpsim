@@ -575,13 +575,14 @@ func (dk *Deathknight) registerItems() {
 		},
 		OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			if spell.ActionID == HowlingBlastActionID || spell.ActionID == BloodBoilActionID {
-				if result.Target.Index == 0 {
+				activeTargets := sim.Encounter.ActiveTargetUnits
+				if result.Target == activeTargets[0] {
 					targetsHit = 0
 				}
 				if result.Landed() {
 					targetsHit++
 				}
-				if result.Target.Index == sim.GetNumTargets()-1 {
+				if result.Target == activeTargets[len(activeTargets)-1] {
 					// Last target, consume a stack for every target hit
 					for i := 0; i < targetsHit; i++ {
 						if aura.IsActive() {

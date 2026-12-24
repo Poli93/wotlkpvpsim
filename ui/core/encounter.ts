@@ -15,6 +15,18 @@ import { Sim } from './sim.js';
 import { UnitMetadataList } from './player.js';
 import { EventID, TypedEvent } from './typed_event.js';
 
+export function equalTargetsIgnoreInputs(target1: TargetProto | undefined, target2: TargetProto | undefined): boolean {
+	if ((target1 == null) != (target2 == null)) {
+		return false;
+	}
+	if (target1 == null) {
+		return true;
+	}
+	const modTarget2 = TargetProto.clone(target2!);
+	modTarget2.targetInputs = target1.targetInputs;
+	return TargetProto.equals(target1, modTarget2);
+}
+
 // Manages all the settings for an Encounter.
 export class Encounter {
 	readonly sim: Sim;
@@ -27,6 +39,9 @@ export class Encounter {
 	private useHealth: boolean = false;
 	targets: Array<TargetProto>;
 	targetsMetadata: UnitMetadataList;
+
+	// The duration and execute settings to go back to after an encounter preset that sets its own.
+	private settingsBeforeTimedPreset: EncounterProto | null = null;
 
 	readonly targetsChangeEmitter = new TypedEvent<void>();
 	readonly durationChangeEmitter = new TypedEvent<void>();
@@ -122,17 +137,54 @@ export class Encounter {
 	}
 
 	matchesPreset(preset: PresetEncounter): boolean {
-		return preset.targets.length == this.targets.length && this.targets.every((t, i) => TargetProto.equals(t, preset.targets[i].target));
+		return preset.targets.length == this.targets.length && this.targets.every((t, i) => equalTargetsIgnoreInputs(t, preset.targets[i].target));
 	}
 
 	applyPreset(eventID: EventID, preset: PresetEncounter) {
-		this.targets = preset.targets.map(presetTarget => presetTarget.target || TargetProto.create());
-		this.targetsChangeEmitter.emit(eventID);
+		TypedEvent.freezeAllAndDo(() => {
+			this.applyPresetTimes(eventID, preset);
+			// Cloned, so that changing a target input doesn't change the preset.
+			this.targets = preset.targets.map(presetTarget => TargetProto.clone(presetTarget.target || TargetProto.create()));
+			this.targetsChangeEmitter.emit(eventID);
+		});
 	}
 
 	applyPresetTarget(eventID: EventID, preset: PresetTarget, index: number) {
-		this.targets[index] = preset.target || TargetProto.create();
+		this.targets[index] = TargetProto.clone(preset.target || TargetProto.create());
 		this.targetsChangeEmitter.emit(eventID);
+	}
+
+	// Applies a preset NPC as the only thing to fight. The boss of an encounter with its own duration
+	// brings its whole encounter, because it needs the other targets.
+	applyPresetBoss(eventID: EventID, boss: PresetTarget, presetEncounters: Array<PresetEncounter>) {
+		const wholeEncounter = presetEncounters.find(pe => pe.duration > 0 && pe.path == boss.path);
+		if (wholeEncounter) {
+			this.applyPreset(eventID, wholeEncounter);
+		} else if (presetEncounters.some(pe => pe.duration > 0 && this.matchesPreset(pe))) {
+			this.applyPreset(eventID, PresetEncounter.create({ targets: [boss] }));
+		} else {
+			this.applyPresetTarget(eventID, boss, 0);
+		}
+	}
+
+	private applyPresetTimes(eventID: EventID, preset: PresetEncounter) {
+		const before = this.settingsBeforeTimedPreset;
+		if (before) {
+			this.setDuration(eventID, before.duration);
+			this.setExecuteProportion20(eventID, before.executeProportion20);
+			this.setExecuteProportion25(eventID, before.executeProportion25);
+			this.setExecuteProportion35(eventID, before.executeProportion35);
+			this.settingsBeforeTimedPreset = null;
+		}
+		if (preset.duration > 0) {
+			this.settingsBeforeTimedPreset = this.toProto();
+			this.setDuration(eventID, preset.duration);
+			if (preset.noExecutePhase) {
+				this.setExecuteProportion20(eventID, 0);
+				this.setExecuteProportion25(eventID, 0);
+				this.setExecuteProportion35(eventID, 0);
+			}
+		}
 	}
 
 	toProto(): EncounterProto {

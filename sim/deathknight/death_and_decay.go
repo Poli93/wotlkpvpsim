@@ -47,7 +47,7 @@ func (dk *Deathknight) registerDeathAndDecaySpell() {
 				dot.SnapshotBaseDamage = 62 + 0.0475*dk.getImpurityBonus(dot.Spell)
 			},
 			OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
-				for _, aoeTarget := range sim.Encounter.TargetUnits {
+				for _, aoeTarget := range sim.Encounter.ActiveTargetUnits {
 					// DnD recalculates attack multipliers + crit dynamically on every tick so this is here on purpose
 					dot.SnapshotAttackerMultiplier = dot.Spell.AttackerDamageMultiplier(dot.Spell.Unit.AttackTables[aoeTarget.UnitIndex]) * dk.RoRTSBonus(aoeTarget)
 					dot.SnapshotCritChance = dot.Spell.SpellCritChance(aoeTarget)

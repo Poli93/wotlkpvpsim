@@ -24,6 +24,24 @@
 	}
 }
 
+// The settings of a boss, e.g. the times of its waves. Hidden for a boss without any.
+.target-inputs-picker {
+	width: 100%;
+	margin-bottom: 0.5rem !important;
+
+	&:not(:has(.list-picker-item-container)) {
+		display: none;
+	}
+
+	.list-picker-items .list-picker-item-container {
+		margin-bottom: 0.25rem;
+	}
+
+	.list-picker-item {
+		width: 100%;
+	}
+}
+
 // Healer sims' Raid Setup (healing_encounter_picker.ts).
 .damage-events-modal {
 	.raid-setup-section {

@@ -92,7 +92,7 @@ func (warlock *Warlock) registerMetamorphosisSpell() {
 				// 50590 has no spell_bonus_data entry, so the server uses the default coefficient:
 				// instant (1.5/3.5), halved for AoE = 0.2143 (matches Warmane ticks exactly)
 				baseDmg := (251 + 20*11.5 + 1.5/3.5/2*dot.Spell.SpellPower()) * sim.Encounter.AOECapMultiplier()
-				for _, aoeTarget := range sim.Encounter.TargetUnits {
+				for _, aoeTarget := range sim.Encounter.ActiveTargetUnits {
 					dot.Spell.CalcAndDealDamage(sim, aoeTarget, baseDmg, dot.Spell.OutcomeMagicHit)
 				}
 			},

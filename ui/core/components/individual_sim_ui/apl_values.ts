@@ -797,7 +797,7 @@ const valueKindFactories: {[f in NonNullable<APLValueKind>]: ValueKindConfig<APL
 	'numberTargets': inputBuilder({
 		label: 'Number of Targets',
 		submenu: ['Encounter'],
-		shortDescription: 'Count of targets in the current encounter',
+		shortDescription: 'Count of targets that can be hit right now. Targets that come and go, like the Val\'kyrs of the Lich King\'s Phase 2, only count while they are in reach.',
 		newValue: APLValueNumberTargets.create,
 		fields: [],
 	}),
