@@ -1,8 +1,11 @@
 package hunter
 
 import (
+	"math"
+
 	"github.com/wowsims/wotlk/sim/core"
 	"github.com/wowsims/wotlk/sim/core/proto"
+	"github.com/wowsims/wotlk/sim/core/stats"
 )
 
 // Hunter's Mark (53338): 5 min debuff, 2% base mana (Improved Hunter's Mark takes
@@ -45,4 +48,27 @@ func (hunter *Hunter) registerHuntersMarkSpell() {
 			aura.Activate(sim)
 		}
 	}
+}
+
+// unmarkedRangedAttackPower is the hunter's own ranged attack power, without the target's
+// Hunter's Mark. Weapon shots use it and add the mark through huntersMarkWeaponDamage.
+func (hunter *Hunter) unmarkedRangedAttackPower() float64 {
+	return hunter.GetStat(stats.RangedAttackPower) + hunter.PseudoStats.MobTypeAttackPower
+}
+
+// huntersMarkWeaponDamage is what Hunter's Mark adds to a weapon shot: a flat
+// int(mark / 14 * weaponSpeed), 2.8 for normalized shots. On Warmane (sniffed, and Auto Shot
+// under Aspect of the Viper in game: 547) it is added after the hunter's % damage done, Ranged
+// Weapon Specialization and the shot's own weapon %, so those are divided out here. Marked for
+// Death, Barrage, Improved Steady Shot, armor and crit do multiply it.
+//
+// weaponPercent is the part of spell.DamageMultiplier that is the shot's weapon %. Add the result
+// to the base damage of the CalcDamage call made at the same moment.
+func (hunter *Hunter) huntersMarkWeaponDamage(spell *core.Spell, target *core.Unit, weaponSpeed float64, weaponPercent float64) float64 {
+	// The epsilon keeps whole results (500 * 2.8 / 14 = 100) from rounding down to 99.
+	flat := math.Floor(target.PseudoStats.BonusRangedAttackPowerTaken*weaponSpeed/14 + 1e-6)
+	return flat / (hunter.PseudoStats.DamageDealtMultiplier *
+		hunter.PseudoStats.SchoolDamageDealtMultiplier[spell.SchoolIndex] *
+		hunter.rangedWeaponSpecializationMultiplier() *
+		weaponPercent)
 }

@@ -34,11 +34,12 @@ func (hunter *Hunter) registerSilencingShotSpell() {
 		ThreatMultiplier: 1,
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			baseDamage := hunter.RangedWeaponDamage(sim, spell.RangedAttackPower(target)) +
+			baseDamage := hunter.RangedWeaponDamage(sim, hunter.unmarkedRangedAttackPower()) +
 				hunter.AmmoDamageBonus +
 				spell.BonusWeaponDamage()
 
 			spell.WaitTravelTime(sim, func(sim *core.Simulation) {
+				baseDamage += hunter.huntersMarkWeaponDamage(spell, target, hunter.AutoAttacks.Ranged().SwingSpeed, 0.5)
 				spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeRangedHitAndCrit)
 			})
 

@@ -276,9 +276,10 @@ func NewHunter(character *core.Character, options *proto.Player) *Hunter {
 		return hunter.DistanceFromTarget <= 5
 	}
 	hunter.AutoAttacks.RangedConfig().ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-		baseDamage := hunter.RangedWeaponDamage(sim, spell.RangedAttackPower(target)) +
+		baseDamage := hunter.RangedWeaponDamage(sim, hunter.unmarkedRangedAttackPower()) +
 			hunter.AmmoDamageBonus +
-			spell.BonusWeaponDamage()
+			spell.BonusWeaponDamage() +
+			hunter.huntersMarkWeaponDamage(spell, target, hunter.AutoAttacks.Ranged().SwingSpeed, 1)
 		spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeRangedHitAndCrit)
 		// Independent timers: a ranged shot landing must NOT delay the melee swing.
 		// Ranged fires on its clean cooldown (observed ~0 added delay between shots).

@@ -41,7 +41,7 @@ func (hunter *Hunter) ApplyTalents() {
 		hunter.AddBonusRangedCritRating(1 * float64(hunter.Talents.LethalShots) * core.CritRatingPerCritChance)
 	}
 	if hunter.Talents.RangedWeaponSpecialization > 0 {
-		mult := 1 + []float64{0, .01, .03, .05}[hunter.Talents.RangedWeaponSpecialization]
+		mult := hunter.rangedWeaponSpecializationMultiplier()
 		hunter.OnSpellRegistered(func(spell *core.Spell) {
 			if spell.ProcMask.Matches(core.ProcMaskRanged) {
 				spell.DamageMultiplier *= mult
@@ -138,6 +138,10 @@ func (hunter *Hunter) ApplyTalents() {
 			}
 		},
 	})
+}
+
+func (hunter *Hunter) rangedWeaponSpecializationMultiplier() float64 {
+	return 1 + [...]float64{0, .01, .03, .05}[hunter.Talents.RangedWeaponSpecialization]
 }
 
 func (hunter *Hunter) critMultiplier(isRanged bool, isMFDSpell bool, doubleDipMS bool) float64 {
@@ -400,6 +404,7 @@ func (hunter *Hunter) applyWildQuiver() {
 	procChance := 0.04 * float64(hunter.Talents.WildQuiver)
 	core.RecordProcRate(core.ProcRate{Chance: procChance})
 
+	const wildQuiverWeaponPercent = 0.8
 	wqSpell := hunter.RegisterSpell(core.SpellConfig{
 		ActionID:    actionID,
 		SpellSchool: core.SpellSchoolNature,
@@ -409,15 +414,16 @@ func (hunter *Hunter) applyWildQuiver() {
 		Flags: core.SpellFlagNoOnCastComplete | core.SpellFlagNoJoWProc | SpellFlagMarkedForDeath,
 
 		// Marked for Death's class mask covers Wild Quiver (confirmed in game with Hunter's Mark up).
-		DamageMultiplier: 0.8,
+		DamageMultiplier: wildQuiverWeaponPercent,
 		CritMultiplier:   hunter.critMultiplier(false, false, false),
 		ThreatMultiplier: 1,
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			// Wild Quiver is 80% of the full ranged weapon damage, ammo included (Warmane, in game).
-			baseDamage := spell.Unit.RangedWeaponDamage(sim, spell.RangedAttackPower(target)) +
+			baseDamage := hunter.RangedWeaponDamage(sim, hunter.unmarkedRangedAttackPower()) +
 				hunter.AmmoDamageBonus +
-				spell.BonusWeaponDamage()
+				spell.BonusWeaponDamage() +
+				hunter.huntersMarkWeaponDamage(spell, target, hunter.AutoAttacks.Ranged().SwingSpeed, wildQuiverWeaponPercent)
 			spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeRangedHitAndCrit)
 		},
 	})

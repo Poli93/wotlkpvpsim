@@ -43,11 +43,12 @@ func (hunter *Hunter) registerChimeraShotSpell() {
 		ThreatMultiplier: 1,
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			baseDamage := 0.2*spell.RangedAttackPower(target) +
+			baseDamage := 0.2*hunter.unmarkedRangedAttackPower() +
 				hunter.AutoAttacks.Ranged().BaseDamage(sim) +
 				hunter.AmmoDamageBonus +
 				spell.BonusWeaponDamage()
 			baseDamage *= 1.25
+			baseDamage += hunter.huntersMarkWeaponDamage(spell, target, 2.8, 1)
 
 			result := spell.CalcDamage(sim, target, baseDamage, spell.OutcomeRangedHitAndCrit)
 			spell.WaitTravelTime(sim, func(sim *core.Simulation) {

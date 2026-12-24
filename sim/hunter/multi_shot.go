@@ -52,9 +52,11 @@ func (hunter *Hunter) registerMultiShotSpell(timer *core.Timer) {
 				spell.BonusWeaponDamage() +
 				408
 
+			numHits := min(numHits, sim.GetNumActiveTargets())
 			curTarget := target
 			for hitIndex := int32(0); hitIndex < numHits; hitIndex++ {
-				baseDamage := sharedDmg + 0.2*spell.RangedAttackPower(curTarget)
+				baseDamage := sharedDmg + 0.2*hunter.unmarkedRangedAttackPower() +
+					hunter.huntersMarkWeaponDamage(spell, curTarget, 2.8, 1)
 				spell.CalcAndDealDamage(sim, curTarget, baseDamage, spell.OutcomeRangedHitAndCrit)
 
 				curTarget = sim.Environment.NextTargetUnit(curTarget)
