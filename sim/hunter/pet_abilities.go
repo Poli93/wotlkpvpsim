@@ -10,8 +10,13 @@ import (
 
 type PetAbilityType int
 
-// Pet AI doesn't use abilities immediately, so model this with a 1.6s GCD.
-const PetGCD = time.Millisecond * 1600
+// Hunter pet GCD on Warmane: 1.25s (sniffed), not the 1.5s of Spell.dbc. Not affected by haste.
+const PetGCD = time.Millisecond * 1250
+
+// The pet AI only acts on a server map update, about every 25ms, so its next ability comes 0-25ms
+// after the GCD ends (sniffed: Bites 1.248-1.279s apart, 1.262s on average). Rolled for every
+// ability that uses the GCD. Hostile batching doesn't cover this: it delays hits, not casts.
+const PetAIDelayMax = time.Millisecond * 25
 
 const (
 	Unknown PetAbilityType = iota
@@ -115,6 +120,13 @@ func (hp *HunterPet) NewPetAbility(abilityType PetAbilityType, isPrimary bool) *
 	}
 }
 
+// addAIDelay extends the GCD of a pet ability by the pet AI's reaction delay.
+func (hp *HunterPet) addAIDelay(sim *core.Simulation, _ *core.Spell, cast *core.Cast) {
+	if cast.GCD != 0 {
+		cast.GCD += time.Duration(sim.RandomFloat("Pet AI Delay") * float64(PetAIDelayMax))
+	}
+}
+
 func (hp *HunterPet) newFocusDump(pat PetAbilityType, spellID int32) *core.Spell {
 	return hp.RegisterSpell(core.SpellConfig{
 		ActionID:    core.ActionID{SpellID: spellID},
@@ -130,6 +142,7 @@ func (hp *HunterPet) newFocusDump(pat PetAbilityType, spellID int32) *core.Spell
 				GCD: PetGCD,
 			},
 			IgnoreHaste: true,
+			ModifyCast:  hp.addAIDelay,
 		},
 
 		DamageMultiplier: 1,
@@ -216,6 +229,7 @@ func (hp *HunterPet) newSpecialAbility(config PetSpecialAbilityConfig) *core.Spe
 				GCD: config.GCD,
 			},
 			IgnoreHaste: true,
+			ModifyCast:  hp.addAIDelay,
 			CD: core.Cooldown{
 				Timer:    hp.NewTimer(),
 				Duration: hp.hunterOwner.applyLongevity(config.CD),
@@ -466,6 +480,7 @@ func (hp *HunterPet) newPin() *core.Spell {
 				GCD: PetGCD,
 			},
 			IgnoreHaste: true,
+			ModifyCast:  hp.addAIDelay,
 			CD: core.Cooldown{
 				Timer:    hp.NewTimer(),
 				Duration: hp.hunterOwner.applyLongevity(time.Second * 40),
@@ -515,6 +530,7 @@ func (hp *HunterPet) newPoisonSpit() *core.Spell {
 				GCD: PetGCD,
 			},
 			IgnoreHaste: true,
+			ModifyCast:  hp.addAIDelay,
 			CD: core.Cooldown{
 				Timer:    hp.NewTimer(),
 				Duration: hp.hunterOwner.applyLongevity(time.Second * 10),
@@ -689,6 +705,7 @@ func (hp *HunterPet) newScorpidPoison() *core.Spell {
 				GCD: PetGCD,
 			},
 			IgnoreHaste: true,
+			ModifyCast:  hp.addAIDelay,
 			CD: core.Cooldown{
 				Timer:    hp.NewTimer(),
 				Duration: hp.hunterOwner.applyLongevity(time.Second * 10),
@@ -800,6 +817,7 @@ func (hp *HunterPet) newSporeCloud() *core.Spell {
 				GCD: PetGCD,
 			},
 			IgnoreHaste: true,
+			ModifyCast:  hp.addAIDelay,
 			CD: core.Cooldown{
 				Timer:    hp.NewTimer(),
 				Duration: hp.hunterOwner.applyLongevity(time.Second * 10),
