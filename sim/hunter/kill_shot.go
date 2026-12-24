@@ -39,9 +39,11 @@ func (hunter *Hunter) registerKillShotSpell() {
 		ThreatMultiplier: 1,
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			// 0.2 rap from normalized weapon (2.8/14) and 0.2 from bonus ratio
-			baseDamage := 0.4*spell.RangedAttackPower(target) +
-				hunter.AutoAttacks.Ranged().BaseDamage(sim) +
+			// Not normalized on Warmane (tested in game with a 2.7 speed crossbow): the weapon part uses
+			// the weapon's own speed. The other 0.2 RAP is the shot's bonus ratio.
+			rap := spell.RangedAttackPower(target)
+			baseDamage := 0.2*rap +
+				hunter.RangedWeaponDamage(sim, rap) +
 				hunter.AmmoDamageBonus +
 				spell.BonusWeaponDamage() +
 				325
