@@ -41,13 +41,15 @@ func (hunter *Hunter) registerKillShotSpell() {
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			// Not normalized on Warmane (tested in game with a 2.7 speed crossbow): the weapon part uses
 			// the weapon's own speed. The other 0.2 RAP is the shot's bonus ratio.
-			rap := spell.RangedAttackPower(target)
+			rap := hunter.unmarkedRangedAttackPower()
 			baseDamage := 0.2*rap +
 				hunter.RangedWeaponDamage(sim, rap) +
 				hunter.AmmoDamageBonus +
 				spell.BonusWeaponDamage() +
 				325
 			baseDamage *= 2
+			// Hunter's Mark only adds its flat weapon damage, not doubled by the shot (same test).
+			baseDamage += hunter.huntersMarkWeaponDamage(spell, target, hunter.AutoAttacks.Ranged().SwingSpeed, 1)
 			spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeRangedHitAndCrit)
 		},
 	})
