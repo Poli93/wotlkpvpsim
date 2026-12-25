@@ -34,7 +34,9 @@ func (hunter *Hunter) registerMultiShotSpell(timer *core.Timer) {
 				Duration: time.Second*10 - core.TernaryDuration(hunter.HasMajorGlyph(proto.HunterMajorGlyph_GlyphOfMultiShot), time.Second*1, 0),
 			},
 			CastTime: func(spell *core.Spell) time.Duration {
-				return time.Duration(float64(spell.DefaultCast.CastTime) / hunter.RangedSwingSpeed())
+				// Warmane: cast speed (spell haste) shortens it, like a caster's spell, not ranged attack speed.
+				// Sniffed 488 ms with and without Rapid Fire. Unlike Steady Shot it isn't flagged as an ability.
+				return hunter.ApplyCastSpeed(spell.DefaultCast.CastTime)
 			},
 		},
 
