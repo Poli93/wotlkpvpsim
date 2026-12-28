@@ -398,6 +398,11 @@ func (rot *APLRotation) newValueMath(config *proto.APLValueMath) APLValue {
 		lhs = rot.coerceTo(lhs, proto.APLValueType_ValueTypeFloat)
 		rhs = rot.coerceTo(rhs, proto.APLValueType_ValueTypeFloat)
 	}
+	// A duration divided by a duration is how many times it fits, e.g. Remaining Time / Full Cooldown = casts left.
+	if config.Op == proto.APLValueMath_OpDiv && lhs.Type() == proto.APLValueType_ValueTypeDuration && rhs.Type() == proto.APLValueType_ValueTypeDuration {
+		lhs = rot.coerceTo(lhs, proto.APLValueType_ValueTypeFloat)
+		rhs = rot.coerceTo(rhs, proto.APLValueType_ValueTypeFloat)
+	}
 
 	if lhs.Type() == proto.APLValueType_ValueTypeBool || rhs.Type() == proto.APLValueType_ValueTypeBool {
 		rot.ValidationWarning("Bool types not allowed in Math Operations!")
@@ -475,7 +480,6 @@ func (value *APLValueMath) GetDuration(sim *Simulation) time.Duration {
 			}
 			return time.Duration(float64(left) / divider)
 		}
-		return left / value.rhs.GetDuration(sim)
 	}
 	return 0
 }

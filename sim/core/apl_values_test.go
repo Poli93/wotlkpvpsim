@@ -107,6 +107,10 @@ func TestValueMathNumbers(t *testing.T) {
 		{numTargets, constVal("0.5"), mul, targets * 0.5},
 		{constVal("0.5"), numTargets, mul, targets * 0.5},
 		{numTargets, constVal("0.5"), div, targets * 2},
+		// Two durations: how many times the right one fits in the left one.
+		{constVal("178s"), constVal("75s"), div, 178.0 / 75},
+		{&proto.APLValue{Value: &proto.APLValue_Floor{Floor: &proto.APLValueFloor{Val: &proto.APLValue{Value: &proto.APLValue_Math{Math: &proto.APLValueMath{
+			Op: div, Lhs: constVal("178s"), Rhs: constVal("75s")}}}}}}, constVal("1.0"), mul, 2},
 		// Two whole numbers stay whole.
 		{constVal("5"), constVal("2"), mul, 10},
 		{constVal("5"), constVal("2"), div, 2},
