@@ -77,3 +77,43 @@ func TestValueMathDuration(t *testing.T) {
 		}
 	}
 }
+
+// Fractions must also count for whole-number values (combo points, stacks), on either side, without changing how two
+// whole numbers divide.
+func TestValueMathNumbers(t *testing.T) {
+	sim := SetupFakeSim()
+	rot := &APLRotation{unit: &sim.Raid.Parties[0].Players[0].(*FakeAgent).Unit}
+	constVal := func(val string) *proto.APLValue {
+		return &proto.APLValue{Value: &proto.APLValue_Const{Const: &proto.APLValueConst{Val: val}}}
+	}
+	// A whole number that is not a constant, like Current Combo Points.
+	numTargets := &proto.APLValue{Value: &proto.APLValue_NumberTargets{NumberTargets: &proto.APLValueNumberTargets{}}}
+	targets := float64(rot.newAPLValue(numTargets).GetInt(sim))
+	if targets == 0 {
+		t.Fatal("Expected at least 1 active target")
+	}
+
+	const mul, div = proto.APLValueMath_OpMul, proto.APLValueMath_OpDiv
+	for i, test := range []struct {
+		lhs, rhs *proto.APLValue
+		op       proto.APLValueMath_MathOperator
+		expected float64
+	}{
+		{constVal("5"), constVal("0.5"), mul, 2.5},
+		{constVal("5"), constVal("50%"), mul, 2.5},
+		{constVal("5"), constVal("2.0"), mul, 10},
+		{constVal("5"), constVal("0.5"), div, 10},
+		{constVal("0.5"), constVal("5"), mul, 2.5},
+		{numTargets, constVal("0.5"), mul, targets * 0.5},
+		{constVal("0.5"), numTargets, mul, targets * 0.5},
+		{numTargets, constVal("0.5"), div, targets * 2},
+		// Two whole numbers stay whole.
+		{constVal("5"), constVal("2"), mul, 10},
+		{constVal("5"), constVal("2"), div, 2},
+	} {
+		value := rot.newValueMath(&proto.APLValueMath{Op: test.op, Lhs: test.lhs, Rhs: test.rhs})
+		if got := rot.coerceTo(value, proto.APLValueType_ValueTypeFloat).GetFloat(sim); got != test.expected {
+			t.Errorf("Case %d, %s: expected %v but was %v", i, value, test.expected, got)
+		}
+	}
+}

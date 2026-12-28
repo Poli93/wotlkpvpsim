@@ -387,17 +387,16 @@ func (rot *APLRotation) newValueMath(config *proto.APLValueMath) APLValue {
 	if lhs == nil || rhs == nil {
 		return nil
 	}
-	// A number times (or divided by) a duration: use the duration in seconds, e.g.
+	// A number times (or divided by) another type of number: calculate with fractions, so Combo Points * 0.5 keeps the half.
+	// A duration on the right counts as its seconds, e.g.
 	// Energy Regen Per Second * GCD Time To Ready = Energy regenerated until the GCD ends.
 	// (Without this the duration has no number value and the sim panics.)
-	if (config.Op == proto.APLValueMath_OpMul || config.Op == proto.APLValueMath_OpDiv) &&
-		(lhs.Type() == proto.APLValueType_ValueTypeInt || lhs.Type() == proto.APLValueType_ValueTypeFloat) &&
-		rhs.Type() == proto.APLValueType_ValueTypeDuration {
+	if lhsType, rhsType := lhs.Type(), rhs.Type(); (config.Op == proto.APLValueMath_OpMul || config.Op == proto.APLValueMath_OpDiv) &&
+		lhsType != rhsType &&
+		(lhsType == proto.APLValueType_ValueTypeInt || lhsType == proto.APLValueType_ValueTypeFloat) &&
+		(rhsType == proto.APLValueType_ValueTypeInt || rhsType == proto.APLValueType_ValueTypeFloat || rhsType == proto.APLValueType_ValueTypeDuration) {
 		lhs = rot.coerceTo(lhs, proto.APLValueType_ValueTypeFloat)
 		rhs = rot.coerceTo(rhs, proto.APLValueType_ValueTypeFloat)
-	}
-	if lhs == nil || rhs == nil {
-		return nil
 	}
 
 	if lhs.Type() == proto.APLValueType_ValueTypeBool || rhs.Type() == proto.APLValueType_ValueTypeBool {
