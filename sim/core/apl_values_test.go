@@ -42,3 +42,38 @@ func TestValueConst(t *testing.T) {
 		t.Fatalf("Unexpected coerced duration value %s", coercedDurVal.GetDuration(sim))
 	}
 }
+
+// Fractions must count when they multiply or divide a duration, and whole numbers must stay exact.
+func TestValueMathDuration(t *testing.T) {
+	sim := SetupFakeSim()
+	rot := &APLRotation{unit: &sim.Raid.Parties[0].Players[0].(*FakeAgent).Unit}
+	constVal := func(val string) *proto.APLValue {
+		return &proto.APLValue{Value: &proto.APLValue_Const{Const: &proto.APLValueConst{Val: val}}}
+	}
+
+	const mul, div = proto.APLValueMath_OpMul, proto.APLValueMath_OpDiv
+	for _, test := range []struct {
+		lhs, rhs string
+		op       proto.APLValueMath_MathOperator
+		expected time.Duration
+	}{
+		{"3s", "0.5", mul, time.Millisecond * 1500},
+		{"3s", "1.5", mul, time.Millisecond * 4500},
+		{"3s", "50%", mul, time.Millisecond * 1500},
+		{"0.5", "3s", mul, time.Millisecond * 1500},
+		{"3s", "0.5", div, time.Second * 6},
+		{"3s", "1.5", div, time.Second * 2},
+		{"3s", "0.0", div, NeverExpires},
+		// Whole numbers, also when written as a fraction.
+		{"1.234567891s", "2", mul, 2469135782},
+		{"1.234567891s", "2.0", mul, 2469135782},
+		{"1.234567891s", "5", div, 246913578},
+		{"1.234567891s", "5.0", div, 246913578},
+		{"3s", "0", mul, 0},
+	} {
+		value := rot.newValueMath(&proto.APLValueMath{Op: test.op, Lhs: constVal(test.lhs), Rhs: constVal(test.rhs)})
+		if got := rot.coerceTo(value, proto.APLValueType_ValueTypeDuration).GetDuration(sim); got != test.expected {
+			t.Errorf("%s %s %s: expected %s but was %s", test.lhs, test.op, test.rhs, test.expected, got)
+		}
+	}
+}
