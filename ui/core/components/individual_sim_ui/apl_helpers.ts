@@ -1,8 +1,9 @@
 import { Player, UnitMetadata } from '../../player.js';
 import { APLActionMultihot_Scope, APLValueTimeToNextDamage_Group, APLValueAutoTimeToNext_AutoType, APLValueRuneSlot, APLValueRuneType } from '../../proto/apl.js';
-import { ActionID, OtherAction, UnitReference, UnitReference_Type as UnitType } from '../../proto/common.js';
+import { ActionID, OtherAction, Stat, UnitReference, UnitReference_Type as UnitType } from '../../proto/common.js';
 import { FeralDruid_Rotation_AplType } from '../../proto/druid.js';
 import { ActionId, defaultTargetIcon, getPetIconFromName } from '../../proto_utils/action_id.js';
+import { getClassStatName, statOrder } from '../../proto_utils/names.js';
 import { isHealingSpec } from '../../proto_utils/utils.js';
 import { EventID, TypedEvent } from '../../typed_event.js';
 import { bucket } from '../../utils.js';
@@ -771,6 +772,42 @@ export function timeToNextDamageGroupFieldConfig(field: string): APLPickerBuilde
 				],
 			}),
 	};
+}
+
+export function statTypeFieldConfig(field: string, label: string): APLPickerBuilderFieldConfig<any, any> {
+	return {
+		field: field,
+		label: label,
+		// Strength is 0, which the builder takes for a missing field and replaces with this.
+		newValue: () => Stat.StatStrength,
+		factory: (parent, player, config) =>
+			new TextDropdownPicker(parent, player, {
+				...config,
+				defaultLabel: 'None',
+				equals: (a, b) => a == b,
+				values: [
+					{ value: -1, label: 'None' },
+					...statOrder.map(stat => ({ value: stat as number, label: getClassStatName(stat, player.getClass()) })),
+				],
+			}),
+	};
+}
+
+// Fields of the values that look at every item proc giving one of the chosen stats.
+export function itemStatProcFieldConfigs(): Array<APLPickerBuilderFieldConfig<any, any>> {
+	return [
+		statTypeFieldConfig('statType1', 'Stat'),
+		statTypeFieldConfig('statType2', 'or'),
+		statTypeFieldConfig('statType3', 'or'),
+		numberFieldConfig('minIcdSeconds', false, {
+			label: 'Min ICD',
+			labelTooltip: 'Shortest internal cooldown to count, in seconds.',
+		}),
+		numberFieldConfig('minBonus', false, {
+			label: 'Min Bonus',
+			labelTooltip: 'Smallest stat bonus to count. Attack Power counts for half: 300 means 600 Attack Power or 300 of any other stat.',
+		}),
+	];
 }
 
 export function rotationTypeFieldConfig(field: string): APLPickerBuilderFieldConfig<any, any> {

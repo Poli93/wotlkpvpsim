@@ -1,6 +1,7 @@
 import {
 	Class,
 	Spec,
+	Stat,
 } from '../../proto/common.js';
 
 import {
@@ -75,6 +76,8 @@ import {
 	APLValueAuraDuration,
 	APLValueAuraActiveTime,
 	APLValueAuraIsKnown,
+	APLValueAnyItemStatProcsActive,
+	APLValueItemProcsMinRemainingICD,
 	APLValueDotIsActive,
 	APLValueDotRemainingTime,
 	APLValueDotBaseDuration,
@@ -88,6 +91,7 @@ import {
 	APLValueFloor,
 	APLValueEnergyRegenPerSecond,
 	APLValueSpellBaseCost,
+	APLValueSpellFullCooldown,
 	APLValueDruidBleedIsActive,
 	APLValueSequenceIsComplete,
 	APLValueSequenceIsReady,
@@ -1126,6 +1130,15 @@ const valueKindFactories: {[f in NonNullable<APLValueKind>]: ValueKindConfig<APL
 			AplHelpers.actionIdFieldConfig('spellId', 'castable_spells', ''),
 		],
 	}),
+	'spellFullCooldown': inputBuilder({
+		label: 'Full Cooldown',
+		submenu: ['Spell'],
+		shortDescription: 'Full length of the spell\'s cooldown with talents and glyphs, whether or not it is on cooldown.',
+		newValue: APLValueSpellFullCooldown.create,
+		fields: [
+			AplHelpers.actionIdFieldConfig('spellId', 'castable_spells', ''),
+		],
+	}),
 	'spellExpectedDamage': inputBuilder({
 		label: 'Expected Damage',
 		submenu: ['Spell'],
@@ -1306,6 +1319,29 @@ const valueKindFactories: {[f in NonNullable<APLValueKind>]: ValueKindConfig<APL
 			AplHelpers.unitFieldConfig('sourceUnit', 'aura_sources'),
 			AplHelpers.actionIdFieldConfig('auraId', 'icd_auras', 'sourceUnit'),
 		],
+	}),
+	'anyItemStatProcsActive': inputBuilder({
+		label: 'Any Stat Proc Active',
+		submenu: ['Aura'],
+		shortDescription: '<b>True</b> if an item or enchant proc that gives any of the chosen stats is active, otherwise <b>False</b>.',
+		fullDescription: `
+			<p>Counts item and enchant procs with an internal cooldown that give any of the chosen stats, e.g. Sharpened Twilight Scale for Attack Power. Procs without an internal cooldown, like Berserking, are left out.</p>
+			<p><b>Min Bonus</b> leaves out small procs. Attack Power counts for half, so 300 means 600 Attack Power or 300 of any other stat.</p>
+		`,
+		newValue: () => APLValueAnyItemStatProcsActive.create({ statType1: Stat.StatAttackPower, statType2: -1, statType3: -1 }),
+		fields: AplHelpers.itemStatProcFieldConfigs(),
+	}),
+	'itemProcsMinRemainingIcd': inputBuilder({
+		label: 'Time To Next Stat Proc',
+		submenu: ['Aura'],
+		shortDescription: 'Time remaining before the next item or enchant proc that gives any of the chosen stats comes off its internal cooldown, or <b>0</b> if one can proc now.',
+		fullDescription: `
+			<p>Counts item and enchant procs with an internal cooldown that give any of the chosen stats, e.g. Sharpened Twilight Scale for Attack Power. Procs without an internal cooldown, like Berserking, are left out.</p>
+			<p><b>Min Bonus</b> leaves out small procs. Attack Power counts for half, so 300 means 600 Attack Power or 300 of any other stat.</p>
+			<p>If you have no such proc, this is an endless amount of time.</p>
+		`,
+		newValue: () => APLValueItemProcsMinRemainingICD.create({ statType1: Stat.StatAttackPower, statType2: -1, statType3: -1 }),
+		fields: AplHelpers.itemStatProcFieldConfigs(),
 	}),
 	'auraShouldRefresh': inputBuilder({
 		label: 'Should Refresh Aura',

@@ -280,6 +280,7 @@ func init() {
 			},
 		})
 
+		procAura.ProcSource = aura
 		character.ItemSwap.RegisterOnSwapItemForEnchantEffect(3790, aura)
 	})
 

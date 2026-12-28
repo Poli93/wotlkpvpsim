@@ -168,7 +168,10 @@ func MakeStackingAura(character *Character, config StackingStatAura) *Aura {
 	config.Aura.OnStacksChange = func(aura *Aura, sim *Simulation, oldStacks int32, newStacks int32) {
 		character.AddStatsDynamic(sim, bonusPerStack.Multiply(float64(newStacks-oldStacks)))
 	}
-	return character.RegisterAura(config.Aura)
+	aura := character.RegisterAura(config.Aura)
+	buffedStats := bonusPerStack.Multiply(float64(max(1, config.Aura.MaxStacks)))
+	aura.buffedStats = &buffedStats
+	return aura
 }
 
 // Returns the same Aura for chaining.
@@ -235,7 +238,9 @@ func (character *Character) NewTemporaryStatsAuraWrapped(auraLabel string, actio
 		modConfig(&config)
 	}
 
-	return character.GetOrRegisterAura(config)
+	aura := character.GetOrRegisterAura(config)
+	aura.buffedStats = &buffs
+	return aura
 }
 
 func ApplyFixedUptimeAura(aura *Aura, uptime float64, tickLength time.Duration, startTime time.Duration) {

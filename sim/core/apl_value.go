@@ -81,6 +81,8 @@ func (rot *APLRotation) newAPLValue(config *proto.APLValue) APLValue {
 		return rot.newValueInputDelay(config.GetInputDelay())
 	case *proto.APLValue_SpellBaseCost:
 		return rot.newValueSpellBaseCost(config.GetSpellBaseCost())
+	case *proto.APLValue_SpellFullCooldown:
+		return rot.newValueSpellFullCooldown(config.GetSpellFullCooldown())
 	case *proto.APLValue_Cmp:
 		return rot.newValueCompare(config.GetCmp())
 	case *proto.APLValue_Math:
@@ -220,6 +222,10 @@ func (rot *APLRotation) newAPLValue(config *proto.APLValue) APLValue {
 		return rot.newValueAuraActiveTime(config.GetAuraActiveTime())
 	case *proto.APLValue_AuraIsKnown:
 		return rot.newValueAuraIsKnown(config.GetAuraIsKnown())
+	case *proto.APLValue_AnyItemStatProcsActive:
+		return rot.newValueAnyItemStatProcsActive(config.GetAnyItemStatProcsActive())
+	case *proto.APLValue_ItemProcsMinRemainingIcd:
+		return rot.newValueItemProcsMinRemainingICD(config.GetItemProcsMinRemainingIcd())
 	case *proto.APLValue_DotBaseDuration:
 		return rot.newValueDotBaseDuration(config.GetDotBaseDuration())
 	case *proto.APLValue_AuraNumStacks:

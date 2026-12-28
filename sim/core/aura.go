@@ -108,6 +108,12 @@ type Aura struct {
 	// included in Character Stats in the UI.
 	BuildPhase CharacterBuildPhase
 
+	// Stats this aura adds, if it's a temporary stats aura.
+	buffedStats *stats.Stats
+
+	// For a proc from an item that can be swapped out: the aura that rolls for it, inactive while the item isn't worn.
+	ProcSource *Aura
+
 	// Metrics for this aura.
 	metrics AuraMetrics
 

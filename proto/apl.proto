@@ -193,6 +193,7 @@ message APLValue {
         APLValueSpellChanneledTicks spell_channeled_ticks = 57;
         APLValueSpellCurrentCost spell_current_cost = 62;
         APLValueSpellBaseCost spell_base_cost = 88;
+        APLValueSpellFullCooldown spell_full_cooldown = 94;
         APLValueSpellExpectedDamage spell_expected_damage = 68;
 
         // Aura values
@@ -206,6 +207,8 @@ message APLValue {
         APLValueAuraDuration aura_duration = 77;
         APLValueAuraActiveTime aura_active_time = 78;
         APLValueAuraIsKnown aura_is_known = 82;
+        APLValueAnyItemStatProcsActive any_item_stat_procs_active = 92;
+        APLValueItemProcsMinRemainingICD item_procs_min_remaining_icd = 93;
 
         // Dot values
         APLValueDotIsActive dot_is_active = 6;
@@ -680,6 +683,10 @@ message APLValueSpellCurrentCost {
 message APLValueSpellBaseCost {
     ActionID spell_id = 1;
 }
+// The full cooldown of a spell, whether or not it is on cooldown.
+message APLValueSpellFullCooldown {
+    ActionID spell_id = 1;
+}
 // Expected damage of casting the spell now: initial hit plus every DoT tick that fits before the fight ends.
 message APLValueSpellExpectedDamage {
     ActionID spell_id = 1;
@@ -726,6 +733,24 @@ message APLValueAuraActiveTime {
 message APLValueAuraIsKnown {
     UnitReference source_unit = 2;
     ActionID aura_id = 1;
+}
+// True while a matching item or enchant proc is up.
+message APLValueAnyItemStatProcsActive {
+    // Stats to look for (-1 = none). A proc that gives any of them counts.
+    int32 stat_type1 = 1;
+    int32 stat_type2 = 2;
+    int32 stat_type3 = 3;
+    double min_icd_seconds = 4; // Shortest internal cooldown to count.
+    double min_bonus = 5; // Smallest stat bonus to count. Attack power counts for half.
+}
+// Time until the next matching item or enchant proc is off its internal cooldown.
+message APLValueItemProcsMinRemainingICD {
+    // Stats to look for (-1 = none). A proc that gives any of them counts.
+    int32 stat_type1 = 1;
+    int32 stat_type2 = 2;
+    int32 stat_type3 = 3;
+    double min_icd_seconds = 4; // Shortest internal cooldown to count.
+    double min_bonus = 5; // Smallest stat bonus to count. Attack power counts for half.
 }
 
 message APLValueDotIsActive {

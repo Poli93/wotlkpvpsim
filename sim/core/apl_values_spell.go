@@ -318,3 +318,27 @@ func (value *APLValueSpellExpectedDamage) GetFloat(sim *Simulation) float64 {
 func (value *APLValueSpellExpectedDamage) String() string {
 	return fmt.Sprintf("ExpectedDamage(%s)", value.spell.ActionID)
 }
+
+type APLValueSpellFullCooldown struct {
+	DefaultAPLValueImpl
+	spell *Spell
+}
+
+func (rot *APLRotation) newValueSpellFullCooldown(config *proto.APLValueSpellFullCooldown) APLValue {
+	spell := rot.GetAPLSpell(config.SpellId)
+	if spell == nil {
+		return nil
+	}
+	return &APLValueSpellFullCooldown{
+		spell: spell,
+	}
+}
+func (value *APLValueSpellFullCooldown) Type() proto.APLValueType {
+	return proto.APLValueType_ValueTypeDuration
+}
+func (value *APLValueSpellFullCooldown) GetDuration(_ *Simulation) time.Duration {
+	return value.spell.CD.Duration
+}
+func (value *APLValueSpellFullCooldown) String() string {
+	return fmt.Sprintf("Full Cooldown(%s)", value.spell.ActionID)
+}
