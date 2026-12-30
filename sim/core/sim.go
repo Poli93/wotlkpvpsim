@@ -28,6 +28,10 @@ type Simulation struct {
 	rand  Rand
 	rseed int64
 
+	// Expected-damage queries use mean magic resistance instead of a sampled
+	// resist. Scoped by Spell.expectedDamage and restored for nested queries.
+	useAverageResistances bool
+
 	// Warmane hostile batch clock and the hits waiting on it (hostile_batch.go).
 	hostileBatch *hostileBatch
 

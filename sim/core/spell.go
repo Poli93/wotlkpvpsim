@@ -629,23 +629,22 @@ func (spell *Spell) ApplySplitThreat(sim *Simulation, threatAmount float64) {
 	spell.ApplyAOEThreat(threatAmount / float64(spell.Unit.Env.GetNumActiveTargets()))
 }
 
-func (spell *Spell) finalizeExpectedDamage(result *SpellResult) {
-	if !spell.SpellSchool.Matches(SpellSchoolPhysical) {
-		result.Damage /= result.ResistanceMultiplier
-		result.Damage *= AverageMagicPartialResistMultiplier
-		result.ResistanceMultiplier = AverageMagicPartialResistMultiplier
-	}
-	result.inUse = false
+func (spell *Spell) expectedDamage(sim *Simulation, target *Unit, calculator ExpectedDamageCalculator, useSnapshot bool) float64 {
+	// Apply the average before outcome and damage-taken modifiers. Undoing a
+	// sampled resistance afterwards would divide by zero on a full resist and
+	// would incorrectly assume every target has a raid boss's 6% resistance.
+	previous := sim.useAverageResistances
+	sim.useAverageResistances = true
+	defer func() { sim.useAverageResistances = previous }()
+	result := calculator(sim, target, spell, useSnapshot)
+	spell.DisposeResult(result)
+	return result.Damage
 }
 func (spell *Spell) ExpectedInitialDamage(sim *Simulation, target *Unit) float64 {
-	result := spell.expectedInitialDamageInternal(sim, target, spell, false)
-	spell.finalizeExpectedDamage(result)
-	return result.Damage
+	return spell.expectedDamage(sim, target, spell.expectedInitialDamageInternal, false)
 }
 func (spell *Spell) ExpectedTickDamage(sim *Simulation, target *Unit) float64 {
-	result := spell.expectedTickDamageInternal(sim, target, spell, false)
-	spell.finalizeExpectedDamage(result)
-	return result.Damage
+	return spell.expectedDamage(sim, target, spell.expectedTickDamageInternal, false)
 }
 func (spell *Spell) HasExpectedDamage() bool {
 	return spell.expectedInitialDamageInternal != nil || spell.expectedTickDamageInternal != nil
@@ -676,9 +675,7 @@ func (spell *Spell) ExpectedCastDamage(sim *Simulation, target *Unit) float64 {
 }
 
 func (spell *Spell) ExpectedTickDamageFromCurrentSnapshot(sim *Simulation, target *Unit) float64 {
-	result := spell.expectedTickDamageInternal(sim, target, spell, true)
-	spell.finalizeExpectedDamage(result)
-	return result.Damage
+	return spell.expectedDamage(sim, target, spell.expectedTickDamageInternal, true)
 }
 
 // Time until either the cast is finished or GCD is ready again, whichever is longer

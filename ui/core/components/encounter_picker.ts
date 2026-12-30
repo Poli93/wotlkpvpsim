@@ -26,6 +26,7 @@ export class EncounterPicker extends Component {
 		super(parent, 'encounter-picker-root');
 
 		addEncounterFieldPickers(this.rootElem, modEncounter, config.showExecuteProportion);
+		addWarmanePvePreset(this.rootElem, modEncounter, simUI);
 
 		// Need to wait so that the encounter and target presets will be loaded.
 		modEncounter.sim.waitForInit().then(() => {
@@ -103,7 +104,7 @@ export class EncounterPicker extends Component {
 					changedEvent: (encounter: Encounter) => encounter.changeEmitter,
 					getValue: (encounter: Encounter) => encounter.primaryTarget.minBaseDamage,
 					setValue: (eventID: EventID, encounter: Encounter, newValue: number) => {
-						encounter.primaryTarget.minBaseDamage = newValue;
+						encounter.targets[0].minBaseDamage = newValue;
 						encounter.targetsChangeEmitter.emit(eventID);
 					},
 				});
@@ -117,7 +118,7 @@ export class EncounterPicker extends Component {
 				targetInputs.length != modEncounter.primaryTarget.targetInputs.length ||
 				modEncounter.primaryTarget.targetInputs.some((ti, i) => ti.label != targetInputs[i].label)
 			) {
-				modEncounter.primaryTarget.targetInputs = targetInputs;
+				modEncounter.targets[0].targetInputs = targetInputs.map(targetInput => TargetInput.clone(targetInput));
 				modEncounter.targetsChangeEmitter.emit(TypedEvent.nextEventID());
 			}
 
@@ -482,6 +483,7 @@ class TargetPicker extends Input<Encounter, TargetProto> {
 	}
 	getInputValue(): TargetProto {
 		return TargetProto.create({
+			...this.getTarget(),
 			id: this.aiPicker.getInputValue(),
 			level: this.levelPicker.getInputValue(),
 			mobType: this.mobTypePicker.getInputValue(),
@@ -559,6 +561,7 @@ class TargetInputPicker extends Input<Encounter, TargetInput> {
 	}
 	getInputValue(): TargetInput {
 		return TargetInput.create({
+			...this.getTargetInput(),
 			boolValue: this.boolPicker ? this.boolPicker.getInputValue() : undefined,
 			numberValue: this.numberPicker ? this.numberPicker.getInputValue() : undefined,
 		});
@@ -599,6 +602,24 @@ class TargetInputPicker extends Input<Encounter, TargetInput> {
 			});
 		}
 	}
+}
+
+function addWarmanePvePreset(rootElem: HTMLElement, encounter: Encounter, simUI: SimUI) {
+	const button = document.createElement('button');
+	button.type = 'button';
+	button.classList.add('btn', 'btn-outline-primary', 'mb-2', 'warmane-pve-preset');
+	button.textContent = 'Warmane PvE · 3.3.5a';
+	button.title = 'Apply a stationary level 83 raid DPS target: 10,643 armor, no resilience and 300 seconds. Buffs and consumables stay unchanged.';
+	button.addEventListener('click', () => {
+		const eventID = TypedEvent.nextEventID();
+		TypedEvent.freezeAllAndDo(() => {
+			encounter.applyWarmanePvePreset(eventID);
+			if (simUI.isIndividualSim()) {
+				(simUI as IndividualSimUI<any>).player.setInFrontOfTarget(eventID, false);
+			}
+		});
+	});
+	rootElem.appendChild(button);
 }
 
 function addEncounterFieldPickers(rootElem: HTMLElement, encounter: Encounter, showExecuteProportion: boolean) {

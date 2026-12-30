@@ -109,7 +109,9 @@ ${error?.message}`);
 
 		const expectedItemIds = equipmentSpec.items.map(item => item.id);
 		const foundItemIds = gear.asSpec().items.map(item => item.id);
-		const missingItems = expectedItemIds.filter(expectedId => !foundItemIds.includes(expectedId));
+		const missingItems = expectedItemIds.filter(expectedId => expectedId != 0 && !foundItemIds.includes(expectedId));
+		const foundGemIds = gear.asSpec().items.flatMap(item => item.gems);
+		const missingGems = equipmentSpec.items.flatMap(item => item.gems).filter(id => id != 0 && !foundGemIds.includes(id));
 
 		// Now update settings using the parsed values.
 		const eventID = TypedEvent.nextEventID();
@@ -129,13 +131,14 @@ ${error?.message}`);
 
 		this.close();
 
-		if (missingItems.length == 0 && missingEnchants.length == 0) {
+		if (missingItems.length == 0 && missingEnchants.length == 0 && missingGems.length == 0) {
 			alert('Import successful!');
 		} else {
 			alert(
 				'Import successful, but the following IDs were not found in the sim database:' +
 					(missingItems.length == 0 ? '' : '\n\nItems: ' + missingItems.join(', ')) +
-					(missingEnchants.length == 0 ? '' : '\n\nEnchants: ' + missingEnchants.join(', ')),
+					(missingEnchants.length == 0 ? '' : '\n\nEnchants: ' + missingEnchants.join(', ')) +
+					(missingGems.length == 0 ? '' : '\n\nGems: ' + [...new Set(missingGems)].join(', ')),
 			);
 		}
 	}
@@ -288,14 +291,14 @@ export class Individual80UImporter<SpecType extends Spec> extends Importer {
 				itemSpec.enchant = itemJson.enchant.id;
 			}
 			if (itemJson.gems) {
-				itemSpec.gems = (itemJson.gems as Array<any>).filter(gemJson => gemJson?.id).map(gemJson => gemJson.id);
+				itemSpec.gems = (itemJson.gems as Array<any>).map(gemJson => gemJson?.id || 0);
 			}
 			equipmentSpec.items.push(itemSpec);
 		});
 
 		const gear = this.simUI.sim.db.lookupEquipmentSpec(equipmentSpec);
 
-		this.finishIndividualImport(this.simUI, charClass, race, equipmentSpec, talentsStr, null, null);
+		await this.finishIndividualImport(this.simUI, charClass, race, equipmentSpec, talentsStr, null, null);
 	}
 }
 
@@ -466,7 +469,7 @@ export class IndividualWowheadGearPlannerImporter<SpecType extends Spec> extends
 		}
 		const gear = this.simUI.sim.db.lookupEquipmentSpec(equipmentSpec);
 
-		this.finishIndividualImport(this.simUI, charClass, race, equipmentSpec, talentsStr, hasGlyphs ? glyphs : null, null);
+		await this.finishIndividualImport(this.simUI, charClass, race, equipmentSpec, talentsStr, hasGlyphs ? glyphs : null, null);
 	}
 
 	static slotIDs: Record<ItemSlot, number> = {
@@ -794,7 +797,11 @@ export class IndividualWarmaneImporter<SpecType extends Spec> extends Importer {
 		const parser = new DOMParser();
 		const doc = parser.parseFromString(html, 'text/html');
 
-		const charClass = this.simUI.player.getClass();
+		const charClass = parseWarmaneCharacterClass(doc);
+		if (charClass != this.simUI.player.getClass()) {
+			throw new Error(`Wrong Class! Expected ${classNames.get(this.simUI.player.getClass())} but found ${classNames.get(charClass)}!`);
+		}
+		const unmappedGemEnchants = new Set<number>();
 
 		// Race is shown in the ".level-race-class" line of the profile page.
 		let parsedRace: Race | null = null;
@@ -861,6 +868,7 @@ export class IndividualWarmaneImporter<SpecType extends Spec> extends Importer {
 							itemSpec.gems[index] = mappedItemId;
 						} else {
 							console.warn(`[Warmane Importer] Missing Gem Enchant ID: ${gemEnchantId}. Please map this in warmane_gems.ts!`);
+							unmappedGemEnchants.add(gemEnchantId);
 							itemSpec.gems[index] = 0; 
 						}
 					} else {
@@ -915,6 +923,9 @@ export class IndividualWarmaneImporter<SpecType extends Spec> extends Importer {
 			}
 		});
 
+		if (!equipmentSpec.items.some(item => item.id != 0)) {
+			throw new Error('No equipped item slots were recognized. Warmane may have changed the armory page. Your current gear was kept.');
+		}
 		equipmentSpec.items = equipmentSpec.items.map(item => !item.id ? ItemSpec.create() : item);
 
 		const { talentsStr, glyphs } = talentsHtml
@@ -922,6 +933,9 @@ export class IndividualWarmaneImporter<SpecType extends Spec> extends Importer {
 			: { talentsStr: '', glyphs: null };
 
 		await this.finishIndividualImport(this.simUI, charClass, race, equipmentSpec, talentsStr, glyphs, professions);
+		if (unmappedGemEnchants.size > 0) {
+			alert(`Some gems could not be recognized and were left empty. Check these Warmane gem enchant IDs manually: ${[...unmappedGemEnchants].join(', ')}`);
+		}
 
 		if (!talentsStr) {
 			alert('Gear, race and professions were imported, but talents and glyphs could not be loaded from Warmane. Please set them manually, or retry in a few seconds.');
@@ -1441,12 +1455,12 @@ export class IndividualWarmaneAutoImporter<SpecType extends Spec> extends Import
 			const realm = this.serverSelect?.value;
 			if (charName && realm) {
 				if (this.profileLink) {
-					this.profileLink.href = `https://armory.warmane.com/character/${charName}/${realm}/profile`;
+					this.profileLink.href = `https://armory.warmane.com/character/${encodeURIComponent(charName)}/${encodeURIComponent(realm)}/profile`;
 					this.profileLink.classList.remove('disabled', 'btn-outline-primary');
 					this.profileLink.classList.add('btn-primary');
 				}
 				if (this.talentsLink) {
-					this.talentsLink.href = `https://armory.warmane.com/character/${charName}/${realm}/talents`;
+					this.talentsLink.href = `https://armory.warmane.com/character/${encodeURIComponent(charName)}/${encodeURIComponent(realm)}/talents`;
 					this.talentsLink.classList.remove('disabled', 'btn-outline-success');
 					this.talentsLink.classList.add('btn-success');
 				}
@@ -1482,7 +1496,7 @@ export class IndividualWarmaneAutoImporter<SpecType extends Spec> extends Import
 
 		try {
 			// Parse the gear, race, and professions from the pasted Profile HTML
-			const { equipmentSpec, parsedRace, parsedProfessions } = this.parseWarmaneProfileHtml(profileHtml);
+			const { equipmentSpec, parsedRace, parsedProfessions, unmappedGemEnchants } = this.parseWarmaneProfileHtml(profileHtml);
 			
 			// Parse the talents and glyphs from the pasted Talents HTML (if provided)
 			let talentsStr = '';
@@ -1494,10 +1508,13 @@ export class IndividualWarmaneAutoImporter<SpecType extends Spec> extends Import
 				glyphs = parsed.glyphs;
 			}
 
-			const charClass = this.simUI.player.getClass();
+			const charClass = parseWarmaneCharacterClass(new DOMParser().parseFromString(profileHtml, 'text/html'));
 			const finalRace = parsedRace ? parsedRace : this.simUI.player.getRace();
 
 			await this.finishIndividualImport(this.simUI, charClass, finalRace, equipmentSpec, talentsStr, glyphs, parsedProfessions);
+			if (unmappedGemEnchants.length > 0) {
+				alert(`Some gems could not be recognized and were left empty. Check these Warmane gem enchant IDs manually: ${unmappedGemEnchants.join(', ')}`);
+			}
 			
 			// Clear the boxes after successful import
 			if (this.profileInput) this.profileInput.value = '';
@@ -1511,7 +1528,7 @@ export class IndividualWarmaneAutoImporter<SpecType extends Spec> extends Import
 		}
 	}
 
-	private parseWarmaneProfileHtml(html: string): { equipmentSpec: EquipmentSpec, parsedRace: Race | null, parsedProfessions: Profession[] } {
+	private parseWarmaneProfileHtml(html: string): { equipmentSpec: EquipmentSpec, parsedRace: Race | null, parsedProfessions: Profession[], unmappedGemEnchants: number[] } {
 		const parser = new DOMParser();
 		const doc = parser.parseFromString(html, 'text/html');
 
@@ -1554,6 +1571,7 @@ export class IndividualWarmaneAutoImporter<SpecType extends Spec> extends Import
 
 		const finalProfessions = parsedProfessions.slice(0, 2);
 
+		const unmappedGemEnchants = new Set<number>();
 		const equipmentSpec = EquipmentSpec.create();
 		const itemsBySlot: (ItemSpec | null)[] = new Array(19).fill(null);
 
@@ -1577,8 +1595,11 @@ export class IndividualWarmaneAutoImporter<SpecType extends Spec> extends Import
 				itemSpec.gems = gemsMatch[1]
 					.split(':')
 					.map(id => parseInt(id, 10))
-					.filter(id => id > 0)
-					.map(gemEnchantId => WARMANE_GEM_MAP[gemEnchantId as keyof typeof WARMANE_GEM_MAP] || 0); 
+					.map(gemEnchantId => {
+						const gemId = WARMANE_GEM_MAP[gemEnchantId] || 0;
+						if (gemEnchantId > 0 && !gemId) unmappedGemEnchants.add(gemEnchantId);
+						return gemId;
+					});
 			}
 
 			if (itemSpec.id) {
@@ -1601,15 +1622,18 @@ export class IndividualWarmaneAutoImporter<SpecType extends Spec> extends Import
 					}
 				}
 
-				if (detectedSlot !== null) {
+				if (detectedSlot != null) {
 					itemsBySlot[detectedSlot] = itemSpec;
 				}
 			}
 		});
 
+		if (!itemsBySlot.some(item => item?.id)) {
+			throw new Error('No equipped item slots were recognized. Your current gear was kept.');
+		}
 		equipmentSpec.items = itemsBySlot.map(item => item || ItemSpec.create());
 		
-		return { equipmentSpec, parsedRace, parsedProfessions: finalProfessions };
+		return { equipmentSpec, parsedRace, parsedProfessions: finalProfessions, unmappedGemEnchants: [...unmappedGemEnchants] };
 	}
 
 	private parseWarmaneTalentsHtml(html: string): { talentsStr: string, glyphs: Glyphs | null } {
@@ -1618,6 +1642,18 @@ export class IndividualWarmaneAutoImporter<SpecType extends Spec> extends Import
 }
 
 const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
+
+// Read the imported character's identity instead of assuming it matches the open sim.
+// This also rejects anti-bot/error pages before any player settings are changed.
+function parseWarmaneCharacterClass(doc: Document): Class {
+	const identity = doc.querySelector('.level-race-class')?.textContent || '';
+	const match = identity.match(/\b(Death\s*Knight|Druid|Hunter|Mage|Paladin|Priest|Rogue|Shaman|Warlock|Warrior)\b/i);
+	const charClass = nameToClass((match?.[1] || '').replace(/\s+/g, ''));
+	if (charClass == Class.ClassUnknown) {
+		throw new Error('Could not read the character class from Warmane. Check that the profile page loaded correctly.');
+	}
+	return charClass;
+}
 
 // The tree the sim is set up for (from its current talents), or -1 when it has no talents yet.
 function warmanePreferredTree(currentTalents: string): number {
