@@ -251,6 +251,7 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecHunter, {
 			Presets.BeastMasteryTalents,
 			Presets.MarksmanTalents,
 			Presets.SurvivalTalents,
+			Presets.SurvivalPersonalDPSTalents,
 		],
 		// Preset rotations that the user can quickly select.
 		rotations: [
@@ -406,12 +407,27 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecHunter, {
 		},
 		{
 			spec: Spec.SpecHunter,
-			isDefault: true,
-			tooltip: 'Survival Hunter',
+			tooltip: 'Survival Hunter (Hunting Party)',
 			defaultName: 'Survival',
 			iconUrl: getSpecIcon(Class.ClassHunter, 2),
 
 			talents: Presets.SurvivalTalents.data,
+			specOptions: Presets.DefaultOptions,
+			consumes: Presets.DefaultConsumes,
+			defaultFactionRaces: {
+				[Faction.Unknown]: Race.RaceUnknown,
+				[Faction.Alliance]: Race.RaceNightElf,
+				[Faction.Horde]: Race.RaceOrc,
+			},
+		},
+		{
+			spec: Spec.SpecHunter,
+			isDefault: true,
+			tooltip: 'Survival Hunter (Personal DPS, no Hunting Party)',
+			defaultName: 'Survival Personal DPS',
+			iconUrl: getSpecIcon(Class.ClassHunter, 2),
+
+			talents: Presets.SurvivalPersonalDPSTalents.data,
 			specOptions: Presets.DefaultOptions,
 			consumes: Presets.DefaultConsumes,
 			defaultFactionRaces: {

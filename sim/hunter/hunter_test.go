@@ -128,6 +128,50 @@ func TestSVPhase4(t *testing.T) {
 	}))
 }
 
+// The Survival build without Aimed Shot, so the suites cover Multi-Shot for Survival too.
+
+func TestSVPersonalDPS(t *testing.T) {
+	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
+		Class:      proto.Class_ClassHunter,
+		Race:       proto.Race_RaceOrc,
+		OtherRaces: []proto.Race{proto.Race_RaceDwarf},
+
+		GearSet:     core.GetGearSet("../../ui/hunter/gear_sets", "p1_sv"),
+		Talents:     SVPersonalDPSTalents,
+		Glyphs:      SVPersonalDPSGlyphs,
+		Consumes:    FullConsumes,
+		SpecOptions: core.SpecOptionsCombo{Label: "Basic", SpecOptions: PlayerOptionsBasic},
+		Rotation:    core.GetAplRotation("../../ui/hunter/apls", "sv"),
+		OtherRotations: []core.RotationCombo{
+			core.GetAplRotation("../../ui/hunter/apls", "sv_advanced"),
+			core.GetAplRotation("../../ui/hunter/apls", "aoe"),
+		},
+
+		ItemFilter: ItemFilter,
+	}))
+}
+
+func TestSVPhase4PersonalDPS(t *testing.T) {
+	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator(core.CharacterSuiteConfig{
+		Class:      proto.Class_ClassHunter,
+		Race:       proto.Race_RaceOrc,
+		OtherRaces: []proto.Race{proto.Race_RaceDwarf},
+
+		GearSet:     core.GetGearSet("../../ui/hunter/gear_sets", "p4_sv"),
+		Talents:     SVPersonalDPSTalents,
+		Glyphs:      SVPersonalDPSGlyphs,
+		Consumes:    FullConsumes,
+		SpecOptions: core.SpecOptionsCombo{Label: "Basic", SpecOptions: PlayerOptionsBasic},
+		Rotation:    core.GetAplRotation("../../ui/hunter/apls", "sv"),
+		OtherRotations: []core.RotationCombo{
+			core.GetAplRotation("../../ui/hunter/apls", "sv_advanced"),
+			core.GetAplRotation("../../ui/hunter/apls", "aoe"),
+		},
+
+		ItemFilter: ItemFilter,
+	}))
+}
+
 // Melee-weaving variants: distance 0 (the melee hackfix) + the weave APL, so the report can compare
 // a meleeweaving hunter against the normal ranged one. (No BM weave APL exists yet.)
 
@@ -260,6 +304,7 @@ var FullConsumes = &proto.Consumes{
 var BMTalents = "51200201515012233110531351-005305-5"
 var MMTalents = "502-035335131030013233035031051-5000002"
 var SVTalents = "-015305101-5000032500033330532135301311"
+var SVPersonalDPSTalents = "501-0053051-5000032500033330532105301301"
 var BMGlyphs = &proto.Glyphs{
 	Major1: int32(proto.HunterMajorGlyph_GlyphOfBestialWrath),
 	Major2: int32(proto.HunterMajorGlyph_GlyphOfSteadyShot),
@@ -273,6 +318,12 @@ var MMGlyphs = &proto.Glyphs{
 var SVGlyphs = &proto.Glyphs{
 	Major1: int32(proto.HunterMajorGlyph_GlyphOfSerpentSting),
 	Major2: int32(proto.HunterMajorGlyph_GlyphOfExplosiveShot),
+	Major3: int32(proto.HunterMajorGlyph_GlyphOfKillShot),
+}
+
+var SVPersonalDPSGlyphs = &proto.Glyphs{
+	Major1: int32(proto.HunterMajorGlyph_GlyphOfExplosiveShot),
+	Major2: int32(proto.HunterMajorGlyph_GlyphOfExplosiveTrap),
 	Major3: int32(proto.HunterMajorGlyph_GlyphOfKillShot),
 }
 

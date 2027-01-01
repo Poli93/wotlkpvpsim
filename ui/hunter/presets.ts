@@ -129,6 +129,22 @@ export const SurvivalTalents = {
 	}),
 };
 
+// No Hunting Party: needs Replenishment from someone else in the raid. Uses Multi-Shot, as it skips Aimed Shot.
+export const SurvivalPersonalDPSTalents = {
+	name: 'Survival Personal DPS',
+	data: SavedTalents.create({
+		talentsString: '501-0053051-5000032500033330532105301301',
+		glyphs: Glyphs.create({
+			major1: MajorGlyph.GlyphOfExplosiveShot,
+			major2: MajorGlyph.GlyphOfExplosiveTrap,
+			major3: MajorGlyph.GlyphOfKillShot,
+			minor1: MinorGlyph.GlyphOfFeignDeath,
+			minor2: MinorGlyph.GlyphOfRevivePet,
+			minor3: MinorGlyph.GlyphOfMendPet,
+		}),
+	}),
+};
+
 export const DefaultOptions = HunterOptions.create({
 	ammo: Ammo.SaroniteRazorheads,
 	useHuntersMark: true,
