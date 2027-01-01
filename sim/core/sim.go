@@ -36,6 +36,15 @@ type Simulation struct {
 
 	// The player's round trip to the server (swap_timing.go).
 	ping time.Duration
+	// Warmane Input Delay on (SimOptions.disable_input_delay unset), see apl_input_delay.go.
+	inputDelayEnabled bool
+	// Counts aura gains and stack changes, so a rotation look can tell which happened before it.
+	auraChangeSerial uint64
+	// The unit whose spell's own effects are running (spell.applyEffects), and how deep in proc
+	// handlers (aura callbacks) the sim is: an aura change made by a unit's own spell effects, not
+	// by a proc, is known to that unit's client at once (apl_input_delay.go).
+	ownEffectsUnit *Unit
+	procDepth      int
 
 	// Used for testing only, see RandomFloat().
 	isTest    bool
@@ -228,6 +237,8 @@ func newSimWithEnv(env *Environment, simOptions *proto.SimOptions) *Simulation {
 		hostileBatch:     newHostileBatch(simOptions, rseed),
 		spellQueueWindow: spellQueueWindowFromOptions(simOptions),
 		ping:             pingFromOptions(simOptions),
+
+		inputDelayEnabled: !simOptions.GetDisableInputDelay(),
 
 		isTest:    simOptions.IsTest,
 		testRands: make(map[string]Rand),

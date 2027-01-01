@@ -171,7 +171,9 @@ func (rp *runicPowerBar) addRunicPowerInterval(sim *Simulation, amount float64, 
 		rp.unit.Log(sim, "Gained %0.3f runic power from %s (%0.3f --> %0.3f).", amount, metrics.ActionID, rp.currentRunicPower, newRunicPower)
 	}
 
+	gained := newRunicPower - rp.currentRunicPower
 	rp.currentRunicPower = newRunicPower
+	rp.unit.noteServerGain(sim, &rp.unit.serverRunicPowerGains, gained)
 }
 
 func (rp *runicPowerBar) AddRunicPower(sim *Simulation, amount float64, metrics *ResourceMetrics) {

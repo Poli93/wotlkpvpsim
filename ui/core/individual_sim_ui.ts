@@ -15,6 +15,7 @@ import { RotationTab } from './components/individual_sim_ui/rotation_tab';
 import { SettingsTab } from './components/individual_sim_ui/settings_tab';
 import { TalentsTab } from './components/individual_sim_ui/talents_tab';
 import * as InputHelpers from './components/input_helpers';
+import * as OtherInputs from './components/other_inputs';
 import { addRaidSimAction, RaidSimResultsManager } from './components/raid_sim_action';
 import { SavedDataConfig } from './components/saved_data_manager';
 import { addStatWeightsAction } from './components/stat_weights_action';
@@ -278,6 +279,11 @@ export abstract class IndividualSimUI<SpecType extends Spec> extends SimUI {
 		});
 		this.rootElem.classList.add('individual-sim-ui');
 		this.player = player;
+		// Every spec presses with an Input Delay (sim/core/apl_input_delay.go).
+		config.otherInputs = {
+			...config.otherInputs,
+			inputs: [OtherInputs.InputDelayMin, OtherInputs.InputDelayMax, ...(config.otherInputs?.inputs || [])],
+		};
 		this.individualConfig = config;
 		this.raidSimResultsManager = null;
 		this.prevEpIterations = 0;

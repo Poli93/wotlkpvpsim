@@ -138,8 +138,6 @@ const SPEC_CONFIG = registerSpecConfig(Spec.SpecFeralDruid, {
 	// Inputs to include in the 'Other' section on the settings tab.
 	otherInputs: {
 		inputs: [
-			DruidInputs.InputDelayMinMs,
-			DruidInputs.InputDelayMaxMs,
 			DruidInputs.AssumeBleedActive,
 			DruidInputs.BearWeaveType,
 			DruidInputs.IdolWeaveActive,

@@ -90,6 +90,8 @@ export class Sim {
 	private spellQueueWindowMs: number = 0;
 	// The player's round trip to the server (see sim/core/swap_timing.go). 0 = the sim's default.
 	private pingMs: number = 0;
+	// Warmane Input Delay (see sim/core/apl_input_delay.go): presses after the Player's Input Delay, plus the Ping after server events.
+	private inputDelay: boolean = true;
 	// Number of web workers a sim is split over; 0 = off (single worker).
 	private wasmConcurrency: number = 0;
 
@@ -113,6 +115,7 @@ export class Sim {
 	readonly hostileBatchingChangeEmitter = new TypedEvent<void>();
 	readonly spellQueueWindowChangeEmitter = new TypedEvent<void>();
 	readonly pingChangeEmitter = new TypedEvent<void>();
+	readonly inputDelayChangeEmitter = new TypedEvent<void>();
 	readonly wasmConcurrencyChangeEmitter = new TypedEvent<void>();
 	readonly crashEmitter = new TypedEvent<SimError>();
 
@@ -165,6 +168,7 @@ export class Sim {
 			this.hostileBatchingChangeEmitter,
 			this.spellQueueWindowChangeEmitter,
 			this.pingChangeEmitter,
+			this.inputDelayChangeEmitter,
 		]);
 
 		this.changeEmitter = TypedEvent.onAny([
@@ -306,6 +310,7 @@ export class Sim {
 			disableSpellQueueWindow: !this.spellQueueWindow,
 			spellQueueWindowMs: this.spellQueueWindowMs,
 			pingMs: this.pingMs,
+			disableInputDelay: !this.inputDelay,
 		});
 	}
 
@@ -927,6 +932,16 @@ export class Sim {
 		}
 	}
 
+	getInputDelay(): boolean {
+		return this.inputDelay;
+	}
+	setInputDelay(eventID: EventID, newInputDelay: boolean) {
+		if (newInputDelay != this.inputDelay) {
+			this.inputDelay = newInputDelay;
+			this.inputDelayChangeEmitter.emit(eventID);
+		}
+	}
+
 	getIterations(): number {
 		return this.iterations;
 	}
@@ -979,6 +994,7 @@ export class Sim {
 			disableSpellQueueWindow: !this.getSpellQueueWindow(),
 			spellQueueWindowMs: this.getSpellQueueWindowMs(),
 			pingMs: this.getPingMs(),
+			disableInputDelay: !this.getInputDelay(),
 		});
 	}
 
@@ -1000,6 +1016,7 @@ export class Sim {
 			this.setSpellQueueWindow(eventID, !proto.disableSpellQueueWindow);
 			this.setSpellQueueWindowMs(eventID, proto.spellQueueWindowMs);
 			this.setPingMs(eventID, proto.pingMs);
+			this.setInputDelay(eventID, !proto.disableInputDelay);
 
 			const filters = proto.filters || Sim.defaultFilters();
 			if (filters.armorTypes.length == 0) {

@@ -83,6 +83,11 @@ message Player {
 
 	int32 reaction_time_ms = 41;
 	int32 channel_clip_delay_ms = 42;
+	// Input Delay: how long after a GCD spell becomes possible the player's press reaches the server,
+	// drawn per press between min and max (sim/core/apl_input_delay.go). 0 = the default (0 / 200),
+	// negative = an explicit 0. With both 0 and SimOptions.ping_ms 0 the rotation plays perfectly.
+	int32 input_delay_min_ms = 53;
+	int32 input_delay_max_ms = 54;
 	bool in_front_of_target = 23;
 	double distance_from_target = 33;
 
@@ -164,8 +169,14 @@ message SimOptions {
 	int32 spell_queue_window_ms = 13;
 
 	// The player's round trip to the server (ms), used to time in-combat weapon and relic swaps
-	// (sim/core/swap_timing.go). 0 = default (50), negative = an explicit 0.
+	// (sim/core/swap_timing.go) and, with the Input Delay, presses after server events.
+	// 0 = default (50), negative = an explicit 0.
 	int32 ping_ms = 14;
+
+	// Warmane Input Delay: players' GCD spells go off the Player's Input Delay after they become
+	// possible, plus the Ping after server events (sim/core/apl_input_delay.go). On unless disabled;
+	// disabled = perfect play.
+	bool disable_input_delay = 15;
 }
 
 // The aggregated results from all uses of a particular action.

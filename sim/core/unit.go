@@ -56,15 +56,18 @@ type Unit struct {
 	// Input Delay: how long after a GCD spell becomes possible (the GCD ends, Energy, a
 	// cooldown, a proc) the rotation casts it, since nothing is queued at a GCD end on Warmane.
 	// Server events add the Ping (see apl_input_delay.go). InputDelay is the average (what
-	// rotations plan with, 0 turns it all off); each press draws between InputDelayMin and
-	// InputDelayMax (a fixed InputDelay when Max <= Min).
-	InputDelay    time.Duration
-	InputDelayMin time.Duration
-	InputDelayMax time.Duration
+	// rotations plan with); each press draws between InputDelayMin and InputDelayMax (a fixed
+	// InputDelay when Max <= Min). It runs for players only (inputDelayPlayer), and only while
+	// InputDelayMax or the Ping is above 0 (InputDelayOn).
+	InputDelay       time.Duration
+	InputDelayMin    time.Duration
+	InputDelayMax    time.Duration
+	inputDelayPlayer bool
 
-	// Energy and Rage gains from the server within the last Ping, for the Input Delay.
-	serverEnergyGains []serverGain
-	serverRageGains   []serverGain
+	// Energy, Rage and Runic Power gains from the server within the last Ping, for the Input Delay.
+	serverEnergyGains     []serverGain
+	serverRageGains       []serverGain
+	serverRunicPowerGains []serverGain
 
 	// Checks for procs that make a spell castable (e.g. Clearcasting): return when the proc
 	// happened if the spell needed it. The client sees it one Ping later (Input Delay).
@@ -499,6 +502,7 @@ func (unit *Unit) reset(sim *Simulation, _ Agent) {
 	unit.enabled = true
 	unit.serverEnergyGains = unit.serverEnergyGains[:0]
 	unit.serverRageGains = unit.serverRageGains[:0]
+	unit.serverRunicPowerGains = unit.serverRunicPowerGains[:0]
 	unit.resetCDs(sim)
 	unit.Hardcast.Expires = startingCDTime
 	unit.prevCastEndTime = startingCDTime

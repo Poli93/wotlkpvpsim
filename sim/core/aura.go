@@ -56,6 +56,15 @@ type Aura struct {
 	startTime time.Duration // Time at which the aura was applied.
 	expires   time.Duration // Time at which aura will be removed.
 
+	// For the Input Delay's client view (apl_input_delay.go): the sim's aura change serial at the
+	// last gain and stack change, when the stacks last changed and what they were before.
+	gainSerial      uint64
+	stacksSerial    uint64
+	gainKnownTo     *Unit // The unit whose own spell made the last gain (not a proc), if any.
+	stacksKnownTo   *Unit // Same for the last stack change.
+	stacksChangedAt time.Duration
+	stacksBefore    int32
+
 	// The unit this aura is attached to.
 	Unit *Unit
 
@@ -161,6 +170,8 @@ func (aura *Aura) doneIteration(sim *Simulation) {
 
 	aura.startTime = 0
 	aura.expires = 0
+	aura.stacksChangedAt = 0
+	aura.stacksBefore = 0
 
 	if aura.OnDoneIteration != nil {
 		aura.OnDoneIteration(aura, sim)
@@ -221,6 +232,11 @@ func (aura *Aura) SetStacks(sim *Simulation, newStacks int32) {
 		aura.Unit.Log(sim, "%s stacks: %d --> %d", aura.ActionID, oldStacks, newStacks)
 	}
 	aura.stacks = newStacks
+	sim.auraChangeSerial++
+	aura.stacksSerial = sim.auraChangeSerial
+	aura.stacksKnownTo = sim.ownEffectsKnownTo()
+	aura.stacksChangedAt = sim.CurrentTime
+	aura.stacksBefore = oldStacks
 	if aura.OnStacksChange != nil {
 		aura.OnStacksChange(aura, sim, oldStacks, newStacks)
 	}
@@ -291,6 +307,19 @@ func (aura *Aura) ApplyOnGain(newOnGain OnGain) {
 		aura.OnGain = func(aura *Aura, sim *Simulation) {
 			oldOnGain(aura, sim)
 			newOnGain(aura, sim)
+		}
+	}
+}
+
+// Adds a handler to be called OnStacksChange, in addition to any current handlers.
+func (aura *Aura) ApplyOnStacksChange(newOnStacksChange OnStacksChange) {
+	oldOnStacksChange := aura.OnStacksChange
+	if oldOnStacksChange == nil {
+		aura.OnStacksChange = newOnStacksChange
+	} else {
+		aura.OnStacksChange = func(aura *Aura, sim *Simulation, oldStacks int32, newStacks int32) {
+			oldOnStacksChange(aura, sim, oldStacks, newStacks)
+			newOnStacksChange(aura, sim, oldStacks, newStacks)
 		}
 	}
 }
@@ -583,6 +612,10 @@ func (aura *Aura) Activate(sim *Simulation) {
 	aura.metrics.Procs++
 	if aura.IsActive() {
 		aura.refresh(sim)
+		// A refresh by the rotation's own cast makes a not-yet-seen gain seen (apl_input_delay.go).
+		sim.auraChangeSerial++
+		aura.gainSerial = sim.auraChangeSerial
+		aura.gainKnownTo = sim.ownEffectsKnownTo()
 		if sim.Log != nil && !aura.ActionID.IsEmptyAction() {
 			aura.Unit.Log(sim, "Aura refreshed: %s%s", aura.ActionID, aura.expiresLogSuffix())
 		}
@@ -610,6 +643,9 @@ func (aura *Aura) Activate(sim *Simulation) {
 
 	aura.active = true
 	aura.startTime = sim.CurrentTime
+	sim.auraChangeSerial++
+	aura.gainSerial = sim.auraChangeSerial
+	aura.gainKnownTo = sim.ownEffectsKnownTo()
 	aura.refresh(sim)
 
 	if aura.Duration != NeverExpires {
@@ -805,6 +841,8 @@ func removeBySwappingToBack[T any, U constraints.Integer](arr []T, removeIdx U) 
 
 // Invokes the OnCastComplete event for all tracked Auras.
 func (at *auraTracker) OnCastComplete(sim *Simulation, spell *Spell) {
+	sim.procDepth++
+	defer func() { sim.procDepth-- }()
 	for _, aura := range at.onCastCompleteAuras {
 		aura.OnCastComplete(aura, sim, spell)
 	}
@@ -812,6 +850,8 @@ func (at *auraTracker) OnCastComplete(sim *Simulation, spell *Spell) {
 
 // Invokes the OnSpellHit event for all tracked Auras.
 func (at *auraTracker) OnSpellHitDealt(sim *Simulation, spell *Spell, result *SpellResult) {
+	sim.procDepth++
+	defer func() { sim.procDepth-- }()
 	skipLaunchProcs := sim.isBatchedLanding(result)
 	for _, aura := range at.onSpellHitDealtAuras {
 		// this check is to handle a case where auras are deactivated during iteration.
@@ -827,6 +867,8 @@ func (at *auraTracker) OnSpellHitDealt(sim *Simulation, spell *Spell, result *Sp
 
 // onSpellHitDealtAtLaunch runs the launch-phase procs (Aura.ProcsAtLaunch) of a hit that waits for the batch.
 func (at *auraTracker) onSpellHitDealtAtLaunch(sim *Simulation, spell *Spell, result *SpellResult) {
+	sim.procDepth++
+	defer func() { sim.procDepth-- }()
 	for _, aura := range at.onSpellHitDealtAuras {
 		if !aura.active || !aura.ProcsAtLaunch {
 			continue
@@ -835,6 +877,8 @@ func (at *auraTracker) onSpellHitDealtAtLaunch(sim *Simulation, spell *Spell, re
 	}
 }
 func (at *auraTracker) OnSpellHitTaken(sim *Simulation, spell *Spell, result *SpellResult) {
+	sim.procDepth++
+	defer func() { sim.procDepth-- }()
 	for _, aura := range at.onSpellHitTakenAuras {
 		// this check is to handle a case where auras are deactivated during iteration.
 		if !aura.active {
@@ -849,11 +893,15 @@ func (at *auraTracker) OnSpellHitTaken(sim *Simulation, spell *Spell, result *Sp
 //	As a debuff when target is being hit by dot.
 //	As a buff when caster's dots are ticking.
 func (at *auraTracker) OnPeriodicDamageDealt(sim *Simulation, spell *Spell, result *SpellResult) {
+	sim.procDepth++
+	defer func() { sim.procDepth-- }()
 	for _, aura := range at.onPeriodicDamageDealtAuras {
 		aura.OnPeriodicDamageDealt(aura, sim, spell, result)
 	}
 }
 func (at *auraTracker) OnPeriodicDamageTaken(sim *Simulation, spell *Spell, result *SpellResult) {
+	sim.procDepth++
+	defer func() { sim.procDepth-- }()
 	for _, aura := range at.onPeriodicDamageTakenAuras {
 		aura.OnPeriodicDamageTaken(aura, sim, spell, result)
 	}
@@ -861,6 +909,8 @@ func (at *auraTracker) OnPeriodicDamageTaken(sim *Simulation, spell *Spell, resu
 
 // Invokes the OnHeal event for all tracked Auras.
 func (at *auraTracker) OnHealDealt(sim *Simulation, spell *Spell, result *SpellResult) {
+	sim.procDepth++
+	defer func() { sim.procDepth-- }()
 	for _, aura := range at.onHealDealtAuras {
 		// this check is to handle a case where auras are deactivated during iteration.
 		if !aura.active {
@@ -870,6 +920,8 @@ func (at *auraTracker) OnHealDealt(sim *Simulation, spell *Spell, result *SpellR
 	}
 }
 func (at *auraTracker) OnHealTaken(sim *Simulation, spell *Spell, result *SpellResult) {
+	sim.procDepth++
+	defer func() { sim.procDepth-- }()
 	for _, aura := range at.onHealTakenAuras {
 		// this check is to handle a case where auras are deactivated during iteration.
 		if !aura.active {
@@ -884,11 +936,15 @@ func (at *auraTracker) OnHealTaken(sim *Simulation, spell *Spell, result *SpellR
 //	As a debuff when target is being hit by dot.
 //	As a buff when caster's dots are ticking.
 func (at *auraTracker) OnPeriodicHealDealt(sim *Simulation, spell *Spell, result *SpellResult) {
+	sim.procDepth++
+	defer func() { sim.procDepth-- }()
 	for _, aura := range at.onPeriodicHealDealtAuras {
 		aura.OnPeriodicHealDealt(aura, sim, spell, result)
 	}
 }
 func (at *auraTracker) OnPeriodicHealTaken(sim *Simulation, spell *Spell, result *SpellResult) {
+	sim.procDepth++
+	defer func() { sim.procDepth-- }()
 	for _, aura := range at.onPeriodicHealTakenAuras {
 		aura.OnPeriodicHealTaken(aura, sim, spell, result)
 	}

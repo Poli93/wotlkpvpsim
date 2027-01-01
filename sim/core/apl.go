@@ -70,10 +70,15 @@ type APLRotation struct {
 	buildingGroups map[string]bool
 
 	// Input Delay state (see apl_input_delay.go).
-	queueAt        time.Duration // When the last hard cast ends: the spell then is queued behind it.
-	reactAt        time.Duration // When the Input Delay the rotation is waiting out ends (0: none).
-	reactStartedAt time.Duration // When that Input Delay started.
-	reacting       bool          // That look is running: it acts without a further delay.
+	queueAt        time.Duration  // When the last hard cast ends: the spell then is queued behind it.
+	reactAt        time.Duration  // When the Input Delay the rotation is waiting out ends (0: none).
+	reactStartedAt time.Duration  // When that Input Delay started.
+	reacting       bool           // That look is running: it acts without a further delay.
+	lookSerial     uint64         // The sim's aura change serial when the current look began.
+	lastLookAt     time.Duration  // When the rotation last looked.
+	prevLookAt     time.Duration  // When it looked before that (an earlier moment).
+	idleFrom       time.Duration  // Since when the player has had nothing running (NeverExpires: busy).
+	seenWakeAuras  map[*Aura]bool // Auras that wake the rotation once the client sees a change.
 
 	// Built variable values, shared by the references that resolve the same way, and the
 	// current rotation look: variable values are cached for one look (evalGeneration).
@@ -280,6 +285,9 @@ func (rot *APLRotation) reset(sim *Simulation) {
 	rot.reactAt = 0
 	rot.reactStartedAt = 0
 	rot.reacting = false
+	rot.lookSerial = 0
+	rot.lastLookAt, rot.prevLookAt = 0, 0
+	rot.idleFrom = NeverExpires
 	for _, action := range rot.allAPLActions() {
 		action.impl.Reset(sim)
 	}
@@ -304,6 +312,10 @@ func (apl *APLRotation) DoNextAction(sim *Simulation) {
 	i := 0
 	apl.inLoop = true
 	apl.loopCount++
+	apl.lookSerial = sim.auraChangeSerial
+	if sim.CurrentTime != apl.lastLookAt {
+		apl.prevLookAt, apl.lastLookAt = apl.lastLookAt, sim.CurrentTime
+	}
 	apl.startLook(sim)
 
 	apl.unit.UpdatePosition(sim)
@@ -340,6 +352,7 @@ func (apl *APLRotation) DoNextAction(sim *Simulation) {
 
 	lookAt := apl.endLook(sim)
 	gcdReady := apl.unit.GCD.IsReady(sim)
+	apl.noteIdle(sim, gcdReady)
 	if gcdReady && lookAt > 0 {
 		// Look again when the Input Delay ends.
 		apl.unit.WaitUntil(sim, lookAt)

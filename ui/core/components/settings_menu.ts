@@ -40,6 +40,7 @@ export class SettingsMenu extends BaseModal {
 			<div class="spell-queue-window-picker w-50 pe-2"></div>
 			<div class="spell-queue-window-ms-picker w-50 pe-2"></div>
 			<div class="ping-ms-picker w-50 pe-2"></div>
+			<div class="input-delay-picker w-50 pe-2"></div>
 		`;
 		this.footer!.innerHTML = `
 			<button
@@ -248,7 +249,9 @@ export class SettingsMenu extends BaseModal {
 		new NumberPicker(this.rootElem.getElementsByClassName('ping-ms-picker')[0] as HTMLElement, this.simUI.sim, {
 			label: 'Ping (ms)',
 			labelTooltip: 'Your round trip to the server. A weapon or relic swap made during a GCD (e.g. an idol swap with the shift into Cat Form) '
-				+ 'starts its own 1.5 s GCD when the server\'s answer reaches you, so a higher ping makes it cost more time. '
+				+ 'starts its own 1.5s GCD when the server\'s answer reaches you, so a higher ping makes it cost more time. '
+				+ 'With Warmane Input Delay on, a spell you could only press after the server told you something (a proc, rage from a hit, '
+				+ 'Tiger\'s Fury\'s Energy, Runic Power) also goes off one ping later. '
 				+ `Default: ${defaultPingMs} ms.`,
 			changedEvent: (sim: Sim) => sim.pingChangeEmitter,
 			getValue: (sim: Sim) => {
@@ -258,6 +261,20 @@ export class SettingsMenu extends BaseModal {
 			setValue: (eventID: EventID, sim: Sim, newValue: number) => {
 				const v = Math.max(Math.round(newValue), 0);
 				sim.setPingMs(eventID, v === defaultPingMs ? 0 : v === 0 ? -1 : v);
+			},
+		});
+
+		new BooleanPicker(this.rootElem.getElementsByClassName('input-delay-picker')[0] as HTMLElement, this.simUI.sim, {
+			label: 'Warmane Input Delay',
+			labelTooltip: 'Warmane queues nothing at the end of a GCD: the client holds your key presses back during the GCD and the server rejects early ones. '
+				+ 'So every GCD spell goes off your Input Delay (Other settings) after it becomes possible, and your Ping later still when it waited for '
+				+ 'something only the server tells you (a proc, rage, Energy from Tiger\'s Fury, Runic Power). A spell queued behind a hard cast goes off on time, '
+				+ 'and spells off the GCD are never held. Turn off for perfect play, or to see its impact.',
+			inline: true,
+			changedEvent: (sim: Sim) => sim.inputDelayChangeEmitter,
+			getValue: (sim: Sim) => sim.getInputDelay(),
+			setValue: (eventID: EventID, sim: Sim, newValue: boolean) => {
+				sim.setInputDelay(eventID, newValue);
 			},
 		});
 

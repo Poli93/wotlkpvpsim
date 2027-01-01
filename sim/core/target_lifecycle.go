@@ -100,7 +100,7 @@ func (target *Target) Leave(sim *Simulation) {
 		if channel := unit.ChanneledDot; channel != nil && channel.Unit == &target.Unit {
 			channel.Cancel(sim)
 			if unit.GCD.IsReady(sim) {
-				unit.WaitUntil(sim, sim.CurrentTime+unit.ChannelClipDelay)
+				unit.WaitUntil(sim, sim.CurrentTime+unit.channelClipDelay(sim))
 			}
 		}
 		if unit.Hardcast.Target == &target.Unit {

@@ -294,6 +294,9 @@ message SimSettings {
 
 	// The player's round trip to the server, sent as SimOptions.ping_ms. 0 ms = the sim's default (50).
 	int32 ping_ms = 17;
+
+	// Warmane Input Delay, sent as SimOptions.disable_input_delay. On unless disabled.
+	bool disable_input_delay = 18;
 }
 
 // Contains all information that is imported/exported from an individual sim.

@@ -288,6 +288,9 @@ export class Player<SpecType extends Spec> {
 	private specOptions: SpecOptions<SpecType>;
 	private reactionTime: number = 0;
 	private channelClipDelay: number = 0;
+	// Input Delay range in ms as stored (0 = the sim's default, negative = an explicit 0).
+	private inputDelayMinMs: number = 0;
+	private inputDelayMaxMs: number = 0;
 	private inFrontOfTarget: boolean = false;
 	private distanceFromTarget: number = 0;
 	private nibelungAverageCasts: number = 11;
@@ -1162,6 +1165,30 @@ export class Player<SpecType extends Spec> {
 		this.miscOptionsChangeEmitter.emit(eventID);
 	}
 
+	getInputDelayMinMs(): number {
+		return this.inputDelayMinMs;
+	}
+
+	setInputDelayMinMs(eventID: EventID, newInputDelayMinMs: number) {
+		if (newInputDelayMinMs == this.inputDelayMinMs)
+			return;
+
+		this.inputDelayMinMs = newInputDelayMinMs;
+		this.miscOptionsChangeEmitter.emit(eventID);
+	}
+
+	getInputDelayMaxMs(): number {
+		return this.inputDelayMaxMs;
+	}
+
+	setInputDelayMaxMs(eventID: EventID, newInputDelayMaxMs: number) {
+		if (newInputDelayMaxMs == this.inputDelayMaxMs)
+			return;
+
+		this.inputDelayMaxMs = newInputDelayMaxMs;
+		this.miscOptionsChangeEmitter.emit(eventID);
+	}
+
 	getChannelClipDelay(): number {
 		return this.channelClipDelay;
 	}
@@ -1648,6 +1675,8 @@ export class Player<SpecType extends Spec> {
 				reactionTimeMs: this.getReactionTime(),
 				swapReactionTimeMs: this.getSwapReactionTime(),
 				channelClipDelayMs: this.getChannelClipDelay(),
+				inputDelayMinMs: this.getInputDelayMinMs(),
+				inputDelayMaxMs: this.getInputDelayMaxMs(),
 				inFrontOfTarget: this.getInFrontOfTarget(),
 				distanceFromTarget: this.getDistanceFromTarget(),
 				healingModel: this.getHealingModel(),
@@ -1713,6 +1742,8 @@ export class Player<SpecType extends Spec> {
 				this.setReactionTime(eventID, proto.reactionTimeMs);
 				this.setSwapReactionTime(eventID, proto.swapReactionTimeMs);
 				this.setChannelClipDelay(eventID, proto.channelClipDelayMs);
+				this.setInputDelayMinMs(eventID, proto.inputDelayMinMs);
+				this.setInputDelayMaxMs(eventID, proto.inputDelayMaxMs);
 				this.setInFrontOfTarget(eventID, proto.inFrontOfTarget);
 				this.setDistanceFromTarget(eventID, proto.distanceFromTarget);
 				this.setNibelungAverageCastsSet(eventID, proto.nibelungAverageCastsSet);

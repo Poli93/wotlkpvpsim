@@ -24,6 +24,7 @@ func (rot *APLRotation) newValueAuraIsKnown(config *proto.APLValueAuraIsKnown) A
 type APLValueAuraIsActive struct {
 	DefaultAPLValueImpl
 	aura AuraReference
+	rot  *APLRotation
 }
 
 func (rot *APLRotation) newValueAuraIsActive(config *proto.APLValueAuraIsActive) APLValue {
@@ -31,15 +32,17 @@ func (rot *APLRotation) newValueAuraIsActive(config *proto.APLValueAuraIsActive)
 	if aura.Get() == nil {
 		return nil
 	}
+	rot.wakeWhenSeen(aura.Get())
 	return &APLValueAuraIsActive{
 		aura: aura,
+		rot:  rot,
 	}
 }
 func (value *APLValueAuraIsActive) Type() proto.APLValueType {
 	return proto.APLValueType_ValueTypeBool
 }
 func (value *APLValueAuraIsActive) GetBool(sim *Simulation) bool {
-	return value.aura.Get().IsActive()
+	return value.rot.auraSeenActive(sim, value.aura.Get())
 }
 func (value *APLValueAuraIsActive) String() string {
 	return fmt.Sprintf("Aura Active(%s)", value.aura.String())
@@ -49,6 +52,7 @@ type APLValueAuraIsActiveWithReactionTime struct {
 	DefaultAPLValueImpl
 	aura AuraReference
 	unit *Unit
+	rot  *APLRotation
 }
 
 func (rot *APLRotation) newValueAuraIsActiveWithReactionTime(config *proto.APLValueAuraIsActiveWithReactionTime) APLValue {
@@ -60,6 +64,7 @@ func (rot *APLRotation) newValueAuraIsActiveWithReactionTime(config *proto.APLVa
 	return &APLValueAuraIsActiveWithReactionTime{
 		aura: aura,
 		unit: rot.unit,
+		rot:  rot,
 	}
 }
 
@@ -74,11 +79,15 @@ func (rot *APLRotation) wakeAfterReactionTime(aura *Aura) {
 		return
 	}
 	rot.reactionWakeAuras[aura] = true
+	rot.wakeWhenSeen(aura)
 
 	unit := rot.unit
 	aura.ApplyOnGain(func(aura *Aura, sim *Simulation) {
 		if sim.CurrentTime < 0 {
 			return
+		}
+		if unit.InputDelayOn(sim) {
+			return // the Input Delay's client view wakes the rotation (wakeWhenSeen)
 		}
 		StartDelayedAction(sim, DelayedActionOptions{
 			DoAt:     sim.CurrentTime + unit.reactionDelay(sim),
@@ -96,6 +105,10 @@ func (value *APLValueAuraIsActiveWithReactionTime) Type() proto.APLValueType {
 }
 func (value *APLValueAuraIsActiveWithReactionTime) GetBool(sim *Simulation) bool {
 	aura := value.aura.Get()
+	if value.unit.InputDelayOn(sim) {
+		// The press draws its own Input Delay, so the reaction is the client seeing the aura.
+		return value.rot.auraSeenActive(sim, aura)
+	}
 	return aura.IsActive() && aura.TimeActive(sim) >= value.unit.reactionDelay(sim)
 }
 func (value *APLValueAuraIsActiveWithReactionTime) String() string {
@@ -105,6 +118,7 @@ func (value *APLValueAuraIsActiveWithReactionTime) String() string {
 type APLValueAuraRemainingTime struct {
 	DefaultAPLValueImpl
 	aura AuraReference
+	rot  *APLRotation
 }
 
 func (rot *APLRotation) newValueAuraRemainingTime(config *proto.APLValueAuraRemainingTime) APLValue {
@@ -112,15 +126,21 @@ func (rot *APLRotation) newValueAuraRemainingTime(config *proto.APLValueAuraRema
 	if aura.Get() == nil {
 		return nil
 	}
+	rot.wakeWhenSeen(aura.Get())
 	return &APLValueAuraRemainingTime{
 		aura: aura,
+		rot:  rot,
 	}
 }
 func (value *APLValueAuraRemainingTime) Type() proto.APLValueType {
 	return proto.APLValueType_ValueTypeDuration
 }
 func (value *APLValueAuraRemainingTime) GetDuration(sim *Simulation) time.Duration {
-	return value.aura.Get().RemainingDuration(sim)
+	aura := value.aura.Get()
+	if value.rot.auraGainHidden(sim, aura) {
+		return 0
+	}
+	return aura.RemainingDuration(sim)
 }
 func (value *APLValueAuraRemainingTime) String() string {
 	return fmt.Sprintf("Aura Remaining Time(%s)", value.aura.String())
@@ -184,6 +204,7 @@ func (value *APLValueAuraDuration) String() string {
 type APLValueAuraActiveTime struct {
 	DefaultAPLValueImpl
 	aura AuraReference
+	rot  *APLRotation
 }
 
 func (rot *APLRotation) newValueAuraActiveTime(config *proto.APLValueAuraActiveTime) APLValue {
@@ -191,8 +212,10 @@ func (rot *APLRotation) newValueAuraActiveTime(config *proto.APLValueAuraActiveT
 	if aura.Get() == nil {
 		return nil
 	}
+	rot.wakeWhenSeen(aura.Get())
 	return &APLValueAuraActiveTime{
 		aura: aura,
+		rot:  rot,
 	}
 }
 func (value *APLValueAuraActiveTime) Type() proto.APLValueType {
@@ -200,7 +223,7 @@ func (value *APLValueAuraActiveTime) Type() proto.APLValueType {
 }
 func (value *APLValueAuraActiveTime) GetDuration(sim *Simulation) time.Duration {
 	aura := value.aura.Get()
-	if !aura.IsActive() {
+	if !value.rot.auraSeenActive(sim, aura) {
 		return 0
 	}
 	return sim.CurrentTime - aura.StartedAt()
@@ -212,6 +235,7 @@ func (value *APLValueAuraActiveTime) String() string {
 type APLValueAuraNumStacks struct {
 	DefaultAPLValueImpl
 	aura AuraReference
+	rot  *APLRotation
 }
 
 func (rot *APLRotation) newValueAuraNumStacks(config *proto.APLValueAuraNumStacks) APLValue {
@@ -223,15 +247,17 @@ func (rot *APLRotation) newValueAuraNumStacks(config *proto.APLValueAuraNumStack
 		rot.ValidationWarning("%s is not a stackable aura", ProtoToActionID(config.AuraId))
 		return nil
 	}
+	rot.wakeWhenSeen(aura.Get())
 	return &APLValueAuraNumStacks{
 		aura: aura,
+		rot:  rot,
 	}
 }
 func (value *APLValueAuraNumStacks) Type() proto.APLValueType {
 	return proto.APLValueType_ValueTypeInt
 }
 func (value *APLValueAuraNumStacks) GetInt(sim *Simulation) int32 {
-	return value.aura.Get().GetStacks()
+	return value.rot.auraSeenStacks(sim, value.aura.Get())
 }
 func (value *APLValueAuraNumStacks) String() string {
 	return fmt.Sprintf("Aura Num Stacks(%s)", value.aura.String())
@@ -240,6 +266,7 @@ func (value *APLValueAuraNumStacks) String() string {
 type APLValueAuraInternalCooldown struct {
 	DefaultAPLValueImpl
 	aura AuraReference
+	rot  *APLRotation
 }
 
 func (rot *APLRotation) newValueAuraInternalCooldown(config *proto.APLValueAuraInternalCooldown) APLValue {
@@ -247,15 +274,21 @@ func (rot *APLRotation) newValueAuraInternalCooldown(config *proto.APLValueAuraI
 	if aura.Get() == nil {
 		return nil
 	}
+	rot.wakeWhenSeen(aura.Get())
 	return &APLValueAuraInternalCooldown{
 		aura: aura,
+		rot:  rot,
 	}
 }
 func (value *APLValueAuraInternalCooldown) Type() proto.APLValueType {
 	return proto.APLValueType_ValueTypeDuration
 }
 func (value *APLValueAuraInternalCooldown) GetDuration(sim *Simulation) time.Duration {
-	return value.aura.Get().Icd.TimeToReady(sim)
+	aura := value.aura.Get()
+	if value.rot.auraGainHidden(sim, aura) {
+		return 0 // the client doesn't know about the proc (and its cooldown) yet
+	}
+	return aura.Icd.TimeToReady(sim)
 }
 func (value *APLValueAuraInternalCooldown) String() string {
 	return fmt.Sprintf("Aura Remaining ICD(%s)", value.aura.String())
@@ -265,6 +298,7 @@ type APLValueAuraICDIsReadyWithReactionTime struct {
 	DefaultAPLValueImpl
 	aura AuraReference
 	unit *Unit
+	rot  *APLRotation
 }
 
 func (rot *APLRotation) newValueAuraICDIsReadyWithReactionTime(config *proto.APLValueAuraICDIsReadyWithReactionTime) APLValue {
@@ -272,9 +306,11 @@ func (rot *APLRotation) newValueAuraICDIsReadyWithReactionTime(config *proto.APL
 	if aura.Get() == nil {
 		return nil
 	}
+	rot.wakeWhenSeen(aura.Get())
 	return &APLValueAuraICDIsReadyWithReactionTime{
 		aura: aura,
 		unit: rot.unit,
+		rot:  rot,
 	}
 }
 func (value *APLValueAuraICDIsReadyWithReactionTime) Type() proto.APLValueType {
@@ -282,6 +318,9 @@ func (value *APLValueAuraICDIsReadyWithReactionTime) Type() proto.APLValueType {
 }
 func (value *APLValueAuraICDIsReadyWithReactionTime) GetBool(sim *Simulation) bool {
 	aura := value.aura.Get()
+	if value.unit.InputDelayOn(sim) {
+		return aura.Icd.IsReady(sim) || value.rot.auraGainHidden(sim, aura)
+	}
 	return aura.Icd.IsReady(sim) || (aura.IsActive() && aura.TimeActive(sim) < value.unit.reactionDelay(sim))
 }
 func (value *APLValueAuraICDIsReadyWithReactionTime) String() string {

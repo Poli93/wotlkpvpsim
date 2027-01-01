@@ -33,14 +33,14 @@ func NewFeralDruid(character *core.Character, options *proto.Player) *FeralDruid
 		Druid: druid.New(character, druid.Cat, selfBuffs, options.TalentsString),
 	}
 
-	// The feral Input Delay (min / max): the core holds back every GCD spell by a delay drawn
-	// between them (see core/apl_input_delay.go), for APLs and the Optimal Rotation alike.
-	// NerdEgghead's formulas plan around the average (cat.latency), which is also the reaction
-	// time of APL conditions with reaction time (the core adds the Ping to those).
-	minDelay := inputDelayMs(feralOptions.Options.InputDelayMinMs, defaultInputDelayMin)
-	maxDelay := max(minDelay, inputDelayMs(feralOptions.Options.InputDelayMaxMs, defaultInputDelayMax))
-	cat.InputDelayMin, cat.InputDelayMax = minDelay, maxDelay
-	cat.InputDelay = (minDelay + maxDelay) / 2
+	// The Input Delay (min / max) is the Player's, as for every spec: the core holds back every
+	// GCD spell by a delay drawn between them (see core/apl_input_delay.go), for APLs and the
+	// Optimal Rotation alike. Settings saved before it moved there keep the feral Options
+	// values. NerdEgghead's formulas plan around the average (cat.latency).
+	if options.InputDelayMinMs == 0 && options.InputDelayMaxMs == 0 &&
+		(feralOptions.Options.InputDelayMinMs != 0 || feralOptions.Options.InputDelayMaxMs != 0) {
+		cat.SetInputDelay(core.InputDelayFromSettings(feralOptions.Options.InputDelayMinMs, feralOptions.Options.InputDelayMaxMs))
+	}
 	cat.latency = cat.InputDelay
 	cat.ReactionTime = cat.InputDelay
 
@@ -165,21 +165,3 @@ var (
 	testHookReset     func(cat *FeralDruid, sim *core.Simulation)
 	testHookMaulSwing func(cat *FeralDruid, sim *core.Simulation)
 )
-
-// Default Input Delay range: each press goes off 50-150 ms after the spell becomes possible
-// (sniffed medians 63-150 ms at a GCD end).
-const (
-	defaultInputDelayMin = 50 * time.Millisecond
-	defaultInputDelayMax = 150 * time.Millisecond
-)
-
-// inputDelayMs maps a setting to a duration: 0 = the default, negative = an explicit 0.
-func inputDelayMs(ms int32, def time.Duration) time.Duration {
-	switch {
-	case ms == 0:
-		return def
-	case ms < 0:
-		return 0
-	}
-	return time.Duration(ms) * time.Millisecond
-}

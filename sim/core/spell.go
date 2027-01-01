@@ -571,7 +571,10 @@ func (spell *Spell) applyEffects(sim *Simulation, target *Unit) {
 	spell.SpellMetrics[target.UnitIndex].Casts++
 	spell.casts++
 
+	prev := sim.ownEffectsUnit
+	sim.ownEffectsUnit = spell.Unit
 	spell.ApplyEffects(sim, target, spell)
+	sim.ownEffectsUnit = prev
 }
 
 // Casts this spell as a button press of the rotation or a major cooldown, and counts the press when the cast

@@ -93,6 +93,39 @@ export const ReactionTime = {
 	},
 };
 
+// Input Delay range (sim/core/apl_input_delay.go): a stored 0 is the sim's default, a typed 0 is stored as -1.
+const inputDelayHelp = 'Warmane queues nothing at the end of a GCD, so each GCD spell goes off a random delay between Input Delay (min) and (max) '
+	+ 'after it becomes possible: after the GCD ends, or after the cooldown, Energy or proc it waited for. This is only how fast you press: '
+	+ 'your ping is set in Options and added on its own when the spell waited for something only the server tells you (a proc, rage, '
+	+ 'Tiger\'s Fury\'s Energy, Runic Power). The default 0-200 ms (100 ms on average) fits players pressing by hand in Warmane raid logs '
+	+ '(median about 100 ms after a GCD ends). If you use a key spammer, set it to about 0-30 ms. A spell queued behind a hard cast goes off on time, '
+	+ 'and spells off the GCD are never held. Used while Warmane Input Delay is on (Options).';
+
+function inputDelayInput(label: string, defaultMs: number, labelTooltip: string,
+	get: (player: Player<any>) => number, set: (eventID: EventID, player: Player<any>, v: number) => void) {
+	return {
+		type: 'number' as const,
+		label: label,
+		labelTooltip: labelTooltip,
+		changedEvent: (player: Player<any>) => player.miscOptionsChangeEmitter,
+		getValue: (player: Player<any>) => {
+			const v = get(player);
+			return v === 0 ? defaultMs : Math.max(v, 0);
+		},
+		setValue: (eventID: EventID, player: Player<any>, newValue: number) => {
+			const v = Math.max(Math.round(newValue), 0);
+			set(eventID, player, v === defaultMs ? 0 : v === 0 ? -1 : v);
+		},
+	};
+}
+
+export const InputDelayMin = inputDelayInput('Input Delay (min)', 0,
+	'Your fastest key press after a spell becomes possible, in milliseconds. Default: 0 ms. ' + inputDelayHelp,
+	player => player.getInputDelayMinMs(), (eventID, player, v) => player.setInputDelayMinMs(eventID, v));
+export const InputDelayMax = inputDelayInput('Input Delay (max)', 200,
+	'Your slowest key press after a spell becomes possible, in milliseconds. Default: 200 ms. ' + inputDelayHelp,
+	player => player.getInputDelayMaxMs(), (eventID, player, v) => player.setInputDelayMaxMs(eventID, v));
+
 export const ChannelClipDelay = {
 	type: 'number' as const,
 	label: 'Channel Clip Delay',

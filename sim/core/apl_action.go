@@ -26,7 +26,7 @@ func (action *APLAction) IsReady(sim *Simulation) bool {
 	if !((action.condition == nil || action.condition.GetBool(sim)) && action.impl.IsReady(sim)) {
 		return false
 	}
-	return action.rot == nil || action.rot.unit.InputDelay <= 0 || !action.rot.inputDelayHoldsAction(sim, action)
+	return action.rot == nil || !action.rot.unit.InputDelayOn(sim) || !action.rot.inputDelayHoldsAction(sim, action)
 }
 
 func (action *APLAction) Execute(sim *Simulation) {

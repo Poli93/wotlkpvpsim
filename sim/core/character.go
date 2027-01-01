@@ -119,6 +119,7 @@ func NewCharacter(party *Party, partyIndex int, player *proto.Player) Character 
 
 			ReactionTime:         max(0, time.Duration(player.ReactionTimeMs)*time.Millisecond),
 			ChannelClipDelay:     max(0, time.Duration(player.ChannelClipDelayMs)*time.Millisecond),
+			inputDelayPlayer:     true,
 			DistanceFromTarget:   player.DistanceFromTarget,
 			NibelungAverageCasts: player.NibelungAverageCasts,
 		},
@@ -144,6 +145,7 @@ func NewCharacter(party *Party, partyIndex int, player *proto.Player) Character 
 	}
 
 	character.GCD = character.NewTimer()
+	character.SetInputDelay(InputDelayFromSettings(player.InputDelayMinMs, player.InputDelayMaxMs))
 
 	character.Label = fmt.Sprintf("%s (#%d)", character.Name, character.Index+1)
 
