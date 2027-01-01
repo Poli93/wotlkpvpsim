@@ -72,6 +72,23 @@
 	}
 }
 
+// The item a finger is dragging, and the edge of the item where it will land.
+.touch-dragfrom {
+	opacity: 0.5;
+}
+.touch-drop-before {
+	box-shadow: 0 -4px 0 $success;
+}
+.touch-drop-after {
+	box-shadow: 0 4px 0 $success;
+}
+
+.list-picker-item-move {
+	touch-action: none;
+	user-select: none;
+	-webkit-touch-callout: none;
+}
+
 .list-picker-root.horizontal {
 	flex-direction: row;
 	align-items: center;

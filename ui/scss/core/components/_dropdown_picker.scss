@@ -11,6 +11,31 @@
     width: auto;
 }
 
+// Touch screens: submenus expand inside the menu, which scrolls when it gets long.
+.dropdown-picker-list.inline-submenus {
+    min-width: min(16rem, 90vw);
+    max-width: 90vw;
+    max-height: 45vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    .dropdown-item {
+        padding-top: map-get($spacers, 2);
+        padding-bottom: map-get($spacers, 2);
+        white-space: normal;
+    }
+
+    .dropdown-submenu {
+        position: static !important;
+        transform: none !important;
+        padding-left: map-get($spacers, 3);
+
+        &.expanded {
+            display: block;
+        }
+    }
+}
+
 .dropdown-header {
   color: #87a4bd;
 }

@@ -56,6 +56,22 @@ interface ListDragData<ModObject, ItemType> {
 
 var curDragData: ListDragData<any, any>|null = null;
 
+// Share of the visible height, at the top and bottom, where a touch drag scrolls the page.
+const TOUCH_SCROLL_ZONE = 0.15;
+// Pixels per second at the very edge.
+const TOUCH_SCROLL_SPEED = 1000;
+// Pixels the finger must move before it counts as a drag and not a tap.
+const TOUCH_DRAG_THRESHOLD = 8;
+
+function getScrollParent(elem: HTMLElement): Element {
+	for (let parent = elem.parentElement; parent; parent = parent.parentElement) {
+		if (parent.scrollHeight > parent.clientHeight && /auto|scroll/.test(getComputedStyle(parent).overflowY)) {
+			return parent;
+		}
+	}
+	return document.scrollingElement || document.documentElement;
+}
+
 export class ListPicker<ModObject, ItemType> extends Input<ModObject, Array<ItemType>> {
 	readonly config: ListPickerConfig<ModObject, ItemType>;
 	private readonly itemsDiv: HTMLElement;
@@ -147,6 +163,110 @@ export class ListPicker<ModObject, ItemType> extends Input<ModObject, Array<Item
 
 	private actionEnabled(action: ListItemAction): boolean {
 		return !this.config.allowedActions || this.config.allowedActions.includes(action);
+	}
+
+	private moveItem(srcIdx: number, dstIdx: number) {
+		const newList = this.config.getValue(this.modObject);
+		const arrElem = newList[srcIdx];
+		newList.splice(srcIdx, 1);
+		newList.splice(dstIdx, 0, arrElem);
+		this.config.setValue(TypedEvent.nextEventID(), this.modObject, newList);
+	}
+
+	// The item at a point of the screen, or the one level with it if the finger is off to the side.
+	private findItemAt(x: number, y: number): ItemPickerPair<ItemType> | null {
+		let closest: ItemPickerPair<ItemType> | null = null;
+		let closestDist = Infinity;
+		for (const pair of this.itemPickerPairs) {
+			const rect = pair.elem.getBoundingClientRect();
+			const dist = Math.max(rect.left - x, x - rect.right, 0);
+			if (y >= rect.top && y <= rect.bottom && dist < closestDist) {
+				closest = pair;
+				closestDist = dist;
+			}
+		}
+		return closest;
+	}
+
+	// Drag+drop events don't work reliably on touch screens, so there the move button follows the finger.
+	private enableTouchMove(moveButton: HTMLElement, item: ItemPickerPair<ItemType>) {
+		// Stops the page scrolling, the long-press menu and the browser's own drag. Pointer events still fire.
+		moveButton.addEventListener('touchstart', event => event.preventDefault(), { passive: false });
+
+		let dragging = false;
+		moveButton.addEventListener('pointerdown', event => {
+			if (event.pointerType == 'mouse' || dragging) {
+				return;
+			}
+			dragging = true;
+			moveButton.setPointerCapture(event.pointerId);
+
+			const scrollParent = getScrollParent(this.rootElem);
+			let { clientX, clientY } = event;
+			const startX = clientX;
+			const startY = clientY;
+			let target = item;
+			let moved = false;
+			let frame = 0;
+			let lastTime = 0;
+
+			const setTarget = (newTarget: ItemPickerPair<ItemType>) => {
+				target.elem.classList.remove('touch-drop-before', 'touch-drop-after');
+				target = newTarget;
+				if (target != item) {
+					target.elem.classList.add(target.idx < item.idx ? 'touch-drop-before' : 'touch-drop-after');
+				}
+			};
+
+			const update = (time: number) => {
+				const maxScroll = TOUCH_SCROLL_SPEED * Math.min(Math.max(time - lastTime, 0), 50) / 1000;
+				lastTime = time;
+				const bounds = scrollParent.getBoundingClientRect();
+				const top = Math.max(bounds.top, 0);
+				const bottom = Math.min(bounds.bottom, window.innerHeight);
+				const zone = (bottom - top) * TOUCH_SCROLL_ZONE;
+				const intoTop = Math.min((top + zone - clientY) / zone, 1);
+				const intoBottom = Math.min((clientY - bottom + zone) / zone, 1);
+				if (intoTop > 0) {
+					scrollParent.scrollTop -= Math.ceil(intoTop * maxScroll);
+				} else if (intoBottom > 0) {
+					scrollParent.scrollTop += Math.ceil(intoBottom * maxScroll);
+				}
+
+				const over = this.findItemAt(clientX, clientY);
+				if (over && over != target) {
+					setTarget(over);
+				}
+				frame = requestAnimationFrame(update);
+			};
+
+			const onMove = (event: PointerEvent) => {
+				({ clientX, clientY } = event);
+				if (!moved && Math.hypot(clientX - startX, clientY - startY) >= TOUCH_DRAG_THRESHOLD) {
+					moved = true;
+					item.elem.classList.add('touch-dragfrom');
+					lastTime = performance.now();
+					frame = requestAnimationFrame(update);
+				}
+			};
+			const onEnd = (event: PointerEvent) => {
+				cancelAnimationFrame(frame);
+				moveButton.removeEventListener('pointermove', onMove);
+				moveButton.removeEventListener('pointerup', onEnd);
+				moveButton.removeEventListener('pointercancel', onEnd);
+				dragging = false;
+
+				const dstIdx = (event.type == 'pointerup' && this.findItemAt(event.clientX, event.clientY) || target).idx;
+				setTarget(item);
+				item.elem.classList.remove('touch-dragfrom');
+				if (moved && event.type == 'pointerup' && dstIdx != item.idx) {
+					this.moveItem(item.idx, dstIdx);
+				}
+			};
+			moveButton.addEventListener('pointermove', onMove);
+			moveButton.addEventListener('pointerup', onEnd);
+			moveButton.addEventListener('pointercancel', onEnd);
+		});
 	}
 
 	private addNewPicker() {
@@ -247,16 +367,12 @@ export class ListPicker<ModObject, ItemType> extends Input<ModObject, Array<Item
 				itemContainer.classList.remove('dragto');
 				curDragData.item.elem.classList.remove('dragfrom');
 
-				const srcIdx = curDragData.item.idx;
-				const dstIdx = index;
-				const newList = this.config.getValue(this.modObject);
-				const arrElem = newList[srcIdx];
-				newList.splice(srcIdx, 1);
-				newList.splice(dstIdx, 0, arrElem);
-				this.config.setValue(TypedEvent.nextEventID(), this.modObject, newList);
+				this.moveItem(curDragData.item.idx, index);
 
 				curDragData = null;
 			};
+
+			this.enableTouchMove(moveButton, item);
 		}
 
 		if (this.actionEnabled('copy')) {

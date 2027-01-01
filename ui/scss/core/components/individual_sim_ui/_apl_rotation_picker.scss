@@ -329,3 +329,47 @@
 	margin-left: 0 !important;
 	margin-right: 0.375rem;
 }
+
+// Phones: each block's buttons get a row of their own above it instead of covering its fields,
+// and a formula's parts go below its type, indented, so nothing runs off the screen.
+@include media-breakpoint-down(md) {
+	.apl-rotation-picker-root {
+		.apl-list-item-picker, .apl-prepull-action-picker, .apl-group-list-picker, .apl-variable-picker {
+			>* > .list-picker-item-container {
+				flex-direction: column;
+				align-items: stretch;
+
+				&> .list-picker-item-header {
+					order: -1;
+					justify-content: flex-end;
+					margin-bottom: map-get($spacers, 2);
+
+					.list-picker-item-action {
+						padding: map-get($spacers, 2);
+					}
+				}
+			}
+		}
+
+		.apl-value-picker-root:has(> .apl-picker-builder-root > .apl-value-picker-root),
+		.apl-value-picker-root:has(> .apl-picker-builder-root > .list-picker-root) {
+			flex-direction: column;
+			align-items: flex-start;
+		}
+
+		.apl-value-picker-root > .apl-picker-builder-root:has(> .apl-value-picker-root) {
+			padding-left: map-get($spacers, 2);
+			margin-top: map-get($spacers, 1);
+			border-left: 1px solid $border-color;
+		}
+
+		.dropdown-picker-root {
+			max-width: 100%;
+		}
+
+		.dropdown-picker-button {
+			white-space: normal;
+			text-align: left;
+		}
+	}
+}

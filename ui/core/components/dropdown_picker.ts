@@ -1,4 +1,4 @@
-import { Tooltip } from 'bootstrap';
+import { Dropdown, Tooltip } from 'bootstrap';
 
 import { TypedEvent } from '../typed_event.js';
 
@@ -23,6 +23,7 @@ export interface DropdownPickerConfig<ModObject, T, V = T> extends InputConfig<M
 interface DropdownSubmenu<V> {
 	path: Array<string|V>,
 
+	buttonElem: HTMLButtonElement,
 	listElem: HTMLUListElement,
 }
 
@@ -40,6 +41,11 @@ export class DropdownPicker<ModObject, T, V = T> extends Input<ModObject, T, V> 
 	// The menu is built the first time it opens: a big APL has over a thousand dropdowns of
 	// ~60 entries each, which took seconds to build and over 100,000 page elements.
 	private unbuiltConfigs: Array<DropdownValueConfig<V>> | null = null;
+
+	// On touch screens submenus expand inside the menu when tapped: there is no hover to open
+	// them, and no room beside the menu on a phone.
+	private inlineSubmenus = false;
+	private pressedByTouch = false;
 
 	constructor(parent: HTMLElement, modObject: ModObject, config: DropdownPickerConfig<ModObject, T, V>) {
 		super(parent, 'dropdown-picker-root', modObject, config);
@@ -63,7 +69,18 @@ export class DropdownPicker<ModObject, T, V = T> extends Input<ModObject, T, V> 
 		this.rootElem.appendChild(this.listElem);
 
 		this.unbuiltConfigs = this.valueConfigs;
-		this.rootElem.addEventListener('show.bs.dropdown', () => this.buildIfNeeded());
+		this.buttonElem.addEventListener('pointerdown', event => {
+			this.pressedByTouch = event.pointerType != 'mouse';
+		});
+		this.rootElem.addEventListener('show.bs.dropdown', event => {
+			// The submenus' own events bubble up to here too.
+			if (event.target != this.buttonElem) {
+				return;
+			}
+			this.buildIfNeeded();
+			this.setInlineSubmenus(this.pressedByTouch || !window.matchMedia('(any-hover: hover)').matches);
+			this.pressedByTouch = false;
+		});
 		this.init();
 	}
 
@@ -73,6 +90,35 @@ export class DropdownPicker<ModObject, T, V = T> extends Input<ModObject, T, V> 
 			this.unbuiltConfigs = null;
 			this.buildDropdown(configs);
 		}
+	}
+
+	private setInlineSubmenus(inline: boolean) {
+		this.inlineSubmenus = inline;
+		this.listElem.classList.toggle('inline-submenus', inline);
+		this.submenus.forEach(submenu => {
+			submenu.listElem.classList.remove('expanded');
+			// Without the attribute, Bootstrap leaves the submenu to toggleInlineSubmenu().
+			if (inline) {
+				submenu.buttonElem.removeAttribute('data-bs-toggle');
+			} else {
+				submenu.buttonElem.setAttribute('data-bs-toggle', 'dropdown');
+			}
+			submenu.buttonElem.setAttribute('aria-expanded', 'false');
+		});
+	}
+
+	private toggleInlineSubmenu(submenu: DropdownSubmenu<V>) {
+		const expand = !submenu.listElem.classList.contains('expanded');
+		// Keep only this submenu and the ones it is inside of open.
+		this.submenus.forEach(other => {
+			const open = other == submenu ? expand : other.listElem.contains(submenu.listElem);
+			other.listElem.classList.toggle('expanded', open);
+			other.buttonElem.setAttribute('aria-expanded', String(open));
+		});
+		if (expand) {
+			this.listElem.scrollTop += submenu.buttonElem.getBoundingClientRect().top - this.listElem.getBoundingClientRect().top;
+		}
+		Dropdown.getInstance(this.buttonElem)?.update();
 	}
 
 	setOptions(newValueConfigs: Array<DropdownValueConfig<V>>) {
@@ -118,6 +164,8 @@ export class DropdownPicker<ModObject, T, V = T> extends Input<ModObject, T, V> 
 				}
 
 				buttonElem.addEventListener('click', () => {
+					// A tap shows the tooltip, and nothing would hide it once the menu closes.
+					Tooltip.getInstance(buttonElem)?.hide();
 					this.updateValue(valueConfig);
 					this.inputChanged(TypedEvent.nextEventID());
 				});
@@ -194,8 +242,16 @@ export class DropdownPicker<ModObject, T, V = T> extends Input<ModObject, T, V> 
 
 		const newSubmenu = {
 			path: path,
+			buttonElem: buttonElem,
 			listElem: listElem,
 		};
+		buttonElem.addEventListener('click', event => {
+			if (this.inlineSubmenus) {
+				// Bootstrap closes the whole menu on any click it sees inside it.
+				event.stopPropagation();
+				this.toggleInlineSubmenu(newSubmenu);
+			}
+		});
 		this.submenus.push(newSubmenu);
 		return newSubmenu;
 	}
