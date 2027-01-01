@@ -419,7 +419,13 @@ export abstract class DetailedResults extends Component {
 		);
 	}
 
-	private updateResults() {
+	// Compares the run on screen with another reference, or with none.
+	protected setReference(reference: SimResult | null) {
+		this.referenceSimResult = reference;
+		this.updateResults(true);
+	}
+
+	private updateResults(referenceOnly = false) {
 		const eventID = TypedEvent.nextEventID();
 		if (this.currentSimResult == null) {
 			this.rootElem.querySelector('.dr-root')?.classList.add('dr-no-results');
@@ -431,6 +437,7 @@ export abstract class DetailedResults extends Component {
 				result: this.currentSimResult,
 				referenceResult: this.referenceSimResult,
 				filter: this.resultsFilter.getFilter(),
+				referenceOnly: referenceOnly,
 			});
 		}
 	}
@@ -557,16 +564,35 @@ export class EmbeddedDetailedResults extends DetailedResults {
 			}
 		});
 
+		let shownReference: SimResult | null = null;
+		let lastRun: Promise<void> = Promise.resolve();
 		const sendRunData = async () => {
 			const runData = simResultsManager.getRunData();
 			if (runData) {
+				shownReference = simResultsManager.getReferenceResult();
 				await this.updateSettings();
 				await this.setSimRunData(runData);
 			}
 		};
-		simResultsManager.currentChangeEmitter.on(sendRunData);
-		// Setting, swapping or removing the reference changes the comparison shown here too.
-		simResultsManager.referenceChangeEmitter.on(sendRunData);
+		simResultsManager.currentChangeEmitter.on(() => {
+			lastRun = sendRunData();
+		});
+		// Setting or removing the reference only changes the comparison, so the run is not sent again.
+		simResultsManager.referenceChangeEmitter.on(async () => {
+			await lastRun;
+			const runData = simResultsManager.getRunData();
+			const reference = simResultsManager.getReferenceResult();
+			// After a swap the run was already sent with its new reference.
+			if (!runData || reference == shownReference) {
+				return;
+			}
+			shownReference = reference;
+			this.latestRun = runData;
+			if (this.tabWindow && !this.tabWindow.closed) {
+				this.tabWindow.postMessage(DetailedResultsUpdate.toJson(DetailedResultsUpdate.create({ data: { oneofKind: 'runData', runData: runData } })), '*');
+			}
+			this.setReference(reference);
+		});
 	}
 
 	protected requestReplay(seed: bigint | null) {

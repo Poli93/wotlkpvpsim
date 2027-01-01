@@ -7,6 +7,8 @@ export interface SimResultData {
 	result: SimResult,
 	referenceResult?: SimResult | null, 
 	filter: SimResultFilter,
+	// Only the reference changed since the last event: the run and the filter are the same.
+	referenceOnly?: boolean,
 };
 
 export interface ResultComponentConfig {
@@ -28,6 +30,8 @@ export abstract class ResultComponent extends Component {
 				return;
 
 			this.lastSimResult = resultData;
+			if (resultData.referenceOnly && !this.usesReference())
+				return;
 			this.onSimResult(resultData);
 		});
 	}
@@ -42,6 +46,11 @@ export abstract class ResultComponent extends Component {
 		} else {
 			throw new Error('No last sim result!');
 		}
+	}
+
+	// Override this in components that show the reference run, so they redraw when only the reference changes.
+	protected usesReference(): boolean {
+		return false;
 	}
 
 	abstract onSimResult(resultData: SimResultData): void;

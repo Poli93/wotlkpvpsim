@@ -279,6 +279,10 @@ export abstract class MetricsTable<T> extends ResultComponent {
 		});
 	}
 
+	protected usesReference(): boolean {
+		return true;
+	}
+
 	onSimResult(resultData: SimResultData) {
 		this.bodyElem.textContent = '';
 		// Reference first: getGroupedMetrics may cache values for the run it last saw.

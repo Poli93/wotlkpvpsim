@@ -393,6 +393,10 @@ export class RaidSimResultsManager {
 		return isDiff;
 	}
 
+	getReferenceResult(): SimResult | null {
+		return this.referenceData?.simResult ?? null;
+	}
+
 	getRunData(): SimRunData | null {
 		if (this.currentData == null) {
 			return null;

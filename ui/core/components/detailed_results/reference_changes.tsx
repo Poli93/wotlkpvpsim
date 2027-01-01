@@ -490,6 +490,10 @@ export class ReferenceChanges extends ResultComponent {
 		this.rootElem.classList.add('hide');
 	}
 
+	protected usesReference(): boolean {
+		return true;
+	}
+
 	async onSimResult(resultData: SimResultData) {
 		const token = ++this.renderToken;
 		if (!resultData.referenceResult) {
