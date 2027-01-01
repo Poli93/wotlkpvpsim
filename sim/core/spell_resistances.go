@@ -40,7 +40,11 @@ func (spell *Spell) ResistanceMultiplier(sim *Simulation, isPeriodic bool, attac
 	}
 
 	if spell.Flags.Matches(SpellFlagBinary) {
-		if resistanceRoll := sim.RandomFloat("Binary Resist"); resistanceRoll < averageResist {
+		resistanceRoll := sim.RandomFloat("Binary Resist")
+		if sim.useAverageResistances {
+			return max(0, 1-averageResist)
+		}
+		if resistanceRoll < averageResist {
 			return 0
 		}
 		return 1
@@ -48,7 +52,13 @@ func (spell *Spell) ResistanceMultiplier(sim *Simulation, isPeriodic bool, attac
 
 	thresholds := attackTable.Defender.partialResistRollThresholds(averageResist)
 
-	switch resistanceRoll := sim.RandomFloat("Partial Resist"); {
+	resistanceRoll := sim.RandomFloat("Partial Resist")
+	// Retain the RNG draw during estimates so existing simulation random
+	// sequences remain stable, while the estimate itself uses the actual mean.
+	if sim.useAverageResistances {
+		return max(0, 1-averageResist)
+	}
+	switch {
 	case resistanceRoll < thresholds[0].cumulativeChance:
 		return thresholds[0].damageMultiplier()
 	case resistanceRoll < thresholds[1].cumulativeChance:

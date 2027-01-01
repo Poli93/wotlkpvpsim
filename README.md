@@ -93,8 +93,11 @@ We use a makefile for our build system. These commands will usually be all you n
 # Also installs `air` to reload the dev servers automatically
 make setup
 
-# Run all the tests. Currently only the backend sim has tests.
+# Run the PvE UI regression checks and backend sim tests.
 make test
+
+# Rerun the PvE UI checks after protobuf bindings have been generated.
+npm run test:pve
 
 # Update the expected test results. This will need to be run after adding/removing any tests, and also if test results change due to code changes.
 make update-tests

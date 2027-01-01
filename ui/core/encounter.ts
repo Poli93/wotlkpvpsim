@@ -223,6 +223,34 @@ export class Encounter {
 		}));
 	}
 
+	// An explicit stationary raid DPS comparison. Do not retain health limits,
+	// avoidance flags or scripted inputs from the previous encounter.
+	applyWarmanePvePreset(eventID: EventID) {
+		TypedEvent.freezeAllAndDo(() => {
+			this.settingsBeforeTimedPreset = null;
+			this.setDuration(eventID, 300);
+			this.setDurationVariation(eventID, 0);
+			this.setExecuteProportion20(eventID, 0.2);
+			this.setExecuteProportion25(eventID, 0.25);
+			this.setExecuteProportion35(eventID, 0.35);
+			this.setUseHealth(eventID, false);
+			this.targets = [Encounter.warmanePveTargetProto()];
+			this.targetsChangeEmitter.emit(eventID);
+		});
+	}
+
+	static warmanePveTargetProto(): TargetProto {
+		return TargetProto.create({
+			name: 'Warmane PvE raid boss (comparison)',
+			level: 83,
+			mobType: MobType.MobTypeGiant,
+			pvpMode: false,
+			tankIndex: -1,
+			spellSchool: SpellSchool.SpellSchoolPhysical,
+			stats: Stats.fromMap({ [Stat.StatArmor]: 10643, [Stat.StatBlockValue]: 76 }).asArray(),
+		});
+	}
+
 	static defaultTargetProto(): TargetProto {
 		return TargetProto.create({
 			level: Mechanics.BOSS_LEVEL,

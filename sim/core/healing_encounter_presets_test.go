@@ -18,7 +18,9 @@ func TestHealingEncounterPresetsMatchUI(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	ts := string(data)
+	// Git checkouts on Windows may use CRLF. Normalize before matching source
+	// block delimiters so the parity check verifies presets on either platform.
+	ts := strings.ReplaceAll(string(data), "\r\n", "\n")
 
 	floats := func(list string) []float64 {
 		var values []float64
