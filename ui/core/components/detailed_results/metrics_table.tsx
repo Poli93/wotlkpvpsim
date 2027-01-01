@@ -50,7 +50,7 @@ export interface MetricsColumnConfig<T> {
 interface KeyedGroup<T> {
 	key: string,
 	merged: T,
-	metrics: Array<T>,
+	rows: Array<{ key: string, metric: T }>,
 }
 
 export abstract class MetricsTable<T> extends ResultComponent {
@@ -212,20 +212,23 @@ export abstract class MetricsTable<T> extends ResultComponent {
 	}
 
 	// Keys each group so the same row can be found in another run: a parent row by its group,
-	// a child row by its group and its own key. A counter splits repeats (two pets with one name).
+	// a child row by its group and its own key. A counter splits repeats (two pets with one name,
+	// or a healer's buff with one aura per raid member). It follows the order of the sim result,
+	// which is the same in every run, so the keys have to be made before the rows are sorted.
 	private keyGroups(groups: Array<Array<T>>): Array<KeyedGroup<T>> {
-		const seen = new Map<string, number>();
+		const numbered = (seen: Map<string, number>, key: string) => {
+			const n = seen.get(key) || 0;
+			seen.set(key, n + 1);
+			return `${key}#${n}`;
+		};
+		const seenGroups = new Map<string, number>();
 		return groups.map(metrics => {
 			const merged = this.mergeMetrics(metrics);
-			const base = this.metricKey(merged);
-			const n = seen.get(base) || 0;
-			seen.set(base, n + 1);
-			return { key: `${base}#${n}`, merged, metrics };
+			const key = numbered(seenGroups, this.metricKey(merged));
+			const seenRows = new Map<string, number>();
+			const rows = metrics.map(metric => ({ key: `${key}>${numbered(seenRows, this.metricKey(metric))}`, metric }));
+			return { key, merged, rows };
 		});
-	}
-
-	private childKey(groupKey: string, metric: T): string {
-		return `${groupKey}>${this.metricKey(metric)}`;
 	}
 
 	// Every row of the reference run, keyed like the rows of the current run. Each group
@@ -241,7 +244,7 @@ export abstract class MetricsTable<T> extends ResultComponent {
 				.filter(group => group.length > 0);
 			this.keyGroups(refGroups).forEach(group => {
 				refMetrics.set(group.key, group.merged);
-				group.metrics.forEach(metric => refMetrics.set(this.childKey(group.key, metric), metric));
+				group.rows.forEach(row => refMetrics.set(row.key, row.metric));
 			});
 		} catch (e) {
 			// A reference that doesn't fit the current filter (another raid layout) shows no changes.
@@ -252,17 +255,18 @@ export abstract class MetricsTable<T> extends ResultComponent {
 	}
 
 	private addGroup(group: KeyedGroup<T>) {
-		const metrics = group.metrics;
-		if (metrics.length == 1 && this.shouldCollapse(metrics[0])) {
-			this.addRow(metrics[0], this.childKey(group.key, metrics[0]));
+		if (group.rows.length == 1 && this.shouldCollapse(group.rows[0].metric)) {
+			this.addRow(group.rows[0].metric, group.rows[0].key);
 			return;
 		}
 
 		// Manually sort because tablesorter doesn't let us apply sorting to child rows.
+		const keys = new Map(group.rows.map(row => [row.metric, row.key]));
+		const metrics = group.rows.map(row => row.metric);
 		this.sortMetrics(metrics);
 
 		const parentRow = this.addRow(group.merged, group.key);
-		const childRows = metrics.map(metric => this.addRow(metric, this.childKey(group.key, metric)));
+		const childRows = metrics.map(metric => this.addRow(metric, keys.get(metric)!));
 		childRows.forEach(childRow => childRow.classList.add('child-metric'));
 
 		let expand = true;
