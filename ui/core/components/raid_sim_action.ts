@@ -90,8 +90,6 @@ export interface ResultsLineArgs {
 	classes?: string,
 	// Informative only, like APM: no "vs reference" line.
 	noReference?: boolean,
-	// Metric name for the ± explanation on hover. Only for metrics that vary evenly around their average.
-	spreadName?: string,
 }
 
 export class RaidSimResultsManager {
@@ -242,7 +240,7 @@ export class RaidSimResultsManager {
 			}
 		};
 		setResultTooltip('results-sim-dps', 'Damage Per Second');
-		RaidSimResultsManager.addSpreadTooltips(this.simUI.resultsViewer.contentElem);
+		RaidSimResultsManager.addStdevTooltips(this.simUI.resultsViewer.contentElem);
 		setResultTooltip('results-sim-dpasp', 'Demonic Pact Average Spell Power');
 		setResultTooltip('results-sim-tto', 'Time To OOM');
 		setResultTooltip('results-sim-hps', 'Healing+Shielding Per Second. In a healer sim only the healing that landed (up to missing health) and the shielding that absorbed damage; elsewhere including overhealing.');
@@ -455,7 +453,6 @@ export class RaidSimResultsManager {
 				content += this.buildResultsLine({
 					average: dpsMetrics.avg,
 					stdev: dpsMetrics.stdev,
-					spreadName: 'DPS',
 					classes: this.getResultsLineClasses('dps'),
 				}).outerHTML;
 
@@ -463,7 +460,6 @@ export class RaidSimResultsManager {
 				let dpaspContent = this.buildResultsLine({
 					average: dpaspMetrics.avg,
 					stdev: dpaspMetrics.stdev,
-					spreadName: 'DPASP',
 					classes: this.getResultsLineClasses('dpasp'),
 				});
 				if (dpaspMetrics.avg == 0) {
@@ -474,7 +470,6 @@ export class RaidSimResultsManager {
 				content += this.buildResultsLine({
 					average: tpsMetrics.avg,
 					stdev: tpsMetrics.stdev,
-					spreadName: 'TPS',
 					classes: this.getResultsLineClasses('tps'),
 				}).outerHTML;
 				content += this.buildResultsLine({
@@ -533,7 +528,6 @@ export class RaidSimResultsManager {
 			content += this.buildResultsLine({
 				average: playerMetrics.hps.avg,
 				stdev: playerMetrics.hps.stdev,
-				spreadName: 'HPS',
 				classes: this.getResultsLineClasses('hps'),
 			}).outerHTML;
 
@@ -543,7 +537,6 @@ export class RaidSimResultsManager {
 				content += this.buildResultsLine({
 					average: rawHps,
 					stdev: playerMetrics.rawHps?.stdev,
-					spreadName: 'raw HPS',
 					classes: 'results-sim-rawhps healing-metrics',
 				}).outerHTML;
 				content += this.buildResultsLine({
@@ -573,7 +566,6 @@ export class RaidSimResultsManager {
 			content += this.buildResultsLine({
 				average: dpsMetrics.avg,
 				stdev: dpsMetrics.stdev,
-				spreadName: 'DPS',
 				classes: this.getResultsLineClasses('dps'),
 			}).outerHTML;
 			//const hpsMetrics = simResult.raidMetrics.hps;
@@ -618,25 +610,20 @@ export class RaidSimResultsManager {
 			</div>
 		`;
 
-		const line = resultsFragment.children[0] as HTMLElement;
-		if (args.stdev && args.spreadName) {
-			line.querySelector('.topline-result-stdev')!.setAttribute('data-bs-title',
-				this.spreadTooltip(Number(args.average), Number(args.stdev), args.spreadName));
-		}
-		return line;
+		return resultsFragment.children[0] as HTMLElement;
 	}
 
-	private static spreadTooltip(average: number, stdev: number, name: string): string {
-		return `
-			<p><b>±${stdev.toFixed()} is the standard deviation of ${name} between iterations.</b> About 68% of iterations fall between ${Math.max(0, average - stdev).toFixed()} and ${(average + stdev).toFixed()} ${name}.</p>
-			<p class="mb-0">It is not the margin of error of the average. To test whether a change is statistically significant, use Save as Reference.</p>
-		`;
-	}
-
-	// Turns on the ± tooltips of a makeToplineResultsContent() that was added to the page.
-	static addSpreadTooltips(parent: HTMLElement) {
-		parent.querySelectorAll<HTMLElement>('.topline-result-stdev[data-bs-title]').forEach(elem => {
-			Tooltip.getOrCreateInstance(elem, { html: true, placement: 'right' });
+	// Explains the ± on hover, for a makeToplineResultsContent() that was added to the page.
+	static addStdevTooltips(parent: HTMLElement) {
+		parent.querySelectorAll<HTMLElement>('.topline-result-stdev').forEach(elem => {
+			Tooltip.getOrCreateInstance(elem, {
+				title: `
+					<p><b>Standard deviation:</b> how much the result varies from one iteration to the next, because of crits, procs and fight length.</p>
+					<p class="mb-0">It is not the margin of error of the average. To test whether a change is statistically significant, use Save as Reference.</p>
+				`,
+				html: true,
+				placement: 'right',
+			});
 			// The whole line can have a tooltip too (e.g. 'Damage Per Second'). It's off over the ±, as
 			// showing it would remove this one (see bootstrap_overrides.ts).
 			const line = elem.parentElement!;

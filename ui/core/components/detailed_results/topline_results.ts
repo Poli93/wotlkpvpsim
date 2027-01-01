@@ -40,6 +40,6 @@ export class ToplineResults extends ResultComponent {
 		}
 
 		this.rootElem.innerHTML = content;
-		RaidSimResultsManager.addSpreadTooltips(this.rootElem);
+		RaidSimResultsManager.addStdevTooltips(this.rootElem);
 	}
 }
