@@ -223,8 +223,10 @@ func (rot *APLRotation) auraGainHidden(sim *Simulation, aura *Aura) bool {
 	if aura == nil || !aura.IsActive() || aura.gainKnownTo == rot.unit || !rot.unit.InputDelayOn(sim) {
 		return false
 	}
+	// The player starts the fight knowing what they have up (prepull casts, forms and buffs set
+	// up before the pull), so only gains after the pull wait for the server.
 	ping := sim.Ping()
-	return ping > 0 && sim.CurrentTime-aura.startTime < ping && aura.gainSerial <= rot.lookSerial
+	return ping > 0 && aura.startTime > 0 && sim.CurrentTime-aura.startTime < ping && aura.gainSerial <= rot.lookSerial
 }
 
 // auraSeenActive is Aura Is Active as the client sees it.
@@ -237,7 +239,7 @@ func (rot *APLRotation) auraSeenStacks(sim *Simulation, aura *Aura) int32 {
 	if !aura.IsActive() || rot.auraGainHidden(sim, aura) {
 		return 0
 	}
-	if rot.unit.InputDelayOn(sim) && aura.stacksKnownTo != rot.unit && aura.stacksChangedAt > aura.startTime && aura.stacksSerial <= rot.lookSerial &&
+	if rot.unit.InputDelayOn(sim) && aura.stacksKnownTo != rot.unit && aura.stacksChangedAt > 0 && aura.stacksChangedAt > aura.startTime && aura.stacksSerial <= rot.lookSerial &&
 		sim.CurrentTime-aura.stacksChangedAt < sim.Ping() {
 		return aura.stacksBefore
 	}
