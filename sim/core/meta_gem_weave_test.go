@@ -3,7 +3,24 @@ package core
 import (
 	"math"
 	"testing"
+	"time"
 )
+
+// The automatic swaps pay the Ping on top of the reaction time while the Warmane Input Delay runs.
+func TestMetaGemWeaveSwapDelay(t *testing.T) {
+	character := &Character{Unit: Unit{inputDelayPlayer: true, InputDelayMax: 200 * time.Millisecond}}
+	character.MetaGemWeave = MetaGemWeave{character: character, reactionTime: 30 * time.Millisecond}
+	mgw := &character.MetaGemWeave
+
+	on := &Simulation{ping: 50 * time.Millisecond, inputDelayEnabled: true}
+	if got := mgw.swapDelay(on); got != 80*time.Millisecond {
+		t.Fatalf("Input Delay on: got %v, want 80ms (reaction + Ping)", got)
+	}
+	off := &Simulation{ping: 50 * time.Millisecond, inputDelayEnabled: false}
+	if got := mgw.swapDelay(off); got != 30*time.Millisecond {
+		t.Fatalf("Input Delay off: got %v, want 30ms (reaction only)", got)
+	}
+}
 
 func TestMetaGemWeaveCritMultiplier(t *testing.T) {
 	character := &Character{}

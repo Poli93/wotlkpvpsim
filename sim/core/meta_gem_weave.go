@@ -160,19 +160,32 @@ func (mgw *MetaGemWeave) IsWeaveSocketed() bool {
 	return mgw.weaveSocketed
 }
 
-// weaveReadyAt is when the weave gem may be socketed again: its proc ICD plus the reaction time.
+// swapDelay is how long after the proc (or the ICD running out) an automatic swap goes through: the
+// reaction time, plus the Ping while the Warmane Input Delay runs. The addon only learns about the
+// proc from the server's packet, and its ICD timer starts from the proc it saw, so both swaps come
+// one round trip late, like an idol swap with a shapeshift.
+// TODO (input-delay-plan.md section 8): measure meta gem weaving in game (sniff a Relentless <->
+// Thundering weave) to learn how the ping affects its timing, if at all.
+func (mgw *MetaGemWeave) swapDelay(sim *Simulation) time.Duration {
+	if mgw.character != nil && mgw.character.InputDelayOn(sim) {
+		return mgw.reactionTime + sim.Ping()
+	}
+	return mgw.reactionTime
+}
+
+// weaveReadyAt is when the weave gem may be socketed again: its proc ICD plus the swap delay.
 // Before the first proc of the iteration it is ready right away.
-func (mgw *MetaGemWeave) weaveReadyAt() time.Duration {
+func (mgw *MetaGemWeave) weaveReadyAt(sim *Simulation) time.Duration {
 	proc := mgw.procs[mgw.weaveGem.ID]
 	if proc == nil || proc.icd == nil || proc.icd.ReadyAt() <= 0 {
 		return -NeverExpires
 	}
-	return proc.icd.ReadyAt() + mgw.reactionTime
+	return proc.icd.ReadyAt() + mgw.swapDelay(sim)
 }
 
 // WeaveReady reports whether the weave gem may be socketed now.
 func (mgw *MetaGemWeave) WeaveReady(sim *Simulation) bool {
-	return mgw.weaveReadyAt() <= sim.CurrentTime
+	return mgw.weaveReadyAt(sim) <= sim.CurrentTime
 }
 
 // involvesCritMeta reports whether weaving moves a crit-damage (or crit-healing) meta in and out
@@ -232,9 +245,9 @@ func (character *Character) OnMetaGemProc(sim *Simulation, gemID int32) {
 
 	// Always go through a pending action (even with no delay): we're inside the trigger aura's
 	// own callback, which shouldn't be deactivated mid-dispatch.
-	mgw.swapBackAction = mgw.scheduleSwap(sim, sim.CurrentTime+mgw.reactionTime, false, mgw.swapBackAction)
+	mgw.swapBackAction = mgw.scheduleSwap(sim, sim.CurrentTime+mgw.swapDelay(sim), false, mgw.swapBackAction)
 
-	swapInAt := max(mgw.weaveReadyAt(), sim.CurrentTime+mgw.reactionTime)
+	swapInAt := max(mgw.weaveReadyAt(sim), sim.CurrentTime+mgw.swapDelay(sim))
 	if !mgw.aplControlled {
 		mgw.swapInAction = mgw.scheduleSwap(sim, swapInAt, true, mgw.swapInAction)
 		return
