@@ -85,7 +85,8 @@ export function makePhaseSelector(parent: HTMLElement, sim: Sim): EnumPicker<Sim
 export const ReactionTime = {
 	type: 'number' as const,
 	label: 'Reaction Time',
-	labelTooltip: 'Reaction time of the player, in milliseconds. Used with certain APL values (such as \'Aura Is Active With Reaction Time\').',
+	labelTooltip: 'Reaction time of the player, in milliseconds. Used with certain APL values (such as \'Aura Is Active With Reaction Time\'). '
+		+ 'Only used while Warmane Input Delay (Options) is off: with it on, those values wait for your Ping and the press draws your Input Delay.',
 	changedEvent: (player: Player<any>) => player.miscOptionsChangeEmitter,
 	getValue: (player: Player<any>) => player.getReactionTime(),
 	setValue: (eventID: EventID, player: Player<any>, newValue: number) => {
@@ -129,7 +130,8 @@ export const InputDelayMax = inputDelayInput('Input Delay (max)', 200,
 export const ChannelClipDelay = {
 	type: 'number' as const,
 	label: 'Channel Clip Delay',
-	labelTooltip: 'Clip delay following channeled spells, in milliseconds. This delay occurs following any full or partial channel ending after the GCD becomes available, due to the player not being able to queue the next spell.',
+	labelTooltip: 'Clip delay following channeled spells, in milliseconds. This delay occurs following any full or partial channel ending after the GCD becomes available, due to the player not being able to queue the next spell. '
+		+ 'Only used while Warmane Input Delay (Options) is off: with it on, the press after a channel takes your Input Delay, and the Channel Clip Delay APL value reads its average.',
 	changedEvent: (player: Player<any>) => player.miscOptionsChangeEmitter,
 	getValue: (player: Player<any>) => player.getChannelClipDelay(),
 	setValue: (eventID: EventID, player: Player<any>, newValue: number) => {

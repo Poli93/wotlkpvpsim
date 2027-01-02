@@ -51,6 +51,16 @@ func (unit *Unit) InputDelayOn(sim *Simulation) bool {
 	return sim.inputDelayEnabled && unit.inputDelayPlayer && (unit.InputDelayMax > 0 || sim.Ping() > 0)
 }
 
+// ExpectedChannelClipDelay is how long the player takes to press after a channel ends, for
+// rotations to plan with: the average Input Delay while it runs (the wait after a channel is then
+// the next press's Input Delay), else the Channel Clip Delay setting.
+func (unit *Unit) ExpectedChannelClipDelay(sim *Simulation) time.Duration {
+	if unit.InputDelayOn(sim) {
+		return unit.InputDelay
+	}
+	return unit.ChannelClipDelay
+}
+
 // channelClipDelay is the wait after a channel: none while the Input Delay runs, since the press
 // after the channel is an Input Delay press like any other.
 func (unit *Unit) channelClipDelay(sim *Simulation) time.Duration {

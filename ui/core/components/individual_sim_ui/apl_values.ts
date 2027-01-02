@@ -1239,7 +1239,7 @@ const valueKindFactories: {[f in NonNullable<APLValueKind>]: ValueKindConfig<APL
 	'channelClipDelay': inputBuilder({
 		label: 'Channel Clip Delay',
 		submenu: ['Spell'],
-		shortDescription: 'The amount of time specified by the <b>Channel Clip Delay</b> setting.',
+		shortDescription: 'The amount of time specified by the <b>Channel Clip Delay</b> setting, or the average <b>Input Delay</b> while Warmane Input Delay (Options) is on.',
 		newValue: APLValueChannelClipDelay.create,
 		fields: [
 		],

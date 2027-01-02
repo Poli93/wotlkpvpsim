@@ -20,7 +20,7 @@ func (value *APLValueChannelClipDelay) Type() proto.APLValueType {
 	return proto.APLValueType_ValueTypeDuration
 }
 func (value *APLValueChannelClipDelay) GetDuration(sim *Simulation) time.Duration {
-	return value.unit.ChannelClipDelay
+	return value.unit.ExpectedChannelClipDelay(sim)
 }
 func (value *APLValueChannelClipDelay) String() string {
 	return "Channel Clip Delay()"
